@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IModelDeltaDecoration } from "@vswork/editor/common/model.js";
 import { ModelDecorationOptions } from "@vswork/editor/common/model/textModel.js";
@@ -143,10 +144,12 @@ export class FindMatchDecorationModel extends Disposable {
         this._currentMatchDecorations = null;
       });
     } else if (this._currentMatchDecorations?.kind === "output") {
-      this._notebookEditor.findUnHighlightCurrent(
-        this._currentMatchDecorations.index,
-        this.ownerID,
-      );
+      this._notebookEditor
+        .findUnHighlightCurrent(
+          this._currentMatchDecorations.index,
+          this.ownerID,
+        )
+        ?.catch(onUnexpectedError);
     }
 
     this._currentMatchCellDecorations =

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./chatServices.js";
 import {
   getDefaultModelManagedDefaultDescription,
@@ -4083,30 +4084,33 @@ class ChatAgentSettingContribution
         this.entitlementService.entitlement === ChatEntitlement.Free
           ? "chatAgentMaxRequestsFree"
           : "chatAgentMaxRequestsPro";
-      this.experimentService.getTreatment<number>(treatmentId).then((value) => {
-        const node: IConfigurationNode = {
-          id: "chatSidebar",
-          title: nls.localize("interactiveSessionConfigurationTitle", "Chat"),
-          type: "object",
-          properties: {
-            "chat.agent.maxRequests": {
-              type: "number",
-              markdownDescription: nls.localize(
-                "chat.agent.maxRequests",
-                "The maximum number of requests to allow per-turn when using an agent. When the limit is reached, will ask to confirm to continue.",
-              ),
-              default: value ?? 50,
-              order: 2,
-              agentsWindow: { default: 1000 },
+      this.experimentService
+        .getTreatment<number>(treatmentId)
+        .then((value) => {
+          const node: IConfigurationNode = {
+            id: "chatSidebar",
+            title: nls.localize("interactiveSessionConfigurationTitle", "Chat"),
+            type: "object",
+            properties: {
+              "chat.agent.maxRequests": {
+                type: "number",
+                markdownDescription: nls.localize(
+                  "chat.agent.maxRequests",
+                  "The maximum number of requests to allow per-turn when using an agent. When the limit is reached, will ask to confirm to continue.",
+                ),
+                default: value ?? 50,
+                order: 2,
+                agentsWindow: { default: 1000 },
+              },
             },
-          },
-        };
-        configurationRegistry.updateConfigurations({
-          remove: lastNode ? [lastNode] : [],
-          add: [node],
-        });
-        lastNode = node;
-      });
+          };
+          configurationRegistry.updateConfigurations({
+            remove: lastNode ? [lastNode] : [],
+            add: [node],
+          });
+          lastNode = node;
+        })
+        .catch(onUnexpectedError);
     };
     this._register(
       Event.runAndSubscribe(
@@ -4130,7 +4134,8 @@ class ChatAgentSettingContribution
         } else {
           this.newChatButtonExperimentIcon.reset();
         }
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private registerDefaultModeSetting(): void {
@@ -4153,7 +4158,8 @@ class ChatAgentSettingContribution
           },
         };
         configurationRegistry.updateConfigurations({ add: [node], remove: [] });
-      });
+      })
+      .catch(onUnexpectedError);
   }
 }
 
@@ -4344,11 +4350,11 @@ class HookSchemaAssociationContribution
     @IPathService private readonly _pathService: IPathService,
   ) {
     super();
-    this._updateAssociations();
+    this._updateAssociations()?.catch(onUnexpectedError);
     this._register(
       this._configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration(PromptsConfig.HOOKS_LOCATION_KEY)) {
-          this._updateAssociations();
+          this._updateAssociations()?.catch(onUnexpectedError);
         }
       }),
     );

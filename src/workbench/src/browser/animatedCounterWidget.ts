@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/animatedCounterWidget.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Throttler } from "@vswork/core/common/async.js";
@@ -61,7 +62,9 @@ export class AnimatedCounterWidget extends Disposable {
     this._register(
       autorun((reader) => {
         const count = this._options.count.read(reader);
-        this._updateThrottler.queue(() => this._update(count));
+        this._updateThrottler
+          .queue(() => this._update(count))
+          ?.catch(onUnexpectedError);
       }),
     );
   }

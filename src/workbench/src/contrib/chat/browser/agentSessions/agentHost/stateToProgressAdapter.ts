@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   isMessageHiddenFromTranscript,
   isMessageRequestHiddenFromTranscript,
@@ -6208,7 +6209,7 @@ export function finalizeToolInvocation(
           : undefined,
       );
     if (!cancelledFromStreaming) {
-      invocation.didExecuteTool(result);
+      invocation.didExecuteTool(result)?.catch(onUnexpectedError);
     }
   }
 

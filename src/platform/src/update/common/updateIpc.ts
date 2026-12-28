@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -70,7 +71,8 @@ export class UpdateChannelClient implements IUpdateService {
     );
     this.channel
       .call<State>("_getInitialState")
-      .then((state) => (this.state = state));
+      .then((state) => (this.state = state))
+      .catch(onUnexpectedError);
   }
 
   checkForUpdates(explicit: boolean): Promise<void> {

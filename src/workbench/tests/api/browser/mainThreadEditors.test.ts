@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -225,7 +226,7 @@ suite("MainThreadEditors", () => {
       new (class extends mock<IWorkingCopyFileService>() {
         override onDidRunWorkingCopyFileOperation = Event.None;
         override createFolder(operations: ICreateOperation[]): any {
-          this.create(operations);
+          Promise.resolve(this.create(operations)).catch(onUnexpectedError);
         }
         override create(operations: ICreateFileOperation[]) {
           for (const operation of operations) {

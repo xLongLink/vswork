@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -135,15 +136,17 @@ class ApplyChangesToParentRepoAction extends Action2 {
         params.set("windowId", "_blank");
         params.set("session", activeSession.resource.toString());
 
-        openerService.open(
-          URI.from({
-            scheme,
-            authority: Schemas.file,
-            path: repoRoot.path,
-            query: params.toString(),
-          }),
-          { openExternal: true },
-        );
+        openerService
+          .open(
+            URI.from({
+              scheme,
+              authority: Schemas.file,
+              path: repoRoot.path,
+              query: params.toString(),
+            }),
+            { openExternal: true },
+          )
+          ?.catch(onUnexpectedError);
       },
     });
 

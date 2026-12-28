@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -1333,7 +1334,7 @@ suite("ChatSpeechToTextService", () => {
       CancellationToken.None,
     );
     let settled = false;
-    cleanupPromise.then(() => (settled = true));
+    cleanupPromise.then(() => (settled = true)).catch(onUnexpectedError);
     await clock.tickAsync(4999);
     await Promise.resolve();
     const settledBeforeTimeout = settled;
@@ -1458,7 +1459,7 @@ suite("ChatSpeechToTextService", () => {
       CancellationToken.None,
     );
     let settled = false;
-    cleanupPromise.then(() => (settled = true));
+    cleanupPromise.then(() => (settled = true)).catch(onUnexpectedError);
     await clock.tickAsync(1999);
     await Promise.resolve();
     const settledBeforeResponse = settled;

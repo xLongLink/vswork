@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -122,7 +123,7 @@ export class FileStorage extends Disposable {
     }
 
     if (save) {
-      this.save();
+      this.save()?.catch(onUnexpectedError);
     }
   }
 
@@ -130,7 +131,7 @@ export class FileStorage extends Disposable {
     // Only update if the key is actually present (not undefined)
     if (!isUndefined(this.storage[key])) {
       this.storage[key] = undefined;
-      this.save();
+      this.save()?.catch(onUnexpectedError);
     }
   }
 

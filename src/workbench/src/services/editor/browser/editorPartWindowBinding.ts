@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { Event } from "@vswork/core/common/event.js";
 import { EditorInput } from "../../../common/editor/editorInput.js";
@@ -42,7 +43,7 @@ export function bindEditorPartsToWindow(
             }
             const canMoveVeto = editor.canMove(group.id, targetGroupId);
             if (typeof canMoveVeto === "string") {
-              group.openEditor(editor);
+              group.openEditor(editor)?.catch(onUnexpectedError);
               event.veto(canMoveVeto);
               return;
             }

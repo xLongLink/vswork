@@ -912,7 +912,7 @@ export class SuggestWidget implements IDisposable {
       case State.Loading:
         return !this._isAuto;
       default:
-        this._list.focusNextPage();
+        this._list.focusNextPage()?.catch(onUnexpectedError);
         return true;
     }
   }
@@ -954,7 +954,7 @@ export class SuggestWidget implements IDisposable {
       case State.Loading:
         return !this._isAuto;
       default:
-        this._list.focusPreviousPage();
+        this._list.focusPreviousPage()?.catch(onUnexpectedError);
         return true;
     }
   }

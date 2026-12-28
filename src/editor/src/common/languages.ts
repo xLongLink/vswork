@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -2857,11 +2858,13 @@ export class LazyTokenizationSupport<TSupport = ITokenizationSupport>
 
   dispose(): void {
     if (this._tokenizationSupport) {
-      this._tokenizationSupport.then((support) => {
-        if (support) {
-          support.dispose();
-        }
-      });
+      this._tokenizationSupport
+        .then((support) => {
+          if (support) {
+            support.dispose();
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 

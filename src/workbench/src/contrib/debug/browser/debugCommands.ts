@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getWindowId } from "@vswork/core/browser/dom.js";
 import { List } from "@vswork/core/browser/ui/list/listWidget.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -410,16 +411,18 @@ async function navigateCallStack(debugService: IDebugService, down: boolean) {
       nextVisibleFrame = findNextVisibleFrame(true, callStack, index);
     } else {
       if (index <= 0) {
-        goToBottomOfCallStack(debugService);
+        goToBottomOfCallStack(debugService)?.catch(onUnexpectedError);
         return;
       }
       nextVisibleFrame = findNextVisibleFrame(false, callStack, index);
     }
 
     if (nextVisibleFrame) {
-      debugService.focusStackFrame(nextVisibleFrame, undefined, undefined, {
-        preserveFocus: false,
-      });
+      debugService
+        .focusStackFrame(nextVisibleFrame, undefined, undefined, {
+          preserveFocus: false,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -432,9 +435,11 @@ async function goToBottomOfCallStack(debugService: IDebugService) {
     if (callStack.length > 0) {
       const nextVisibleFrame = findNextVisibleFrame(false, callStack, 0); // must consider the next frame up first, which will be the last frame
       if (nextVisibleFrame) {
-        debugService.focusStackFrame(nextVisibleFrame, undefined, undefined, {
-          preserveFocus: false,
-        });
+        debugService
+          .focusStackFrame(nextVisibleFrame, undefined, undefined, {
+            preserveFocus: false,
+          })
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -444,12 +449,11 @@ function goToTopOfCallStack(debugService: IDebugService) {
   const thread = debugService.getViewModel().focusedThread;
 
   if (thread) {
-    debugService.focusStackFrame(
-      thread.getTopStackFrame(),
-      undefined,
-      undefined,
-      { preserveFocus: false },
-    );
+    debugService
+      .focusStackFrame(thread.getTopStackFrame(), undefined, undefined, {
+        preserveFocus: false,
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -661,7 +665,7 @@ CommandsRegistry.registerCommand({
     context: CallStackContext | unknown,
   ) => {
     const debugService = accessor.get(IDebugService);
-    navigateCallStack(debugService, false);
+    navigateCallStack(debugService, false)?.catch(onUnexpectedError);
   },
 });
 
@@ -673,7 +677,7 @@ CommandsRegistry.registerCommand({
     context: CallStackContext | unknown,
   ) => {
     const debugService = accessor.get(IDebugService);
-    navigateCallStack(debugService, true);
+    navigateCallStack(debugService, true)?.catch(onUnexpectedError);
   },
 });
 
@@ -702,7 +706,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     _: string,
     context: CallStackContext | unknown,
   ) => {
-    changeDebugConsoleFocus(accessor, true);
+    changeDebugConsoleFocus(accessor, true)?.catch(onUnexpectedError);
   },
 });
 
@@ -717,7 +721,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     _: string,
     context: CallStackContext | unknown,
   ) => {
-    changeDebugConsoleFocus(accessor, false);
+    changeDebugConsoleFocus(accessor, false)?.catch(onUnexpectedError);
   },
 });
 
@@ -920,24 +924,32 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     disposables.add(
       qp.onDidAccept(() => {
         if (qp.activeItems.length) {
-          session.stepIn(frame.thread.threadId, qp.activeItems[0].target.id);
+          session
+            .stepIn(frame.thread.threadId, qp.activeItems[0].target.id)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
 
     disposables.add(qp.onDidHide(() => disposables.dispose()));
 
-    session.stepInTargets(frame.frameId).then((targets) => {
-      qp.busy = false;
-      if (targets?.length) {
-        qp.items = targets?.map((target) => ({ target, label: target.label }));
-      } else {
-        qp.placeholder = nls.localize(
-          "editor.debug.action.stepIntoTargets.none",
-          "No step targets available",
-        );
-      }
-    });
+    session
+      .stepInTargets(frame.frameId)
+      .then((targets) => {
+        qp.busy = false;
+        if (targets?.length) {
+          qp.items = targets?.map((target) => ({
+            target,
+            label: target.label,
+          }));
+        } else {
+          qp.placeholder = nls.localize(
+            "editor.debug.action.stepIntoTargets.none",
+            "No step targets available",
+          );
+        }
+      })
+      .catch(onUnexpectedError);
   },
 });
 
@@ -1093,10 +1105,12 @@ CommandsRegistry.registerCommand({
               pick.config,
               { type: provider.type },
             );
-            debugService.startDebugging(pick.launch, pick.config, {
-              noDebug: debugStartOptions?.noDebug,
-              startedByUser: true,
-            });
+            debugService
+              .startDebugging(pick.launch, pick.config, {
+                noDebug: debugStartOptions?.noDebug,
+                startedByUser: true,
+              })
+              ?.catch(onUnexpectedError);
 
             return;
           }
@@ -1119,7 +1133,9 @@ CommandsRegistry.registerCommand({
 CommandsRegistry.registerCommand({
   id: SELECT_DEBUG_SESSION_ID,
   handler: async (accessor: ServicesAccessor) => {
-    showDebugSessionMenu(accessor, SELECT_AND_START_ID);
+    showDebugSessionMenu(accessor, SELECT_AND_START_ID)?.catch(
+      onUnexpectedError,
+    );
   },
 });
 
@@ -1187,10 +1203,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     if (list instanceof List) {
       const focused = <IEnablement[]>list.getFocusedElements();
       if (focused && focused.length) {
-        debugService.enableOrDisableBreakpoints(
-          !focused[0].enabled,
-          focused[0],
-        );
+        debugService
+          .enableOrDisableBreakpoints(!focused[0].enabled, focused[0])
+          ?.catch(onUnexpectedError);
       }
     }
   },
@@ -1215,7 +1230,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
             lineNumber: position.lineNumber,
           });
           if (bps.length) {
-            debugService.enableOrDisableBreakpoints(!bps[0].enabled, bps[0]);
+            debugService
+              .enableOrDisableBreakpoints(!bps[0].enabled, bps[0])
+              ?.catch(onUnexpectedError);
           }
         }
       }
@@ -1390,11 +1407,17 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       const focused = list.getFocusedElements();
       const element = focused.length ? focused[0] : undefined;
       if (element instanceof Breakpoint) {
-        debugService.removeBreakpoints(element.getId());
+        debugService
+          .removeBreakpoints(element.getId())
+          ?.catch(onUnexpectedError);
       } else if (element instanceof FunctionBreakpoint) {
-        debugService.removeFunctionBreakpoints(element.getId());
+        debugService
+          .removeFunctionBreakpoints(element.getId())
+          ?.catch(onUnexpectedError);
       } else if (element instanceof DataBreakpoint) {
-        debugService.removeDataBreakpoints(element.getId());
+        debugService
+          .removeDataBreakpoints(element.getId())
+          ?.catch(onUnexpectedError);
       }
     }
   },
@@ -1483,12 +1506,14 @@ const inlineBreakpointHandler = (accessor: ServicesAccessor) => {
         );
 
       if (!breakpointAlreadySet) {
-        debugService.addBreakpoints(modelUri, [
-          {
-            lineNumber: position.lineNumber,
-            column: position.column > 1 ? position.column : undefined,
-          },
-        ]);
+        debugService
+          .addBreakpoints(modelUri, [
+            {
+              lineNumber: position.lineNumber,
+              column: position.column > 1 ? position.column : undefined,
+            },
+          ])
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -1640,7 +1665,9 @@ registerAction2(
             promises.push(debugService.enableOrDisableBreakpoints(false, bp));
           }
 
-          Promise.all(promises).then(() => disposables.dispose());
+          Promise.all(promises)
+            .then(() => disposables.dispose())
+            .catch(onUnexpectedError);
         }),
       );
 

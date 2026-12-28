@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/globalCompositeBar.css";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -218,17 +219,20 @@ export class GlobalCompositeBar extends Disposable {
   }
 
   private registerListeners(): void {
-    this.extensionService.whenInstalledExtensionsRegistered().then(() => {
-      if (!this._store.isDisposed) {
-        this._register(
-          this.storageService.onDidChangeValue(
-            StorageScope.PROFILE,
-            AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,
-            this._store,
-          )(() => this.toggleAccountsActivity()),
-        );
-      }
-    });
+    this.extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        if (!this._store.isDisposed) {
+          this._register(
+            this.storageService.onDidChangeValue(
+              StorageScope.PROFILE,
+              AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,
+              this._store,
+            )(() => this.toggleAccountsActivity()),
+          );
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   create(parent: HTMLElement): void {
@@ -346,7 +350,7 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
           const isLeftClick = e?.button !== 2;
           // Left-click run
           if (isLeftClick) {
-            this.run();
+            this.run()?.catch(onUnexpectedError);
           }
         },
       ),
@@ -385,7 +389,7 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
           const event = new StandardKeyboardEvent(e);
           if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
             EventHelper.stop(e, true);
-            this.run();
+            this.run()?.catch(onUnexpectedError);
           }
         },
       ),
@@ -397,7 +401,7 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
         TouchEventType.Tap,
         (e: GestureEvent) => {
           EventHelper.stop(e, true);
-          this.run();
+          this.run()?.catch(onUnexpectedError);
         },
       ),
     );
@@ -517,7 +521,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
     );
     this._register(action);
     this.registerListeners();
-    this.initialize();
+    this.initialize()?.catch(onUnexpectedError);
   }
 
   private registerListeners(): void {

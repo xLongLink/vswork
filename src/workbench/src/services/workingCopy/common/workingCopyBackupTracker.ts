@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkingCopyBackupService } from "./workingCopyBackup.js";
 import {
   Disposable,
@@ -345,7 +346,7 @@ export abstract class WorkingCopyBackupTracker extends Disposable {
       typeId: workingCopy.typeId,
     };
     const cts = new CancellationTokenSource();
-    this.doDiscardBackup(workingCopyIdentifier, cts);
+    this.doDiscardBackup(workingCopyIdentifier, cts)?.catch(onUnexpectedError);
 
     // Keep in map for disposal as needed
     this.pendingBackupOperations.set(workingCopyIdentifier, {

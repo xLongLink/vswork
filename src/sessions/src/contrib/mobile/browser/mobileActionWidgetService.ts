@@ -255,7 +255,9 @@ export class MobileActionWidgetService
         if (picked) {
           const toggle = picked.standaloneToggle ?? picked.inlineToggle;
           if (toggle) {
-            toggle.onChange(!toggle.checked);
+            Promise.resolve(toggle.onChange(!toggle.checked)).catch(
+              onUnexpectedError,
+            );
           } else if (picked.item !== undefined) {
             delegate.onSelect(picked.item);
           }

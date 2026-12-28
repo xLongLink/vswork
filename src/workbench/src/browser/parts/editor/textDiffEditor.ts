@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { deepClone } from "@vswork/core/common/objects.js";
 import { isObject, assertReturnsDefined } from "@vswork/core/common/types.js";
@@ -350,18 +351,20 @@ export class TextDiffEditor
           this.group,
         );
         if (isEditorInputWithOptionsAndGroup(resolved)) {
-          this.group.replaceEditors([
-            {
-              editor: input,
-              replacement: resolved.editor,
-              options: {
-                ...resolved.options,
-                activation: EditorActivation.PRESERVE,
-                pinned: this.group.isPinned(input),
-                sticky: this.group.isSticky(input),
+          this.group
+            .replaceEditors([
+              {
+                editor: input,
+                replacement: resolved.editor,
+                options: {
+                  ...resolved.options,
+                  activation: EditorActivation.PRESERVE,
+                  pinned: this.group.isPinned(input),
+                  sticky: this.group.isSticky(input),
+                },
               },
-            },
-          ]);
+            ])
+            ?.catch(onUnexpectedError);
           return;
         }
       }
@@ -389,22 +392,24 @@ export class TextDiffEditor
     }
 
     // Replace this editor with the binary one
-    this.group.replaceEditors([
-      {
-        editor: input,
-        replacement: binaryDiffInput,
-        options: {
-          ...options,
-          // Make sure to not steal away the currently active group
-          // because we are triggering another openEditor() call
-          // and do not control the initial intent that resulted
-          // in us now opening as binary.
-          activation: EditorActivation.PRESERVE,
-          pinned: this.group.isPinned(input),
-          sticky: this.group.isSticky(input),
+    this.group
+      .replaceEditors([
+        {
+          editor: input,
+          replacement: binaryDiffInput,
+          options: {
+            ...options,
+            // Make sure to not steal away the currently active group
+            // because we are triggering another openEditor() call
+            // and do not control the initial intent that resulted
+            // in us now opening as binary.
+            activation: EditorActivation.PRESERVE,
+            pinned: this.group.isPinned(input),
+            sticky: this.group.isSticky(input),
+          },
         },
-      },
-    ]);
+      ])
+      ?.catch(onUnexpectedError);
   }
 
   override setOptions(options: ITextEditorOptions | undefined): void {

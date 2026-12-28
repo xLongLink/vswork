@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal } from "@xterm/xterm";
 import { Delayer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -91,7 +92,7 @@ registerTerminalAction({
       fileUri,
       VSBuffer.wrap(new Uint8Array(await blob.arrayBuffer())),
     );
-    openerService.open(fileUri);
+    openerService.open(fileUri)?.catch(onUnexpectedError);
   },
 });
 
@@ -181,7 +182,7 @@ registerTerminalAction({
       const events: unknown[] = [];
       const endRecording = () => {
         const session = JSON.stringify(events, null, 2);
-        clipboardService.writeText(session);
+        clipboardService.writeText(session)?.catch(onUnexpectedError);
         store.dispose();
         resolve();
       };
@@ -194,7 +195,7 @@ registerTerminalAction({
             cols: instance.cols,
             rows: instance.rows,
           });
-          timer.trigger(endRecording);
+          timer.trigger(endRecording)?.catch(onUnexpectedError);
         }),
       );
       store.add(
@@ -203,7 +204,7 @@ registerTerminalAction({
             type: "command",
             id: e.commandId,
           });
-          timer.trigger(endRecording);
+          timer.trigger(endRecording)?.catch(onUnexpectedError);
         }),
       );
       store.add(
@@ -212,7 +213,7 @@ registerTerminalAction({
             type: "output",
             data,
           });
-          timer.trigger(endRecording);
+          timer.trigger(endRecording)?.catch(onUnexpectedError);
         }),
       );
       store.add(
@@ -221,7 +222,7 @@ registerTerminalAction({
             type: "sendText",
             data,
           });
-          timer.trigger(endRecording);
+          timer.trigger(endRecording)?.catch(onUnexpectedError);
         }),
       );
       store.add(
@@ -230,7 +231,7 @@ registerTerminalAction({
             type: "input",
             data,
           });
-          timer.trigger(endRecording);
+          timer.trigger(endRecording)?.catch(onUnexpectedError);
         }),
       );
       let commandDetectedRegistered = false;
@@ -251,7 +252,7 @@ registerTerminalAction({
                 type: "promptInputChange",
                 data: commandDetection.promptInputModel.getCombinedString(),
               });
-              timer.trigger(endRecording);
+              timer.trigger(endRecording)?.catch(onUnexpectedError);
             }),
           );
           commandDetectedRegistered = true;

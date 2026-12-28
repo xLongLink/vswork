@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as paths from "@vswork/core/common/path.js";
 import { CountBadge } from "@vswork/core/browser/ui/countBadge/countBadge.js";
@@ -531,7 +532,9 @@ class MarkerWidget extends Disposable {
     const viewState = this.markersViewModel.getViewModel(element);
     const multiline = !viewState || viewState.multiline;
     const lineMatches = (filterData && filterData.lineMatches) || [];
-    this.messageAndDetailsContainerHover.update(element.marker.message);
+    Promise.resolve(
+      this.messageAndDetailsContainerHover.update(element.marker.message),
+    ).catch(onUnexpectedError);
 
     const lineElements: HTMLElement[] = [];
     for (let index = 0; index < (multiline ? lines.length : 1); index++) {
@@ -921,7 +924,7 @@ export class MarkerViewModel extends Disposable {
   }
 
   showLightBulb(): void {
-    this.setQuickFixes(true);
+    this.setQuickFixes(true)?.catch(onUnexpectedError);
   }
 
   private async setQuickFixes(waitForModel: boolean): Promise<void> {
@@ -1127,14 +1130,16 @@ export class MarkersViewModel extends Disposable {
 
   onMarkerMouseHover(marker: Marker): void {
     this.hoveredMarker = marker;
-    this.hoverDelayer.trigger(() => {
-      if (this.hoveredMarker) {
-        const model = this.getViewModel(this.hoveredMarker);
-        if (model) {
-          model.showLightBulb();
+    this.hoverDelayer
+      .trigger(() => {
+        if (this.hoveredMarker) {
+          const model = this.getViewModel(this.hoveredMarker);
+          if (model) {
+            model.showLightBulb();
+          }
         }
-      }
-    });
+      })
+      ?.catch(onUnexpectedError);
   }
 
   onMarkerMouseLeave(marker: Marker): void {

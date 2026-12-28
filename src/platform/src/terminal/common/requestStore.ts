@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -58,9 +59,11 @@ export class RequestStore<T, RequestArgs> extends Disposable {
       this._pendingRequests.set(requestId, resolve);
       this._onCreateRequest.fire({ requestId, ...args });
       const tokenSource = new CancellationTokenSource();
-      timeout(this._timeout, tokenSource.token).then(() =>
-        reject(`Request ${requestId} timed out (${this._timeout}ms)`),
-      );
+      timeout(this._timeout, tokenSource.token)
+        .then(() =>
+          reject(`Request ${requestId} timed out (${this._timeout}ms)`),
+        )
+        .catch(onUnexpectedError);
       this._pendingRequestDisposables.set(requestId, [
         toDisposable(() => tokenSource.cancel()),
       ]);

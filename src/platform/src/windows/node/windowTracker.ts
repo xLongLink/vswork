@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancelablePromise,
   createCancelablePromise,
@@ -50,7 +51,7 @@ export class ActiveWindowManager extends Disposable {
       } finally {
         this.firstActiveWindowIdPromise = undefined;
       }
-    })();
+    })().catch(onUnexpectedError);
   }
 
   private setActiveWindow(windowId: number | undefined) {

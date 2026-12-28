@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/typeHierarchy.css";
 import { Dimension, isKeyboardEvent } from "@vswork/core/browser/dom.js";
 import {
@@ -343,10 +344,12 @@ export class TypeHierarchyTreePeekWidget extends peekView.PeekViewWidget {
           return;
         }
         this.dispose();
-        this._editorService.openEditor({
-          resource: focus.item.uri,
-          options: { selection: target.range! },
-        });
+        this._editorService
+          .openEditor({
+            resource: focus.item.uri,
+            options: { selection: target.range! },
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -358,10 +361,15 @@ export class TypeHierarchyTreePeekWidget extends peekView.PeekViewWidget {
 
         if (e.element) {
           this.dispose();
-          this._editorService.openEditor({
-            resource: e.element.item.uri,
-            options: { selection: e.element.item.selectionRange, pinned: true },
-          });
+          this._editorService
+            .openEditor({
+              resource: e.element.item.uri,
+              options: {
+                selection: e.element.item.selectionRange,
+                pinned: true,
+              },
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -372,10 +380,12 @@ export class TypeHierarchyTreePeekWidget extends peekView.PeekViewWidget {
         // don't close on click
         if (element && isKeyboardEvent(e.browserEvent)) {
           this.dispose();
-          this._editorService.openEditor({
-            resource: element.item.uri,
-            options: { selection: element.item.selectionRange, pinned: true },
-          });
+          this._editorService
+            .openEditor({
+              resource: element.item.uri,
+              options: { selection: element.item.selectionRange, pinned: true },
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -484,7 +494,7 @@ export class TypeHierarchyTreePeekWidget extends peekView.PeekViewWidget {
         this._tree.setFocus([root.children[0].element]);
       }
       this._tree.domFocus();
-      this._updatePreview();
+      this._updatePreview()?.catch(onUnexpectedError);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { RenderIndentGuides } from "@vswork/core/browser/ui/tree/abstractTree.js";
 import { IHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate.js";
@@ -291,17 +292,21 @@ export class QuickInputTreeController extends Disposable {
         break;
       }
       case QuickPickFocus.NextPage:
-        this._tree.focusNextPage(undefined, (e) => {
-          this._tree.reveal(e.element);
-          return true;
-        });
+        this._tree
+          .focusNextPage(undefined, (e) => {
+            this._tree.reveal(e.element);
+            return true;
+          })
+          ?.catch(onUnexpectedError);
         break;
       case QuickPickFocus.PreviousPage:
-        this._tree.focusPreviousPage(undefined, (e) => {
-          // do we want to reveal the parent?
-          this._tree.reveal(e.element);
-          return true;
-        });
+        this._tree
+          .focusPreviousPage(undefined, (e) => {
+            // do we want to reveal the parent?
+            this._tree.reveal(e.element);
+            return true;
+          })
+          ?.catch(onUnexpectedError);
         break;
       case QuickPickFocus.NextSeparator:
       case QuickPickFocus.PreviousSeparator:

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -261,7 +262,7 @@ export class PtyHostService extends Disposable implements IPtyHostService {
               `ptyHost terminated unexpectedly with code ${e.code}`,
             );
             this._restartCount++;
-            this.restartPtyHost();
+            this.restartPtyHost()?.catch(onUnexpectedError);
           } else {
             this._logService.error(
               `ptyHost terminated unexpectedly with code ${e.code}, giving up`,
@@ -310,7 +311,7 @@ export class PtyHostService extends Disposable implements IPtyHostService {
         }
       }),
     );
-    this._refreshIgnoreProcessNames();
+    this._refreshIgnoreProcessNames()?.catch(onUnexpectedError);
   }
 
   async createProcess(

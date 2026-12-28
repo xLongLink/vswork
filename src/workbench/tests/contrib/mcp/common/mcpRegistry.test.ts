@@ -679,7 +679,7 @@ suite("Workbench - MCP - Registry", () => {
     );
     connection2.dispose();
 
-    registry.clearSavedInputs(StorageScope.WORKSPACE);
+    await registry.clearSavedInputs(StorageScope.WORKSPACE);
 
     const connection3 = (await registry.resolveConnection({
       collectionRef: testCollection,

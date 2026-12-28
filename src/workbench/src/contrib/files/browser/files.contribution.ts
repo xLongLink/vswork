@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { sep } from "@vswork/core/common/path.js";
 import { EXCLUDE_EXCEPTION_KEY_PATTERN } from "@vswork/core/common/glob.js";
@@ -1224,7 +1225,9 @@ UndoCommand.addImplementation(110, "explorer", (accessor: ServicesAccessor) => {
     undoRedoService.canUndo(UNDO_REDO_SOURCE) &&
     explorerCanUndo
   ) {
-    undoRedoService.undo(UNDO_REDO_SOURCE);
+    Promise.resolve(undoRedoService.undo(UNDO_REDO_SOURCE)).catch(
+      onUnexpectedError,
+    );
     return true;
   }
 
@@ -1243,7 +1246,9 @@ RedoCommand.addImplementation(110, "explorer", (accessor: ServicesAccessor) => {
     undoRedoService.canRedo(UNDO_REDO_SOURCE) &&
     explorerCanUndo
   ) {
-    undoRedoService.redo(UNDO_REDO_SOURCE);
+    Promise.resolve(undoRedoService.redo(UNDO_REDO_SOURCE)).catch(
+      onUnexpectedError,
+    );
     return true;
   }
 

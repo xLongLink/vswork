@@ -103,7 +103,10 @@ import { workbenchConfigurationNodeBase } from "../../../common/configuration.js
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
 import Severity from "@vswork/core/common/severity.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { ILifecycleService } from "../../../services/lifecycle/common/lifecycle.js";
 
@@ -273,7 +276,7 @@ export class RemoteStatusIndicator
     this.registerActions();
     this.registerListeners();
 
-    this.updateWhenInstalledExtensionsRegistered();
+    this.updateWhenInstalledExtensionsRegistered()?.catch(onUnexpectedError);
     this.updateRemoteStatusIndicator();
   }
 
@@ -525,11 +528,11 @@ export class RemoteStatusIndicator
         } catch (error) {
           this.setConnectionState("disconnected");
         }
-      })();
+      })().catch(onUnexpectedError);
     }
 
     this.updateRemoteStatusIndicator();
-    this.initializeRemoteMetadata();
+    this.initializeRemoteMetadata()?.catch(onUnexpectedError);
   }
 
   private setConnectionState(
@@ -1007,7 +1010,7 @@ export class RemoteStatusIndicator
       10,
     );
 
-    this.commandService.executeCommand(startCommand);
+    this.commandService.executeCommand(startCommand)?.catch(onUnexpectedError);
     this.telemetryService.publicLog2<
       WorkbenchActionExecutedEvent,
       WorkbenchActionExecutedClassification
@@ -1220,7 +1223,9 @@ export class RemoteStatusIndicator
               id: commandId,
               from: "remote indicator",
             });
-            this.commandService.executeCommand(commandId);
+            this.commandService
+              .executeCommand(commandId)
+              ?.catch(onUnexpectedError);
             quickPick.hide();
           }
         }

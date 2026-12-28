@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { debounce } from "@vswork/core/common/decorators.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -932,62 +933,64 @@ class WindowsPtyHeuristics extends Disposable {
     // Only do when rows increase, do in the next frame as this needs to happen after
     // conpty reprints the screen
     if (rowsDifference > 0) {
-      this._waitForCursorMove().then(() => {
-        // Calculate the number of lines the content may have shifted, this will max out at
-        // scrollback count since the standard behavior will be used then
-        const potentialShiftedLineCount = Math.min(rowsDifference, baseY);
-        // For each command within the viewport, assume commands are in the correct order
-        for (let i = this._capability.commands.length - 1; i >= 0; i--) {
-          const command = this._capability.commands[i];
-          if (
-            !command.marker ||
-            command.marker.line < baseY ||
-            command.commandStartLineContent === undefined
-          ) {
-            break;
-          }
-          const line = this._terminal.buffer.active.getLine(
-            command.marker.line,
-          );
-          if (
-            !line ||
-            line.translateToString(true) === command.commandStartLineContent
-          ) {
-            continue;
-          }
-          const shiftedY = command.marker.line - potentialShiftedLineCount;
-          const shiftedLine = this._terminal.buffer.active.getLine(shiftedY);
-          if (
-            shiftedLine?.translateToString(true) !==
-            command.commandStartLineContent
-          ) {
-            continue;
-          }
-          // HACK: xterm.js doesn't expose this by design as it's an internal core
-          // function an embedder could easily do damage with. Additionally, this
-          // can't really be upstreamed since the event relies on shell integration to
-          // verify the shifting is necessary.
-          interface IXtermWithCore extends Terminal {
-            _core: {
-              _bufferService: {
-                buffer: {
-                  lines: {
-                    onDeleteEmitter: {
-                      fire(data: { index: number; amount: number }): void;
+      this._waitForCursorMove()
+        .then(() => {
+          // Calculate the number of lines the content may have shifted, this will max out at
+          // scrollback count since the standard behavior will be used then
+          const potentialShiftedLineCount = Math.min(rowsDifference, baseY);
+          // For each command within the viewport, assume commands are in the correct order
+          for (let i = this._capability.commands.length - 1; i >= 0; i--) {
+            const command = this._capability.commands[i];
+            if (
+              !command.marker ||
+              command.marker.line < baseY ||
+              command.commandStartLineContent === undefined
+            ) {
+              break;
+            }
+            const line = this._terminal.buffer.active.getLine(
+              command.marker.line,
+            );
+            if (
+              !line ||
+              line.translateToString(true) === command.commandStartLineContent
+            ) {
+              continue;
+            }
+            const shiftedY = command.marker.line - potentialShiftedLineCount;
+            const shiftedLine = this._terminal.buffer.active.getLine(shiftedY);
+            if (
+              shiftedLine?.translateToString(true) !==
+              command.commandStartLineContent
+            ) {
+              continue;
+            }
+            // HACK: xterm.js doesn't expose this by design as it's an internal core
+            // function an embedder could easily do damage with. Additionally, this
+            // can't really be upstreamed since the event relies on shell integration to
+            // verify the shifting is necessary.
+            interface IXtermWithCore extends Terminal {
+              _core: {
+                _bufferService: {
+                  buffer: {
+                    lines: {
+                      onDeleteEmitter: {
+                        fire(data: { index: number; amount: number }): void;
+                      };
                     };
                   };
                 };
               };
-            };
+            }
+            (
+              this._terminal as IXtermWithCore
+            )._core._bufferService.buffer.lines.onDeleteEmitter.fire({
+              index: this._terminal.buffer.active.baseY,
+              amount: potentialShiftedLineCount,
+            });
           }
-          (
-            this._terminal as IXtermWithCore
-          )._core._bufferService.buffer.lines.onDeleteEmitter.fire({
-            index: this._terminal.buffer.active.baseY,
-            amount: potentialShiftedLineCount,
-          });
-        }
-      });
+        })
+        .catch(onUnexpectedError);
     }
   }
 

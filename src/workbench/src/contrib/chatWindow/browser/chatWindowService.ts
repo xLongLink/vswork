@@ -1887,11 +1887,13 @@ export class ChatWindowService
       ),
     );
     // Again once the styles of the window have loaded, which draw the frames of its cards: the parts are inside them.
-    auxiliaryWindow.whenStylesHaveLoaded.then(() => {
-      if (!disposables.isDisposed) {
-        auxiliaryWindow.layout();
-      }
-    });
+    auxiliaryWindow.whenStylesHaveLoaded
+      .then(() => {
+        if (!disposables.isDisposed) {
+          auxiliaryWindow.layout();
+        }
+      })
+      .catch(onUnexpectedError);
 
     disposables.add(
       autorun((reader) => {
@@ -2173,7 +2175,7 @@ export class ChatWindowService
     // Before anything closes: the window and its chats stay as they are
     const veto = provider.moveVeto?.(chats);
     if (veto) {
-      this._dialogService.error(veto);
+      this._dialogService.error(veto)?.catch(onUnexpectedError);
       return;
     }
     // Serialized, as closing the chat window disposes them, and opened again in the main window

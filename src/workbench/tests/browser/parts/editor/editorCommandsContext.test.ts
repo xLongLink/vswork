@@ -102,11 +102,11 @@ suite("Resolving Editor Commands Context", () => {
     const input1 = input();
     const input2 = input();
     const input3 = input();
-    activeGroup.openEditor(input1, { pinned: true });
-    activeGroup.openEditor(input2, { pinned: true });
-    activeGroup.openEditor(input3, { pinned: true });
+    await activeGroup.openEditor(input1, { pinned: true });
+    await activeGroup.openEditor(input2, { pinned: true });
+    await activeGroup.openEditor(input3, { pinned: true });
 
-    activeGroup.setSelection(input1, [input2]);
+    await activeGroup.setSelection(input1, [input2]);
 
     // use editor commands context
     const editorCommandContext: IEditorCommandsContext = {
@@ -180,11 +180,11 @@ suite("Resolving Editor Commands Context", () => {
     const input1 = input();
     const input2 = input();
     const input3 = input();
-    activeGroup.openEditor(input1, { pinned: true });
-    activeGroup.openEditor(input2, { pinned: true });
-    activeGroup.openEditor(input3, { pinned: true });
+    await activeGroup.openEditor(input1, { pinned: true });
+    await activeGroup.openEditor(input2, { pinned: true });
+    await activeGroup.openEditor(input3, { pinned: true });
 
-    activeGroup.setSelection(input1, [input2]);
+    await activeGroup.setSelection(input1, [input2]);
 
     // use editor commands context
     const editorCommandContext: IEditorCommandsContext = {
@@ -235,14 +235,14 @@ suite("Resolving Editor Commands Context", () => {
 
     const input11 = input();
     const input12 = input();
-    group1.openEditor(input11, { pinned: true });
-    group1.openEditor(input12, { pinned: true });
+    await group1.openEditor(input11, { pinned: true });
+    await group1.openEditor(input12, { pinned: true });
 
     const input21 = input();
-    group2.openEditor(input21, { pinned: true });
+    await group2.openEditor(input21, { pinned: true });
 
     editorGroupService.activateGroup(group1);
-    group1.setSelection(input11, [input12]);
+    await group1.setSelection(input11, [input12]);
 
     // use editor commands context of inactive group with editor index
     const editorCommandContext1: IEditorCommandsContext = {

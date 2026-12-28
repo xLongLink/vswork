@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DisposableStore,
   IDisposable,
@@ -188,10 +189,9 @@ export class ThreadedBackgroundTokenizerFactory implements IDisposable {
     this._currentTheme = theme;
     this._currentTokenColorMap = colorMap;
     if (this._currentTheme && this._currentTokenColorMap && this._workerProxy) {
-      this._workerProxy.$acceptTheme(
-        this._currentTheme,
-        this._currentTokenColorMap,
-      );
+      this._workerProxy
+        .$acceptTheme(this._currentTheme, this._currentTokenColorMap)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -247,13 +247,15 @@ export class ThreadedBackgroundTokenizerFactory implements IDisposable {
         // However, the worker might still be sending tokens for that model,
         // so we ignore the event when there is no controller.
         if (controller) {
-          controller.setTokensAndStates(
-            controllerId,
-            versionId,
-            tokens,
-            fontTokens,
-            lineEndStateDeltas,
-          );
+          controller
+            .setTokensAndStates(
+              controllerId,
+              versionId,
+              tokens,
+              fontTokens,
+              lineEndStateDeltas,
+            )
+            ?.catch(onUnexpectedError);
         }
       },
       $reportTokenizationTime: (
@@ -280,10 +282,9 @@ export class ThreadedBackgroundTokenizerFactory implements IDisposable {
     }
     this._workerProxy = worker.proxy;
     if (this._currentTheme && this._currentTokenColorMap) {
-      this._workerProxy.$acceptTheme(
-        this._currentTheme,
-        this._currentTokenColorMap,
-      );
+      this._workerProxy
+        .$acceptTheme(this._currentTheme, this._currentTokenColorMap)
+        ?.catch(onUnexpectedError);
     }
     return worker.proxy;
   }

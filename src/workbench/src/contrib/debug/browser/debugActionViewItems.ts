@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
@@ -282,7 +283,7 @@ export class StartDebugActionViewItem extends BaseActionViewItem {
     this.toDispose.push(
       configManager.onDidChangeConfigurationProviders(updateDynamicConfigs),
     );
-    updateDynamicConfigs();
+    updateDynamicConfigs()?.catch(onUnexpectedError);
     this.updateOptions();
   }
 

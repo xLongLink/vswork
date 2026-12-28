@@ -36,7 +36,10 @@ import {
 import { cancelOnDispose } from "@vswork/core/common/cancellation.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   autorun,
   constObservable,
@@ -2173,7 +2176,7 @@ export class ChangesViewPane extends ViewPane {
               !!e.editorOptions?.preserveFocus,
               !!e.editorOptions?.pinned,
               itemCount > 1,
-            );
+            )?.catch(onUnexpectedError);
             return;
           }
 
@@ -3447,7 +3450,7 @@ export class ChangesViewPane extends ViewPane {
             false,
             false,
             includeSidebar,
-          );
+          )?.catch(onUnexpectedError);
         }
       },
     };
@@ -3456,38 +3459,44 @@ export class ChangesViewPane extends ViewPane {
     const labels = getChangesEditorLabels(item.uri, this.labelService);
 
     if (isDeletion && originalUri) {
-      this.editorService.openEditor(
-        {
-          resource: originalUri,
-          ...labels,
-          options: { preserveFocus, pinned, modal: { sidebar, navigation } },
-        },
-        group,
-      );
+      this.editorService
+        .openEditor(
+          {
+            resource: originalUri,
+            ...labels,
+            options: { preserveFocus, pinned, modal: { sidebar, navigation } },
+          },
+          group,
+        )
+        ?.catch(onUnexpectedError);
       return;
     }
 
     if (originalUri) {
-      this.editorService.openEditor(
+      this.editorService
+        .openEditor(
+          {
+            original: { resource: originalUri },
+            modified: { resource: modifiedFileUri },
+            ...labels,
+            options: { preserveFocus, pinned, modal: { sidebar, navigation } },
+          },
+          group,
+        )
+        ?.catch(onUnexpectedError);
+      return;
+    }
+
+    this.editorService
+      .openEditor(
         {
-          original: { resource: originalUri },
-          modified: { resource: modifiedFileUri },
+          resource: modifiedFileUri,
           ...labels,
           options: { preserveFocus, pinned, modal: { sidebar, navigation } },
         },
         group,
-      );
-      return;
-    }
-
-    this.editorService.openEditor(
-      {
-        resource: modifiedFileUri,
-        ...labels,
-        options: { preserveFocus, pinned, modal: { sidebar, navigation } },
-      },
-      group,
-    );
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private async _openSingleFileDiffEditor(

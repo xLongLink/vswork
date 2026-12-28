@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type {
   ModelOperations,
   ModelResult,
@@ -96,11 +97,9 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
       stopWatch.stop();
 
       if (languages.length) {
-        this._host.$sendTelemetryEvent(
-          languages,
-          confidences,
-          stopWatch.elapsed(),
-        );
+        this._host
+          .$sendTelemetryEvent(languages, confidences, stopWatch.elapsed())
+          ?.catch(onUnexpectedError);
         return languages[0];
       }
       return undefined;

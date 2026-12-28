@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as perf from "@vswork/core/common/performance.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
@@ -576,7 +577,8 @@ export abstract class AbstractTimerService implements ITimerService {
         this._startupMetrics = metrics;
         this._reportStartupTimes(metrics);
         this._barrier.open();
-      });
+      })
+      .catch(onUnexpectedError);
 
     this.perfBaseline = this._barrier
       .wait()

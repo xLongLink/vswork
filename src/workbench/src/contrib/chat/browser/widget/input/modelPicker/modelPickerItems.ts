@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -97,11 +98,9 @@ export function createManageModelsAction(
     tooltip: localize("chat.manageModels.tooltip", "Manage Language Models"),
     label: localize("chat.manageModels", "Manage Models..."),
     run: () => {
-      commandService.executeCommand(
-        MANAGE_CHAT_COMMAND_ID,
-        undefined,
-        sessionType,
-      );
+      commandService
+        .executeCommand(MANAGE_CHAT_COMMAND_ID, undefined, sessionType)
+        ?.catch(onUnexpectedError);
     },
   };
 }

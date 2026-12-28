@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import { Throttler } from "@vswork/core/common/async.js";
 import {
@@ -70,7 +71,7 @@ export class InstalledMcpServersDiscovery
         throttler.queue(() => this.sync()),
       ),
     );
-    this.sync();
+    this.sync()?.catch(onUnexpectedError);
   }
 
   private async getServerIdMapping(

@@ -1330,10 +1330,11 @@ export class NotebookViewModel
     const viewCell = cell as CellViewModel;
     this._lastNotebookEditResource.push(viewCell.uri);
     return viewCell.resolveTextModel().then(() => {
-      this._bulkEditService.apply(
-        [new ResourceTextEdit(cell.uri, { range, text })],
-        { quotableLabel: "Notebook Replace" },
-      );
+      this._bulkEditService
+        .apply([new ResourceTextEdit(cell.uri, { range, text })], {
+          quotableLabel: "Notebook Replace",
+        })
+        ?.catch(onUnexpectedError);
     });
   }
 
@@ -1366,10 +1367,9 @@ export class NotebookViewModel
         return match.cell.resolveTextModel();
       }),
     ).then(async () => {
-      this._bulkEditService.apply(
-        { edits: textEdits },
-        { quotableLabel: "Notebook Replace All" },
-      );
+      this._bulkEditService
+        .apply({ edits: textEdits }, { quotableLabel: "Notebook Replace All" })
+        ?.catch(onUnexpectedError);
     });
   }
 

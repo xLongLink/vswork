@@ -45,7 +45,10 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { createMatches, FuzzyScore } from "@vswork/core/common/filters.js";
 import {
@@ -535,7 +538,9 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
     this._register(
       this.configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration("explorer.decorations")) {
-          this.doRefresh([this.root]); /** soft refresh **/
+          this.doRefresh([this.root])?.catch(
+            onUnexpectedError,
+          ); /** soft refresh **/
         }
       }),
     );
@@ -688,7 +693,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
         );
       }
       this.updateMessage();
-      this.refresh();
+      this.refresh()?.catch(onUnexpectedError);
     } else {
       this._dataProvider = undefined;
       this.treeDisposables.clear();
@@ -938,7 +943,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
         this.elementsToRefresh.length &&
         this.dataProvider
       ) {
-        this.doRefresh(this.elementsToRefresh);
+        this.doRefresh(this.elementsToRefresh)?.catch(onUnexpectedError);
         this.elementsToRefresh = [];
       }
     }
@@ -1203,7 +1208,10 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
     // The view may have been laid out before the tree was created (e.g. a view that
     // starts collapsed and is expanded later), so apply the last known dimensions.
     this.layout(this._height, this._width);
-    this.tree.setInput(this.root).then(() => this.updateContentAreas());
+    this.tree
+      .setInput(this.root)
+      .then(() => this.updateContentAreas())
+      .catch(onUnexpectedError);
 
     this.treeDisposables.add(
       this.tree.onDidOpen(async (e) => {
@@ -1359,7 +1367,9 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
         button.label = node.label;
         button.onDidClick(
           (_) => {
-            this.openerService.open(node.href, { allowCommands: true });
+            this.openerService
+              .open(node.href, { allowCommands: true })
+              ?.catch(onUnexpectedError);
           },
           null,
           disposables,
@@ -1891,7 +1901,10 @@ class TreeRenderer
             ): Promise<IMarkdownString | string | undefined> => {
               return new Promise<IMarkdownString | string | undefined>(
                 (resolve) => {
-                  node.resolve(token).then(() => resolve(node.tooltip));
+                  node
+                    .resolve(token)
+                    .then(() => resolve(node.tooltip))
+                    .catch(onUnexpectedError);
                 },
               );
             },
@@ -2698,7 +2711,8 @@ export class CustomTreeView extends AbstractTreeView {
         .then(() => timeout(2000))
         .then(() => {
           this.updateMessage();
-        });
+        })
+        .catch(onUnexpectedError);
       this.activated = true;
     }
   }
@@ -2755,7 +2769,7 @@ export class CustomTreeViewDragAndDrop implements ITreeDragAndDrop<ITreeItem> {
       return;
     }
     operation.cancellationToken.dispose(true);
-    this.treeViewsDragAndDropService.removeDragOperationTransfer(
+    void this.treeViewsDragAndDropService.removeDragOperationTransfer(
       operation.uuid,
     );
     operation.controller.handleDragEnd?.(operation.uuid);

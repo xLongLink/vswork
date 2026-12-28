@@ -35,7 +35,10 @@ import {
 } from "../../colorPicker/browser/hoverColorPicker/hoverColorPickerParticipant.js";
 import { localize } from "@vswork/core/nls.js";
 import { InlayHintsHover } from "../../inlayHints/browser/inlayHintsHover.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import { HoverAction } from "@vswork/core/browser/ui/hover/hoverWidget.js";
 import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
 import { IOffsetRange } from "../../../common/core/ranges/offsetRange.js";
@@ -122,7 +125,9 @@ export class RenderedContentHover extends Disposable {
     index: number,
     focus?: boolean,
   ): Promise<void> {
-    this._renderedHoverParts.updateHoverVerbosityLevel(action, index, focus);
+    this._renderedHoverParts
+      .updateHoverVerbosityLevel(action, index, focus)
+      ?.catch(onUnexpectedError);
   }
 
   public doesHoverAtIndexSupportVerbosityAction(

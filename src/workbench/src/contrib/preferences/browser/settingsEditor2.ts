@@ -30,7 +30,10 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import { Color } from "@vswork/core/common/color.js";
 import { fromNow } from "@vswork/core/common/date.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
@@ -546,10 +549,10 @@ export class SettingsEditor2 extends EditorPane {
           this.updateAiSearchToggleVisibility();
         }
         if (e.affectsConfiguration(ALWAYS_SHOW_ADVANCED_SETTINGS_SETTING)) {
-          this.onConfigUpdate(undefined, true, true);
+          this.onConfigUpdate(undefined, true, true)?.catch(onUnexpectedError);
         }
         if (e.source !== ConfigurationTarget.DEFAULT) {
-          this.onConfigUpdate(e.affectedKeys);
+          this.onConfigUpdate(e.affectedKeys)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -558,7 +561,7 @@ export class SettingsEditor2 extends EditorPane {
     this._register(
       configurationService.onDidChangeLayoutSettings(() => {
         if (this.viewState.settingsTarget === ConfigurationTarget.LAYOUT) {
-          this.onConfigUpdate(undefined, true);
+          this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -630,12 +633,12 @@ export class SettingsEditor2 extends EditorPane {
 
     this._register(
       extensionManagementService.onDidInstallExtensions(() => {
-        this.refreshInstalledExtensionsList();
+        this.refreshInstalledExtensionsList()?.catch(onUnexpectedError);
       }),
     );
     this._register(
       extensionManagementService.onDidUninstallExtension(() => {
-        this.refreshInstalledExtensionsList();
+        this.refreshInstalledExtensionsList()?.catch(onUnexpectedError);
       }),
     );
 
@@ -657,16 +660,18 @@ export class SettingsEditor2 extends EditorPane {
   }
 
   private async whenCurrentProfileChanged(): Promise<void> {
-    this.updatedConfigSchemaDelayer.trigger(() => {
-      this.dismissedExtensionSettings = this.storageService
-        .get(
-          this.DISMISSED_EXTENSION_SETTINGS_STORAGE_KEY,
-          StorageScope.PROFILE,
-          "",
-        )
-        .split(this.DISMISSED_EXTENSION_SETTINGS_DELIMITER);
-      this.onConfigUpdate(undefined, true);
-    });
+    this.updatedConfigSchemaDelayer
+      .trigger(() => {
+        this.dismissedExtensionSettings = this.storageService
+          .get(
+            this.DISMISSED_EXTENSION_SETTINGS_STORAGE_KEY,
+            StorageScope.PROFILE,
+            "",
+          )
+          .split(this.DISMISSED_EXTENSION_SETTINGS_DELIMITER);
+        this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private canShowAdvancedSettings(): boolean {
@@ -856,9 +861,13 @@ export class SettingsEditor2 extends EditorPane {
     this.modelDisposables.clear();
     this.modelDisposables.add(
       model.onDidChangeGroups(() => {
-        this.updatedConfigSchemaDelayer.trigger(() => {
-          this.onConfigUpdate(undefined, false, true);
-        });
+        this.updatedConfigSchemaDelayer
+          .trigger(() => {
+            this.onConfigUpdate(undefined, false, true)?.catch(
+              onUnexpectedError,
+            );
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
     this.defaultSettingsEditorModel = model;
@@ -878,15 +887,17 @@ export class SettingsEditor2 extends EditorPane {
     this._setOptions(options);
 
     // Don't block setInput on render (which can trigger an async search)
-    this.onConfigUpdate(undefined, true).then(() => {
-      // This event runs when the editor closes.
-      this.inputChangeListener.value = input.onWillDispose(() => {
-        this.searchWidget.setValue("");
-      });
+    this.onConfigUpdate(undefined, true)
+      .then(() => {
+        // This event runs when the editor closes.
+        this.inputChangeListener.value = input.onWillDispose(() => {
+          this.searchWidget.setValue("");
+        });
 
-      // Init TOC selection
-      this.updateTreeScrollSync();
-    });
+        // Init TOC selection
+        this.updateTreeScrollSync();
+      })
+      .catch(onUnexpectedError);
 
     await this.refreshInstalledExtensionsList();
   }
@@ -956,9 +967,9 @@ export class SettingsEditor2 extends EditorPane {
       recoveredViewState?.settingsTarget ??
       <SettingsTarget | undefined>options.target;
     if (target) {
-      this.settingsTargetsWidget.updateTarget(
-        this.toAvailableSettingsTarget(target),
-      );
+      this.settingsTargetsWidget
+        .updateTarget(this.toAvailableSettingsTarget(target))
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1299,7 +1310,9 @@ export class SettingsEditor2 extends EditorPane {
       this.searchWidget.onInputDidChange(() => {
         const searchVal = this.searchWidget.getValue();
         clearInputAction.enabled = !!searchVal;
-        this.searchInputDelayer.trigger(() => this.onSearchInputChanged(true));
+        this.searchInputDelayer
+          .trigger(() => this.onSearchInputChanged(true))
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -1434,7 +1447,7 @@ export class SettingsEditor2 extends EditorPane {
     this.viewState.settingsTarget = target;
 
     // TODO Instead of rebuilding the whole model, refresh and uncache the inspected setting value
-    this.onConfigUpdate(undefined, true);
+    this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
   }
 
   private onDidDismissExtensionSetting(extensionId: string): void {
@@ -1449,7 +1462,7 @@ export class SettingsEditor2 extends EditorPane {
       StorageScope.PROFILE,
       StorageTarget.USER,
     );
-    this.onConfigUpdate(undefined, true);
+    this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
   }
 
   private onDidClickSetting(
@@ -1525,7 +1538,7 @@ export class SettingsEditor2 extends EditorPane {
       const p = this.triggerSearch(idQuery, true);
       p.then(() => {
         this.onDidClickSetting(evt, true);
-      });
+      }).catch(onUnexpectedError);
     }
   }
 
@@ -1814,7 +1827,7 @@ export class SettingsEditor2 extends EditorPane {
       this.settingRenderers.onDidOpenSettings((settingKey) => {
         this.openSettingsFile({
           revealSetting: { key: settingKey, edit: true },
-        });
+        })?.catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -1853,19 +1866,21 @@ export class SettingsEditor2 extends EditorPane {
           }
 
           if (element.scope === "workspace") {
-            this.settingsTargetsWidget.updateTarget(
-              ConfigurationTarget.WORKSPACE,
-            );
+            this.settingsTargetsWidget
+              .updateTarget(ConfigurationTarget.WORKSPACE)
+              ?.catch(onUnexpectedError);
           } else if (element.scope === "user") {
-            this.settingsTargetsWidget.updateTarget(
-              ConfigurationTarget.USER_LOCAL,
-            );
+            this.settingsTargetsWidget
+              .updateTarget(ConfigurationTarget.USER_LOCAL)
+              ?.catch(onUnexpectedError);
           } else if (element.scope === "remote") {
-            this.settingsTargetsWidget.updateTarget(
-              ConfigurationTarget.USER_REMOTE,
-            );
+            this.settingsTargetsWidget
+              .updateTarget(ConfigurationTarget.USER_REMOTE)
+              ?.catch(onUnexpectedError);
           } else if (element.scope === "layout") {
-            this.settingsTargetsWidget.updateTarget(ConfigurationTarget.LAYOUT);
+            this.settingsTargetsWidget
+              .updateTarget(ConfigurationTarget.LAYOUT)
+              ?.catch(onUnexpectedError);
           }
           this.applyFilter(`@${ID_SETTING_TAG}${element.settingKey}`);
         },
@@ -1976,32 +1991,36 @@ export class SettingsEditor2 extends EditorPane {
         languageFilter,
         scope,
         destination,
-      );
+      )?.catch(onUnexpectedError);
     }
 
     this.pendingSettingUpdate = { key, value, languageFilter };
     if (SettingsEditor2.shouldSettingUpdateFast(type)) {
-      this.settingFastUpdateDelayer.trigger(() =>
-        this.updateChangedSetting(
-          key,
-          value,
-          manualReset,
-          languageFilter,
-          scope,
-          destination,
-        ),
-      );
+      this.settingFastUpdateDelayer
+        .trigger(() =>
+          this.updateChangedSetting(
+            key,
+            value,
+            manualReset,
+            languageFilter,
+            scope,
+            destination,
+          ),
+        )
+        ?.catch(onUnexpectedError);
     } else {
-      this.settingSlowUpdateDelayer.trigger(() =>
-        this.updateChangedSetting(
-          key,
-          value,
-          manualReset,
-          languageFilter,
-          scope,
-          destination,
-        ),
-      );
+      this.settingSlowUpdateDelayer
+        .trigger(() =>
+          this.updateChangedSetting(
+            key,
+            value,
+            manualReset,
+            languageFilter,
+            scope,
+            destination,
+          ),
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -2233,7 +2252,7 @@ export class SettingsEditor2 extends EditorPane {
       scheduledRefreshTracker.onDidBlur(() => {
         this.scheduledRefreshes.get(key)?.dispose();
         this.scheduledRefreshes.delete(key);
-        this.onConfigUpdate(new Set([key]));
+        this.onConfigUpdate(new Set([key]))?.catch(onUnexpectedError);
       }),
     );
     this.scheduledRefreshes.set(key, store);

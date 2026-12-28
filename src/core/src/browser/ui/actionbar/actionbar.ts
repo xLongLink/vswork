@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import * as DOM from "../../dom.js";
 import { StandardKeyboardEvent } from "../../keyboardEvent.js";
 import {
@@ -776,7 +777,9 @@ export class ActionBar extends Disposable implements IActionRunner {
         actionViewItem._context === undefined
           ? event
           : actionViewItem._context;
-      this.run(actionViewItem.getActionToRun(event), context);
+      this.run(actionViewItem.getActionToRun(event), context)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 

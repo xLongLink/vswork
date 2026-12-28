@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CompareResult, equals } from "@vswork/core/common/arrays.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import {
   autorunHandleChanges,
   derived,
@@ -218,53 +221,55 @@ export class MergeEditorModel extends EditorModel {
       await initializePromise;
     });
 
-    initializePromise.then(() => {
-      let shouldRecomputeHandledFromAccepted = true;
-      this._register(
-        autorunHandleChanges(
-          {
-            changeTracker: {
-              createChangeSummary: () => undefined,
-              handleChange: (ctx) => {
-                if (ctx.didChange(this.modifiedBaseRangeResultStates)) {
-                  shouldRecomputeHandledFromAccepted = true;
-                }
-                return ctx.didChange(this.resultTextModelDiffs.diffs)
-                  ? // Ignore non-text changes as we update the state directly
-                    ctx.change === TextModelDiffChangeReason.textChange
-                  : true;
+    initializePromise
+      .then(() => {
+        let shouldRecomputeHandledFromAccepted = true;
+        this._register(
+          autorunHandleChanges(
+            {
+              changeTracker: {
+                createChangeSummary: () => undefined,
+                handleChange: (ctx) => {
+                  if (ctx.didChange(this.modifiedBaseRangeResultStates)) {
+                    shouldRecomputeHandledFromAccepted = true;
+                  }
+                  return ctx.didChange(this.resultTextModelDiffs.diffs)
+                    ? // Ignore non-text changes as we update the state directly
+                      ctx.change === TextModelDiffChangeReason.textChange
+                    : true;
+                },
               },
             },
-          },
-          (reader) => {
-            /** @description Merge Editor Model: Recompute State From Result */
-            const states = this.modifiedBaseRangeResultStates.read(reader);
-            if (!this.isUpToDate.read(reader)) {
-              return;
-            }
-            const resultDiffs = this.resultTextModelDiffs.diffs.read(reader);
-            transaction((tx) => {
-              /** @description Merge Editor Model: Recompute State */
-
-              this.updateBaseRangeAcceptedState(resultDiffs, states, tx);
-
-              if (shouldRecomputeHandledFromAccepted) {
-                shouldRecomputeHandledFromAccepted = false;
-                for (const [_range, observableState] of states) {
-                  const state = observableState.accepted.read(undefined);
-                  const handled = !(
-                    state.kind === ModifiedBaseRangeStateKind.base ||
-                    state.kind === ModifiedBaseRangeStateKind.unrecognized
-                  );
-                  observableState.handledInput1.set(handled, tx);
-                  observableState.handledInput2.set(handled, tx);
-                }
+            (reader) => {
+              /** @description Merge Editor Model: Recompute State From Result */
+              const states = this.modifiedBaseRangeResultStates.read(reader);
+              if (!this.isUpToDate.read(reader)) {
+                return;
               }
-            });
-          },
-        ),
-      );
-    });
+              const resultDiffs = this.resultTextModelDiffs.diffs.read(reader);
+              transaction((tx) => {
+                /** @description Merge Editor Model: Recompute State */
+
+                this.updateBaseRangeAcceptedState(resultDiffs, states, tx);
+
+                if (shouldRecomputeHandledFromAccepted) {
+                  shouldRecomputeHandledFromAccepted = false;
+                  for (const [_range, observableState] of states) {
+                    const state = observableState.accepted.read(undefined);
+                    const handled = !(
+                      state.kind === ModifiedBaseRangeStateKind.base ||
+                      state.kind === ModifiedBaseRangeStateKind.unrecognized
+                    );
+                    observableState.handledInput1.set(handled, tx);
+                    observableState.handledInput2.set(handled, tx);
+                  }
+                }
+              });
+            },
+          ),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private async initialize(): Promise<void> {

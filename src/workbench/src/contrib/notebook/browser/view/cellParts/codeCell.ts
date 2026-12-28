@@ -5,6 +5,7 @@
 
 // allow-any-unicode-comment-file
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { raceCancellation } from "@vswork/core/common/async.js";
@@ -256,8 +257,8 @@ export class CodeCell extends Disposable {
         cts.dispose(true);
       },
     });
-    raceCancellation(this.viewCell.resolveTextModel(), cts.token).then(
-      (model) => {
+    raceCancellation(this.viewCell.resolveTextModel(), cts.token)
+      .then((model) => {
         if (this._isDisposed) {
           return;
         }
@@ -269,8 +270,8 @@ export class CodeCell extends Disposable {
             insertSpaces: this._cellEditorOptions.insertSpaces,
           });
         }
-      },
-    );
+      })
+      .catch(onUnexpectedError);
   }
 
   private _pendingLayout: IDisposable | undefined;
@@ -327,8 +328,8 @@ export class CodeCell extends Disposable {
         cts.dispose(true);
       },
     });
-    raceCancellation(this.viewCell.resolveTextModel(), cts.token).then(
-      (model) => {
+    raceCancellation(this.viewCell.resolveTextModel(), cts.token)
+      .then((model) => {
         if (this._isDisposed || model?.isDisposed()) {
           return;
         }
@@ -383,8 +384,8 @@ export class CodeCell extends Disposable {
             this.updateCodeCellOptions(this.templateData),
           ),
         );
-      },
-    );
+      })
+      .catch(onUnexpectedError);
   }
 
   private updateForOutputs(): void {
@@ -596,10 +597,9 @@ export class CodeCell extends Disposable {
             }
           }
           const lastSelection = selections[selections.length - 1];
-          this.notebookEditor.revealRangeInViewAsync(
-            this.viewCell,
-            lastSelection,
-          );
+          this.notebookEditor
+            .revealRangeInViewAsync(this.viewCell, lastSelection)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -972,10 +972,9 @@ export class CodeCell extends Disposable {
   }
 
   relayoutCell() {
-    this.notebookEditor.layoutNotebookCell(
-      this.viewCell,
-      this.viewCell.layoutInfo.totalHeight,
-    );
+    this.notebookEditor
+      .layoutNotebookCell(this.viewCell, this.viewCell.layoutInfo.totalHeight)
+      ?.catch(onUnexpectedError);
   }
 
   override dispose() {

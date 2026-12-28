@@ -628,7 +628,7 @@ class ConfigureSaveConflictAction extends Action {
   }
 
   override async run(): Promise<void> {
-    this.preferencesService.openSettings({
+    await this.preferencesService.openSettings({
       query: "files.saveConflictResolution",
     });
   }

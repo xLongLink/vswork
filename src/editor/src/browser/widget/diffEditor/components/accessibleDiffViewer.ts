@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   addDisposableListener,
   addStandardDisposableListener,
@@ -260,15 +261,17 @@ class ViewModel extends Disposable {
         /** @description play audio-cue for diff */
         const currentViewItem = this.currentElement.read(reader);
         if (currentViewItem?.type === LineType.Deleted) {
-          this._accessibilitySignalService.playSignal(
-            AccessibilitySignal.diffLineDeleted,
-            { source: "accessibleDiffViewer.currentElementChanged" },
-          );
+          this._accessibilitySignalService
+            .playSignal(AccessibilitySignal.diffLineDeleted, {
+              source: "accessibleDiffViewer.currentElementChanged",
+            })
+            ?.catch(onUnexpectedError);
         } else if (currentViewItem?.type === LineType.Added) {
-          this._accessibilitySignalService.playSignal(
-            AccessibilitySignal.diffLineInserted,
-            { source: "accessibleDiffViewer.currentElementChanged" },
-          );
+          this._accessibilitySignalService
+            .playSignal(AccessibilitySignal.diffLineInserted, {
+              source: "accessibleDiffViewer.currentElementChanged",
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );

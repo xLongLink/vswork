@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -296,7 +297,7 @@ export class ChatMcpServersInteractionContentPart
       this._markdownRendererService.render(str, {
         actionHandler: (content) => {
           if (!content.startsWith("command:")) {
-            this._start(startLink!);
+            this._start(startLink!)?.catch(onUnexpectedError);
             return Promise.resolve(true);
           }
           return openLinkFromMarkdown(this._openerService, content, true);

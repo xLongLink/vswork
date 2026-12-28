@@ -8,6 +8,7 @@
  * using regular expressions.
  */
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import * as languages from "../../../common/languages.js";
 import {
@@ -1198,7 +1199,9 @@ export class MonarchTokenizer
     if (languageId !== this._languageId) {
       // Fire language loading event
       this._languageService.requestBasicLanguageFeatures(languageId);
-      languages.TokenizationRegistry.getOrCreate(languageId);
+      languages.TokenizationRegistry.getOrCreate(languageId)?.catch(
+        onUnexpectedError,
+      );
       this._embeddedLanguages[languageId] = true;
     }
 

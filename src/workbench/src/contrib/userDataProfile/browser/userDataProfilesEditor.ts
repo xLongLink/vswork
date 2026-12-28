@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/userDataProfilesEditor.css";
 import {
   $,
@@ -459,7 +460,7 @@ export class UserDataProfilesEditor
       this._register(
         this.profilesList.onMouseDblClick((e) => {
           if (!e.element) {
-            this.createNewProfile();
+            this.createNewProfile()?.catch(onUnexpectedError);
           }
         }),
       );
@@ -539,7 +540,7 @@ export class UserDataProfilesEditor
             ? URI.parse(quickPick.value)
             : await this.getProfileUriFromFileSystem();
         if (url) {
-          this.createNewProfile(url);
+          this.createNewProfile(url)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -582,12 +583,15 @@ export class UserDataProfilesEditor
   ): Promise<void> {
     await super.setInput(input, options, context, token);
     this.model = await input.resolve();
-    this.model.getTemplates().then((templates) => {
-      this.templates = templates;
-      if (this.profileWidget) {
-        this.profileWidget.templates = templates;
-      }
-    });
+    this.model
+      .getTemplates()
+      .then((templates) => {
+        this.templates = templates;
+        if (this.profileWidget) {
+          this.profileWidget.templates = templates;
+        }
+      })
+      .catch(onUnexpectedError);
     this.updateProfilesList();
     this._register(
       this.model.onDidChange((element) => this.updateProfilesList(element)),
@@ -971,7 +975,7 @@ class ProfileWidget extends Disposable {
     if (this._profileElement.value?.element instanceof UserDataProfileElement) {
       this._profileElement.value.element.reset();
     }
-    this.profileTree.setInput(profileElement);
+    this.profileTree.setInput(profileElement)?.catch(onUnexpectedError);
 
     const disposables = new DisposableStore();
     this._profileElement.value = {
@@ -1589,14 +1593,18 @@ class ProfileIconRenderer extends ProfilePropertyRenderer {
         profileElement.root.profile.isDefault
       ) {
         iconValueContainer.classList.add("disabled");
-        iconHover.update(
-          localize(
-            "defaultProfileIcon",
-            "Icon cannot be changed for the default profile",
+        Promise.resolve(
+          iconHover.update(
+            localize(
+              "defaultProfileIcon",
+              "Icon cannot be changed for the default profile",
+            ),
           ),
-        );
+        ).catch(onUnexpectedError);
       } else {
-        iconHover.update(localize("changeIcon", "Click to change icon"));
+        Promise.resolve(
+          iconHover.update(localize("changeIcon", "Click to change icon")),
+        ).catch(onUnexpectedError);
         iconValueContainer.classList.remove("disabled");
       }
       if (profileElement.root.icon) {
@@ -1677,14 +1685,18 @@ class UseForCurrentWindowPropertyRenderer extends ProfilePropertyRenderer {
     disposables.add(
       useForCurrentWindowCheckbox.onChange(() => {
         if (profileElement?.root instanceof UserDataProfileElement) {
-          profileElement.root.toggleCurrentWindowProfile();
+          profileElement.root
+            .toggleCurrentWindowProfile()
+            ?.catch(onUnexpectedError);
         }
       }),
     );
     disposables.add(
       addDisposableListener(useForCurrentWindowLabel, EventType.CLICK, () => {
         if (profileElement?.root instanceof UserDataProfileElement) {
-          profileElement.root.toggleCurrentWindowProfile();
+          profileElement.root
+            .toggleCurrentWindowProfile()
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1763,14 +1775,18 @@ class UseAsDefaultProfileRenderer extends ProfilePropertyRenderer {
     disposables.add(
       useAsDefaultProfileCheckbox.onChange(() => {
         if (profileElement?.root instanceof UserDataProfileElement) {
-          profileElement.root.toggleNewWindowProfile();
+          profileElement.root
+            .toggleNewWindowProfile()
+            ?.catch(onUnexpectedError);
         }
       }),
     );
     disposables.add(
       addDisposableListener(useAsDefaultProfileLabel, EventType.CLICK, () => {
         if (profileElement?.root instanceof UserDataProfileElement) {
-          profileElement.root.toggleNewWindowProfile();
+          profileElement.root
+            .toggleNewWindowProfile()
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -2219,7 +2235,9 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
             element.root.profile.isDefault,
           );
         }
-        profilesContentTree.setInput(profileElement.root);
+        profilesContentTree
+          .setInput(profileElement.root)
+          ?.catch(onUnexpectedError);
         elementDisposables.add(
           profileElement.root.onDidChange((e) => {
             if (
@@ -2230,7 +2248,9 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
               e.snippets ||
               e.preview
             ) {
-              profilesContentTree.updateChildren(element.root);
+              profilesContentTree
+                .updateChildren(element.root)
+                ?.catch(onUnexpectedError);
             }
             if (e.copyFromInfo) {
               updateDescription(element);
@@ -3122,7 +3142,9 @@ class WorkspaceUriPathColumnRenderer implements ITableRenderer<
         item.profileElement.getCurrentWorkspace(),
       ),
     );
-    templateData.pathHover.update(stringValue);
+    Promise.resolve(templateData.pathHover.update(stringValue)).catch(
+      onUnexpectedError,
+    );
   }
 
   disposeTemplate(templateData: IWorkspaceUriPathColumnTemplateData): void {
@@ -3197,9 +3219,11 @@ class ChangeProfileAction implements IAction {
           if (profile.id === this.item.profileElement.profile.id) {
             return;
           }
-          this.userDataProfilesService.updateProfile(profile, {
-            workspaces: [...(profile.workspaces ?? []), this.item.workspace],
-          });
+          this.userDataProfilesService
+            .updateProfile(profile, {
+              workspaces: [...(profile.workspaces ?? []), this.item.workspace],
+            })
+            ?.catch(onUnexpectedError);
         },
       }));
   }

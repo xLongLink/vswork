@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { ExtHostStorage } from "./extHostStorage.js";
@@ -56,7 +57,7 @@ export class ExtensionMemento implements vscode.Memento {
             void value.error(e);
           }
         }
-      })();
+      })().catch(onUnexpectedError);
     }, 0);
   }
 

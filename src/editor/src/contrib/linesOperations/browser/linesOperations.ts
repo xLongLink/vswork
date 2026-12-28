@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import * as nls from "@vswork/core/nls.js";
 import { MenuId } from "@vswork/platform/actions/common/actions.js";
@@ -818,7 +819,9 @@ class OutdentLinesAction extends EditorAction {
   }
 
   public run(_accessor: ServicesAccessor, editor: ICodeEditor): void {
-    CoreEditingCommands.Outdent.runEditorCommand(_accessor, editor, null);
+    Promise.resolve(
+      CoreEditingCommands.Outdent.runEditorCommand(_accessor, editor, null),
+    ).catch(onUnexpectedError);
   }
 }
 

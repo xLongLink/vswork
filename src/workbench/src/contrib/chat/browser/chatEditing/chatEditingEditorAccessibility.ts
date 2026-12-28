@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
   autorun,
@@ -49,9 +50,9 @@ export class ChatEditingEditorAccessibility implements IWorkbenchContribution {
           r,
         );
         if (entry) {
-          accessibilityService.playSignal(
-            AccessibilitySignal.chatEditModifiedFile,
-          );
+          accessibilityService
+            .playSignal(AccessibilitySignal.chatEditModifiedFile)
+            ?.catch(onUnexpectedError);
         }
       }),
     );

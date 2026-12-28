@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   bootstrapWindow,
   preloadGlobals,
@@ -725,4 +726,4 @@ import {
       : "../../../workbench/workbench.desktop.main.js";
     return import(workbenchUrl);
   });
-})();
+})().catch(onUnexpectedError);

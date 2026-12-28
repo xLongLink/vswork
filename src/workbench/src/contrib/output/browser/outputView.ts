@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./output.css";
 import * as nls from "@vswork/core/nls.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
@@ -221,7 +222,9 @@ export class OutputViewPane extends FilterViewPane {
 
   override focus(): void {
     super.focus();
-    this.editorPromise?.then(() => this.editor.focus());
+    this.editorPromise
+      ?.then(() => this.editor.focus())
+      ?.catch(onUnexpectedError);
   }
 
   public clearFilterText(): void {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IBulkEditService,
   ResourceTextEdit,
@@ -148,10 +149,9 @@ registerAction2(
       const newValue = !configurationService.getValue<boolean>(
         "diffEditor.hideUnchangedRegions.enabled",
       );
-      configurationService.updateValue(
-        "diffEditor.hideUnchangedRegions.enabled",
-        newValue,
-      );
+      configurationService
+        .updateValue("diffEditor.hideUnchangedRegions.enabled", newValue)
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -763,7 +763,7 @@ registerAction2(
       const configService = accessor.get(ITextResourceConfigurationService);
       const key = "diffEditor.ignoreTrimWhitespace";
       const val = configService.getValue(uri, key);
-      configService.updateValue(uri, key, !val);
+      configService.updateValue(uri, key, !val)?.catch(onUnexpectedError);
     }
   },
 );
@@ -843,20 +843,18 @@ class ToggleRenderAction extends Action2 {
       const oldValue = configurationService.getValue(
         "notebook.diff.ignoreOutputs",
       );
-      configurationService.updateValue(
-        "notebook.diff.ignoreOutputs",
-        !oldValue,
-      );
+      configurationService
+        .updateValue("notebook.diff.ignoreOutputs", !oldValue)
+        ?.catch(onUnexpectedError);
     }
 
     if (this.toggleMetadata !== undefined) {
       const oldValue = configurationService.getValue(
         "notebook.diff.ignoreMetadata",
       );
-      configurationService.updateValue(
-        "notebook.diff.ignoreMetadata",
-        !oldValue,
-      );
+      configurationService
+        .updateValue("notebook.diff.ignoreMetadata", !oldValue)
+        ?.catch(onUnexpectedError);
     }
   }
 }

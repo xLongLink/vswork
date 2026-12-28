@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import {
@@ -77,12 +78,12 @@ export class DialogHandlerContribution
     this._register(
       this.model.onWillShowDialog(() => {
         if (!this.currentDialog) {
-          this.processDialogs();
+          this.processDialogs()?.catch(onUnexpectedError);
         }
       }),
     );
 
-    this.processDialogs();
+    this.processDialogs()?.catch(onUnexpectedError);
   }
 
   private async processDialogs(): Promise<void> {

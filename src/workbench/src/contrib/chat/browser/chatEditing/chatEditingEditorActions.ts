@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -508,7 +509,9 @@ class ToggleDiffAction extends ChatEditingEditorAction {
     integration: IModifiedFileEntryEditorIntegration,
     ...args: unknown[]
   ): Promise<void> | void {
-    integration.toggleDiff(args[0] as IModifiedFileEntryChangeHunk | undefined);
+    integration
+      .toggleDiff(args[0] as IModifiedFileEntryChangeHunk | undefined)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -680,7 +683,9 @@ abstract class MultiDiffAcceptDiscardAction extends Action2 {
         await session.reject();
       }
 
-      editorService.closeEditor({ editor, groupId: groupContext.group.id });
+      editorService
+        .closeEditor({ editor, groupId: groupContext.group.id })
+        ?.catch(onUnexpectedError);
     }
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -67,7 +68,9 @@ export class ServerTelemetryChannel
    * no longer a way to control it
    */
   public override dispose(): void {
-    this.telemetryService.updateInjectedTelemetryLevel(TelemetryLevel.NONE);
+    this.telemetryService
+      .updateInjectedTelemetryLevel(TelemetryLevel.NONE)
+      ?.catch(onUnexpectedError);
     super.dispose();
   }
 }

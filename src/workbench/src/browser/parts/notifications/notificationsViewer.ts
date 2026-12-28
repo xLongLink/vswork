@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IListVirtualDelegate,
   IListRenderer,
@@ -694,9 +695,11 @@ export class NotificationTemplateRenderer extends Disposable {
       !notification.expanded &&
       this.template.message.scrollWidth > this.template.message.clientWidth;
 
-    customHover.update(
-      messageOverflows ? this.template.message.textContent + "" : "",
-    );
+    Promise.resolve(
+      customHover.update(
+        messageOverflows ? this.template.message.textContent + "" : "",
+      ),
+    ).catch(onUnexpectedError);
 
     return messageOverflows;
   }
@@ -766,10 +769,12 @@ export class NotificationTemplateRenderer extends Disposable {
         "Source: {0}",
         notification.source,
       );
-      sourceCustomHover.update(notification.source);
+      Promise.resolve(sourceCustomHover.update(notification.source)).catch(
+        onUnexpectedError,
+      );
     } else {
       this.template.source.textContent = "";
-      sourceCustomHover.update("");
+      Promise.resolve(sourceCustomHover.update("")).catch(onUnexpectedError);
     }
   }
 

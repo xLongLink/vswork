@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import {
@@ -593,16 +594,19 @@ class FrameCodeRenderer extends AbstractFrameRenderer<IStackTemplateData> {
     template.label.element.setFile(uri);
     const cts = new CancellationTokenSource();
     elementStore.add(toDisposable(() => cts.dispose(true)));
-    this.modelService.createModelReference(uri).then((reference) => {
-      if (cts.token.isCancellationRequested) {
-        return reference.dispose();
-      }
+    this.modelService
+      .createModelReference(uri)
+      .then((reference) => {
+        if (cts.token.isCancellationRequested) {
+          return reference.dispose();
+        }
 
-      elementStore.add(reference);
-      editor.setModel(reference.object.textEditorModel);
-      this.setupEditorAfterModel(item, template);
-      this.setupEditorLayout(item, template);
-    });
+        elementStore.add(reference);
+        editor.setModel(reference.object.textEditorModel);
+        this.setupEditorAfterModel(item, template);
+        this.setupEditorLayout(item, template);
+      })
+      .catch(onUnexpectedError);
   }
 
   private setupEditorLayout(
@@ -889,19 +893,24 @@ class ClickToLocationContribution
           return;
         }
 
-        editorService.openEditor(
-          {
-            resource: model.uri,
-            options: {
-              selection: Range.fromPositions(
-                new Position(this.current.line, this.current.word.startColumn),
-              ),
-              selectionRevealType:
-                TextEditorSelectionRevealType.CenterIfOutsideViewport,
+        editorService
+          .openEditor(
+            {
+              resource: model.uri,
+              options: {
+                selection: Range.fromPositions(
+                  new Position(
+                    this.current.line,
+                    this.current.word.startColumn,
+                  ),
+                ),
+                selectionRevealType:
+                  TextEditorSelectionRevealType.CenterIfOutsideViewport,
+              },
             },
-          },
-          e.hasSideBySideModifier ? SIDE_GROUP : undefined,
-        );
+            e.hasSideBySideModifier ? SIDE_GROUP : undefined,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
   }

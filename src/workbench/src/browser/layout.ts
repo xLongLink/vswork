@@ -676,35 +676,37 @@ export abstract class Layout
 
     // Wait to register these listeners after the editor group service
     // is ready to avoid conflicts on startup
-    this.editorGroupService.whenRestored.then(() => {
-      // Handle visible editors changing for parts visibility
-      this._register(
-        this.mainPartEditorService.onDidVisibleEditorsChange((e) => {
-          const handled = maybeMaximizeAuxiliaryBar();
-          if (!handled) {
-            showEditorIfHidden(e.isExplicit);
-          }
-        }),
-      );
-      this._register(
-        this.editorGroupService.mainPart.onDidActivateGroup((e) => {
-          if (e.reason !== GroupActivationReason.PART_CLOSE) {
-            showEditorIfHidden(); // only show unless a modal/auxiliary part closes
-          }
-        }),
-      );
+    this.editorGroupService.whenRestored
+      .then(() => {
+        // Handle visible editors changing for parts visibility
+        this._register(
+          this.mainPartEditorService.onDidVisibleEditorsChange((e) => {
+            const handled = maybeMaximizeAuxiliaryBar();
+            if (!handled) {
+              showEditorIfHidden(e.isExplicit);
+            }
+          }),
+        );
+        this._register(
+          this.editorGroupService.mainPart.onDidActivateGroup((e) => {
+            if (e.reason !== GroupActivationReason.PART_CLOSE) {
+              showEditorIfHidden(); // only show unless a modal/auxiliary part closes
+            }
+          }),
+        );
 
-      // Revalidate center layout when active editor changes: diff editor quits centered mode
-      this._register(
-        this.mainPartEditorService.onDidActiveEditorChange(() =>
-          this.centerMainEditorLayout(
-            this.stateModel.getRuntimeValue(
-              LayoutStateKeys.MAIN_EDITOR_CENTERED,
+        // Revalidate center layout when active editor changes: diff editor quits centered mode
+        this._register(
+          this.mainPartEditorService.onDidActiveEditorChange(() =>
+            this.centerMainEditorLayout(
+              this.stateModel.getRuntimeValue(
+                LayoutStateKeys.MAIN_EDITOR_CENTERED,
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      })
+      .catch(onUnexpectedError);
 
     // Configuration changes
     this._register(
@@ -730,10 +732,9 @@ export abstract class Layout
                 LayoutSettings.COMMAND_CENTER,
               ) === false
             ) {
-              this.configurationService.updateValue(
-                LayoutSettings.COMMAND_CENTER,
-                true,
-              );
+              this.configurationService
+                .updateValue(LayoutSettings.COMMAND_CENTER, true)
+                ?.catch(onUnexpectedError);
               return; // onDidChangeConfiguration will be triggered again
             }
           }
@@ -773,10 +774,12 @@ export abstract class Layout
                 TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
               ) === CustomTitleBarVisibility.NEVER
             ) {
-              this.configurationService.updateValue(
-                TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-                CustomTitleBarVisibility.AUTO,
-              );
+              this.configurationService
+                .updateValue(
+                  TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+                  CustomTitleBarVisibility.AUTO,
+                )
+                ?.catch(onUnexpectedError);
               return; // onDidChangeConfiguration will be triggered again
             }
           }
@@ -909,9 +912,9 @@ export abstract class Layout
         ({ window, disposables }) => {
           const windowId = window.window.vscodeWindowId;
           this.containerStylesLoaded.set(windowId, window.whenStylesHaveLoaded);
-          window.whenStylesHaveLoaded.then(() =>
-            this.containerStylesLoaded.delete(windowId),
-          );
+          window.whenStylesHaveLoaded
+            .then(() => this.containerStylesLoaded.delete(windowId))
+            .catch(onUnexpectedError);
           disposables.add(
             toDisposable(() => this.containerStylesLoaded.delete(windowId)),
           );
@@ -1077,12 +1080,14 @@ export abstract class Layout
     this.updateMenubarVisibility(!!skipLayout);
 
     // Centered Layout
-    this.editorGroupService.whenRestored.then(() =>
-      this.centerMainEditorLayout(
-        this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED),
-        skipLayout,
-      ),
-    );
+    this.editorGroupService.whenRestored
+      .then(() =>
+        this.centerMainEditorLayout(
+          this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED),
+          skipLayout,
+        ),
+      )
+      .catch(onUnexpectedError);
   }
 
   private isShadowsDisabled(): boolean {
@@ -1877,33 +1882,37 @@ export abstract class Layout
 
     // Await for promises that we recorded to update
     // our ready and restored states properly.
-    Promises.settled(layoutReadyPromises).finally(() => {
-      // Focus the active maximized part in case we have
-      // not yet focused a specific element and panel
-      // or auxiliary bar are maximized.
-      if (
-        getActiveElement() === mainWindow.document.body &&
-        (this.isPanelMaximized() || this.isAuxiliaryBarMaximized())
-      ) {
-        this.focus();
-      }
-
-      void this.whenReadyPromise.complete();
-
-      Promises.settled(layoutRestoredPromises).finally(() => {
+    Promises.settled(layoutReadyPromises)
+      .finally(() => {
+        // Focus the active maximized part in case we have
+        // not yet focused a specific element and panel
+        // or auxiliary bar are maximized.
         if (
-          this.editorService.editors.length === 0 && // no editors opened or restored
-          this.isVisible(Parts.AUXILIARYBAR_PART) && // auxiliary bar is visible
-          !this.hasFocus(Parts.AUXILIARYBAR_PART) && // auxiliary bar does not have focus yet
-          !this.environmentService.enableSmokeTestDriver // not in smoke test mode (where focus is sensitive)
+          getActiveElement() === mainWindow.document.body &&
+          (this.isPanelMaximized() || this.isAuxiliaryBarMaximized())
         ) {
-          this.focusPart(Parts.AUXILIARYBAR_PART);
+          this.focus();
         }
 
-        this.restored = true;
-        void this.whenRestoredPromise.complete();
-      });
-    });
+        void this.whenReadyPromise.complete();
+
+        Promises.settled(layoutRestoredPromises)
+          .finally(() => {
+            if (
+              this.editorService.editors.length === 0 && // no editors opened or restored
+              this.isVisible(Parts.AUXILIARYBAR_PART) && // auxiliary bar is visible
+              !this.hasFocus(Parts.AUXILIARYBAR_PART) && // auxiliary bar does not have focus yet
+              !this.environmentService.enableSmokeTestDriver // not in smoke test mode (where focus is sensitive)
+            ) {
+              this.focusPart(Parts.AUXILIARYBAR_PART);
+            }
+
+            this.restored = true;
+            void this.whenRestoredPromise.complete();
+          })
+          .catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   /**
@@ -2050,7 +2059,9 @@ export abstract class Layout
         break;
       }
       case Parts.ACTIVITYBAR_PART:
-        (this.getPart(Parts.SIDEBAR_PART) as SidebarPart).focusActivityBar();
+        (this.getPart(Parts.SIDEBAR_PART) as SidebarPart)
+          .focusActivityBar()
+          ?.catch(onUnexpectedError);
         break;
       case Parts.CHAT_PART:
         (
@@ -2487,7 +2498,7 @@ export abstract class Layout
     }
 
     if (toggleMainWindowFullScreen) {
-      this.hostService.toggleFullScreen(mainWindow);
+      this.hostService.toggleFullScreen(mainWindow)?.catch(onUnexpectedError);
     }
 
     // restore focus if part is still visible, otherwise fallback to editor
@@ -3041,7 +3052,7 @@ export abstract class Layout
           view,
           viewContainerId,
           focusMoves,
-        );
+        )?.catch(onUnexpectedError);
       }
     }
 
@@ -3614,7 +3625,10 @@ export abstract class Layout
           ViewContainerLocation.Sidebar,
         );
       if (viewletToOpen) {
-        this.openViewContainer(ViewContainerLocation.Sidebar, viewletToOpen);
+        this.openViewContainer(
+          ViewContainerLocation.Sidebar,
+          viewletToOpen,
+        )?.catch(onUnexpectedError);
       }
     }
   }
@@ -3989,7 +4003,7 @@ export abstract class Layout
           ViewContainerLocation.Panel,
           panelToOpen,
           !skipLayout,
-        );
+        )?.catch(onUnexpectedError);
       }
     }
 
@@ -4337,7 +4351,7 @@ export abstract class Layout
           ViewContainerLocation.AuxiliaryBar,
           viewletToOpen,
           !skipLayout,
-        );
+        )?.catch(onUnexpectedError);
       }
     }
   }
@@ -5027,10 +5041,9 @@ export abstract class Layout
       newVisibilityValue = "classic";
     }
 
-    this.configurationService.updateValue(
-      MenuSettings.MenuBarVisibility,
-      newVisibilityValue,
-    );
+    this.configurationService
+      .updateValue(MenuSettings.MenuBarVisibility, newVisibilityValue)
+      ?.catch(onUnexpectedError);
   }
 
   getPanelPosition(): Position {
@@ -6150,20 +6163,23 @@ class LayoutStateModel extends Disposable {
     }
 
     if (key === LayoutStateKeys.ACTIVITYBAR_HIDDEN) {
-      this.configurationService.updateValue(
-        LayoutSettings.ACTIVITY_BAR_LOCATION,
-        value ? ActivityBarPosition.HIDDEN : undefined,
-      );
+      this.configurationService
+        .updateValue(
+          LayoutSettings.ACTIVITY_BAR_LOCATION,
+          value ? ActivityBarPosition.HIDDEN : undefined,
+        )
+        ?.catch(onUnexpectedError);
     } else if (key === LayoutStateKeys.STATUSBAR_HIDDEN) {
-      this.configurationService.updateValue(
-        LegacyWorkbenchLayoutSettings.STATUSBAR_VISIBLE,
-        !value,
-      );
+      this.configurationService
+        .updateValue(LegacyWorkbenchLayoutSettings.STATUSBAR_VISIBLE, !value)
+        ?.catch(onUnexpectedError);
     } else if (key === LayoutStateKeys.SIDEBAR_POSITON) {
-      this.configurationService.updateValue(
-        LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION,
-        positionToString(value as Position),
-      );
+      this.configurationService
+        .updateValue(
+          LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION,
+          positionToString(value as Position),
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 

@@ -12,6 +12,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -263,7 +264,7 @@ export class RemoteChatSessionRestorer extends Disposable {
           }
           this._pendingHistory = history;
           if (this._state === RestoreState.Published) {
-            this.scheduleHistoryRefresh();
+            this.scheduleHistoryRefresh()?.catch(onUnexpectedError);
           }
         }),
       );
@@ -369,7 +370,7 @@ export class RemoteChatSessionRestorer extends Disposable {
           ) {
             queueMicrotask(() => {
               if (this._state === RestoreState.Published) {
-                this.scheduleHistoryRefresh();
+                this.scheduleHistoryRefresh()?.catch(onUnexpectedError);
               }
             });
           }

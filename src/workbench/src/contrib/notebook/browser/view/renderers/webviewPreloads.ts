@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Event } from "@vswork/core/common/event.js";
 import type { IDisposable } from "@vswork/core/common/lifecycle.js";
 import type * as webviewMessages from "./webviewMessages.js";
@@ -252,7 +253,9 @@ async function webviewPreloads(ctx: PreloadContext) {
             );
           }
 
-          handleBlobUrlClick(node.href, node.download);
+          handleBlobUrlClick(node.href, node.download)?.catch(
+            onUnexpectedError,
+          );
         } else if (node.href.startsWith("data:")) {
           if (outputFocus) {
             postNotebookMessage<webviewMessages.IOutputFocusMessage>(
@@ -260,7 +263,7 @@ async function webviewPreloads(ctx: PreloadContext) {
               outputFocus,
             );
           }
-          handleDataUrl(node.href, node.download);
+          handleDataUrl(node.href, node.download)?.catch(onUnexpectedError);
         } else if (node.getAttribute("href")?.trim().startsWith("#")) {
           // Scrolling to location within current doc
 
@@ -454,7 +457,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       const blob = await response.blob();
       const reader = new FileReader();
       reader.addEventListener("load", () => {
-        handleDataUrl(reader.result, downloadName);
+        handleDataUrl(reader.result, downloadName)?.catch(onUnexpectedError);
       });
       reader.readAsDataURL(blob);
     } catch (e) {
@@ -1931,7 +1934,12 @@ async function webviewPreloads(ctx: PreloadContext) {
       // Since navigator.clipboard.write requires the document to be focused, we need to wait for focus.
       // We cannot use a listener, as there is a high chance the focus is gained during the setup of the listener resulting in us missing it.
       setTimeout(() => {
-        copyOutputImage(outputId, altOutputId, textAlternates, retries - 1);
+        copyOutputImage(
+          outputId,
+          altOutputId,
+          textAlternates,
+          retries - 1,
+        )?.catch(onUnexpectedError);
       }, 50);
       return;
     }
@@ -2028,7 +2036,7 @@ async function webviewPreloads(ctx: PreloadContext) {
         break;
       }
       case "createMarkupCell":
-        viewModel.ensureMarkupCell(event.data.cell);
+        viewModel.ensureMarkupCell(event.data.cell)?.catch(onUnexpectedError);
         break;
 
       case "showMarkupCell":
@@ -2135,7 +2143,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       case "preload": {
         const resources = event.data.resources;
         for (const { uri } of resources) {
-          kernelPreloads.load(uri);
+          kernelPreloads.load(uri)?.catch(onUnexpectedError);
         }
         break;
       }
@@ -3291,9 +3299,9 @@ async function webviewPreloads(ctx: PreloadContext) {
         this.updateContentAndRender(
           newContent ?? this._content.value,
           metadata ?? this._content.metadata,
-        );
+        )?.catch(onUnexpectedError);
       } else {
-        this.updateMarkupDimensions();
+        this.updateMarkupDimensions()?.catch(onUnexpectedError);
       }
     }
 
@@ -3303,7 +3311,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
     public unhide() {
       this.element.style.visibility = "";
-      this.updateMarkupDimensions();
+      this.updateMarkupDimensions()?.catch(onUnexpectedError);
     }
 
     public remove() {
@@ -3545,7 +3553,7 @@ async function webviewPreloads(ctx: PreloadContext) {
   });
 
   for (const preload of ctx.staticPreloadsData) {
-    kernelPreloads.load(preload.entrypoint);
+    kernelPreloads.load(preload.entrypoint)?.catch(onUnexpectedError);
   }
 
   function postNotebookMessage<T extends webviewMessages.FromWebviewMessage>(
@@ -3748,7 +3756,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           content,
           this._content.preferredRendererId,
           this._content.preloadErrors,
-        );
+        )?.catch(onUnexpectedError);
       }
     }
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -358,7 +359,7 @@ class InteractiveWindowWorkingCopyEditorHandler
   ) {
     super();
 
-    this._installHandler();
+    this._installHandler()?.catch(onUnexpectedError);
   }
 
   handles(workingCopy: IWorkingCopyIdentifier): boolean {
@@ -779,7 +780,7 @@ registerAction2(
 
           const ctrl = InlineChatController.get(editorControl.activeCodeEditor);
           if (ctrl) {
-            ctrl.acceptSession();
+            ctrl.acceptSession()?.catch(onUnexpectedError);
           }
 
           historyService.replaceLast(notebookDocument.uri, value);

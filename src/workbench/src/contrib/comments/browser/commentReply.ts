@@ -478,9 +478,11 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
           value: commentEditor.getValue(),
         };
         this.commentService.setActiveEditingCommentThread(this._commentThread);
-        this.commentService.setActiveCommentAndThread(this.owner, {
-          thread: this._commentThread,
-        });
+        this.commentService
+          .setActiveCommentAndThread(this.owner, {
+            thread: this._commentThread,
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 

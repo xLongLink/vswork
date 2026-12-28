@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
 import { mapFindFirst } from "@vswork/core/common/arraysFind.js";
 import { Sequencer } from "@vswork/core/common/async.js";
@@ -157,7 +158,9 @@ export class McpSamplingService
 
     try {
       await Promise.all([response.result, streaming]);
-      this._logs.add(opts.server, opts.params.messages, responseText, model);
+      this._logs
+        .add(opts.server, opts.params.messages, responseText, model)
+        ?.catch(onUnexpectedError);
       return {
         sample: {
           model,

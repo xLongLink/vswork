@@ -26,7 +26,10 @@ import {
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
 import { MANAGE_EXTENSION_COMMAND_ID } from "@vswork/platform/extensions/common/extensions.js";
 import { localize } from "@vswork/core/nls.js";
-import { onUnexpectedExternalError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  onUnexpectedExternalError,
+} from "@vswork/core/common/errors.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { NotificationPriority } from "@vswork/platform/notification/common/notification.js";
 import { legacyExtensionLinkParsing } from "@vswork/platform/notification/common/notificationLegacy.js";
@@ -111,9 +114,11 @@ export class MainThreadProgress implements MainThreadProgressShape {
     }
 
     try {
-      this._progressService.withProgress(progressOptions, task, () =>
-        this._proxy.$acceptProgressCanceled(handle),
-      );
+      this._progressService
+        .withProgress(progressOptions, task, () =>
+          this._proxy.$acceptProgressCanceled(handle),
+        )
+        ?.catch(onUnexpectedError);
     } catch (err) {
       // the withProgress-method will throw synchronously when invoked with bad options
       // which is then an enternal/extension error

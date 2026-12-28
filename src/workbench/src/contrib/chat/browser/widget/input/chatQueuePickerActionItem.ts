@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   $,
   addDisposableListener,
@@ -193,7 +194,7 @@ export class ChatQueuePickerActionItem extends BaseActionViewItem {
     const actionId = this._isEffectiveSteer()
       ? ChatSteerWithMessageAction.ID
       : ChatQueueMessageAction.ID;
-    this.commandService.executeCommand(actionId);
+    this.commandService.executeCommand(actionId)?.catch(onUnexpectedError);
   }
 
   override render(container: HTMLElement): void {
@@ -337,7 +338,9 @@ export class ChatQueuePickerActionItem extends BaseActionViewItem {
         ),
       },
       run: () => {
-        this.commandService.executeCommand(ChatQueueMessageAction.ID);
+        this.commandService
+          .executeCommand(ChatQueueMessageAction.ID)
+          ?.catch(onUnexpectedError);
       },
     };
 
@@ -357,7 +360,9 @@ export class ChatQueuePickerActionItem extends BaseActionViewItem {
         ),
       },
       run: () => {
-        this.commandService.executeCommand(ChatSteerWithMessageAction.ID);
+        this.commandService
+          .executeCommand(ChatSteerWithMessageAction.ID)
+          ?.catch(onUnexpectedError);
       },
     };
 
@@ -375,9 +380,11 @@ export class ChatQueuePickerActionItem extends BaseActionViewItem {
         ),
       },
       run: () => {
-        this.commandService.executeCommand(ChatSubmitAction.ID, {
-          acceptInputOptions: { cancelCurrentRequest: true },
-        } satisfies IChatExecuteActionContext);
+        this.commandService
+          .executeCommand(ChatSubmitAction.ID, {
+            acceptInputOptions: { cancelCurrentRequest: true },
+          } satisfies IChatExecuteActionContext)
+          ?.catch(onUnexpectedError);
       },
     };
 
@@ -397,7 +404,9 @@ export class ChatQueuePickerActionItem extends BaseActionViewItem {
               ),
             },
             run: () => {
-              this.commandService.executeCommand(ChatAskInSideChatAction.ID);
+              this.commandService
+                .executeCommand(ChatAskInSideChatAction.ID)
+                ?.catch(onUnexpectedError);
             },
           }
         : undefined;

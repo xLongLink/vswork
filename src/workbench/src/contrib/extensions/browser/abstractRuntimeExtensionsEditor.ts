@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { $, Dimension, append, clearNode } from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -156,7 +157,7 @@ export abstract class AbstractRuntimeExtensionsEditor extends EditorPane {
         this._updateSoon.schedule(),
       ),
     );
-    this._updateExtensions();
+    this._updateExtensions()?.catch(onUnexpectedError);
   }
 
   protected async _updateExtensions(): Promise<void> {
@@ -693,9 +694,9 @@ export abstract class AbstractRuntimeExtensionsEditor extends EditorPane {
             undefined,
             true,
             () => {
-              this._clipboardService.writeText(
-                e.element!.description.identifier.value,
-              );
+              this._clipboardService
+                .writeText(e.element!.description.identifier.value)
+                ?.catch(onUnexpectedError);
             },
           ),
         );

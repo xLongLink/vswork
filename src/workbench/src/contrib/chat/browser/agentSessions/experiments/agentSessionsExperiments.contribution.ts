@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   registerSingleton,
   InstantiationType,
@@ -198,7 +199,9 @@ export class AgentSessionReadyContribution
           this.agentSessionsService.getSession(sessionResource);
         if (newSession) {
           // enterProjection handles session switching and will check eligibility
-          this.agentSessionProjectionService.enterProjection(newSession);
+          this.agentSessionProjectionService
+            .enterProjection(newSession)
+            ?.catch(onUnexpectedError);
         }
       }
       return;

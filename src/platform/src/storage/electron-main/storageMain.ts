@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { top } from "@vswork/core/common/arrays.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
@@ -209,9 +210,9 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
           // Ensure we track whether storage is new or not
           const isNewStorage = storage.getBoolean(IS_NEW_KEY);
           if (isNewStorage === undefined) {
-            storage.set(IS_NEW_KEY, true);
+            storage.set(IS_NEW_KEY, true)?.catch(onUnexpectedError);
           } else if (isNewStorage) {
-            storage.set(IS_NEW_KEY, false);
+            storage.set(IS_NEW_KEY, false)?.catch(onUnexpectedError);
           }
         } catch (error) {
           this.logService.error(
@@ -399,7 +400,9 @@ export class ApplicationStorageMain extends BaseProfileAwareStorageMain {
     // First session date (once)
     const firstSessionDate = storage.get(firstSessionDateStorageKey, undefined);
     if (firstSessionDate === undefined) {
-      storage.set(firstSessionDateStorageKey, new Date().toUTCString());
+      storage
+        .set(firstSessionDateStorageKey, new Date().toUTCString())
+        ?.catch(onUnexpectedError);
     }
 
     // Last / current session (always)
@@ -410,11 +413,15 @@ export class ApplicationStorageMain extends BaseProfileAwareStorageMain {
       undefined,
     );
     const currentSessionDate = new Date().toUTCString();
-    storage.set(
-      lastSessionDateStorageKey,
-      typeof lastSessionDate === "undefined" ? null : lastSessionDate,
-    );
-    storage.set(currentSessionDateStorageKey, currentSessionDate);
+    storage
+      .set(
+        lastSessionDateStorageKey,
+        typeof lastSessionDate === "undefined" ? null : lastSessionDate,
+      )
+      ?.catch(onUnexpectedError);
+    storage
+      .set(currentSessionDateStorageKey, currentSessionDate)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -581,7 +588,9 @@ export class WorkspaceStorageMain extends BaseStorageMain {
     await fs.promises.mkdir(workspaceStorageFolderPath, { recursive: true });
 
     // Write metadata into folder (but do not await)
-    this.ensureWorkspaceStorageFolderMeta(workspaceStorageFolderPath);
+    this.ensureWorkspaceStorageFolderMeta(workspaceStorageFolderPath)?.catch(
+      onUnexpectedError,
+    );
 
     return { storageFilePath: workspaceStorageDatabasePath, wasCreated: true };
   }

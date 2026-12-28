@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   autorunWithStore,
@@ -73,11 +74,13 @@ class DiffEditorHelperContribution
             );
             store.add(
               helperWidget.onClick(() => {
-                this._textResourceConfigurationService.updateValue(
-                  this._diffEditor.getModel()!.modified.uri,
-                  "diffEditor.ignoreTrimWhitespace",
-                  false,
-                );
+                this._textResourceConfigurationService
+                  .updateValue(
+                    this._diffEditor.getModel()!.modified.uri,
+                    "diffEditor.ignoreTrimWhitespace",
+                    false,
+                  )
+                  ?.catch(onUnexpectedError);
               }),
             );
             helperWidget.render();
@@ -102,11 +105,13 @@ class DiffEditorHelperContribution
                 {
                   label: localize("removeTimeout", "Remove Limit"),
                   run: () => {
-                    this._textResourceConfigurationService.updateValue(
-                      this._diffEditor.getModel()!.modified.uri,
-                      "diffEditor.maxComputationTime",
-                      0,
-                    );
+                    this._textResourceConfigurationService
+                      .updateValue(
+                        this._diffEditor.getModel()!.modified.uri,
+                        "diffEditor.maxComputationTime",
+                        0,
+                      )
+                      ?.catch(onUnexpectedError);
                   },
                 },
               ],

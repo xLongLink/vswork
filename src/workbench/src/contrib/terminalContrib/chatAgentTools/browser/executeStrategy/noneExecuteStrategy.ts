@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -133,7 +136,9 @@ export class NoneExecuteStrategy
       const startLine = this._startMarker.value?.line;
       const forceBracketedPasteMode =
         isMacintosh || isMultilineCommand(commandLine);
-      this._instance.sendText(commandLine, true, forceBracketedPasteMode);
+      this._instance
+        .sendText(commandLine, true, forceBracketedPasteMode)
+        ?.catch(onUnexpectedError);
 
       // Wait for the cursor to move past the command line before
       // starting idle detection. Without this, the idle poll may

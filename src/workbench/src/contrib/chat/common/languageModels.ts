@@ -8,6 +8,7 @@ import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import {
+  onUnexpectedError,
   CancellationError,
   getErrorMessage,
   isCancellationError,
@@ -2309,7 +2310,7 @@ export class LanguageModelsService implements ILanguageModelsService {
     this._providers.set(vendor, provider);
 
     const modelChangeListener = provider.onDidChange(() => {
-      this._resolveAllLanguageModels(vendor, true);
+      this._resolveAllLanguageModels(vendor, true)?.catch(onUnexpectedError);
     });
 
     return toDisposable(() => {
@@ -2398,12 +2399,14 @@ export class LanguageModelsService implements ILanguageModelsService {
             "Install Extension",
           ),
           run: () => {
-            this._openerService.open(
-              resolveProviderDeprecationLink(
-                link,
-                this._productService.urlProtocol,
-              ),
-            );
+            this._openerService
+              .open(
+                resolveProviderDeprecationLink(
+                  link,
+                  this._productService.urlProtocol,
+                ),
+              )
+              ?.catch(onUnexpectedError);
           },
         },
       ],
@@ -4154,7 +4157,8 @@ export class LanguageModelsService implements ILanguageModelsService {
         this._logService.warn("Failed to fetch chat control data", err),
       )
       .then(() => timeout(5 * 60 * 1000)) // every 5 minutes
-      .then(() => this._refreshChatControlData());
+      .then(() => this._refreshChatControlData())
+      .catch(onUnexpectedError);
   }
 
   private async _fetchChatControlData(): Promise<void> {

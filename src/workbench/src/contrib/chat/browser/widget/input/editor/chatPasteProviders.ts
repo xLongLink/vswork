@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { alert, status } from "@vswork/core/browser/ui/aria/aria.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -114,7 +115,11 @@ export class PasteImageProvider implements DocumentPasteEditProvider {
       this.environmentService.workspaceStorageHome,
       "vscode-chat-images",
     );
-    cleanupOldImages(this.fileService, this.logService, this.imagesFolder);
+    cleanupOldImages(
+      this.fileService,
+      this.logService,
+      this.imagesFolder,
+    )?.catch(onUnexpectedError);
   }
 
   async provideDocumentPasteEdits(

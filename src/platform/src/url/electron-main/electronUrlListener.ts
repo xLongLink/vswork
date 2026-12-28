@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { app, Event as ElectronEvent } from "electron";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -86,7 +87,9 @@ export class ElectronURLListener extends Disposable {
           return;
         }
 
-        this.urlService.open(uri, { originalUrl: url });
+        this.urlService
+          .open(uri, { originalUrl: url })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -98,7 +101,7 @@ export class ElectronURLListener extends Disposable {
     if (isWindowReady) {
       logService.trace("ElectronURLListener: window is ready to handle URLs");
 
-      this.flush();
+      this.flush()?.catch(onUnexpectedError);
     } else {
       logService.trace(
         "ElectronURLListener: waiting for window to be ready to handle URLs...",

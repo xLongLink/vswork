@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { h, n } from "@vswork/core/browser/dom.js";
 import { renderMarkdown } from "@vswork/core/browser/markdownRenderer.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
@@ -160,7 +161,7 @@ export class InlineCompletionsHintsWidget extends Disposable {
                 model.lastTriggerKind.read(reader) !==
                 InlineCompletionTriggerKind.Explicit
               ) {
-                model.triggerExplicitly();
+                model.triggerExplicitly()?.catch(onUnexpectedError);
               }
             }),
           );

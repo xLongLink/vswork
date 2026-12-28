@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { onDidChangeFullscreen } from "@vswork/core/browser/browser.js";
 import { $, getActiveWindow, hide, show } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -403,7 +404,7 @@ export class AuxiliaryEditorPart {
               this.editorPartsView.mainPart.activeGroup.id,
             );
             if (typeof canMoveVeto === "string") {
-              group.openEditor(editor);
+              group.openEditor(editor)?.catch(onUnexpectedError);
               event.veto(canMoveVeto);
               return;
             }

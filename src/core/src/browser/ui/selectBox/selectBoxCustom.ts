@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { localize } from "../../../nls.js";
 import * as arrays from "../../../common/arrays.js";
 import { Emitter, Event } from "../../../common/event.js";
@@ -236,7 +237,7 @@ export class SelectBoxList
         ),
       );
     } else if (this._hover) {
-      this._hover.update(title);
+      Promise.resolve(this._hover.update(title)).catch(onUnexpectedError);
     }
   }
 
@@ -1422,7 +1423,7 @@ export class SelectBoxList
   private onPageUp(e: StandardKeyboardEvent): void {
     dom.EventHelper.stop(e);
 
-    this.selectList.focusPreviousPage();
+    this.selectList.focusPreviousPage()?.catch(onUnexpectedError);
 
     // Allow scrolling to settle
     setTimeout(() => {
@@ -1449,7 +1450,7 @@ export class SelectBoxList
   private onPageDown(e: StandardKeyboardEvent): void {
     dom.EventHelper.stop(e);
 
-    this.selectList.focusNextPage();
+    this.selectList.focusNextPage()?.catch(onUnexpectedError);
 
     // Allow scrolling to settle
     setTimeout(() => {

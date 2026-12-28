@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyMod, KeyCode } from "@vswork/core/common/keyCodes.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { assertReturnsDefined } from "@vswork/core/common/types.js";
@@ -124,7 +125,9 @@ class NewFileTemplatesManager extends Disposable {
     if (entries.length === 0) {
       throw Error("Unexpected empty new items list");
     } else if (entries.length === 1) {
-      this.commandService.executeCommand(entries[0].commandID);
+      this.commandService
+        .executeCommand(entries[0].commandID)
+        ?.catch(onUnexpectedError);
       return true;
     } else {
       return this.selectNewEntry(entries);
@@ -265,10 +268,12 @@ class NewFileTemplatesManager extends Disposable {
     disposables.add(
       qp.onDidTriggerItemButton((e) => {
         qp.hide();
-        this.commandService.executeCommand(
-          "workbench.action.openGlobalKeybindings",
-          (e.item as IQuickPickItem & NewFileItem).commandID,
-        );
+        this.commandService
+          .executeCommand(
+            "workbench.action.openGlobalKeybindings",
+            (e.item as IQuickPickItem & NewFileItem).commandID,
+          )
+          ?.catch(onUnexpectedError);
         resolveResult(false);
       }),
     );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "../widget/chatContentParts/media/chatInlineAnchorWidget.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
@@ -117,7 +118,9 @@ function createInlineFileLink(
     DOM.addDisposableListener(link, DOM.EventType.CLICK, (e) => {
       e.preventDefault();
       e.stopPropagation();
-      openerService.open(uri, { editorOptions: { preserveFocus: true } });
+      openerService
+        .open(uri, { editorOptions: { preserveFocus: true } })
+        ?.catch(onUnexpectedError);
     }),
   );
 
@@ -302,14 +305,16 @@ export function renderCustomizationDiscoveryContent(
           DOM.addDisposableListener(link, DOM.EventType.CLICK, (e) => {
             e.preventDefault();
             e.stopPropagation();
-            openerService.open(
-              URI.parse(
-                `command:extension.open?${encodeURIComponent(JSON.stringify([firstFile.extensionId]))}`,
-              ),
-              {
-                allowCommands: true,
-              },
-            );
+            openerService
+              .open(
+                URI.parse(
+                  `command:extension.open?${encodeURIComponent(JSON.stringify([firstFile.extensionId]))}`,
+                ),
+                {
+                  allowCommands: true,
+                },
+              )
+              ?.catch(onUnexpectedError);
           }),
         );
       } else {
@@ -533,14 +538,16 @@ export function renderCustomizationDiscoveryContent(
           if (e) {
             DOM.EventHelper.stop(e, true);
           }
-          openerService.open(
-            URI.parse(
-              `command:workbench.action.openSettings?${encodeURIComponent(JSON.stringify([`@id:${settingsKey}`]))}`,
-            ),
-            {
-              allowCommands: true,
-            },
-          );
+          openerService
+            .open(
+              URI.parse(
+                `command:workbench.action.openSettings?${encodeURIComponent(JSON.stringify([`@id:${settingsKey}`]))}`,
+              ),
+              {
+                allowCommands: true,
+              },
+            )
+            ?.catch(onUnexpectedError);
         }),
       );
     }

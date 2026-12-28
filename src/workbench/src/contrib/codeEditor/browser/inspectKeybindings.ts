@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize2 } from "@vswork/core/nls.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
@@ -31,11 +32,13 @@ class InspectKeyMap extends Action2 {
     const keybindingService = accessor.get(IKeybindingService);
     const editorService = accessor.get(IEditorService);
 
-    editorService.openEditor({
-      resource: undefined,
-      contents: keybindingService._dumpDebugInfo(),
-      options: { pinned: true },
-    });
+    editorService
+      .openEditor({
+        resource: undefined,
+        contents: keybindingService._dumpDebugInfo(),
+        options: { pinned: true },
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { TextResourceEditorInput } from "../../../common/editor/textResourceEditorInput.js";
@@ -175,35 +176,37 @@ export class PerfModelContentProvider implements ITextModelContentProvider {
       isWeb && !this._remoteAgentService.getConnection()?.remoteAuthority
         ? Promise.resolve()
         : this._terminalService.whenConnected,
-    ]).then(() => {
-      if (this._model && !this._model.isDisposed()) {
-        const md = new MarkdownBuilder();
-        this._addSummary(md);
-        md.blank();
-        this._addSummaryTable(md);
-        md.blank();
-        this._addExtensionsTable(md);
-        md.blank();
-        this._addPerfMarksTable(
-          "Terminal Stats",
-          md,
-          this._timerService
-            .getPerformanceMarks()
-            .find((e) => e[0] === "renderer")?.[1]
-            .filter((e) => e.name.startsWith("code/terminal/")),
-        );
-        md.blank();
-        this._addAgentHostPerfMarksTable(md);
-        md.blank();
-        this._addWorkbenchContributionsPerfMarksTable(md);
-        md.blank();
-        this._addRawPerfMarks(md);
-        md.blank();
-        this._addResourceTimingStats(md);
+    ])
+      .then(() => {
+        if (this._model && !this._model.isDisposed()) {
+          const md = new MarkdownBuilder();
+          this._addSummary(md);
+          md.blank();
+          this._addSummaryTable(md);
+          md.blank();
+          this._addExtensionsTable(md);
+          md.blank();
+          this._addPerfMarksTable(
+            "Terminal Stats",
+            md,
+            this._timerService
+              .getPerformanceMarks()
+              .find((e) => e[0] === "renderer")?.[1]
+              .filter((e) => e.name.startsWith("code/terminal/")),
+          );
+          md.blank();
+          this._addAgentHostPerfMarksTable(md);
+          md.blank();
+          this._addWorkbenchContributionsPerfMarksTable(md);
+          md.blank();
+          this._addRawPerfMarks(md);
+          md.blank();
+          this._addResourceTimingStats(md);
 
-        this._model.setValue(md.value);
-      }
-    });
+          this._model.setValue(md.value);
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   private _addSummary(md: MarkdownBuilder): void {

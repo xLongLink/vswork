@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/agenttitlebarstatuswidget.css";
 import {
   $,
@@ -868,11 +869,13 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
           this.configurationService.getValue<boolean>(
             ChatConfiguration.UnifiedAgentsBar,
           ) === true;
-        this.commandService.executeCommand(
-          useUnifiedQuickAccess
-            ? UNIFIED_QUICK_ACCESS_ACTION_ID
-            : QUICK_OPEN_ACTION_ID,
-        );
+        this.commandService
+          .executeCommand(
+            useUnifiedQuickAccess
+              ? UNIFIED_QUICK_ACCESS_ACTION_ID
+              : QUICK_OPEN_ACTION_ID,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -893,11 +896,13 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
             this.configurationService.getValue<boolean>(
               ChatConfiguration.UnifiedAgentsBar,
             ) === true;
-          this.commandService.executeCommand(
-            useUnifiedQuickAccess
-              ? UNIFIED_QUICK_ACCESS_ACTION_ID
-              : QUICK_OPEN_ACTION_ID,
-          );
+          this.commandService
+            .executeCommand(
+              useUnifiedQuickAccess
+                ? UNIFIED_QUICK_ACCESS_ACTION_ID
+                : QUICK_OPEN_ACTION_ID,
+            )
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -959,7 +964,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
     const exitHandler = (e: Event) => {
       e.preventDefault();
       e.stopPropagation();
-      this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
+      this.commandService
+        .executeCommand(ExitAgentSessionProjectionAction.ID)
+        ?.catch(onUnexpectedError);
     };
     disposables.add(addDisposableListener(pill, EventType.CLICK, exitHandler));
     disposables.add(
@@ -1028,10 +1035,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
           sessionInfo.sessionResource,
         );
         if (session) {
-          this.commandService.executeCommand(
-            EnterAgentSessionProjectionAction.ID,
-            session,
-          );
+          this.commandService
+            .executeCommand(EnterAgentSessionProjectionAction.ID, session)
+            ?.catch(onUnexpectedError);
         }
       }
     };
@@ -1170,7 +1176,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
       addDisposableListener(searchButton, EventType.CLICK, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        this.commandService.executeCommand(QUICK_OPEN_ACTION_ID);
+        this.commandService
+          .executeCommand(QUICK_OPEN_ACTION_ID)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -1180,7 +1188,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           e.stopPropagation();
-          this.commandService.executeCommand(QUICK_OPEN_ACTION_ID);
+          this.commandService
+            .executeCommand(QUICK_OPEN_ACTION_ID)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1314,7 +1324,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           e.stopPropagation();
-          this.commandService.executeCommand(primaryActionId);
+          this.commandService
+            .executeCommand(primaryActionId)
+            ?.catch(onUnexpectedError);
         } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           // Open dropdown menu with arrow keys
           e.preventDefault();
@@ -1821,7 +1833,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
     }
 
     // Open the sessions view
-    this.commandService.executeCommand(FocusAgentSessionsAction.id);
+    this.commandService
+      .executeCommand(FocusAgentSessionsAction.id)
+      ?.catch(onUnexpectedError);
   }
 
   /**
@@ -1860,7 +1874,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
       addDisposableListener(escButton, EventType.MOUSE_DOWN, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
+        this.commandService
+          .executeCommand(ExitAgentSessionProjectionAction.ID)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -1868,7 +1884,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
       addDisposableListener(escButton, EventType.CLICK, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
+        this.commandService
+          .executeCommand(ExitAgentSessionProjectionAction.ID)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -1878,9 +1896,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           e.stopPropagation();
-          this.commandService.executeCommand(
-            ExitAgentSessionProjectionAction.ID,
-          );
+          this.commandService
+            .executeCommand(ExitAgentSessionProjectionAction.ID)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1936,10 +1954,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
           sessionInfo.sessionResource,
         );
         if (session) {
-          this.commandService.executeCommand(
-            EnterAgentSessionProjectionAction.ID,
-            session,
-          );
+          this.commandService
+            .executeCommand(EnterAgentSessionProjectionAction.ID, session)
+            ?.catch(onUnexpectedError);
         }
       }
     };

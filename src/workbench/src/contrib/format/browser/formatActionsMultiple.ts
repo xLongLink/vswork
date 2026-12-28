@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   getCodeEditor,
   ICodeEditor,
@@ -159,7 +160,7 @@ export class DefaultFormatter
           this._updateStatus(),
       ),
     );
-    this._updateConfigValues();
+    this._updateConfigValues()?.catch(onUnexpectedError);
   }
 
   private async _updateConfigValues(): Promise<void> {
@@ -390,14 +391,16 @@ export class DefaultFormatter
     if (!pick || !formatter[pick.index].extensionId) {
       return undefined;
     }
-    this._configService.updateValue(
-      DefaultFormatter.configName,
-      formatter[pick.index].extensionId!.value,
-      {
-        resource: document.uri,
-        overrideIdentifier: document.getLanguageId(),
-      },
-    );
+    this._configService
+      .updateValue(
+        DefaultFormatter.configName,
+        formatter[pick.index].extensionId!.value,
+        {
+          resource: document.uri,
+          overrideIdentifier: document.getLanguageId(),
+        },
+      )
+      ?.catch(onUnexpectedError);
     return formatter[pick.index];
   }
 
@@ -425,8 +428,8 @@ export class DefaultFormatter
     const cts = new CancellationTokenSource();
     this._languageStatusStore.add(toDisposable(() => cts.dispose(true)));
 
-    this._analyzeFormatter(FormattingKind.File, formatter, document).then(
-      (result) => {
+    this._analyzeFormatter(FormattingKind.File, formatter, document)
+      .then((result) => {
         if (cts.token.isCancellationRequested) {
           return;
         }
@@ -459,8 +462,8 @@ export class DefaultFormatter
             accessibilityInfo: undefined,
           }),
         );
-      },
-    );
+      })
+      .catch(onUnexpectedError);
   }
 }
 
@@ -559,11 +562,13 @@ async function showFormatterPick(
       ),
     });
     if (pick && formatters[pick.index].extensionId) {
-      configService.updateValue(
-        DefaultFormatter.configName,
-        formatters[pick.index].extensionId!.value,
-        overrides,
-      );
+      configService
+        .updateValue(
+          DefaultFormatter.configName,
+          formatters[pick.index].extensionId!.value,
+          overrides,
+        )
+        ?.catch(onUnexpectedError);
     }
     return undefined;
   } else {

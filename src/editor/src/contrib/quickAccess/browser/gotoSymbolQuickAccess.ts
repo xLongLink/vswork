@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
@@ -173,7 +174,7 @@ export abstract class AbstractGotoSymbolQuickAccessProvider extends AbstractEdit
       disposables.add(
         this.doProvideWithEditorSymbols(context, model, picker, token),
       );
-    })();
+    })().catch(onUnexpectedError);
 
     return disposables;
   }
@@ -345,7 +346,9 @@ export abstract class AbstractGotoSymbolQuickAccessProvider extends AbstractEdit
     disposables.add(
       picker.onDidChangeValue(() => updatePickerItems(undefined)),
     );
-    updatePickerItems(editor.getSelection()?.getPosition());
+    updatePickerItems(editor.getSelection()?.getPosition())?.catch(
+      onUnexpectedError,
+    );
 
     // Reveal and decorate when active item changes
     disposables.add(

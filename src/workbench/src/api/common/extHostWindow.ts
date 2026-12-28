@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { isFalsyOrWhitespace } from "@vswork/core/common/strings.js";
@@ -58,10 +59,13 @@ export class ExtHostWindow implements ExtHostWindowShape {
       this._nativeHandle = decodeBase64(initData.handle).buffer;
     }
     this._proxy = extHostRpc.getProxy(MainContext.MainThreadWindow);
-    this._proxy.$getInitialState().then(({ isFocused, isActive }) => {
-      this.onDidChangeWindowProperty("focused", isFocused);
-      this.onDidChangeWindowProperty("active", isActive);
-    });
+    this._proxy
+      .$getInitialState()
+      .then(({ isFocused, isActive }) => {
+        this.onDidChangeWindowProperty("focused", isFocused);
+        this.onDidChangeWindowProperty("active", isActive);
+      })
+      .catch(onUnexpectedError);
   }
 
   get nativeHandle(): Uint8Array | undefined {

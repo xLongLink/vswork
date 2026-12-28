@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   Disposable,
@@ -175,7 +176,7 @@ export class ForwardedPortsView
       }),
     );
     this.enableBadgeAndStatusBar();
-    this.enableForwardedPortsFeatures();
+    this.enableForwardedPortsFeatures()?.catch(onUnexpectedError);
     if (!this.environmentService.remoteAuthority) {
       this._register(
         Event.once(this.tunnelService.onTunnelOpened)(() => {
@@ -243,7 +244,7 @@ export class ForwardedPortsView
               ]),
             )
           ) {
-            this.enableForwardedPortsFeatures();
+            this.enableForwardedPortsFeatures()?.catch(onUnexpectedError);
           }
         },
       );
@@ -267,7 +268,7 @@ export class ForwardedPortsView
             (_last, e) => e,
             50,
           )(() => {
-            this.updateActivityBadge();
+            this.updateActivityBadge()?.catch(onUnexpectedError);
             this.updateStatusBar();
           }),
         );
@@ -277,12 +278,12 @@ export class ForwardedPortsView
             (_last, e) => e,
             50,
           )(() => {
-            this.updateActivityBadge();
+            this.updateActivityBadge()?.catch(onUnexpectedError);
             this.updateStatusBar();
           }),
         );
 
-        this.updateActivityBadge();
+        this.updateActivityBadge()?.catch(onUnexpectedError);
         this.updateStatusBar();
         disposable.dispose();
       }
@@ -377,7 +378,7 @@ export class PortRestore implements IWorkbenchContribution {
         await this.restore();
       });
     } else {
-      this.restore();
+      this.restore()?.catch(onUnexpectedError);
     }
   }
 
@@ -442,7 +443,8 @@ export class AutomaticPortForwarding
             }
           }),
         );
-      });
+      })
+      .catch(onUnexpectedError);
 
     if (
       !this.storageService.getBoolean(
@@ -451,11 +453,13 @@ export class AutomaticPortForwarding
         true,
       )
     ) {
-      this.configurationService.updateValue(
-        PORT_AUTO_FALLBACK_SETTING,
-        0,
-        ConfigurationTarget.WORKSPACE,
-      );
+      this.configurationService
+        .updateValue(
+          PORT_AUTO_FALLBACK_SETTING,
+          0,
+          ConfigurationTarget.WORKSPACE,
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1118,7 +1122,7 @@ class OutputAutomaticPortForwarding extends Disposable {
           attributes ?? null,
         );
         if (forwarded && typeof forwarded !== "string") {
-          this.notifier.doAction([forwarded]);
+          this.notifier.doAction([forwarded])?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1166,7 +1170,7 @@ class ProcAutomaticPortForwarding extends Disposable {
       contextKeyService,
     );
     alreadyAutoForwarded?.forEach((port) => this.autoForwarded.add(port));
-    this.initialize();
+    this.initialize()?.catch(onUnexpectedError);
   }
 
   get forwarded(): Set<string> {
@@ -1196,7 +1200,7 @@ class ProcAutomaticPortForwarding extends Disposable {
       }),
     );
 
-    this.startStopCandidateListener();
+    this.startStopCandidateListener()?.catch(onUnexpectedError);
   }
 
   private async startStopCandidateListener() {

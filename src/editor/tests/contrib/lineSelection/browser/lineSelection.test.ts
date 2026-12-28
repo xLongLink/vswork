@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import type { ICodeEditor } from "../../../../src/browser/editorBrowser.js";
@@ -13,7 +14,9 @@ import { ExpandLineSelectionAction } from "../../../../src/contrib/lineSelection
 import { withTestCodeEditor } from "../../../browser/testCodeEditor.js";
 
 function executeAction(action: EditorAction, editor: ICodeEditor): void {
-  action.run(null!, editor, undefined);
+  Promise.resolve(action.run(null!, editor, undefined)).catch(
+    onUnexpectedError,
+  );
 }
 
 suite("LineSelection", () => {

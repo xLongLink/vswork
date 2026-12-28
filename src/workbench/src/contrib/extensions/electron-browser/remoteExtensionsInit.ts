@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
@@ -62,8 +63,10 @@ export class InstallRemoteExtensionsContribution implements IWorkbenchContributi
     @IConfigurationService
     private readonly configurationService: IConfigurationService,
   ) {
-    this.installExtensionsIfInstalledLocallyInRemote();
-    this.installFailedRemoteExtensions();
+    this.installExtensionsIfInstalledLocallyInRemote()?.catch(
+      onUnexpectedError,
+    );
+    this.installFailedRemoteExtensions()?.catch(onUnexpectedError);
   }
 
   private async installExtensionsIfInstalledLocallyInRemote(): Promise<void> {
@@ -207,7 +210,7 @@ export class RemoteExtensionsInitializerContribution implements IWorkbenchContri
     @IUserDataSyncEnablementService
     private readonly userDataSyncEnablementService: IUserDataSyncEnablementService,
   ) {
-    this.initializeRemoteExtensions();
+    this.initializeRemoteExtensions()?.catch(onUnexpectedError);
   }
 
   private async initializeRemoteExtensions(): Promise<void> {

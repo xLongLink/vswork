@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { BroadcastDataChannel } from "@vswork/core/browser/broadcast.js";
 import { isSafari } from "@vswork/core/browser/browser.js";
 import { getActiveWindow } from "@vswork/core/browser/dom.js";
@@ -278,9 +279,9 @@ export class BrowserStorageService extends AbstractStorageService {
   private updateIsNew(storage: IStorage): void {
     const firstOpen = storage.getBoolean(IS_NEW_KEY);
     if (firstOpen === undefined) {
-      storage.set(IS_NEW_KEY, true);
+      storage.set(IS_NEW_KEY, true)?.catch(onUnexpectedError);
     } else if (firstOpen) {
-      storage.set(IS_NEW_KEY, false);
+      storage.set(IS_NEW_KEY, false)?.catch(onUnexpectedError);
     }
   }
 
@@ -364,10 +365,10 @@ export class BrowserStorageService extends AbstractStorageService {
     // On all other browsers, we keep the databases opened because
     // we expect data to be written when the unload happens.
     if (isSafari) {
-      this.applicationStorage?.close();
-      this.applicationSharedStorageDatabase?.close();
-      this.profileStorageDatabase?.close();
-      this.workspaceStorageDatabase?.close();
+      this.applicationStorage?.close()?.catch(onUnexpectedError);
+      this.applicationSharedStorageDatabase?.close()?.catch(onUnexpectedError);
+      this.profileStorageDatabase?.close()?.catch(onUnexpectedError);
+      this.workspaceStorageDatabase?.close()?.catch(onUnexpectedError);
     }
 
     // Always dispose to ensure that no timeouts or callbacks

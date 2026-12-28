@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { IActivity } from "../../services/activity/common/activity.js";
@@ -118,7 +119,7 @@ export class CompositeDragAndDrop implements ICompositeDragAndDrop {
       }
 
       if (moved) {
-        this.openComposite(currentContainer.id, true);
+        this.openComposite(currentContainer.id, true)?.catch(onUnexpectedError);
       }
     }
 
@@ -140,9 +141,11 @@ export class CompositeDragAndDrop implements ICompositeDragAndDrop {
           this.moveComposite(newContainer.id, targetCompositeId, before);
         }
 
-        this.openComposite(newContainer.id, true).then((composite) => {
-          composite?.openView(viewToMove.id, true);
-        });
+        this.openComposite(newContainer.id, true)
+          .then((composite) => {
+            composite?.openView(viewToMove.id, true);
+          })
+          .catch(onUnexpectedError);
       }
     }
   }
@@ -647,7 +650,9 @@ export class CompositeBar extends Widget implements ICompositeBar {
       defaultCompositeId !== compositeId &&
       this.isPinned(defaultCompositeId)
     ) {
-      this.options.openComposite(defaultCompositeId, true);
+      this.options
+        .openComposite(defaultCompositeId, true)
+        ?.catch(onUnexpectedError);
     }
 
     // Case: we closed the default composite
@@ -657,7 +662,7 @@ export class CompositeBar extends Widget implements ICompositeBar {
         (cid) => cid !== compositeId,
       );
       if (visibleComposite) {
-        this.options.openComposite(visibleComposite);
+        this.options.openComposite(visibleComposite)?.catch(onUnexpectedError);
       }
     }
   }
@@ -962,7 +967,7 @@ export class CompositeBar extends Widget implements ICompositeBar {
             if (this.isPinned(id)) {
               this.unpin(id);
             } else {
-              this.pin(id, true);
+              this.pin(id, true)?.catch(onUnexpectedError);
             }
           },
         });

@@ -487,7 +487,7 @@ class ActivationOperation {
     private readonly _host: IExtensionsActivatorHost,
     @ILogService private readonly _logService: ILogService,
   ) {
-    this._initialize();
+    this._initialize()?.catch(errors.onUnexpectedError);
   }
 
   public dispose(): void {

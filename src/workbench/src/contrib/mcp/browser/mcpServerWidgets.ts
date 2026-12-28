@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
@@ -264,13 +265,15 @@ export class PublisherWidget extends McpServerWidget {
         );
         verifiedPublisher.tabIndex = 0;
         verifiedPublisher.setAttribute("role", "button");
-        this.containerHover.update(
-          localize(
-            "verified publisher",
-            "This publisher has verified ownership of {0}",
-            this.mcpServer.gallery?.publisherDomain.link,
+        Promise.resolve(
+          this.containerHover.update(
+            localize(
+              "verified publisher",
+              "This publisher has verified ownership of {0}",
+              this.mcpServer.gallery?.publisherDomain.link,
+            ),
           ),
-        );
+        ).catch(onUnexpectedError);
         verifiedPublisher.setAttribute("role", "link");
 
         dom.append(

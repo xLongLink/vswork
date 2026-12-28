@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
   Disposable,
@@ -184,7 +185,9 @@ export class StatusbarEntryItem extends Disposable {
         ? { markdown: hoverTooltip, markdownNotSupportedFallback: undefined }
         : hoverTooltip;
       if (this.hover) {
-        this.hover.update(hoverContents, hoverOptions);
+        Promise.resolve(this.hover.update(hoverContents, hoverOptions)).catch(
+          onUnexpectedError,
+        );
       } else {
         this.hover = this._register(
           this.hoverService.setupManagedHover(
@@ -237,7 +240,7 @@ export class StatusbarEntryItem extends Disposable {
               ? tooltipPointerDown.wasPinned
               : undefined;
           tooltipPointerDown = undefined;
-          this.executeCommand(command, wasPinned);
+          this.executeCommand(command, wasPinned)?.catch(onUnexpectedError);
         };
         this.commandMouseListener.value = addDisposableListener(
           this.labelContainer,
@@ -258,7 +261,7 @@ export class StatusbarEntryItem extends Disposable {
               // Keep the key press from reaching the keybinding service, which would apply it to a widget the command opens
               EventHelper.stop(e, true);
 
-              this.executeCommand(command);
+              this.executeCommand(command)?.catch(onUnexpectedError);
             } else if (
               event.equals(KeyCode.Escape) ||
               event.equals(KeyCode.LeftArrow) ||

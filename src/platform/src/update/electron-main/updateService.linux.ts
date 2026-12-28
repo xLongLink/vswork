@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IConfigurationService } from "../../configuration/common/configuration.js";
 import { IEnvironmentMainService } from "../../environment/electron-main/environmentMainService.js";
@@ -136,12 +137,13 @@ export class LinuxUpdateService extends AbstractUpdateService {
       this.productService.downloadUrl &&
       this.productService.downloadUrl.length > 0
     ) {
-      this.nativeHostMainService.openExternal(
-        undefined,
-        this.productService.downloadUrl,
-      );
+      this.nativeHostMainService
+        .openExternal(undefined, this.productService.downloadUrl)
+        ?.catch(onUnexpectedError);
     } else if (state.update.url) {
-      this.nativeHostMainService.openExternal(undefined, state.update.url);
+      this.nativeHostMainService
+        .openExternal(undefined, state.update.url)
+        ?.catch(onUnexpectedError);
     }
 
     this.setState(State.Idle(UpdateType.Archive));

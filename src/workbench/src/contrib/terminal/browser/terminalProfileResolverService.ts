@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { env } from "@vswork/core/common/process.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -90,7 +91,8 @@ export abstract class BaseTerminalProfileResolverService
     if (this._remoteAgentService.getConnection()) {
       this._remoteAgentService
         .getEnvironment()
-        .then((env) => (this._primaryBackendOs = env?.os || OS));
+        .then((env) => (this._primaryBackendOs = env?.os || OS))
+        .catch(onUnexpectedError);
     } else {
       this._primaryBackendOs = OS;
     }
@@ -101,7 +103,7 @@ export abstract class BaseTerminalProfileResolverService
           e.affectsConfiguration(TerminalSettingId.DefaultProfileMacOs) ||
           e.affectsConfiguration(TerminalSettingId.DefaultProfileLinux)
         ) {
-          this._refreshDefaultProfileName();
+          this._refreshDefaultProfileName()?.catch(onUnexpectedError);
         }
       }),
     );

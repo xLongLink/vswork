@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Client as MessagePortClient } from "@vswork/core/parts/ipc/common/ipc.mp.js";
 import {
   IChannel,
@@ -85,9 +86,9 @@ export class SharedProcessService
   }
 
   registerChannel(channelName: string, channel: IServerChannel<string>): void {
-    this.withSharedProcessConnection.then((connection) =>
-      connection.registerChannel(channelName, channel),
-    );
+    this.withSharedProcessConnection
+      .then((connection) => connection.registerChannel(channelName, channel))
+      .catch(onUnexpectedError);
   }
 
   async createRawConnection(): Promise<MessagePort> {

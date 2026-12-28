@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Promises,
   RunOnceScheduler,
@@ -489,7 +490,7 @@ export abstract class AbstractStorageService
   private doFlushWhenIdle(): void {
     this.runFlushWhenIdle.value = runWhenGlobalIdle(() => {
       if (this.shouldFlushWhenIdle()) {
-        this.flush();
+        this.flush()?.catch(onUnexpectedError);
       }
 
       // repeat
@@ -641,7 +642,9 @@ export abstract class AbstractStorageService
       this.updateKeyTarget(key, scope, target);
 
       // Store actual value
-      this.getStorage(scope)?.set(key, value, external);
+      this.getStorage(scope)
+        ?.set(key, value, external)
+        ?.catch(onUnexpectedError);
     });
   }
 
@@ -652,7 +655,7 @@ export abstract class AbstractStorageService
       this.updateKeyTarget(key, scope, undefined);
 
       // Remove actual key
-      this.getStorage(scope)?.delete(key, external);
+      this.getStorage(scope)?.delete(key, external)?.catch(onUnexpectedError);
     });
   }
 
@@ -698,11 +701,9 @@ export abstract class AbstractStorageService
     if (typeof target === "number") {
       if (keyTargets[key] !== target) {
         keyTargets[key] = target;
-        this.getStorage(scope)?.set(
-          TARGET_KEY,
-          JSON.stringify(keyTargets),
-          external,
-        );
+        this.getStorage(scope)
+          ?.set(TARGET_KEY, JSON.stringify(keyTargets), external)
+          ?.catch(onUnexpectedError);
       }
     }
 
@@ -710,11 +711,9 @@ export abstract class AbstractStorageService
     else {
       if (typeof keyTargets[key] === "number") {
         delete keyTargets[key];
-        this.getStorage(scope)?.set(
-          TARGET_KEY,
-          JSON.stringify(keyTargets),
-          external,
-        );
+        this.getStorage(scope)
+          ?.set(TARGET_KEY, JSON.stringify(keyTargets), external)
+          ?.catch(onUnexpectedError);
       }
     }
   }

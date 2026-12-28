@@ -6,6 +6,7 @@
 import { isAsyncIterable } from "./types.js";
 import { CancellationToken, CancellationTokenSource } from "./cancellation.js";
 import {
+  onUnexpectedError,
   BugIndicatingError,
   CancellationError,
   isCancellationError,
@@ -1149,7 +1150,7 @@ export class TaskQueue {
 
   private _runIfNotRunning(): void {
     if (this._runningTask === undefined) {
-      this._processQueue();
+      this._processQueue()?.catch(onUnexpectedError);
     }
   }
 
@@ -1176,7 +1177,7 @@ export class TaskQueue {
       void next.deferred.error(e);
     } finally {
       this._runningTask = undefined;
-      this._processQueue();
+      this._processQueue()?.catch(onUnexpectedError);
     }
   }
 
@@ -1982,7 +1983,7 @@ const enum DeferredOutcome {
 export class DeferredPromise<T> {
   public static fromPromise<T>(promise: Promise<T>): DeferredPromise<T> {
     const deferred = new DeferredPromise<T>();
-    deferred.settleWith(promise);
+    deferred.settleWith(promise)?.catch(onUnexpectedError);
     return deferred;
   }
 
@@ -2338,7 +2339,7 @@ export class AsyncIterableObject<T> implements AsyncIterable<T> {
         }
       },
       return: async () => {
-        this._onReturn?.();
+        Promise.resolve(this._onReturn?.()).catch(onUnexpectedError);
         return { done: true, value: undefined };
       },
     };
@@ -2786,12 +2787,12 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
 
     const p1 = new AsyncIterableProducer<T>(async (emitter) => {
       emitter1 = emitter;
-      start();
+      start()?.catch(onUnexpectedError);
       return defer.p;
     });
     const p2 = new AsyncIterableProducer<T>(async (emitter) => {
       emitter2 = emitter;
-      start();
+      start()?.catch(onUnexpectedError);
       return defer.p;
     });
     return [p1, p2];

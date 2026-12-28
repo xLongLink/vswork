@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import * as domSanitize from "@vswork/core/browser/domSanitize.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -264,8 +265,8 @@ export class MarkupCell extends Disposable {
           cts.dispose(true);
         },
       });
-      raceCancellation(this.viewCell.resolveTextModel(), cts.token).then(
-        (model) => {
+      raceCancellation(this.viewCell.resolveTextModel(), cts.token)
+        .then((model) => {
           if (this._isDisposed) {
             return;
           }
@@ -277,16 +278,20 @@ export class MarkupCell extends Disposable {
               insertSpaces: this.cellEditorOptions.insertSpaces,
             });
           }
-        },
-      );
+        })
+        .catch(onUnexpectedError);
     }
   }
 
   private updateCollapsedState() {
     if (this.viewCell.isInputCollapsed) {
-      this.notebookEditor.hideMarkupPreviews([this.viewCell]);
+      this.notebookEditor
+        .hideMarkupPreviews([this.viewCell])
+        ?.catch(onUnexpectedError);
     } else {
-      this.notebookEditor.unhideMarkupPreviews([this.viewCell]);
+      this.notebookEditor
+        .unhideMarkupPreviews([this.viewCell])
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -410,7 +415,9 @@ export class MarkupCell extends Disposable {
     this.markdownAccessibilityContainer.ariaHidden = "true";
     DOM.hide(this.templateData.cellInputCollapsedContainer);
 
-    this.notebookEditor.hideMarkupPreviews([this.viewCell]);
+    this.notebookEditor
+      .hideMarkupPreviews([this.viewCell])
+      ?.catch(onUnexpectedError);
 
     this.templateData.container.classList.toggle("input-collapsed", false);
     this.templateData.container.classList.toggle(
@@ -513,8 +520,8 @@ export class MarkupCell extends Disposable {
           cts.dispose(true);
         },
       });
-      raceCancellation(this.viewCell.resolveTextModel(), cts.token).then(
-        (model) => {
+      raceCancellation(this.viewCell.resolveTextModel(), cts.token)
+        .then((model) => {
           if (!model) {
             return;
           }
@@ -544,8 +551,8 @@ export class MarkupCell extends Disposable {
           this.bindEditorListeners(this.editor!);
 
           this.viewCell.editorHeight = editorHeight;
-        },
-      );
+        })
+        .catch(onUnexpectedError);
     }
 
     this.editorOverflowWidgets?.setVisible(true);
@@ -580,7 +587,9 @@ export class MarkupCell extends Disposable {
       }
     }
 
-    this.notebookEditor.createMarkupPreview(this.viewCell);
+    this.notebookEditor
+      .createMarkupPreview(this.viewCell)
+      ?.catch(onUnexpectedError);
   }
 
   private focusEditorIfNeeded() {
@@ -602,10 +611,9 @@ export class MarkupCell extends Disposable {
         return;
       }
 
-      this.notebookEditor.revealRangeInViewAsync(
-        this.viewCell,
-        primarySelection,
-      );
+      this.notebookEditor
+        .revealRangeInViewAsync(this.viewCell, primarySelection)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -626,10 +634,9 @@ export class MarkupCell extends Disposable {
   }
 
   relayoutCell(): void {
-    this.notebookEditor.layoutNotebookCell(
-      this.viewCell,
-      this.viewCell.layoutInfo.totalHeight,
-    );
+    this.notebookEditor
+      .layoutNotebookCell(this.viewCell, this.viewCell.layoutInfo.totalHeight)
+      ?.catch(onUnexpectedError);
     this.layoutFoldingIndicator();
   }
 
@@ -690,10 +697,9 @@ export class MarkupCell extends Disposable {
             this.onCellEditorHeightChange(editor, contentHeight);
           }
           const lastSelection = selections[selections.length - 1];
-          this.notebookEditor.revealRangeInViewAsync(
-            this.viewCell,
-            lastSelection,
-          );
+          this.notebookEditor
+            .revealRangeInViewAsync(this.viewCell, lastSelection)
+            ?.catch(onUnexpectedError);
         }
       }),
     );

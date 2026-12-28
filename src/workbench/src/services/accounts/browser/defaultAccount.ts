@@ -20,7 +20,10 @@ import {
   asGitHubAccount,
   parseCopilotTokenFields,
 } from "@vswork/core/common/defaultAccount.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { equals } from "@vswork/core/common/objects.js";
@@ -346,7 +349,8 @@ export class DefaultAccountService
             this._onDidChangeCopilotTokenInfo.fire(tokenInfo),
           ),
         );
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   async refresh(
@@ -771,7 +775,7 @@ export class DefaultAccountProvider
         if (clearDefaultAccount) {
           this.setDefaultAccount(null);
         } else {
-          this.updateDefaultAccount();
+          this.updateDefaultAccount()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -787,7 +791,7 @@ export class DefaultAccountProvider
           this.logService.debug(
             "[DefaultAccount] Account preference changed for default account provider, updating default account",
           );
-          this.updateDefaultAccount();
+          this.updateDefaultAccount()?.catch(onUnexpectedError);
         },
       ),
     );
@@ -802,7 +806,7 @@ export class DefaultAccountProvider
           this.logService.debug(
             "[DefaultAccount] Authentication provider configuration changed, updating default account",
           );
-          this.updateDefaultAccount();
+          this.updateDefaultAccount()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -815,7 +819,7 @@ export class DefaultAccountProvider
         this.logService.debug(
           "[DefaultAccount] Default account provider registered, updating default account",
         );
-        this.updateDefaultAccount();
+        this.updateDefaultAccount()?.catch(onUnexpectedError);
       }),
     );
 
@@ -827,14 +831,14 @@ export class DefaultAccountProvider
         this.logService.debug(
           "[DefaultAccount] Default account provider unregistered, updating default account",
         );
-        this.updateDefaultAccount();
+        this.updateDefaultAccount()?.catch(onUnexpectedError);
       }),
     );
 
     this._register(
       this.hostService.onDidChangeFocus((focused) => {
         if (focused) {
-          this.refetchDefaultAccount();
+          this.refetchDefaultAccount()?.catch(onUnexpectedError);
         }
       }),
     );

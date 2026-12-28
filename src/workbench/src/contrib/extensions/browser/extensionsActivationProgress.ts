@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../common/contributions.js";
 import { IExtensionService } from "../../../services/extensions/common/extensions.js";
 import {
@@ -40,20 +41,21 @@ export class ExtensionActivationProgress implements IWorkbenchContribution {
 
       if (!deferred) {
         deferred = new DeferredPromise();
-        progressService.withProgress(options, (_) => deferred!.p);
+        progressService
+          .withProgress(options, (_) => deferred!.p)
+          ?.catch(onUnexpectedError);
       }
 
       count++;
 
-      Promise.race([
-        e.activation,
-        timeout(5000, CancellationToken.None),
-      ]).finally(() => {
-        if (--count === 0) {
-          void deferred!.complete(undefined);
-          deferred = undefined;
-        }
-      });
+      Promise.race([e.activation, timeout(5000, CancellationToken.None)])
+        .finally(() => {
+          if (--count === 0) {
+            void deferred!.complete(undefined);
+            deferred = undefined;
+          }
+        })
+        .catch(onUnexpectedError);
     });
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { isMacintosh } from "@vswork/core/common/platform.js";
 import { localize } from "@vswork/core/nls.js";
@@ -37,13 +38,15 @@ export class NotAvailableUpdateDialog extends Disposable {
           return;
         }
 
-        dialogMainService.showMessageBox({
-          type: "info",
-          message: localize(
-            "noUpdatesAvailable",
-            "There are currently no updates available.",
-          ),
-        });
+        dialogMainService
+          .showMessageBox({
+            type: "info",
+            message: localize(
+              "noUpdatesAvailable",
+              "There are currently no updates available.",
+            ),
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
   }

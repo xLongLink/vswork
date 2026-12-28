@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 import { $, reset } from "@vswork/core/browser/dom.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { IProductConfiguration } from "@vswork/core/common/product.js";
 import { joinPath } from "@vswork/core/common/resources.js";
@@ -85,20 +88,26 @@ export class IssueReporter extends BaseIssueReporterService {
       logService,
     );
     this.processService = processService;
-    this.processService.getSystemInfo().then((info) => {
-      this.issueReporterModel.update({ systemInfo: info });
-      this.receivedSystemInfo = true;
+    this.processService
+      .getSystemInfo()
+      .then((info) => {
+        this.issueReporterModel.update({ systemInfo: info });
+        this.receivedSystemInfo = true;
 
-      this.updateSystemInfo(this.issueReporterModel.getData());
-      this.updateButtonStates();
-    });
+        this.updateSystemInfo(this.issueReporterModel.getData());
+        this.updateButtonStates();
+      })
+      .catch(onUnexpectedError);
     if (this.data.issueType === IssueType.PerformanceIssue) {
-      this.processService.getPerformanceInfo().then((info) => {
-        this.updatePerformanceInfo(info as Partial<IssueReporterData>);
-      });
+      this.processService
+        .getPerformanceInfo()
+        .then((info) => {
+          this.updatePerformanceInfo(info as Partial<IssueReporterData>);
+        })
+        .catch(onUnexpectedError);
     }
 
-    this.checkForUpdates();
+    this.checkForUpdates()?.catch(onUnexpectedError);
     this.setEventHandlers();
     applyZoom(this.data.zoomLevel, this.window);
     this.updateExperimentsInfo(this.data.experiments);
@@ -139,9 +148,12 @@ export class IssueReporter extends BaseIssueReporterService {
         issueType === IssueType.PerformanceIssue &&
         !this.receivedPerformanceInfo
       ) {
-        this.processService.getPerformanceInfo().then((info) => {
-          this.updatePerformanceInfo(info as Partial<IssueReporterData>);
-        });
+        this.processService
+          .getPerformanceInfo()
+          .then((info) => {
+            this.updatePerformanceInfo(info as Partial<IssueReporterData>);
+          })
+          .catch(onUnexpectedError);
       }
 
       // Resets placeholder

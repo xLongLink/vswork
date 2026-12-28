@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatModelsWidget.css";
 import {
   Disposable,
@@ -1375,7 +1376,7 @@ function createProviderGroupActions(
           vendor.vendor,
           groupName,
         );
-        viewModel.refresh();
+        viewModel.refresh()?.catch(onUnexpectedError);
       },
     }),
   );
@@ -1469,7 +1470,7 @@ class ActionsColumnRenderer extends ModelsTableColumnRenderer<IActionsColumnTemp
               vendorEntry.vendor.managementCommand!,
               vendorEntry.vendor.vendor,
             );
-            this.viewModel.refresh();
+            this.viewModel.refresh()?.catch(onUnexpectedError);
           },
         }),
       );
@@ -1538,7 +1539,7 @@ class ActionsColumnRenderer extends ModelsTableColumnRenderer<IActionsColumnTemp
         } else {
           this.languageModelsService.pinModel(modelIdentifier);
         }
-        this.viewModel.refresh();
+        this.viewModel.refresh()?.catch(onUnexpectedError);
       },
     });
   }
@@ -1665,17 +1666,22 @@ export class ChatModelsWidget extends Disposable {
         this.updateAddModelsButton();
       }),
     );
-    this.defaultAccountService.getDefaultAccount().then(() => {
-      if (!this._store.isDisposed) {
-        this.defaultAccountResolved = true;
-        this.updateAddModelsButton();
-      }
-    });
+    this.defaultAccountService
+      .getDefaultAccount()
+      .then(() => {
+        if (!this._store.isDisposed) {
+          this.defaultAccountResolved = true;
+          this.updateAddModelsButton();
+        }
+      })
+      .catch(onUnexpectedError);
 
     const loadingPromise = this.extensionService
       .whenInstalledExtensionsRegistered()
       .then(() => this.viewModel.refresh());
-    this.editorProgressService.showWhile(loadingPromise, 300);
+    this.editorProgressService
+      .showWhile(loadingPromise, 300)
+      ?.catch(onUnexpectedError);
   }
 
   private create(container: HTMLElement): void {
@@ -2365,9 +2371,11 @@ export class ChatModelsWidget extends Disposable {
   }
 
   private filterModels(): void {
-    this.delayedFiltering.trigger(() => {
-      this.viewModel.filter(this.searchWidget.getValue());
-    });
+    this.delayedFiltering
+      .trigger(() => {
+        this.viewModel.filter(this.searchWidget.getValue());
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private async addModelsForVendor(

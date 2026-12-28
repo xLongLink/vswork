@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
@@ -445,7 +446,9 @@ export class ExtHostTelemetryLogger {
         let tempSender: vscode.TelemetrySender | undefined = this._sender;
         this._sender = undefined;
         this._apiObject = undefined;
-        Promise.resolve(tempSender.flush!()).then((tempSender = undefined));
+        Promise.resolve(tempSender.flush!())
+          .then((tempSender = undefined))
+          .catch(onUnexpectedError);
       } else {
         this._sender = undefined;
       }

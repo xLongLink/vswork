@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IShellIntegration, ShellIntegrationStatus } from "../terminal.js";
 import {
   Disposable,
@@ -427,7 +428,7 @@ export class ShellIntegrationAddon
         (data) => this._doHandleSetWindowsFriendlyCwd(data),
       ),
     );
-    this._ensureCapabilitiesOrAddFailureTelemetry();
+    this._ensureCapabilitiesOrAddFailureTelemetry()?.catch(onUnexpectedError);
   }
 
   getMarkerId(terminal: Terminal, vscodeMarkerId: string) {

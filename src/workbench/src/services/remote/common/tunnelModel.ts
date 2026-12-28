@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { debounce } from "@vswork/core/common/decorators.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -615,49 +616,51 @@ export class TunnelModel extends Disposable {
     );
     this.forwarded = new Map();
     this.remoteTunnels = new Map();
-    this.tunnelService.tunnels.then(async (tunnels) => {
-      const attributes = await this.getAttributes(
-        tunnels.map((tunnel) => {
-          return {
-            port: tunnel.tunnelRemotePort,
-            host: tunnel.tunnelRemoteHost,
-          };
-        }),
-      );
-      for (const tunnel of tunnels) {
-        if (tunnel.localAddress) {
-          const key = makeAddress(
-            tunnel.tunnelRemoteHost,
-            tunnel.tunnelRemotePort,
-          );
-          const matchingCandidate = mapHasAddressLocalhostOrAllInterfaces(
-            this._candidates ?? new Map(),
-            tunnel.tunnelRemoteHost,
-            tunnel.tunnelRemotePort,
-          );
-          this.forwarded.set(key, {
-            remotePort: tunnel.tunnelRemotePort,
-            remoteHost: tunnel.tunnelRemoteHost,
-            localAddress: tunnel.localAddress,
-            protocol:
-              attributes?.get(tunnel.tunnelRemotePort)?.protocol ??
-              TunnelProtocol.Http,
-            localUri: this.makeLocalUri(
-              tunnel.localAddress,
-              attributes?.get(tunnel.tunnelRemotePort),
-            ),
-            localPort: tunnel.tunnelLocalPort,
-            name: attributes?.get(tunnel.tunnelRemotePort)?.label,
-            runningProcess: matchingCandidate?.detail,
-            hasRunningProcess: !!matchingCandidate,
-            pid: matchingCandidate?.pid,
-            privacy: tunnel.privacy,
-            source: UserTunnelSource,
-          });
-          this.remoteTunnels.set(key, tunnel);
+    this.tunnelService.tunnels
+      .then(async (tunnels) => {
+        const attributes = await this.getAttributes(
+          tunnels.map((tunnel) => {
+            return {
+              port: tunnel.tunnelRemotePort,
+              host: tunnel.tunnelRemoteHost,
+            };
+          }),
+        );
+        for (const tunnel of tunnels) {
+          if (tunnel.localAddress) {
+            const key = makeAddress(
+              tunnel.tunnelRemoteHost,
+              tunnel.tunnelRemotePort,
+            );
+            const matchingCandidate = mapHasAddressLocalhostOrAllInterfaces(
+              this._candidates ?? new Map(),
+              tunnel.tunnelRemoteHost,
+              tunnel.tunnelRemotePort,
+            );
+            this.forwarded.set(key, {
+              remotePort: tunnel.tunnelRemotePort,
+              remoteHost: tunnel.tunnelRemoteHost,
+              localAddress: tunnel.localAddress,
+              protocol:
+                attributes?.get(tunnel.tunnelRemotePort)?.protocol ??
+                TunnelProtocol.Http,
+              localUri: this.makeLocalUri(
+                tunnel.localAddress,
+                attributes?.get(tunnel.tunnelRemotePort),
+              ),
+              localPort: tunnel.tunnelLocalPort,
+              name: attributes?.get(tunnel.tunnelRemotePort)?.label,
+              runningProcess: matchingCandidate?.detail,
+              hasRunningProcess: !!matchingCandidate,
+              pid: matchingCandidate?.pid,
+              privacy: tunnel.privacy,
+              source: UserTunnelSource,
+            });
+            this.remoteTunnels.set(key, tunnel);
+          }
         }
-      }
-    });
+      })
+      .catch(onUnexpectedError);
 
     this.detected = new Map();
     this._register(

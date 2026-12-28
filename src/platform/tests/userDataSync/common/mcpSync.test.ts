@@ -145,7 +145,7 @@ suite("McpSync", () => {
           },
         },
       });
-      fileService.writeFile(mcpResource, VSBuffer.fromString(content));
+      await fileService.writeFile(mcpResource, VSBuffer.fromString(content));
 
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
 
@@ -227,7 +227,7 @@ suite("McpSync", () => {
       const mcpResource = client.instantiationService.get(
         IUserDataProfilesService,
       ).defaultProfile.mcpResource;
-      fileService.writeFile(
+      await fileService.writeFile(
         mcpResource,
         VSBuffer.fromString(
           JSON.stringify({
@@ -246,7 +246,7 @@ suite("McpSync", () => {
           },
         },
       });
-      fileService.writeFile(mcpResource, VSBuffer.fromString(content));
+      await fileService.writeFile(mcpResource, VSBuffer.fromString(content));
 
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
 
@@ -303,7 +303,7 @@ suite("McpSync", () => {
           },
         },
       });
-      fileService2.writeFile(mcpResource2, VSBuffer.fromString(content));
+      await fileService2.writeFile(mcpResource2, VSBuffer.fromString(content));
 
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
@@ -365,10 +365,10 @@ suite("McpSync", () => {
           },
         },
       });
-      fileService2.writeFile(mcpResource2, VSBuffer.fromString(content));
+      await fileService2.writeFile(mcpResource2, VSBuffer.fromString(content));
       await client2.sync();
 
-      fileService.writeFile(mcpResource, VSBuffer.fromString(content));
+      await fileService.writeFile(mcpResource, VSBuffer.fromString(content));
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
 
       assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
@@ -420,7 +420,7 @@ suite("McpSync", () => {
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
 
-      fileService2.writeFile(
+      await fileService2.writeFile(
         mcpResource2,
         VSBuffer.fromString(
           JSON.stringify({
@@ -443,7 +443,7 @@ suite("McpSync", () => {
           },
         },
       });
-      fileService.writeFile(mcpResource, VSBuffer.fromString(content));
+      await fileService.writeFile(mcpResource, VSBuffer.fromString(content));
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
 
       const previewContent = (
@@ -519,7 +519,7 @@ suite("McpSync", () => {
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
 
-      fileService2.writeFile(
+      await fileService2.writeFile(
         mcpResource2,
         VSBuffer.fromString(
           JSON.stringify({
@@ -534,7 +534,7 @@ suite("McpSync", () => {
       );
       await client2.sync();
 
-      fileService.writeFile(
+      await fileService.writeFile(
         mcpResource,
         VSBuffer.fromString(
           JSON.stringify({
@@ -623,10 +623,10 @@ suite("McpSync", () => {
           },
         },
       });
-      fileService2.writeFile(mcpResource2, VSBuffer.fromString(content));
+      await fileService2.writeFile(mcpResource2, VSBuffer.fromString(content));
       await client2.sync();
 
-      fileService.writeFile(
+      await fileService.writeFile(
         mcpResource,
         VSBuffer.fromString(
           JSON.stringify({
@@ -693,7 +693,7 @@ suite("McpSync", () => {
       await client2.sync();
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
 
-      fileService2.writeFile(
+      await fileService2.writeFile(
         mcpResource2,
         VSBuffer.fromString(
           JSON.stringify({
@@ -716,7 +716,7 @@ suite("McpSync", () => {
           },
         },
       });
-      fileService.writeFile(mcpResource, VSBuffer.fromString(content));
+      await fileService.writeFile(mcpResource, VSBuffer.fromString(content));
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));
       assert.deepStrictEqual(testObject.status, SyncStatus.HasConflicts);
 
@@ -770,7 +770,7 @@ suite("McpSync", () => {
         IUserDataProfilesService,
       ).defaultProfile.mcpResource;
       const fileService2 = client2.instantiationService.get(IFileService);
-      fileService2.del(mcpResource2);
+      await fileService2.del(mcpResource2);
       await client2.sync();
 
       await testObject.sync(await client.getLatestRef(SyncResource.Mcp));

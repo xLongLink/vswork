@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isLinux } from "@vswork/core/common/platform.js";
 import { parse } from "@vswork/core/common/jsonc.js";
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
@@ -30,7 +31,7 @@ class EncryptionContribution implements IWorkbenchContribution {
     @IFileService private readonly fileService: IFileService,
     @IStorageService private readonly storageService: IStorageService,
   ) {
-    this.migrateToGnomeLibsecret();
+    this.migrateToGnomeLibsecret()?.catch(onUnexpectedError);
   }
 
   /**
@@ -60,11 +61,13 @@ class EncryptionContribution implements IWorkbenchContribution {
         argv["password-store"] === "gnome" ||
         argv["password-store"] === "gnome-keyring"
       ) {
-        this.jsonEditingService.write(
-          this.environmentService.argvResource,
-          [{ path: ["password-store"], value: "gnome-libsecret" }],
-          true,
-        );
+        this.jsonEditingService
+          .write(
+            this.environmentService.argvResource,
+            [{ path: ["password-store"], value: "gnome-libsecret" }],
+            true,
+          )
+          ?.catch(onUnexpectedError);
       }
       this.storageService.store(
         "encryption.migratedToGnomeLibsecret",

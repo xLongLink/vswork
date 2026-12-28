@@ -7,6 +7,7 @@ import assert from "assert";
 import type * as vscode from "vscode";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import {
+  onUnexpectedError,
   errorHandler,
   setUnexpectedErrorHandler,
 } from "@vswork/core/common/errors.js";
@@ -261,7 +262,7 @@ suite("ExtHostExtensionService - extension locks on termination", () => {
           log.push(`late call rejects: ${error.message}`),
         );
       log.push("--- the task proceeds");
-      task.proceed();
+      Promise.resolve(task.proceed()).catch(onUnexpectedError);
       await held;
       await exited.p;
 
@@ -290,7 +291,7 @@ suite("ExtHostExtensionService - extension locks on termination", () => {
       log.push("--- terminate");
       service.terminate("test");
       await exited.p;
-      task.proceed();
+      Promise.resolve(task.proceed()).catch(onUnexpectedError);
       await held;
       await deactivated.p;
 
@@ -322,7 +323,7 @@ suite("ExtHostExtensionService - extension locks on termination", () => {
           log.push(`locks are drained after ${Date.now() - start}ms`),
         );
       await timeout(3000);
-      task.proceed();
+      Promise.resolve(task.proceed()).catch(onUnexpectedError);
       await held;
       await drained;
       log.push("--- terminate");

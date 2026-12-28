@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { language } from "@vswork/core/common/platform.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
@@ -192,11 +193,13 @@ class LanguageSurvey extends Disposable {
             telemetryService.publicLog(
               `${data.surveyId}.survey/takeShortSurvey`,
             );
-            openerService.open(
-              URI.parse(
-                `${data.surveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`,
-              ),
-            );
+            openerService
+              .open(
+                URI.parse(
+                  `${data.surveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`,
+                ),
+              )
+              ?.catch(onUnexpectedError);
             storageService.store(
               IS_CANDIDATE_KEY,
               false,
@@ -262,7 +265,7 @@ class LanguageSurveysContribution implements IWorkbenchContribution {
     @ILanguageService private readonly languageService: ILanguageService,
     @IExtensionService private readonly extensionService: IExtensionService,
   ) {
-    this.handleSurveys();
+    this.handleSurveys()?.catch(onUnexpectedError);
   }
 
   private async handleSurveys() {

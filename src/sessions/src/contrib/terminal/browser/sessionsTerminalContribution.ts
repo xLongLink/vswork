@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -403,7 +404,9 @@ export class SessionsTerminalContribution
         }
         const chat = this._mainWindowHost.chat.read(reader);
         const info = this._getActiveSessionTerminalInfo(session, chat, reader);
-        this._onActiveSessionChanged(session, chat, info);
+        this._onActiveSessionChanged(session, chat, info)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
 
@@ -429,7 +432,7 @@ export class SessionsTerminalContribution
           this._hideCustomViewTerminalsLeftInPanel();
         }
         if (e.visible && !this._terminalViewOpenedEmpty) {
-          this._onTerminalViewShown();
+          this._onTerminalViewShown()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -581,21 +584,24 @@ export class SessionsTerminalContribution
           instance.shellLaunchConfig.attachPersistentProcess &&
           this._activeKey
         ) {
-          instance.getInitialCwd().then((cwd) => {
-            if (cwd.toLowerCase() !== this._activeKey) {
-              const availableInstance = this._getAvailableTerminal(
-                instance,
-                `hide restored terminal for ${cwd}`,
-              );
-              if (!availableInstance) {
-                return;
+          instance
+            .getInitialCwd()
+            .then((cwd) => {
+              if (cwd.toLowerCase() !== this._activeKey) {
+                const availableInstance = this._getAvailableTerminal(
+                  instance,
+                  `hide restored terminal for ${cwd}`,
+                );
+                if (!availableInstance) {
+                  return;
+                }
+                this._terminalService.moveToBackground(availableInstance);
+                this._logService.trace(
+                  `[SessionsTerminal] Hid restored terminal ${availableInstance.instanceId} (cwd: ${cwd})`,
+                );
               }
-              this._terminalService.moveToBackground(availableInstance);
-              this._logService.trace(
-                `[SessionsTerminal] Hid restored terminal ${availableInstance.instanceId} (cwd: ${cwd})`,
-              );
-            }
-          });
+            })
+            .catch(onUnexpectedError);
         }
       }),
     );
@@ -1095,7 +1101,7 @@ export class SessionsTerminalContribution
         );
       }
     }
-    this._onTerminalViewShown();
+    this._onTerminalViewShown()?.catch(onUnexpectedError);
   }
 
   /**

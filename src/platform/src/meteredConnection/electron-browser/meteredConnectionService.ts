@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { IChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { IConfigurationService } from "../../configuration/common/configuration.js";
@@ -55,10 +56,12 @@ export class NativeMeteredConnectionService extends AbstractMeteredConnectionSer
    */
   protected override onChangeBrowserConnection(): void {
     super.onChangeBrowserConnection();
-    this._channel.call(
-      MeteredConnectionCommand.SetIsBrowserConnectionMetered,
-      this.isBrowserConnectionMetered,
-    );
+    this._channel
+      .call(
+        MeteredConnectionCommand.SetIsBrowserConnectionMetered,
+        this.isBrowserConnectionMetered,
+      )
+      ?.catch(onUnexpectedError);
   }
 }
 

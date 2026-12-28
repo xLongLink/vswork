@@ -31,7 +31,10 @@ import { IAction, Separator, toAction } from "@vswork/core/common/actions.js";
 import { Delayer } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   IMatch,
   matchesContiguousSubString,
@@ -1209,7 +1212,10 @@ export class AgentsWindowExtensionsWidget
           } else if (entry.type === "marketplace") {
             this.marketplaceRowRenderer.install(entry.extension);
           } else if (this.canChangeEnablement(entry.extension)) {
-            this.setEnabled(entry.extension, !this.isEnabled(entry.extension));
+            this.setEnabled(
+              entry.extension,
+              !this.isEnabled(entry.extension),
+            )?.catch(onUnexpectedError);
           }
         },
       ),

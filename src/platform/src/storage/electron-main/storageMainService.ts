@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -147,20 +148,22 @@ export class StorageMainService
     (async () => {
       await this.lifecycleMainService.when(LifecycleMainPhase.AfterWindowOpen);
 
-      this.applicationStorage.init();
-      this.applicationSharedStorage.init();
-    })();
+      this.applicationStorage.init()?.catch(onUnexpectedError);
+      this.applicationSharedStorage.init()?.catch(onUnexpectedError);
+    })().catch(onUnexpectedError);
 
     this._register(
       this.lifecycleMainService.onWillLoadWindow((e) => {
         // Profile Storage: Warmup when related window with profile loads
         if (e.window.profile) {
-          this.profileStorage(e.window.profile).init();
+          this.profileStorage(e.window.profile)
+            .init()
+            ?.catch(onUnexpectedError);
         }
 
         // Workspace Storage: Warmup when related window with workspace loads
         if (e.workspace) {
-          this.workspaceStorage(e.workspace).init();
+          this.workspaceStorage(e.workspace).init()?.catch(onUnexpectedError);
         }
       }),
     );

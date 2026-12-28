@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { SimpleIconLabel } from "@vswork/core/browser/ui/iconLabel/simpleIconLabel.js";
@@ -495,7 +496,7 @@ class CellStatusBarItem extends Disposable {
 
       this._itemDisposables.add(
         DOM.addDisposableListener(this.container, DOM.EventType.CLICK, (_e) => {
-          this.executeCommand();
+          this.executeCommand()?.catch(onUnexpectedError);
         }),
       );
       this._itemDisposables.add(
@@ -505,7 +506,7 @@ class CellStatusBarItem extends Disposable {
           (e) => {
             const event = new StandardKeyboardEvent(e);
             if (event.equals(KeyCode.Space) || event.equals(KeyCode.Enter)) {
-              this.executeCommand();
+              this.executeCommand()?.catch(onUnexpectedError);
             }
           },
         ),

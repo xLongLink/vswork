@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/paneviewlet.css";
 import * as nls from "@vswork/core/nls.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
@@ -373,7 +374,9 @@ class ViewWelcomeController {
           button.label = node.label;
           button.onDidClick(
             (_) => {
-              this.openerService.open(node.href, { allowCommands: true });
+              this.openerService
+                .open(node.href, { allowCommands: true })
+                ?.catch(onUnexpectedError);
             },
             null,
             this.renderDisposables,
@@ -915,7 +918,9 @@ export abstract class ViewPane extends Pane implements IView {
     const calculatedTitle = this.calculateTitle(title);
     if (this.titleContainer) {
       this.titleContainer.textContent = calculatedTitle;
-      this.titleContainerHover?.update(calculatedTitle);
+      Promise.resolve(this.titleContainerHover?.update(calculatedTitle)).catch(
+        onUnexpectedError,
+      );
     }
 
     this.updateAriaHeaderLabel(calculatedTitle, this._titleDescription);
@@ -930,7 +935,9 @@ export abstract class ViewPane extends Pane implements IView {
   ) {
     const ariaLabel = this._getAriaLabel(title, description);
     if (this.iconContainer) {
-      this.iconContainerHover?.update(title);
+      Promise.resolve(this.iconContainerHover?.update(title)).catch(
+        onUnexpectedError,
+      );
       this.iconContainer.setAttribute("aria-label", ariaLabel);
     }
     this.ariaHeaderLabel = this.getAriaHeaderLabel(ariaLabel);
@@ -939,7 +946,9 @@ export abstract class ViewPane extends Pane implements IView {
   private setTitleDescription(description: string | undefined) {
     if (this.titleDescriptionContainer) {
       this.titleDescriptionContainer.textContent = description ?? "";
-      this.titleDescriptionContainerHover?.update(description ?? "");
+      Promise.resolve(
+        this.titleDescriptionContainerHover?.update(description ?? ""),
+      ).catch(onUnexpectedError);
     } else if (description && this.titleContainer) {
       this.titleDescriptionContainer = after(
         this.titleContainer,

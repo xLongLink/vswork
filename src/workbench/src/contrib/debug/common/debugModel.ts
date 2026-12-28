@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import {
   DeferredPromise,
@@ -2168,7 +2169,8 @@ export class DebugModel extends Disposable implements IDebugModel {
                   .finally(() => {
                     void deferred.complete();
                     this.schedulers.delete(thread.getId());
-                  });
+                  })
+                  .catch(onUnexpectedError);
               }, 420),
             });
           }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as nativeKeymap from "native-keymap";
 import * as platform from "@vswork/core/common/platform.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -62,7 +63,8 @@ export class KeyboardLayoutMainService
     // to the window load.
     lifecycleMainService
       .when(LifecycleMainPhase.AfterWindowOpen)
-      .then(() => this._initialize());
+      .then(() => this._initialize())
+      .catch(onUnexpectedError);
   }
 
   private _initialize(): Promise<void> {

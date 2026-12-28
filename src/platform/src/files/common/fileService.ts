@@ -111,6 +111,7 @@ import {
 import { readFileIntoStream } from "./io.js";
 import { ILogService } from "../../log/common/log.js";
 import {
+  onUnexpectedError,
   CancellationError,
   ErrorNoTelemetry,
 } from "@vswork/core/common/errors.js";
@@ -998,23 +999,25 @@ export class FileService extends Disposable implements IFileService {
     token?: CancellationToken,
   ): Promise<IFileContent> {
     return new Promise<IFileContent>((resolve, reject) => {
-      this.writeQueue.queueFor(
-        resource,
-        async () => {
-          try {
-            const content = await this.doReadFile(
-              provider,
-              resource,
-              options,
-              token,
-            );
-            resolve(content);
-          } catch (error) {
-            reject(error);
-          }
-        },
-        this.getExtUri(provider).providerExtUri,
-      );
+      this.writeQueue
+        .queueFor(
+          resource,
+          async () => {
+            try {
+              const content = await this.doReadFile(
+                provider,
+                resource,
+                options,
+                token,
+              );
+              resolve(content);
+            } catch (error) {
+              reject(error);
+            }
+          },
+          this.getExtUri(provider).providerExtUri,
+        )
+        ?.catch(onUnexpectedError);
     });
   }
 
@@ -1245,7 +1248,7 @@ export class FileService extends Disposable implements IFileService {
           this.restoreReadError(error, resource, options),
       },
       token,
-    );
+    )?.catch(onUnexpectedError);
 
     return stream;
   }
@@ -1292,7 +1295,7 @@ export class FileService extends Disposable implements IFileService {
         stream.error(err);
         stream.end();
       }
-    })();
+    })().catch(onUnexpectedError);
 
     return stream;
   }
@@ -2265,7 +2268,7 @@ export class FileService extends Disposable implements IFileService {
       } catch (error) {
         this.logService.error(error);
       }
-    })();
+    })().catch(onUnexpectedError);
 
     // When a correlation identifier is set, return a specific
     // watcher that only emits events matching that correalation.

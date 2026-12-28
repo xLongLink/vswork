@@ -311,7 +311,7 @@ class LogOutputChannels extends Disposable implements IWorkbenchContribution {
           }
           async run(servicesAccessor: ServicesAccessor): Promise<void> {
             const outputService = servicesAccessor.get(IOutputService);
-            outputService.showChannel(windowLogId);
+            await outputService.showChannel(windowLogId);
           }
         },
       ),

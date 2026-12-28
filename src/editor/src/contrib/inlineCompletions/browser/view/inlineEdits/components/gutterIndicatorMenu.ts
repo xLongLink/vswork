@@ -7,6 +7,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChildNode, LiveElement, n } from "@vswork/core/browser/dom.js";
 import {
   ActionBar,
@@ -190,7 +191,7 @@ export class GutterIndicatorMenuContent {
               activeElement.set(v ? "model_" + m.id : undefined, undefined),
             onAction: () => {
               this._close(true);
-              this._data.setModelId?.(m.id);
+              this._data.setModelId?.(m.id)?.catch(onUnexpectedError);
             },
           }),
         ) ?? [])

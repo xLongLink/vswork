@@ -259,7 +259,9 @@ export class EditorWorkerService
       ignoreTrimWhitespace,
       options,
     );
-    this._reportDiffTiming(worker, options, sw.elapsed());
+    this._reportDiffTiming(worker, options, sw.elapsed())?.catch(
+      onUnexpectedError,
+    );
     return result;
   }
 
@@ -303,17 +305,21 @@ export class EditorWorkerService
             pretty,
             options,
           );
-          this._reportDiffTiming(worker, options, sw.elapsed());
+          this._reportDiffTiming(worker, options, sw.elapsed())?.catch(
+            onUnexpectedError,
+          );
           return minimalEdits;
         },
       );
-      result.finally(() =>
-        this._logService.trace(
-          "FORMAT#computeMoreMinimalEdits",
-          resource.toString(true),
-          sw.elapsed(),
-        ),
-      );
+      result
+        .finally(() =>
+          this._logService.trace(
+            "FORMAT#computeMoreMinimalEdits",
+            resource.toString(true),
+            sw.elapsed(),
+          ),
+        )
+        .catch(onUnexpectedError);
       return Promise.race([result, timeout(1000).then(() => edits)]);
     } else {
       return Promise.resolve(undefined);
@@ -343,13 +349,15 @@ export class EditorWorkerService
           // In case of an exception, fall back to computeMoreMinimalEdits
           return this.computeMoreMinimalEdits(resource, edits, true);
         });
-      result.finally(() =>
-        this._logService.trace(
-          "FORMAT#computeHumanReadableDiff",
-          resource.toString(true),
-          sw.elapsed(),
-        ),
-      );
+      result
+        .finally(() =>
+          this._logService.trace(
+            "FORMAT#computeHumanReadableDiff",
+            resource.toString(true),
+            sw.elapsed(),
+          ),
+        )
+        .catch(onUnexpectedError);
       return result;
     } else {
       return Promise.resolve(undefined);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/keybindingsEditor.css";
 import { localize } from "@vswork/core/nls.js";
 import { Delayer } from "@vswork/core/common/async.js";
@@ -612,7 +613,9 @@ export class KeybindingsEditor
         const hasValue = !!searchValue;
         clearInputAction.enabled = hasValue;
         this.searchHasValueContextKey.set(hasValue);
-        this.delayedFiltering.trigger(() => this.filterKeybindings());
+        this.delayedFiltering
+          .trigger(() => this.filterKeybindings())
+          ?.catch(onUnexpectedError);
         this.updateSearchOptions();
       }),
     );
@@ -848,7 +851,9 @@ export class KeybindingsEditor
         }
         const activeKeybindingEntry = this.activeKeybindingEntry;
         if (activeKeybindingEntry) {
-          this.defineKeybinding(activeKeybindingEntry, false);
+          this.defineKeybinding(activeKeybindingEntry, false)?.catch(
+            onUnexpectedError,
+          );
         }
       }),
     );
@@ -901,12 +906,16 @@ export class KeybindingsEditor
 
   private filterKeybindings(): void {
     this.renderKeybindingsEntries(this.searchWidget.hasFocus());
-    this.searchHistoryDelayer.trigger(() => {
-      this.searchWidget.inputBox.addToHistory();
-      this.getMemento(StorageScope.PROFILE, StorageTarget.USER).searchHistory =
-        this.searchWidget.inputBox.getHistory();
-      this.saveState();
-    });
+    this.searchHistoryDelayer
+      .trigger(() => {
+        this.searchWidget.inputBox.addToHistory();
+        this.getMemento(
+          StorageScope.PROFILE,
+          StorageTarget.USER,
+        ).searchHistory = this.searchWidget.inputBox.getHistory();
+        this.saveState();
+      })
+      ?.catch(onUnexpectedError);
   }
 
   public clearKeyboardShortcutSearchHistory(): void {
@@ -1414,7 +1423,9 @@ class CommandColumnRenderer implements ITableRenderer<
         )
       : keybindingItem.command;
     templateData.commandColumn.setAttribute("aria-label", title);
-    templateData.commandColumnHover.update(title);
+    Promise.resolve(templateData.commandColumnHover.update(title)).catch(
+      onUnexpectedError,
+    );
 
     if (keybindingItem.commandLabel) {
       templateData.commandLabelContainer.classList.remove("hide");
@@ -1592,7 +1603,9 @@ class SourceColumnRenderer implements ITableRenderer<
     if (isString(keybindingItemEntry.keybindingItem.source)) {
       templateData.extensionContainer.classList.add("hide");
       templateData.sourceLabel.element.classList.remove("hide");
-      templateData.sourceColumnHover.update("");
+      Promise.resolve(templateData.sourceColumnHover.update("")).catch(
+        onUnexpectedError,
+      );
       templateData.sourceLabel.set(
         keybindingItemEntry.keybindingItem.source || "-",
         keybindingItemEntry.sourceMatches,
@@ -1603,13 +1616,17 @@ class SourceColumnRenderer implements ITableRenderer<
       const extension = keybindingItemEntry.keybindingItem.source;
       const extensionLabel =
         extension.displayName ?? extension.identifier.value;
-      templateData.sourceColumnHover.update(
-        localize("extension label", "Extension ({0})", extensionLabel),
-      );
+      Promise.resolve(
+        templateData.sourceColumnHover.update(
+          localize("extension label", "Extension ({0})", extensionLabel),
+        ),
+      ).catch(onUnexpectedError);
       templateData.extensionLabel.textContent = extensionLabel;
       templateData.disposables.add(
         onClick(templateData.extensionLabel, () => {
-          this.extensionsWorkbenchService.open(extension.identifier.value);
+          this.extensionsWorkbenchService
+            .open(extension.identifier.value)
+            ?.catch(onUnexpectedError);
         }),
       );
       if (keybindingItemEntry.extensionIdMatches) {
@@ -1795,14 +1812,16 @@ class WhenColumnRenderer implements ITableRenderer<
           whenInputDisposables.add(
             inputWidget.onDidAccept((value) => {
               hideInputWidget();
-              this.keybindingsEditor.updateKeybinding(
-                keybindingItemEntry,
-                keybindingItemEntry.keybindingItem.keybinding
-                  ? keybindingItemEntry.keybindingItem.keybinding.getUserSettingsLabel() ||
-                      ""
-                  : "",
-                value,
-              );
+              this.keybindingsEditor
+                .updateKeybinding(
+                  keybindingItemEntry,
+                  keybindingItemEntry.keybindingItem.keybinding
+                    ? keybindingItemEntry.keybindingItem.keybinding.getUserSettingsLabel() ||
+                        ""
+                    : "",
+                  value,
+                )
+                ?.catch(onUnexpectedError);
               this.keybindingsEditor.selectKeybinding(keybindingItemEntry);
             }),
           );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { addDisposableListener } from "@vswork/core/browser/dom.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Range } from "../../../../../common/core/range.js";
@@ -91,7 +92,7 @@ export function enableCopySelection(
         : Range.fromPositions(adjustedStart, adjustedEnd);
 
       const selectedText = originalModel.getValueInRange(range);
-      clipboardService.writeText(selectedText);
+      clipboardService.writeText(selectedText)?.catch(onUnexpectedError);
     }),
   );
 

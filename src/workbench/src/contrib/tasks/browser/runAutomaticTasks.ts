@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as resources from "@vswork/core/common/resources.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -159,9 +160,9 @@ export class RunAutomaticTasks
     if (autoTasks.taskNames.length === 0) {
       const updatedWithinTimeout = await Promise.race([
         new Promise<boolean>((resolve) => {
-          Event.toPromise(
-            Event.once(this._taskService.onDidChangeTaskConfig),
-          ).then(() => resolve(true));
+          Event.toPromise(Event.once(this._taskService.onDidChangeTaskConfig))
+            .then(() => resolve(true))
+            .catch(onUnexpectedError);
         }),
         new Promise<boolean>((resolve) => {
           const timer = setTimeout(() => {
@@ -279,7 +280,8 @@ export class RunAutomaticTasks
                       configuredTask._id,
                       true,
                     )
-                    .then((task) => resolve(task));
+                    .then((task) => resolve(task))
+                    .catch(onUnexpectedError);
                 }),
               );
               if (configuredTask._label) {
@@ -361,22 +363,26 @@ export class RunAutomaticTasks
             label: nls.localize("allow", "Allow"),
             run: () => {
               resolve(true);
-              configurationService.updateValue(
-                ALLOW_AUTOMATIC_TASKS,
-                "on",
-                ConfigurationTarget.USER,
-              );
+              configurationService
+                .updateValue(
+                  ALLOW_AUTOMATIC_TASKS,
+                  "on",
+                  ConfigurationTarget.USER,
+                )
+                ?.catch(onUnexpectedError);
             },
           },
           {
             label: nls.localize("disallow", "Disallow"),
             run: () => {
               resolve(false);
-              configurationService.updateValue(
-                ALLOW_AUTOMATIC_TASKS,
-                "off",
-                ConfigurationTarget.USER,
-              );
+              configurationService
+                .updateValue(
+                  ALLOW_AUTOMATIC_TASKS,
+                  "off",
+                  ConfigurationTarget.USER,
+                )
+                ?.catch(onUnexpectedError);
             },
           },
           {
@@ -440,7 +446,7 @@ export class ManageAutomaticTaskRunning extends Action2 {
     if (!value) {
       return;
     }
-    configurationService.updateValue(
+    await configurationService.updateValue(
       ALLOW_AUTOMATIC_TASKS,
       value === allowItem ? "on" : "off",
       ConfigurationTarget.USER,

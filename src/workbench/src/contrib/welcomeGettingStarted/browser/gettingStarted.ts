@@ -360,11 +360,15 @@ export class GettingStartedPage extends EditorPane {
         if (newCategory) {
           const newSteps = newCategory.steps.map((step) => step.id);
           if (!equals(newSteps, existingSteps)) {
-            this.buildSlideThrottle.queue(() => this.buildCategoriesSlide());
+            this.buildSlideThrottle
+              .queue(() => this.buildCategoriesSlide())
+              ?.catch(onUnexpectedError);
           }
         }
       } else {
-        this.buildSlideThrottle.queue(() => this.buildCategoriesSlide());
+        this.buildSlideThrottle
+          .queue(() => this.buildCategoriesSlide())
+          ?.catch(onUnexpectedError);
       }
     };
 
@@ -596,7 +600,7 @@ export class GettingStartedPage extends EditorPane {
   }
 
   async makeCategoryVisibleWhenAvailable(categoryID: string, stepId?: string) {
-    this.scrollToCategory(categoryID, stepId);
+    this.scrollToCategory(categoryID, stepId)?.catch(onUnexpectedError);
   }
 
   private registerDispatchListeners() {
@@ -615,7 +619,9 @@ export class GettingStartedPage extends EditorPane {
         this.dispatchListeners.add(
           addDisposableListener(element, "click", (e) => {
             e.stopPropagation();
-            this.runDispatchCommand(command, argument);
+            this.runDispatchCommand(command, argument)?.catch(
+              onUnexpectedError,
+            );
           }),
         );
         this.dispatchListeners.add(
@@ -625,7 +631,9 @@ export class GettingStartedPage extends EditorPane {
             switch (keyboardEvent.keyCode) {
               case KeyCode.Enter:
               case KeyCode.Space:
-                this.runDispatchCommand(command, argument);
+                this.runDispatchCommand(command, argument)?.catch(
+                  onUnexpectedError,
+                );
                 break;
             }
           }),
@@ -635,7 +643,9 @@ export class GettingStartedPage extends EditorPane {
   }
 
   private async runDispatchCommand(command: string, argument: string) {
-    this.commandService.executeCommand("workbench.action.keepEditor");
+    this.commandService
+      .executeCommand("workbench.action.keepEditor")
+      ?.catch(onUnexpectedError);
     this.telemetryService.publicLog2<
       GettingStartedActionEvent,
       GettingStartedActionClassification
@@ -646,7 +656,7 @@ export class GettingStartedPage extends EditorPane {
     });
     switch (command) {
       case "scrollPrev": {
-        this.scrollPrev();
+        this.scrollPrev()?.catch(onUnexpectedError);
         break;
       }
       case "skip": {
@@ -654,7 +664,9 @@ export class GettingStartedPage extends EditorPane {
         break;
       }
       case "showMoreRecents": {
-        this.commandService.executeCommand(OpenRecentAction.ID);
+        this.commandService
+          .executeCommand(OpenRecentAction.ID)
+          ?.catch(onUnexpectedError);
         break;
       }
       case "seeAllWalkthroughs": {
@@ -667,11 +679,13 @@ export class GettingStartedPage extends EditorPane {
             ContextKeyExpr.and(WorkbenchStateContext.isEqualTo("workspace")),
           )
         ) {
-          this.commandService.executeCommand(OpenFolderViaWorkspaceAction.ID);
+          this.commandService
+            .executeCommand(OpenFolderViaWorkspaceAction.ID)
+            ?.catch(onUnexpectedError);
         } else {
-          this.commandService.executeCommand(
-            "workbench.action.files.openFolder",
-          );
+          this.commandService
+            .executeCommand("workbench.action.files.openFolder")
+            ?.catch(onUnexpectedError);
         }
         break;
       }
@@ -695,13 +709,12 @@ export class GettingStartedPage extends EditorPane {
           this.gettingStartedList.value?.setEntries(
             this.gettingStartedCategories,
           );
-          this.commandService.executeCommand(
-            category.command,
-            ...(category.commandArgs ?? []),
-          );
+          this.commandService
+            .executeCommand(category.command, ...(category.commandArgs ?? []))
+            ?.catch(onUnexpectedError);
           break;
         }
-        this.scrollToCategory(argument);
+        this.scrollToCategory(argument)?.catch(onUnexpectedError);
         this.gettingStartedService.markWalkthroughOpened(argument);
         break;
       }
@@ -728,7 +741,7 @@ export class GettingStartedPage extends EditorPane {
       }
       // Use selectTask over selectStep to keep telemetry consistant:https://github.com/microsoft/vscode/issues/122256
       case "selectTask": {
-        this.selectStep(argument);
+        this.selectStep(argument)?.catch(onUnexpectedError);
         break;
       }
       case "toggleStepCompletion": {
@@ -743,7 +756,7 @@ export class GettingStartedPage extends EditorPane {
         const next = this.currentWalkthrough?.next;
         if (next) {
           this.prevWalkthrough = this.currentWalkthrough;
-          this.scrollToCategory(next);
+          this.scrollToCategory(next)?.catch(onUnexpectedError);
         } else {
           console.error(
             "Error scrolling to next section of",
@@ -753,7 +766,7 @@ export class GettingStartedPage extends EditorPane {
         break;
       }
       case "openLink": {
-        this.openerService.open(argument);
+        this.openerService.open(argument)?.catch(onUnexpectedError);
         break;
       }
       default: {
@@ -782,7 +795,7 @@ export class GettingStartedPage extends EditorPane {
         }
       });
       this.hideCategory(this.currentWalkthrough?.id);
-      this.scrollPrev();
+      this.scrollPrev()?.catch(onUnexpectedError);
     } else {
       throw Error("No walkthrough opened");
     }
@@ -817,7 +830,9 @@ export class GettingStartedPage extends EditorPane {
       },
     );
     if (selection) {
-      this.runDispatchCommand("selectCategory", selection.id);
+      this.runDispatchCommand("selectCategory", selection.id)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -952,7 +967,7 @@ export class GettingStartedPage extends EditorPane {
                 argument: href,
                 walkthroughId: this.currentWalkthrough?.id,
               });
-              this.openerService.open(href);
+              this.openerService.open(href)?.catch(onUnexpectedError);
             }
           }
         }),
@@ -1009,7 +1024,7 @@ export class GettingStartedPage extends EditorPane {
                 argument: href,
                 walkthroughId: this.currentWalkthrough?.id,
               });
-              this.openerService.open(href);
+              this.openerService.open(href)?.catch(onUnexpectedError);
             }
           }
         }),
@@ -1022,7 +1037,9 @@ export class GettingStartedPage extends EditorPane {
             matchesScheme(link, Schemas.http) ||
             matchesScheme(link, Schemas.command)
           ) {
-            this.openerService.open(link, { allowCommands: true });
+            this.openerService
+              .open(link, { allowCommands: true })
+              ?.catch(onUnexpectedError);
           }
         }),
       );
@@ -1055,9 +1072,11 @@ export class GettingStartedPage extends EditorPane {
           ),
         );
         if (enabledContextKeys) {
-          this.webview.postMessage({
-            enabledContextKeys,
-          });
+          this.webview
+            .postMessage({
+              enabledContextKeys,
+            })
+            ?.catch(onUnexpectedError);
         }
       };
 
@@ -1099,10 +1118,12 @@ export class GettingStartedPage extends EditorPane {
               link = link.replace("command:toSide:", "command:");
               this.focusSideEditorGroup();
             }
-            this.openerService.open(link, {
-              allowCommands: true,
-              openToSide: toSide,
-            });
+            this.openerService
+              .open(link, {
+                allowCommands: true,
+                openToSide: toSide,
+              })
+              ?.catch(onUnexpectedError);
           }
         }),
       );
@@ -1127,9 +1148,13 @@ export class GettingStartedPage extends EditorPane {
       const layoutDelayer = new Delayer(50);
 
       this.layoutMarkdown = () => {
-        layoutDelayer.trigger(() => {
-          this.webview.postMessage({ layoutMeNow: true });
-        });
+        layoutDelayer
+          .trigger(() => {
+            this.webview
+              .postMessage({ layoutMeNow: true })
+              ?.catch(onUnexpectedError);
+          })
+          ?.catch(onUnexpectedError);
       };
 
       this.stepDisposables.add(layoutDelayer);
@@ -1143,17 +1168,18 @@ export class GettingStartedPage extends EditorPane {
         this.webview.onMessage(async (e) => {
           const message: string = e.message as string;
           if (message.startsWith("command:")) {
-            this.openerService.open(message, { allowCommands: true });
+            this.openerService
+              .open(message, { allowCommands: true })
+              ?.catch(onUnexpectedError);
           } else if (message.startsWith("setTheme:")) {
             const themeId = message.slice("setTheme:".length);
             const theme = (await this.themeService.getColorThemes()).find(
               (theme) => theme.settingsId === themeId,
             );
             if (theme) {
-              this.themeService.setColorTheme(
-                theme.id,
-                ConfigurationTarget.USER,
-              );
+              this.themeService
+                .setColorTheme(theme.id, ConfigurationTarget.USER)
+                ?.catch(onUnexpectedError);
             }
           } else {
             console.error("Unexpected message", message);
@@ -1216,10 +1242,10 @@ export class GettingStartedPage extends EditorPane {
     }
     // Allow passing in id with a category appended or with just the id of the step
     if (id.startsWith(`${this.editorInput.selectedCategory}#`)) {
-      this.selectStep(id);
+      this.selectStep(id)?.catch(onUnexpectedError);
     } else {
       const toSelect = this.editorInput.selectedCategory + "#" + id;
-      this.selectStep(toSelect);
+      this.selectStep(toSelect)?.catch(onUnexpectedError);
     }
   }
 
@@ -1291,7 +1317,7 @@ export class GettingStartedPage extends EditorPane {
 
       stepElement.classList.add("expanded");
       stepElement.setAttribute("aria-expanded", "true");
-      this.buildMediaComponent(id, true);
+      this.buildMediaComponent(id, true)?.catch(onUnexpectedError);
       const codiconElement = stepElement.querySelector(".codicon");
       if (codiconElement) {
         codiconElement.setAttribute("tabindex", "0");
@@ -1407,7 +1433,9 @@ export class GettingStartedPage extends EditorPane {
           argument: undefined,
           walkthroughId: this.currentWalkthrough?.id,
         });
-        this.configurationService.updateValue(configurationKey, "welcomePage");
+        this.configurationService
+          .updateValue(configurationKey, "welcomePage")
+          ?.catch(onUnexpectedError);
       } else {
         this.telemetryService.publicLog2<
           GettingStartedActionEvent,
@@ -1417,7 +1445,9 @@ export class GettingStartedPage extends EditorPane {
           argument: undefined,
           walkthroughId: this.currentWalkthrough?.id,
         });
-        this.configurationService.updateValue(configurationKey, "none");
+        this.configurationService
+          .updateValue(configurationKey, "none")
+          ?.catch(onUnexpectedError);
       }
     };
     this.categoriesSlideDisposables.add(showOnStartupCheckbox);
@@ -1638,10 +1668,12 @@ export class GettingStartedPage extends EditorPane {
           argument: undefined,
           walkthroughId: this.currentWalkthrough?.id,
         });
-        this.hostService.openWindow([windowOpenable], {
-          forceNewWindow: e.ctrlKey || e.metaKey,
-          remoteAuthority: recent.remoteAuthority || null, // local window if remoteAuthority is not set or can not be deducted from the openable
-        });
+        this.hostService
+          .openWindow([windowOpenable], {
+            forceNewWindow: e.ctrlKey || e.metaKey,
+            remoteAuthority: recent.remoteAuthority || null, // local window if remoteAuthority is not set or can not be deducted from the openable
+          })
+          ?.catch(onUnexpectedError);
         e.preventDefault();
         e.stopPropagation();
       });
@@ -2001,7 +2033,9 @@ export class GettingStartedPage extends EditorPane {
     if (this.editorInput?.selectedStep && this.currentMediaType) {
       this.mediaDisposables.clear();
       this.stepDisposables.clear();
-      this.buildMediaComponent(this.editorInput.selectedStep);
+      this.buildMediaComponent(this.editorInput.selectedStep)?.catch(
+        onUnexpectedError,
+      );
     }
 
     this.layoutMarkdown?.();
@@ -2228,11 +2262,16 @@ export class GettingStartedPage extends EditorPane {
               StorageScope.PROFILE,
               StorageTarget.MACHINE,
             );
-            this.hostService.openWindow([{ folderUri: toOpen }]);
+            this.hostService
+              .openWindow([{ folderUri: toOpen }])
+              ?.catch(onUnexpectedError);
           }
-        });
+        })
+        .catch(onUnexpectedError);
     } else {
-      this.openerService.open(command, { allowCommands: true });
+      this.openerService
+        .open(command, { allowCommands: true })
+        ?.catch(onUnexpectedError);
     }
 
     if (
@@ -2348,12 +2387,15 @@ export class GettingStartedPage extends EditorPane {
       return;
     }
 
-    this.extensionService.whenInstalledExtensionsRegistered().then(() => {
-      // Remove internal extension id specifier from exposed id's
-      this.extensionService.activateByEvent(
-        `onWalkthrough:${categoryID.replace(/[^#]+#/, "")}`,
-      );
-    });
+    this.extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        // Remove internal extension id specifier from exposed id's
+        this.extensionService
+          .activateByEvent(`onWalkthrough:${categoryID.replace(/[^#]+#/, "")}`)
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
 
     this.detailsPageDisposables.clear();
     this.mediaDisposables.clear();
@@ -2406,7 +2448,9 @@ export class GettingStartedPage extends EditorPane {
               this.contextService.contextMatchesRules(step.when),
           );
           if (toExpand.length) {
-            this.selectStep(toExpand[toExpand.length - 1].id, false);
+            this.selectStep(toExpand[toExpand.length - 1].id, false)?.catch(
+              onUnexpectedError,
+            );
           }
         }
         if (event.keyCode === KeyCode.DownArrow) {
@@ -2416,7 +2460,7 @@ export class GettingStartedPage extends EditorPane {
               this.contextService.contextMatchesRules(step.when),
           );
           if (toExpand) {
-            this.selectStep(toExpand.id, false);
+            this.selectStep(toExpand.id, false)?.catch(onUnexpectedError);
           }
         }
       }),
@@ -2526,7 +2570,9 @@ export class GettingStartedPage extends EditorPane {
         ) {
           buildStepList();
           this.registerDispatchListeners();
-          this.selectStep(this.editorInput.selectedStep, false);
+          this.selectStep(this.editorInput.selectedStep, false)?.catch(
+            onUnexpectedError,
+          );
         }
       }),
     );
@@ -2587,7 +2633,11 @@ export class GettingStartedPage extends EditorPane {
         (step) =>
           this.contextService.contextMatchesRules(step.when) && !step.done,
       ) ?? category.steps[0];
-    this.selectStep(selectedStep ?? toExpand.id, !selectedStep, preserveFocus);
+    this.selectStep(
+      selectedStep ?? toExpand.id,
+      !selectedStep,
+      preserveFocus,
+    )?.catch(onUnexpectedError);
 
     this.detailsScrollbar.value?.scanDomNode();
     this.detailsPageScrollbar?.scanDomNode();
@@ -2647,10 +2697,14 @@ export class GettingStartedPage extends EditorPane {
       ) {
         this.currentWalkthrough = this.prevWalkthrough;
         this.prevWalkthrough = undefined;
-        this.makeCategoryVisibleWhenAvailable(this.currentWalkthrough.id);
+        this.makeCategoryVisibleWhenAvailable(
+          this.currentWalkthrough.id,
+        )?.catch(onUnexpectedError);
       } else if (this.editorInput?.returnToCommand) {
         // Execute the specified command to return to the origin page
-        this.commandService.executeCommand(this.editorInput.returnToCommand);
+        this.commandService
+          .executeCommand(this.editorInput.returnToCommand)
+          ?.catch(onUnexpectedError);
       } else {
         this.currentWalkthrough = undefined;
         if (this.editorInput) {
@@ -2666,10 +2720,10 @@ export class GettingStartedPage extends EditorPane {
         ) {
           // extensions may have changed in the time since we last displayed the walkthrough list
           // rebuild the list
-          this.buildCategoriesSlide();
+          this.buildCategoriesSlide()?.catch(onUnexpectedError);
         }
 
-        this.selectStep(undefined);
+        this.selectStep(undefined)?.catch(onUnexpectedError);
         this.setSlide("categories");
         this.container.focus();
       }
@@ -2677,12 +2731,14 @@ export class GettingStartedPage extends EditorPane {
   }
 
   private runSkip() {
-    this.commandService.executeCommand("workbench.action.closeActiveEditor");
+    this.commandService
+      .executeCommand("workbench.action.closeActiveEditor")
+      ?.catch(onUnexpectedError);
   }
 
   escape() {
     if (this.editorInput?.selectedCategory) {
-      this.scrollPrev();
+      this.scrollPrev()?.catch(onUnexpectedError);
     } else {
       this.runSkip();
     }

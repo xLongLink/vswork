@@ -11,6 +11,7 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import {
+  onUnexpectedError,
   isCancellationError,
   getErrorMessage,
   CancellationError,
@@ -428,7 +429,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
       }
     });
 
-    request.finally(() => (this.queryRequest = null));
+    request.finally(() => (this.queryRequest = null)).catch(onUnexpectedError);
     this.queryRequest = { query, request };
     return request;
   }
@@ -2374,7 +2375,9 @@ export class SearchMarketplaceExtensionsView extends ExtensionsListView {
 
   override async show(query: string): Promise<IPagedModel<IExtension>> {
     const queryPromise = super.show(query);
-    this.reportSearchFinishedDelayer.trigger(() => this.reportSearchFinished());
+    this.reportSearchFinishedDelayer
+      .trigger(() => this.reportSearchFinished())
+      ?.catch(onUnexpectedError);
     this.searchWaitPromise = queryPromise.then(null, null);
     return queryPromise;
   }
@@ -2395,7 +2398,7 @@ export class DefaultRecommendedExtensionsView extends ExtensionsListView {
 
     this._register(
       this.extensionRecommendationsService.onDidChangeRecommendations(() => {
-        this.show("");
+        this.show("")?.catch(onUnexpectedError);
       }),
     );
   }
@@ -2421,7 +2424,7 @@ export class RecommendedExtensionsView extends ExtensionsListView {
 
     this._register(
       this.extensionRecommendationsService.onDidChangeRecommendations(() => {
-        this.show("");
+        this.show("")?.catch(onUnexpectedError);
       }),
     );
   }

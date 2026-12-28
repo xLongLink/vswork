@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/editordroptarget.css";
 import { DataTransfers } from "@vswork/core/browser/dnd.js";
 import {
@@ -574,7 +575,9 @@ class DropOverlay extends Themable {
 
           // Handle drop if we have a valid operation
           if (this.currentDropOperation) {
-            this.handleDrop(e, this.currentDropOperation);
+            this.handleDrop(e, this.currentDropOperation)?.catch(
+              onUnexpectedError,
+            );
           }
         },
       }),
@@ -884,9 +887,11 @@ class DropOverlay extends Themable {
           }
         }
         if (editors.length) {
-          this.editorService.openEditors(editors, ensureTargetGroup(), {
-            validateTrust: true,
-          });
+          this.editorService
+            .openEditors(editors, ensureTargetGroup(), {
+              validateTrust: true,
+            })
+            ?.catch(onUnexpectedError);
         }
       }
 
@@ -902,12 +907,14 @@ class DropOverlay extends Themable {
             !isWeb || isTemporaryWorkspace(this.contextService.getWorkspace()),
         },
       );
-      dropHandler.handleDrop(
-        event,
-        getWindow(this.groupView.element),
-        () => ensureTargetGroup(),
-        (targetGroup) => targetGroup?.focus(),
-      );
+      dropHandler
+        .handleDrop(
+          event,
+          getWindow(this.groupView.element),
+          () => ensureTargetGroup(),
+          (targetGroup) => targetGroup?.focus(),
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 

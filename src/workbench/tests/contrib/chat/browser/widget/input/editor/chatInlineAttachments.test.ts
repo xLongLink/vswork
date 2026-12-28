@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import sinon from "sinon";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -785,9 +786,11 @@ suite("ChatInlineAttachments", () => {
         accessibilityHelpAvailable: true,
       },
     );
-    input.instantiationService.invokeFunction((accessor) =>
-      command.runCommand(accessor, undefined),
-    );
+    Promise.resolve(
+      input.instantiationService.invokeFunction((accessor) =>
+        command.runCommand(accessor, undefined),
+      ),
+    ).catch(onUnexpectedError);
     assert.ok(provider);
     store.add(provider);
     provider.onOpen?.();
@@ -1077,10 +1080,10 @@ suite("ChatInlineAttachments", () => {
           decoration.options.description ===
           "chat-inline-attachment-drop-target",
       ).length;
-    model.undo();
+    await model.undo();
     await settle();
     const undone = input.state();
-    model.redo();
+    await model.redo();
     await settle();
 
     assert.deepStrictEqual(
@@ -1182,10 +1185,10 @@ suite("ChatInlineAttachments", () => {
     dispatchDrag(container, dom.EventType.DROP, dataTransfer);
     await settle();
     const moved = input.state();
-    input.editor.getModel()!.undo();
+    await input.editor.getModel()!.undo();
     await settle();
     const undone = input.state();
-    input.editor.getModel()!.redo();
+    await input.editor.getModel()!.redo();
     await settle();
 
     assert.deepStrictEqual(
@@ -1339,7 +1342,7 @@ suite("ChatInlineAttachments", () => {
     await settle();
     const moved = input.state();
 
-    input.editor.getModel()!.undo();
+    await input.editor.getModel()!.undo();
     await settle();
     const undone = input.state();
 
@@ -1380,15 +1383,15 @@ suite("ChatInlineAttachments", () => {
     await settle();
     const replaced = input.state();
 
-    input.editor.getModel()!.undo();
+    await input.editor.getModel()!.undo();
     await settle();
     const undoneAdd = input.state();
 
-    input.editor.getModel()!.undo();
+    await input.editor.getModel()!.undo();
     await settle();
     const undoneRemove = input.state();
 
-    input.editor.getModel()!.redo();
+    await input.editor.getModel()!.redo();
     await settle();
     const redoneRemove = input.state();
 
@@ -1420,7 +1423,7 @@ suite("ChatInlineAttachments", () => {
     await settle();
     const removed = input.state();
 
-    input.editor.getModel()!.undo();
+    await input.editor.getModel()!.undo();
     await settle();
     const undone = input.state();
 
@@ -1481,11 +1484,11 @@ suite("ChatInlineAttachments", () => {
     await settle();
     const copied = input.state();
 
-    input.editor.getModel()!.undo();
+    await input.editor.getModel()!.undo();
     await settle();
     const undone = input.state();
 
-    input.editor.getModel()!.redo();
+    await input.editor.getModel()!.redo();
     await settle();
     const redone = input.state();
 
@@ -1521,7 +1524,7 @@ suite("ChatInlineAttachments", () => {
     await settle();
     const collapsed = { input: input.editor.getValue(), ...input.state() };
 
-    input.editor.getModel()!.undo();
+    await input.editor.getModel()!.undo();
     await settle();
     const undone = { input: input.editor.getValue(), ...input.state() };
 
@@ -1767,7 +1770,7 @@ suite("ChatInlineAttachments", () => {
     await settle();
     const removed = input.state().attachments.length;
 
-    model.undo();
+    await model.undo();
     await settle();
     const undone = input.state();
 

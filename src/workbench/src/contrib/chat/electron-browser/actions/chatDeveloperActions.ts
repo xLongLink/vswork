@@ -42,6 +42,6 @@ class OpenChatStorageFolderAction extends Action2 {
     const chatService = accessor.get(IChatService);
     const nativeHostService = accessor.get(INativeHostService);
     const storagePath = chatService.getChatStorageFolder();
-    nativeHostService.showItemInFolder(storagePath.fsPath);
+    await nativeHostService.showItemInFolder(storagePath.fsPath);
   }
 }

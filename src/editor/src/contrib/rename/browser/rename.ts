@@ -319,7 +319,9 @@ class RenameController implements IEditorContribution {
       const resolveLocationOperation = skeleton.resolveRenameLocation(
         cts1.token,
       );
-      this._progressService.showWhile(resolveLocationOperation, 250);
+      this._progressService
+        .showWhile(resolveLocationOperation, 250)
+        ?.catch(onUnexpectedError);
       loc = await resolveLocationOperation;
       trace("resolved rename location");
     } catch (e: unknown) {
@@ -537,7 +539,9 @@ class RenameController implements IEditorContribution {
 
     trace("returning rename operation");
 
-    this._progressService.showWhile(renameOperation, 250);
+    this._progressService
+      .showWhile(renameOperation, 250)
+      ?.catch(onUnexpectedError);
     return renameOperation;
   }
 
@@ -597,10 +601,12 @@ export class RenameAction extends EditorAction {
             return;
           }
           editor.setPosition(pos);
-          editor.invokeWithinContext((accessor) => {
-            this.reportTelemetry(accessor, editor);
-            return this.run(accessor, editor);
-          });
+          editor
+            .invokeWithinContext((accessor) => {
+              this.reportTelemetry(accessor, editor);
+              return this.run(accessor, editor);
+            })
+            ?.catch(onUnexpectedError);
         }, onUnexpectedError);
     }
 

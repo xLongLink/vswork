@@ -18,6 +18,7 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
+  onUnexpectedError,
   CancellationError,
   getErrorMessage,
   isCancellationError,
@@ -738,7 +739,8 @@ export abstract class AbstractAgentHostCustomizationService
             currentEntry.tokenForwarded = result;
             this._fireCustomizationsChanged();
           }
-        });
+        })
+        .catch(onUnexpectedError);
     }
     return !entry.rejected && entry.tokenForwarded !== false;
   }

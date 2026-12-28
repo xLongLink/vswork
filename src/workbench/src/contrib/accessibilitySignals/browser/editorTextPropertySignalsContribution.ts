@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
@@ -198,9 +199,11 @@ export class EditorTextPropertySignalsContribution
                       !(mode === "line") ||
                       !ignoredLineSignalsForCurrentLine.has(property)
                     ) {
-                      this._accessibilitySignalService.playSignal(signal, {
-                        modality,
-                      });
+                      this._accessibilitySignalService
+                        .playSignal(signal, {
+                          modality,
+                        })
+                        ?.catch(onUnexpectedError);
                     }
                     ignoredLineSignalsForCurrentLine.add(property);
                   }

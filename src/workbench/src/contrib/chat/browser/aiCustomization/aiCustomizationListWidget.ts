@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/aiCustomizationManagement.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import * as aria from "@vswork/core/browser/ui/aria/aria.js";
@@ -1504,7 +1505,7 @@ export class AICustomizationListWidget extends Disposable {
         e.preventDefault();
         const href = this.sectionLink.href;
         if (href) {
-          this.openerService.open(URI.parse(href));
+          this.openerService.open(URI.parse(href))?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1564,19 +1565,21 @@ export class AICustomizationListWidget extends Disposable {
       this.searchInput.onDidChange(() => {
         this.skillBundleFilter = undefined;
         this.searchQuery = this.searchInput.value;
-        this.delayedFilter.trigger(() => {
-          const matchCount = this.filterItems();
-          this.announceItemCount(matchCount);
-          if (this.searchQuery.trim()) {
-            this.telemetryService.publicLog2<
-              CustomizationEditorSearchEvent,
-              CustomizationEditorSearchClassification
-            >("chatCustomizationEditor.search", {
-              section: this.currentSection,
-              resultCount: matchCount,
-            });
-          }
-        });
+        this.delayedFilter
+          .trigger(() => {
+            const matchCount = this.filterItems();
+            this.announceItemCount(matchCount);
+            if (this.searchQuery.trim()) {
+              this.telemetryService.publicLog2<
+                CustomizationEditorSearchEvent,
+                CustomizationEditorSearchClassification
+              >("chatCustomizationEditor.search", {
+                section: this.currentSection,
+                resultCount: matchCount,
+              });
+            }
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -2135,7 +2138,9 @@ export class AICustomizationListWidget extends Disposable {
             localize("newCustomization", "New {0}", typeLabel),
           enabled: true,
           run: () => {
-            this.commandService.executeCommand(override.commandId!);
+            this.commandService
+              .executeCommand(override.commandId!)
+              ?.catch(onUnexpectedError);
           },
         },
       ];
@@ -2163,7 +2168,7 @@ export class AICustomizationListWidget extends Disposable {
                 : menuItem.item.title.value,
             enabled: menuItem.enabled,
             run: () => {
-              menuItem.run();
+              menuItem.run()?.catch(onUnexpectedError);
             },
           });
         }

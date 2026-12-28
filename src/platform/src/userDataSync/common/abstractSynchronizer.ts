@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import {
   CancelablePromise,
@@ -275,7 +276,9 @@ export abstract class AbstractSynchroniser
   }
 
   protected triggerLocalChange(): void {
-    this.localChangeTriggerThrottler.trigger(() => this.doTriggerLocalChange());
+    this.localChangeTriggerThrottler
+      .trigger(() => this.doTriggerLocalChange())
+      ?.catch(onUnexpectedError);
   }
 
   protected async doTriggerLocalChange(): Promise<void> {

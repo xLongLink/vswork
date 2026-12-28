@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
   DisposableMap,
@@ -201,7 +202,7 @@ export class CellComments extends CellContentPart {
   }
 
   override didRenderCell(element: ICellViewModel): void {
-    this.initialize(element);
+    this.initialize(element)?.catch(onUnexpectedError);
     this._bindListeners();
   }
 

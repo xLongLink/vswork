@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { execFile } from "child_process";
 import { createHash } from "crypto";
 import * as electron from "electron";
@@ -1530,7 +1531,7 @@ export class DarwinUpdateService
       this.logService.info(
         "update#doCheckForUpdates - checking for update without auto-download because connection is metered",
       );
-      this.checkForUpdateNoDownload(url);
+      this.checkForUpdateNoDownload(url)?.catch(onUnexpectedError);
       return;
     }
 

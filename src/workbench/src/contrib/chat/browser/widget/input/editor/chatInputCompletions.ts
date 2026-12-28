@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChatContextKeys } from "../../../../common/actions/chatContextKeys.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import { decodeBase64 } from "@vswork/core/common/buffer.js";
@@ -2177,7 +2178,9 @@ export class BuiltinDynamicCompletions extends Disposable {
 
   private updateCacheKey() {
     if (this.cacheKey && Date.now() - this.cacheKey.time > 60000) {
-      this.searchService.clearCache(this.cacheKey.key);
+      this.searchService
+        .clearCache(this.cacheKey.key)
+        ?.catch(onUnexpectedError);
       this.cacheKey = undefined;
     }
 

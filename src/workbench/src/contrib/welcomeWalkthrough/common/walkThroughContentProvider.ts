@@ -144,7 +144,7 @@ export class WalkThroughSnippetContentProvider
         range,
         EndOfLinePreference.TextDefined,
       );
-      marked.marked(markdown, { renderer });
+      marked.marked(markdown, { renderer, async: false });
     }
     return assertReturnsDefined(codeEditorModel);
   }

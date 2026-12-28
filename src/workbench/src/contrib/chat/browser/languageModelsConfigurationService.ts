@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -105,7 +106,7 @@ export class LanguageModelsConfigurationService
     this._register(
       fileService.onDidFilesChange((e) => {
         if (e.contains(this.modelsConfigurationFile)) {
-          this.updateLanguageModelsConfiguration();
+          this.updateLanguageModelsConfiguration()?.catch(onUnexpectedError);
         }
       }),
     );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   AsyncReferenceCollection,
   IReference,
@@ -84,7 +85,7 @@ export class OriginalNotebookModelReferenceCollection extends ReferenceCollectio
       } finally {
         this.modelsToDispose.delete(key); // Untrack as being disposed
       }
-    })();
+    })().catch(onUnexpectedError);
   }
 }
 

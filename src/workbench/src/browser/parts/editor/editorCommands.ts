@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Schemas, matchesScheme } from "@vswork/core/common/network.js";
@@ -706,7 +707,8 @@ function registerOpenEditorAPICommands(): void {
     handler: (accessor, arg) => {
       accessor
         .get(ICommandService)
-        .executeCommand(API_OPEN_EDITOR_COMMAND_ID, arg);
+        .executeCommand(API_OPEN_EDITOR_COMMAND_ID, arg)
+        ?.catch(onUnexpectedError);
     },
     metadata: {
       description: "Opens the provided resource in the editor.",
@@ -804,7 +806,8 @@ function registerOpenEditorAPICommands(): void {
     handler: (accessor, left, right, label) => {
       accessor
         .get(ICommandService)
-        .executeCommand(API_OPEN_DIFF_EDITOR_COMMAND_ID, left, right, label);
+        .executeCommand(API_OPEN_DIFF_EDITOR_COMMAND_ID, left, right, label)
+        ?.catch(onUnexpectedError);
     },
     metadata: {
       description:
@@ -905,7 +908,8 @@ function registerOpenEditorAPICommands(): void {
     ) => {
       accessor
         .get(ICommandService)
-        .executeCommand("_workbench.changes", title, resources);
+        .executeCommand("_workbench.changes", title, resources)
+        ?.catch(onUnexpectedError);
     },
     metadata: {
       description:
@@ -1015,7 +1019,7 @@ function registerOpenEditorAtIndexCommands(): void {
     if (activeEditorPane && typeof editorIndex === "number") {
       const editor = activeEditorPane.group.getEditorByIndex(editorIndex);
       if (editor) {
-        editorService.openEditor(editor);
+        editorService.openEditor(editor)?.catch(onUnexpectedError);
       }
     }
   };
@@ -2047,10 +2051,9 @@ function registerOtherEditorCommands(): void {
         "workbench.editor.enablePreview",
       );
       const newSetting = currentSetting !== true;
-      configurationService.updateValue(
-        "workbench.editor.enablePreview",
-        newSetting,
-      );
+      configurationService
+        .updateValue("workbench.editor.enablePreview", newSetting)
+        ?.catch(onUnexpectedError);
     },
   });
 

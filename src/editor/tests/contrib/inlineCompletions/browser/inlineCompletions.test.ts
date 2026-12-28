@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -138,7 +139,7 @@ suite("Inline Completions", () => {
           insertText: "foobar",
           range: new Range(1, 1, 1, 4),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         assert.deepStrictEqual(provider.getAndClearCallHistory(), [
@@ -188,7 +189,7 @@ suite("Inline Completions", () => {
           range: new Range(1, 1, 1, 4),
         });
         context.keyboardType("foo");
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         provider.setReturnValue({
@@ -225,7 +226,7 @@ suite("Inline Completions", () => {
           insertText: "foo",
           range: new Range(1, 2, 1, 3),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         assert.deepStrictEqual(context.getAndClearViewStates(), [
@@ -233,7 +234,7 @@ suite("Inline Completions", () => {
           "  [foo]",
         ]);
 
-        model.accept(editor);
+        Promise.resolve(model.accept(editor)).catch(onUnexpectedError);
 
         assert.deepStrictEqual(provider.getAndClearCallHistory(), [
           { position: "(1,3)", text: "  ", triggerKind: 1 },
@@ -255,7 +256,7 @@ suite("Inline Completions", () => {
           insertText: "foo",
           range: new Range(1, 2, 1, 3),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         assert.deepStrictEqual(context.getAndClearViewStates(), [
@@ -263,7 +264,7 @@ suite("Inline Completions", () => {
           "\t\t[foo]",
         ]);
 
-        model.accept(editor);
+        Promise.resolve(model.accept(editor)).catch(onUnexpectedError);
 
         assert.deepStrictEqual(provider.getAndClearCallHistory(), [
           { position: "(1,3)", text: "\t\t", triggerKind: 1 },
@@ -285,12 +286,12 @@ suite("Inline Completions", () => {
           insertText: "foo",
           range: new Range(1, 6, 1, 7),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         assert.deepStrictEqual(context.getAndClearViewStates(), [""]);
 
-        model.accept(editor);
+        Promise.resolve(model.accept(editor)).catch(onUnexpectedError);
 
         assert.deepStrictEqual(provider.getAndClearCallHistory(), [
           { position: "(1,7)", text: "buzz  ", triggerKind: 1 },
@@ -312,7 +313,7 @@ suite("Inline Completions", () => {
           insertText: "foobar1",
           range: new Range(1, 1, 1, 4),
         });
-        logger.logRun(() => model.trigger());
+        await logger.logRun(() => model.trigger());
         await timeout(1000);
 
         assert.deepStrictEqual(context.getAndClearViewStates(), [
@@ -326,27 +327,27 @@ suite("Inline Completions", () => {
           { insertText: "foobuzz3", range: new Range(1, 1, 1, 4) },
         ]);
 
-        logger.logRun(() => model.next());
+        await logger.logRun(() => model.next());
         await timeout(1000);
         assert.deepStrictEqual(context.getAndClearViewStates(), ["foo[bizz2]"]);
 
-        logger.logRun(() => model.next());
+        await logger.logRun(() => model.next());
         await timeout(1000);
         assert.deepStrictEqual(context.getAndClearViewStates(), ["foo[buzz3]"]);
 
-        logger.logRun(() => model.next());
+        await logger.logRun(() => model.next());
         await timeout(1000);
         assert.deepStrictEqual(context.getAndClearViewStates(), ["foo[bar1]"]);
 
-        logger.logRun(() => model.previous());
+        await logger.logRun(() => model.previous());
         await timeout(1000);
         assert.deepStrictEqual(context.getAndClearViewStates(), ["foo[buzz3]"]);
 
-        logger.logRun(() => model.previous());
+        await logger.logRun(() => model.previous());
         await timeout(1000);
         assert.deepStrictEqual(context.getAndClearViewStates(), ["foo[bizz2]"]);
 
-        logger.logRun(() => model.previous());
+        await logger.logRun(() => model.previous());
         await timeout(1000);
         assert.deepStrictEqual(context.getAndClearViewStates(), ["foo[bar1]"]);
 
@@ -364,7 +365,7 @@ suite("Inline Completions", () => {
       "",
       { fakeClock: true, provider },
       async ({ editor, editorViewModel, model, context }) => {
-        model.trigger();
+        Promise.resolve(model.trigger()).catch(onUnexpectedError);
 
         context.keyboardType("f");
         await timeout(40);
@@ -426,7 +427,7 @@ suite("Inline Completions", () => {
         async ({ editor, editorViewModel, model, context }) => {
           provider.setReturnValue({ insertText: "foobar" });
           context.keyboardType("foo");
-          model.trigger();
+          Promise.resolve(model.trigger()).catch(onUnexpectedError);
           await timeout(1000);
           assert.deepStrictEqual(provider.getAndClearCallHistory(), [
             { position: "(1,4)", text: "foo", triggerKind: 0 },
@@ -468,7 +469,7 @@ suite("Inline Completions", () => {
       assert.deepStrictEqual(context.getAndClearViewStates(), [""]);
       provider.setReturnValue({ insertText: "foo bar" });
       context.keyboardType("f");
-      model.triggerExplicitly();
+      Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
       await timeout(10000);
       assert.deepStrictEqual(provider.getAndClearCallHistory(), [
         { position: "(1,2)", triggerKind: 1, text: "f" },
@@ -589,7 +590,7 @@ suite("Inline Completions", () => {
             range: new Range(1, 1, 1, 6),
           });
 
-          model.triggerExplicitly();
+          Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
           await timeout(1000);
           assert.deepStrictEqual(provider.getAndClearCallHistory(), [
             { position: "(1,6)", text: "fooba", triggerKind: 1 },
@@ -674,7 +675,7 @@ suite("Inline Completions", () => {
           1000,
         );
 
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
 
         await timeout(1030);
         context.keyboardType("ello");
@@ -767,10 +768,10 @@ suite("Inline Completions", () => {
             },
           ],
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
-        model.accept(editor);
+        Promise.resolve(model.accept(editor)).catch(onUnexpectedError);
 
         assert.deepStrictEqual(provider.getAndClearCallHistory(), [
           { position: "(2,4)", triggerKind: 1, text: "buzz\nbaz" },
@@ -804,9 +805,9 @@ suite("Multi Cursor Support", () => {
           insertText: 'console.log("hello");',
           range: new Range(1, 1, 1, 1000),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
-        model.accept(editor);
+        Promise.resolve(model.accept(editor)).catch(onUnexpectedError);
         assert.deepStrictEqual(
           editor.getValue(),
           [`console.log("hello");`, `console.log("hello");`, ``].join("\n"),
@@ -830,9 +831,9 @@ suite("Multi Cursor Support", () => {
           insertText: 'console.log("hello");',
           range: new Range(1, 1, 1, 1000),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
-        model.accept(editor);
+        Promise.resolve(model.accept(editor)).catch(onUnexpectedError);
         assert.deepStrictEqual(
           editor.getValue(),
           [`console.log("hello");`, `console.log`, ``].join("\n"),
@@ -856,9 +857,9 @@ suite("Multi Cursor Support", () => {
           insertText: 'console.log("hello");',
           range: new Range(1, 1, 1, 1000),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
-        model.accept(editor);
+        Promise.resolve(model.accept(editor)).catch(onUnexpectedError);
         assert.deepStrictEqual(
           editor.getValue(),
           [`console.log("hello");`, `console.warn`, ``].join("\n"),
@@ -873,7 +874,7 @@ suite("Multi Cursor Support", () => {
     timesToAccept: number = 1,
   ): Promise<void> {
     for (let i = 0; i < timesToAccept; i++) {
-      model.triggerExplicitly();
+      Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
       await timeout(1000);
       await model.acceptNextWord();
     }
@@ -923,7 +924,7 @@ suite("Multi Cursor Support", () => {
           range: new Range(1, 1, 1, 1000),
         });
 
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         await acceptNextWord(model, editor, 3);
@@ -953,7 +954,7 @@ suite("Multi Cursor Support", () => {
           range: new Range(1, 1, 1, 1000),
         });
 
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         await acceptNextWord(model, editor, 4);
@@ -977,7 +978,7 @@ suite("Multi Cursor Support", () => {
           insertText: "foobar",
           range: new Range(1, 1, 1, 4),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         const firstCallHistory = provider.getAndClearCallHistory();
@@ -1028,7 +1029,7 @@ suite("Multi Cursor Support", () => {
           insertText: "foobar",
           range: new Range(1, 1, 1, 4),
         });
-        model.triggerExplicitly();
+        Promise.resolve(model.triggerExplicitly()).catch(onUnexpectedError);
         await timeout(1000);
 
         provider.getAndClearCallHistory();

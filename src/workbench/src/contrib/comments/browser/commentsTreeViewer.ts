@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as nls from "@vswork/core/nls.js";
 import { renderMarkdown } from "@vswork/core/browser/markdownRenderer.js";
@@ -426,11 +427,13 @@ export class CommentNodeRenderer implements IListRenderer<
     }
     templateData.threadMetadata.userNames.textContent =
       node.element.comment.userName;
-    templateData.threadMetadata.timestamp.setTimestamp(
-      node.element.comment.timestamp
-        ? new Date(node.element.comment.timestamp)
-        : undefined,
-    );
+    templateData.threadMetadata.timestamp
+      .setTimestamp(
+        node.element.comment.timestamp
+          ? new Date(node.element.comment.timestamp)
+          : undefined,
+      )
+      ?.catch(onUnexpectedError);
     const originalComment = node.element;
 
     templateData.threadMetadata.commentPreview.innerText = "";
@@ -505,9 +508,11 @@ export class CommentNodeRenderer implements IListRenderer<
       "Last reply from {0}",
       lastComment.userName,
     );
-    templateData.repliesMetadata.timestamp.setTimestamp(
-      lastComment.timestamp ? new Date(lastComment.timestamp) : undefined,
-    );
+    templateData.repliesMetadata.timestamp
+      .setTimestamp(
+        lastComment.timestamp ? new Date(lastComment.timestamp) : undefined,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private getCommentThreadWidgetStateColor(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -35,7 +36,7 @@ class NotebookCellPausing extends Disposable implements IWorkbenchContribution {
       _debugService.getModel().onDidChangeCallStack(() => {
         // First update using the stale callstack if the real callstack is empty, to reduce blinking while stepping.
         // After not pausing for 2s, update again with the latest callstack.
-        this.onDidChangeCallStack(true);
+        this.onDidChangeCallStack(true)?.catch(onUnexpectedError);
         this._scheduler.schedule();
       }),
     );

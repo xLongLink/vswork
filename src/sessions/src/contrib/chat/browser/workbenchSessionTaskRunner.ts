@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
@@ -70,7 +71,7 @@ export class WorkbenchSessionTaskRunner implements ISessionTaskRunner {
     // Hand back a stop handle so auto-dispatched setup/build tasks can be
     // terminated when the session is marked done. See #321021.
     return toDisposable(() => {
-      this._taskService.terminate(resolved);
+      this._taskService.terminate(resolved)?.catch(onUnexpectedError);
     });
   }
 

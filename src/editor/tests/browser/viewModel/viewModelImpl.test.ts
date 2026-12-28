@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { Position } from "../../../src/common/core/position.js";
@@ -104,7 +105,7 @@ suite("ViewModel", () => {
         }
       })();
       viewModel.addViewEventHandler(eventHandler);
-      model.undo();
+      Promise.resolve(model.undo()).catch(onUnexpectedError);
       viewLineCount.push(viewModel.getLineCount());
 
       assert.deepStrictEqual(viewLineCount, [4, 1, 1, 1, 1]);
@@ -170,7 +171,7 @@ suite("ViewModel", () => {
       viewModel.setHiddenAreas([new Range(1, 1, 1, 1)]);
       assert.strictEqual(viewModel.getLineCount(), 2);
 
-      model.undo();
+      Promise.resolve(model.undo()).catch(onUnexpectedError);
       assert.ok(viewModel.getVisibleRanges() !== null);
     });
   });
@@ -562,7 +563,7 @@ suite("ViewModel", () => {
         assert.strictEqual(viewModel.getLineCount(), 1);
 
         // Undo collapses back to 1 line, but hidden area decorations may grow
-        model.undo();
+        Promise.resolve(model.undo()).catch(onUnexpectedError);
 
         assert.ok(
           viewModel.getLineCount() >= 1,

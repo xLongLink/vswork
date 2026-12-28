@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
@@ -317,7 +318,8 @@ export class TerminalViewPane extends ViewPane {
             this._isTerminalBeingCreated = true;
             this._terminalService
               .createTerminal({ location: TerminalLocation.Panel })
-              .finally(() => (this._isTerminalBeingCreated = false));
+              .finally(() => (this._isTerminalBeingCreated = false))
+              .catch(onUnexpectedError);
             break;
           case "whenEmpty":
             if (this._terminalService.restoredGroupCount === 0) {
@@ -332,7 +334,8 @@ export class TerminalViewPane extends ViewPane {
         this._isTerminalBeingCreated = true;
         this._terminalService
           .createTerminal({ location: TerminalLocation.Panel })
-          .finally(() => (this._isTerminalBeingCreated = false));
+          .finally(() => (this._isTerminalBeingCreated = false))
+          .catch(onUnexpectedError);
       }
     }
   }
@@ -395,7 +398,7 @@ export class TerminalViewPane extends ViewPane {
           // we don't know here whether or not it should be focused, so
           // defer focusing the panel to the focus() call
           // to prevent overriding preserveFocus for extensions
-          this._terminalGroupService.showPanel(false);
+          this._terminalGroupService.showPanel(false)?.catch(onUnexpectedError);
         } else {
           for (const instance of this._terminalGroupService.instances) {
             instance.resetFocusContextKey();
@@ -580,9 +583,10 @@ export class TerminalViewPane extends ViewPane {
         this._isTerminalBeingCreated = true;
         this._terminalService
           .createTerminal({ location: TerminalLocation.Panel })
-          .finally(() => (this._isTerminalBeingCreated = false));
+          .finally(() => (this._isTerminalBeingCreated = false))
+          .catch(onUnexpectedError);
       }
-      this._terminalGroupService.showPanel(true);
+      this._terminalGroupService.showPanel(true)?.catch(onUnexpectedError);
       return;
     }
 
@@ -597,7 +601,9 @@ export class TerminalViewPane extends ViewPane {
             previousActiveElement &&
             dom.isActiveElement(previousActiveElement)
           ) {
-            this._terminalGroupService.showPanel(true);
+            this._terminalGroupService
+              .showPanel(true)
+              ?.catch(onUnexpectedError);
           }
           this._store.delete(listener);
         }),
@@ -791,9 +797,11 @@ class SingleTerminalTabActionViewItem extends MenuEntryActionViewItem {
   override async onClick(event: MouseEvent): Promise<void> {
     this._terminalGroupService.lastAccessedMenu = "inline-tab";
     if (event.altKey && this._menuItemAction.alt) {
-      this._commandService.executeCommand(this._menuItemAction.alt.id, {
-        location: TerminalLocation.Panel,
-      } satisfies ICreateTerminalOptions);
+      this._commandService
+        .executeCommand(this._menuItemAction.alt.id, {
+          location: TerminalLocation.Panel,
+        } satisfies ICreateTerminalOptions)
+        ?.catch(onUnexpectedError);
     } else {
       this._openContextMenu("pointerContext");
     }
@@ -826,7 +834,9 @@ class SingleTerminalTabActionViewItem extends MenuEntryActionViewItem {
           if (e.button === 1) {
             const instance = this._terminalGroupService.activeInstance;
             if (instance) {
-              this._terminalService.safeDisposeTerminal(instance);
+              this._terminalService
+                .safeDisposeTerminal(instance)
+                ?.catch(onUnexpectedError);
             }
             e.preventDefault();
           }

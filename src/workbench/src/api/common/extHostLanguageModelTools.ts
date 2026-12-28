@@ -6,7 +6,10 @@
 import type * as vscode from "vscode";
 import { raceCancellation } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { revive } from "@vswork/core/common/marshalling.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
@@ -122,11 +125,14 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
       MainContext.MainThreadLanguageModelTools,
     );
 
-    this._proxy.$getTools().then((tools) => {
-      for (const tool of tools) {
-        this._allTools.set(tool.id, new Tool(revive(tool)));
-      }
-    });
+    this._proxy
+      .$getTools()
+      .then((tools) => {
+        for (const tool of tools) {
+          this._allTools.set(tool.id, new Tool(revive(tool)));
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   async $countTokensForInvocation(

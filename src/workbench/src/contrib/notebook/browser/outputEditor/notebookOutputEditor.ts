@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import * as nls from "@vswork/core/nls.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -199,7 +200,7 @@ export class NotebookOutputEditor
     // attach the webview container to the DOM tree first
     DOM.append(this._rootElement, this._outputWebview.element);
 
-    this._outputWebview.createWebview(this.window);
+    this._outputWebview.createWebview(this.window)?.catch(onUnexpectedError);
     this._outputWebview.element.style.width = `calc(100% - 16px)`;
     this._outputWebview.element.style.left = `16px`;
   }

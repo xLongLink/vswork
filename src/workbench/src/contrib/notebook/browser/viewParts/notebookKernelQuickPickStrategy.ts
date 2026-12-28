@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { groupBy } from "@vswork/core/common/arrays.js";
 import { createCancelablePromise } from "@vswork/core/common/async.js";
@@ -407,7 +408,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
       );
     } else if (isSourcePick(pick)) {
       // selected explicilty, it should trigger the execution?
-      pick.action.runAction();
+      pick.action.runAction()?.catch(onUnexpectedError);
     }
 
     return true;

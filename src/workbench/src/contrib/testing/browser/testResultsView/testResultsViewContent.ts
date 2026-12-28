@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { renderLabelWithIcons } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -226,7 +227,9 @@ registerAction2(
     }
 
     override run(accessor: ServicesAccessor, subject: InspectSubject): void {
-      runInLast(accessor, TestRunProfileBitset.Run, subject);
+      runInLast(accessor, TestRunProfileBitset.Run, subject)?.catch(
+        onUnexpectedError,
+      );
     }
   },
 );
@@ -247,7 +250,9 @@ registerAction2(
     }
 
     override run(accessor: ServicesAccessor, subject: InspectSubject): void {
-      runInLast(accessor, TestRunProfileBitset.Debug, subject);
+      runInLast(accessor, TestRunProfileBitset.Debug, subject)?.catch(
+        onUnexpectedError,
+      );
     }
   },
 );
@@ -730,7 +735,7 @@ class FollowupActionWidget extends Disposable {
   public show(subject: InspectSubject) {
     this.visibleStore.clear();
     if (subject instanceof MessageSubject) {
-      this.showMessage(subject);
+      this.showMessage(subject)?.catch(onUnexpectedError);
     }
   }
 
@@ -800,7 +805,7 @@ class FollowupActionWidget extends Disposable {
         )
         .then((picked) => {
           if (picked?.length) {
-            followups[picked[0].index].execute();
+            followups[picked[0].index].execute()?.catch(onUnexpectedError);
           }
         }),
     );
@@ -832,7 +837,7 @@ class FollowupActionWidget extends Disposable {
   private actionFollowup(link: HTMLAnchorElement, fu: ITestFollowup) {
     if (link.ariaDisabled !== "true") {
       link.ariaDisabled = "true";
-      fu.execute();
+      fu.execute()?.catch(onUnexpectedError);
 
       if (this.editor) {
         this.onCloseEmitter.fire();

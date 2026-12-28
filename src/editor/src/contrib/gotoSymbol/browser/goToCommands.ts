@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import {
   createCancelablePromise,
@@ -235,15 +236,17 @@ export abstract class SymbolNavigationAction extends EditorAction2 {
           } else if (referenceCount === 1 && altAction) {
             // already at the only result, run alternative
             SymbolNavigationAction._activeAlternativeCommands.add(this.desc.id);
-            instaService.invokeFunction((accessor) =>
-              altAction
-                .runEditorCommand(accessor, editor, arg, range)
-                .finally(() => {
-                  SymbolNavigationAction._activeAlternativeCommands.delete(
-                    this.desc.id,
-                  );
-                }),
-            );
+            instaService
+              .invokeFunction((accessor) =>
+                altAction
+                  .runEditorCommand(accessor, editor, arg, range)
+                  .finally(() => {
+                    SymbolNavigationAction._activeAlternativeCommands.delete(
+                      this.desc.id,
+                    );
+                  }),
+              )
+              ?.catch(onUnexpectedError);
           } else {
             // normal results handling
             return this._onResult(
@@ -264,7 +267,7 @@ export abstract class SymbolNavigationAction extends EditorAction2 {
         cts.dispose();
       });
 
-    progressService.showWhile(promise, 250);
+    progressService.showWhile(promise, 250)?.catch(onUnexpectedError);
     return promise;
   }
 
@@ -1303,7 +1306,8 @@ CommandsRegistry.registerCommand({
         multiple,
         undefined,
         true,
-      );
+      )
+      ?.catch(onUnexpectedError);
   },
 });
 

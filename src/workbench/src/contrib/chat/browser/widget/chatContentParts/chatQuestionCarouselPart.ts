@@ -778,10 +778,12 @@ export class ChatQuestionCarouselPart
     if (!terminalId) {
       return;
     }
-    this._commandService.executeCommand(
-      "workbench.action.terminal.chat.focusTerminalByExecutionId",
-      terminalId,
-    );
+    this._commandService
+      .executeCommand(
+        "workbench.action.terminal.chat.focusTerminalByExecutionId",
+        terminalId,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private updateCollapsedPresentation(): void {

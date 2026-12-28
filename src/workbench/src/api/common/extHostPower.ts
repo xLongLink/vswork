@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -130,7 +131,7 @@ export class ExtHostPower extends Disposable implements ExtHostPowerShape {
       dispose: () => {
         if (isSupported && !disposed) {
           disposed = true;
-          proxy.$stopPowerSaveBlocker(id);
+          proxy.$stopPowerSaveBlocker(id)?.catch(onUnexpectedError);
         }
       },
     };

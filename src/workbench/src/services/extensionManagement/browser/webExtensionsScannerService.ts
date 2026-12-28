@@ -56,7 +56,10 @@ import {
 import { localize, localize2 } from "@vswork/core/nls.js";
 import * as semver from "@vswork/core/common/semver/semver.js";
 import { isString, isUndefined } from "@vswork/core/common/types.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import { IExtensionManifestPropertiesService } from "../../extensions/common/extensionManifestPropertiesService.js";
 import {
@@ -197,7 +200,8 @@ export class WebExtensionsScannerService
       // Eventually update caches
       lifecycleService
         .when(LifecyclePhase.Eventually)
-        .then(() => this.updateCaches());
+        .then(() => this.updateCaches())
+        .catch(onUnexpectedError);
     }
   }
 
@@ -1693,9 +1697,11 @@ if (isWeb) {
         const userDataProfileService = serviceAccessor.get(
           IUserDataProfileService,
         );
-        editorService.openEditor({
-          resource: userDataProfileService.currentProfile.extensionsResource,
-        });
+        editorService
+          .openEditor({
+            resource: userDataProfileService.currentProfile.extensionsResource,
+          })
+          ?.catch(onUnexpectedError);
       }
     },
   );

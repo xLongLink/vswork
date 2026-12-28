@@ -170,7 +170,7 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
     }
 
     // freeze promises after event call
-    Object.freeze(promises);
+    void Object.freeze(promises);
 
     return new Promise<vscode.TextEdit[][]>((resolve, reject) => {
       // join on all listener promises, reject after timeout

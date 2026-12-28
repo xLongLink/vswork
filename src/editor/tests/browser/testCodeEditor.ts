@@ -104,7 +104,6 @@ import {
   IInlineCompletionsService,
   InlineCompletionsService,
 } from "../../src/browser/services/inlineCompletionsService.js";
-import { EditorCommand } from "../../src/browser/editorExtensions.js";
 import {
   IDataChannelService,
   NullDataChannelService,
@@ -125,6 +124,7 @@ export interface ITestCodeEditor extends IActiveCodeEditor {
   ): T;
   registerDisposable(disposable: IDisposable): void;
   runCommand(command: ITestEditorCommand, args?: any): void | Promise<void>;
+  runCommandSync(command: ITestEditorCommand, args?: any): void;
   runAction(action: ITestEditorAction, args?: any): void | Promise<void>;
 }
 
@@ -181,7 +181,15 @@ export class TestCodeEditor extends CodeEditorWidget implements ICodeEditor {
   public registerDisposable(disposable: IDisposable): void {
     this._register(disposable);
   }
-  public runCommand(command: EditorCommand, args?: any): void | Promise<void> {
+  public runCommandSync(command: ITestEditorCommand, args?: any): void {
+    if (this.runCommand(command, args) !== undefined) {
+      throw new Error("Expected a synchronous editor command");
+    }
+  }
+  public runCommand(
+    command: ITestEditorCommand,
+    args?: any,
+  ): void | Promise<void> {
     return this._instantiationService.invokeFunction((accessor) => {
       return command.runEditorCommand(accessor, this, args);
     });

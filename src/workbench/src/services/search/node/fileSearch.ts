@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as childProcess from "child_process";
 import * as path from "@vswork/core/common/path.js";
 import { Readable } from "stream";
@@ -321,7 +322,7 @@ export class FileWalker {
           onMessage,
           resolve,
           traversal,
-        );
+        )?.catch(onUnexpectedError);
       });
     const seenPaths = new Set<string>();
     const err = await traverse({ seenPaths });
@@ -430,7 +431,7 @@ export class FileWalker {
           ...traversal,
           pathsToSkip: new Set(reportedPaths),
         },
-      );
+      )?.catch(onUnexpectedError);
     };
 
     if (!excludeExceptions) {

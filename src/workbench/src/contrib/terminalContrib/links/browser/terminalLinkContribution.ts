@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal as RawXtermTerminal } from "@xterm/xterm";
 import { Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -108,7 +109,7 @@ export class TerminalLinkContribution
       );
       this.add(
         this._terminalLinkQuickpick.onDidRequestMoreLinks(() => {
-          this.showLinkQuickpick(true);
+          this.showLinkQuickpick(true)?.catch(onUnexpectedError);
         }),
       );
     }
@@ -132,6 +133,6 @@ export class TerminalLinkContribution
     if (!this._linkManager) {
       throw new Error("terminal links are not ready, cannot open a link");
     }
-    this._linkManager.openRecentLink(type);
+    this._linkManager.openRecentLink(type)?.catch(onUnexpectedError);
   }
 }

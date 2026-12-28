@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -398,7 +399,7 @@ export class TerminalVoiceSession extends Disposable {
     if (this._usingBuiltin && send && !this._builtinFinalizing) {
       this._builtinFinalizing = true;
       this._acceptTranscriptionScheduler?.cancel();
-      this._finalizeBuiltinThenStop();
+      this._finalizeBuiltinThenStop()?.catch(onUnexpectedError);
       return;
     }
     if (
@@ -437,7 +438,9 @@ export class TerminalVoiceSession extends Disposable {
   }
 
   private _sendText(): void {
-    this._terminalService.activeInstance?.sendText(this._input, false);
+    this._terminalService.activeInstance
+      ?.sendText(this._input, false)
+      ?.catch(onUnexpectedError);
     alert(localize("terminalVoiceTextInserted", "{0} inserted", this._input));
   }
 

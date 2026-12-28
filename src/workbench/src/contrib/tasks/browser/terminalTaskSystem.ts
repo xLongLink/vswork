@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
 import * as Async from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
@@ -366,7 +367,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
   }
 
   protected _showOutput(): void {
-    this._outputService.showChannel(this._outputChannelId, true);
+    this._outputService
+      .showChannel(this._outputChannelId, true)
+      ?.catch(onUnexpectedError);
   }
 
   public reconnect(task: Task, resolver: ITaskResolver): ITaskExecuteResult {
@@ -481,9 +484,11 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
         this._isRerun = true;
       }
       const result = this.run(this._lastTask.task, this._lastTask.resolver);
-      result.promise.then((summary) => {
-        this._isRerun = false;
-      });
+      result.promise
+        .then((summary) => {
+          this._isRerun = false;
+        })
+        .catch(onUnexpectedError);
       return result;
     } else {
       return undefined;
@@ -550,10 +555,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
             this._previousTerminalInstance,
           );
         }
-        this._paneCompositeService.openPaneComposite(
-          this._previousPanelId,
-          ViewContainerLocation.Panel,
-        );
+        this._paneCompositeService
+          .openPaneComposite(this._previousPanelId, ViewContainerLocation.Panel)
+          ?.catch(onUnexpectedError);
       } else {
         this._paneCompositeService.hideActivePaneComposite(
           ViewContainerLocation.Panel,
@@ -573,7 +577,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       }
       this._terminalService.setActiveInstance(terminalData.terminal);
       if (CustomTask.is(task) || ContributedTask.is(task)) {
-        this._terminalGroupService.showPanel(task.command.presentation!.focus);
+        this._terminalGroupService
+          .showPanel(task.command.presentation!.focus)
+          ?.catch(onUnexpectedError);
       }
     }
     return true;
@@ -1479,10 +1485,14 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
                 const revealProblems =
                   task.command.presentation!.revealProblems;
                 if (revealProblems === RevealProblemKind.OnProblem) {
-                  this._viewsService.openView(Markers.MARKERS_VIEW_ID, true);
+                  this._viewsService
+                    .openView(Markers.MARKERS_VIEW_ID, true)
+                    ?.catch(onUnexpectedError);
                 } else if (reveal === RevealKind.Silent) {
                   this._terminalService.setActiveInstance(terminal!);
-                  this._terminalGroupService.showPanel(false);
+                  this._terminalGroupService
+                    .showPanel(false)
+                    ?.catch(onUnexpectedError);
                 }
               } else {
                 this._fireTaskEvent(
@@ -1562,10 +1572,12 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
           if (!delayer) {
             delayer = new Async.Delayer(3000);
           }
-          delayer.trigger(() => {
-            watchingProblemMatcher.forceDelivery();
-            delayer = undefined;
-          });
+          delayer
+            .trigger(() => {
+              watchingProblemMatcher.forceDelivery();
+              delayer = undefined;
+            })
+            ?.catch(onUnexpectedError);
         });
       }
 
@@ -1617,7 +1629,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
           ) {
             try {
               this._terminalService.setActiveInstance(terminal!);
-              this._terminalGroupService.showPanel(false);
+              this._terminalGroupService
+                .showPanel(false)
+                ?.catch(onUnexpectedError);
             } catch (e) {
               // If the terminal has already been disposed, then setting the active instance will fail. #99828
               // There is nothing else to do here.
@@ -1673,10 +1687,12 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
           if (!delayer) {
             delayer = new Async.Delayer(3000);
           }
-          delayer.trigger(() => {
-            watchingProblemMatcher.forceDelivery();
-            delayer = undefined;
-          });
+          delayer
+            .trigger(() => {
+              watchingProblemMatcher.forceDelivery();
+              delayer = undefined;
+            })
+            ?.catch(onUnexpectedError);
         }
       }
     } else {
@@ -1822,7 +1838,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
             revealProblems === RevealProblemKind.OnProblem &&
             startStopProblemMatcher.numberOfMatches > 0;
           if (revealProblemPanel) {
-            this._viewsService.openView(Markers.MARKERS_VIEW_ID);
+            this._viewsService
+              .openView(Markers.MARKERS_VIEW_ID)
+              ?.catch(onUnexpectedError);
           } else if (
             terminal &&
             reveal === RevealKind.Silent &&
@@ -1834,7 +1852,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
           ) {
             try {
               this._terminalService.setActiveInstance(terminal);
-              this._terminalGroupService.showPanel(false);
+              this._terminalGroupService
+                .showPanel(false)
+                ?.catch(onUnexpectedError);
             } catch (e) {
               // If the terminal has already been disposed, then setting the active instance will fail. #99828
               // There is nothing else to do here.
@@ -1908,7 +1928,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       task.command.presentation &&
       task.command.presentation.revealProblems === RevealProblemKind.Always;
     if (showProblemPanel) {
-      this._viewsService.openView(Markers.MARKERS_VIEW_ID);
+      this._viewsService
+        .openView(Markers.MARKERS_VIEW_ID)
+        ?.catch(onUnexpectedError);
     } else if (
       task.command.presentation &&
       (task.command.presentation.focus ||
@@ -1937,9 +1959,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
     activeTask.terminal = terminal;
     const pendingTermination = activeTask.pendingTermination;
     if (pendingTermination) {
-      this._terminateActiveTerminal(activeTask, terminal).then((response) =>
-        pendingTermination.complete(response),
-      );
+      this._terminateActiveTerminal(activeTask, terminal)
+        .then((response) => pendingTermination.complete(response))
+        .catch(onUnexpectedError);
     }
   }
 

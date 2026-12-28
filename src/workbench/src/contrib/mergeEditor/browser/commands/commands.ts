@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { basename } from "@vswork/core/common/resources.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -136,7 +137,7 @@ export class OpenMergeEditor extends Action2 {
       result: { resource: validatedArgs.output },
       options: { preserveFocus: true },
     };
-    accessor.get(IEditorService).openEditor(input);
+    accessor.get(IEditorService).openEditor(input)?.catch(onUnexpectedError);
   }
 }
 
@@ -427,7 +428,9 @@ export class OpenResultResource extends MergeEditorAction {
     accessor: ServicesAccessor,
   ): void {
     const editorService = accessor.get(IEditorService);
-    editorService.openEditor({ resource: viewModel.model.resultTextModel.uri });
+    editorService
+      .openEditor({ resource: viewModel.model.resultTextModel.uri })
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -553,7 +556,7 @@ export class CompareInput1WithBaseCommand extends MergeEditorAction {
     accessor: ServicesAccessor,
   ): void {
     const editorService = accessor.get(IEditorService);
-    mergeEditorCompare(viewModel, editorService, 1);
+    mergeEditorCompare(viewModel, editorService, 1)?.catch(onUnexpectedError);
   }
 }
 
@@ -579,7 +582,7 @@ export class CompareInput2WithBaseCommand extends MergeEditorAction {
     accessor: ServicesAccessor,
   ): void {
     const editorService = accessor.get(IEditorService);
-    mergeEditorCompare(viewModel, editorService, 2);
+    mergeEditorCompare(viewModel, editorService, 2)?.catch(onUnexpectedError);
   }
 }
 
@@ -588,7 +591,9 @@ async function mergeEditorCompare(
   editorService: IEditorService,
   inputNumber: 1 | 2,
 ) {
-  editorService.openEditor(editorService.activeEditor!, { pinned: true });
+  editorService
+    .openEditor(editorService.activeEditor!, { pinned: true })
+    ?.catch(onUnexpectedError);
 
   const model = viewModel.model;
   const base = model.base;
@@ -628,7 +633,7 @@ export class OpenBaseFile extends MergeEditorAction {
     accessor: ServicesAccessor,
   ): void {
     const openerService = accessor.get(IOpenerService);
-    openerService.open(viewModel.model.base.uri);
+    openerService.open(viewModel.model.base.uri)?.catch(onUnexpectedError);
   }
 }
 
@@ -698,7 +703,7 @@ export class ResetToBaseAndAutoMergeCommand extends MergeEditorAction {
     viewModel: MergeEditorViewModel,
     accessor: ServicesAccessor,
   ): void {
-    viewModel.model.reset();
+    viewModel.model.reset()?.catch(onUnexpectedError);
   }
 }
 

@@ -4423,7 +4423,7 @@ export class ChatInputPart
     if (state.inputText || state.attachments.length) {
       this.history.overlay(state);
     }
-    this.navigateHistory(true);
+    this.navigateHistory(true)?.catch(onUnexpectedError);
   }
 
   async showNextValue(): Promise<void> {
@@ -4435,7 +4435,7 @@ export class ChatInputPart
     if (state.inputText || state.attachments.length) {
       this.history.overlay(state);
     }
-    this.navigateHistory(false);
+    this.navigateHistory(false)?.catch(onUnexpectedError);
   }
 
   /**

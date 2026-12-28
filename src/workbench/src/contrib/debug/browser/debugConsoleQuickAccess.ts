@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { matchesFuzzy } from "@vswork/core/common/filters.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -83,11 +84,15 @@ export class DebugConsoleQuickAccess extends PickerQuickAccessProvider<IPickerQu
         label,
         highlights: { label: highlights },
         accept: (keyMod, event) => {
-          this._debugService.focusStackFrame(undefined, undefined, session, {
-            explicit: true,
-          });
+          this._debugService
+            .focusStackFrame(undefined, undefined, session, {
+              explicit: true,
+            })
+            ?.catch(onUnexpectedError);
           if (!this._viewsService.isViewVisible(REPL_VIEW_ID)) {
-            this._viewsService.openView(REPL_VIEW_ID, true);
+            this._viewsService
+              .openView(REPL_VIEW_ID, true)
+              ?.catch(onUnexpectedError);
           }
         },
       };

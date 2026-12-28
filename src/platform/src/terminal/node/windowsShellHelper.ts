@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { debounce } from "@vswork/core/common/decorators.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -93,14 +94,14 @@ export class WindowsShellHelper
       );
     }
 
-    this._startMonitoringShell();
+    this._startMonitoringShell()?.catch(onUnexpectedError);
   }
 
   private async _startMonitoringShell(): Promise<void> {
     if (this._store.isDisposed) {
       return;
     }
-    this.checkShell();
+    this.checkShell()?.catch(onUnexpectedError);
   }
 
   @debounce(500)
@@ -110,15 +111,17 @@ export class WindowsShellHelper
       // could lead to a race condition but it would be recovered from when
       // data stops and should cover the majority of cases
       await timeout(300);
-      this.getShellName().then((title) => {
-        const type = this.getShellType(title);
-        if (type !== this._shellType) {
-          this._onShellTypeChanged.fire(type);
-          this._onShellNameChanged.fire(title);
-          this._shellType = type;
-          this._shellTitle = title;
-        }
-      });
+      this.getShellName()
+        .then((title) => {
+          const type = this.getShellType(title);
+          if (type !== this._shellType) {
+            this._onShellTypeChanged.fire(type);
+            this._onShellNameChanged.fire(title);
+            this._shellType = type;
+            this._shellTitle = title;
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 

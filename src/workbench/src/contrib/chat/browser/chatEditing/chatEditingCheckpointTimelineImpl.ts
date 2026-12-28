@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { equals as arraysEqual } from "@vswork/core/common/arrays.js";
 import {
   findFirst,
@@ -612,20 +613,22 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 
     store.add(
       Event.fromObservableLight(this._operations)(() => {
-        scheduler.trigger(async () => {
-          if (this._operations.get().at(-1)?.epoch! >= target) {
-            store.dispose();
-          }
+        scheduler
+          .trigger(async () => {
+            if (this._operations.get().at(-1)?.epoch! >= target) {
+              store.dispose();
+            }
 
-          const content = await this.getContentAtStop(
-            requestId,
-            contentURI,
-            stopId,
-          );
-          if (content !== undefined) {
-            callback(content);
-          }
-        });
+            const content = await this.getContentAtStop(
+              requestId,
+              contentURI,
+              stopId,
+            );
+            if (content !== undefined) {
+              callback(content);
+            }
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ITunnel,
   ITunnelOptions,
@@ -79,18 +80,21 @@ export function create(
 
   // Startup workbench and resolve waiters
   let instantiatedWorkbench: IWorkbench | undefined = undefined;
-  new BrowserMain(domElement, options).open().then((workbench) => {
-    instantiatedWorkbench = workbench;
-    void workbenchPromise.complete(workbench);
-  });
+  new BrowserMain(domElement, options)
+    .open()
+    .then((workbench) => {
+      instantiatedWorkbench = workbench;
+      void workbenchPromise.complete(workbench);
+    })
+    .catch(onUnexpectedError);
 
   return toDisposable(() => {
     if (instantiatedWorkbench) {
-      instantiatedWorkbench.shutdown();
+      instantiatedWorkbench.shutdown()?.catch(onUnexpectedError);
     } else {
-      workbenchPromise.p.then((instantiatedWorkbench) =>
-        instantiatedWorkbench.shutdown(),
-      );
+      workbenchPromise.p
+        .then((instantiatedWorkbench) => instantiatedWorkbench.shutdown())
+        .catch(onUnexpectedError);
     }
   });
 }
@@ -123,9 +127,9 @@ export namespace logger {
    * {@linkcode IWorkbench.logger IWorkbench.logger.log}
    */
   export function log(level: LogLevel, message: string) {
-    workbenchPromise.p.then((workbench) =>
-      workbench.logger.log(level, message),
-    );
+    workbenchPromise.p
+      .then((workbench) => workbench.logger.log(level, message))
+      .catch(onUnexpectedError);
   }
 }
 
@@ -182,7 +186,7 @@ export namespace window {
     options: IEmbedderTerminalOptions,
   ): Promise<void> {
     const workbench = await workbenchPromise.p;
-    workbench.window.createTerminal(options);
+    workbench.window.createTerminal(options)?.catch(onUnexpectedError);
   }
 
   export async function showInformationMessage<T extends string>(

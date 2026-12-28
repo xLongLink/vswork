@@ -5,6 +5,7 @@
 
 import { toAction } from "@vswork/core/common/actions.js";
 import {
+  onUnexpectedError,
   getErrorMessage,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -251,8 +252,8 @@ export class UserDataSyncWorkbenchContribution
     if (userDataSyncWorkbenchService.enabled) {
       registerConfiguration();
 
-      this.updateAccountBadge();
-      this.updateGlobalActivityBadge();
+      this.updateAccountBadge()?.catch(onUnexpectedError);
+      this.updateGlobalActivityBadge()?.catch(onUnexpectedError);
       this.onDidChangeConflicts(this.userDataSyncService.conflicts);
 
       this._register(
@@ -265,8 +266,8 @@ export class UserDataSyncWorkbenchContribution
           this.userDataSyncEnablementService.onDidChangeEnablement,
           this.userDataSyncWorkbenchService.onDidChangeAccountStatus,
         )(() => {
-          this.updateAccountBadge();
-          this.updateGlobalActivityBadge();
+          this.updateAccountBadge()?.catch(onUnexpectedError);
+          this.updateGlobalActivityBadge()?.catch(onUnexpectedError);
         }),
       );
       this._register(
@@ -316,7 +317,7 @@ export class UserDataSyncWorkbenchContribution
 
   private set turningOnSync(turningOn: boolean) {
     this.turningOnSyncContext.set(turningOn);
-    this.updateGlobalActivityBadge();
+    this.updateGlobalActivityBadge()?.catch(onUnexpectedError);
   }
 
   private toKey({
@@ -328,7 +329,7 @@ export class UserDataSyncWorkbenchContribution
 
   private readonly conflictsDisposables = new Map<string, IDisposable>();
   private onDidChangeConflicts(conflicts: IUserDataSyncResourceConflicts[]) {
-    this.updateGlobalActivityBadge();
+    this.updateGlobalActivityBadge()?.catch(onUnexpectedError);
     this.registerShowConflictsAction();
     if (!this.userDataSyncEnablementService.isEnabled()) {
       return;
@@ -358,13 +359,17 @@ export class UserDataSyncWorkbenchContribution
               {
                 label: localize("replace remote", "Replace Remote"),
                 run: () => {
-                  this.acceptLocal(conflict, conflict.conflicts[0]);
+                  this.acceptLocal(conflict, conflict.conflicts[0])?.catch(
+                    onUnexpectedError,
+                  );
                 },
               },
               {
                 label: localize("replace local", "Replace Local"),
                 run: () => {
-                  this.acceptRemote(conflict, conflict.conflicts[0]);
+                  this.acceptRemote(conflict, conflict.conflicts[0])?.catch(
+                    onUnexpectedError,
+                  );
                 },
               },
               {
@@ -376,9 +381,9 @@ export class UserDataSyncWorkbenchContribution
                   >("sync/showConflicts", {
                     source: conflict.syncResource,
                   });
-                  this.userDataSyncWorkbenchService.showConflicts(
-                    conflict.conflicts[0],
-                  );
+                  this.userDataSyncWorkbenchService
+                    .showConflicts(conflict.conflicts[0])
+                    ?.catch(onUnexpectedError);
                 },
               },
             ],
@@ -1576,9 +1581,9 @@ export class UserDataSyncWorkbenchContribution
                     quickPick.selectedItems[0] &&
                     quickPick.selectedItems[0].id
                   ) {
-                    commandService.executeCommand(
-                      quickPick.selectedItems[0].id,
-                    );
+                    commandService
+                      .executeCommand(quickPick.selectedItems[0].id)
+                      ?.catch(onUnexpectedError);
                   }
                   quickPick.hide();
                 }),
@@ -1801,7 +1806,8 @@ export class UserDataSyncWorkbenchContribution
           run(accessor: ServicesAccessor): void {
             accessor
               .get(IPreferencesService)
-              .openUserSettings({ jsonEditor: false, query: "@tag:sync" });
+              .openUserSettings({ jsonEditor: false, query: "@tag:sync" })
+              ?.catch(onUnexpectedError);
           }
         },
       ),

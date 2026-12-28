@@ -440,7 +440,7 @@ export class InlayHintsController implements IEditorContribution {
         // resolve the item
         const cts = new CancellationTokenSource();
         sessionStore.add(toDisposable(() => cts.dispose(true)));
-        labelPart.item.resolve(cts.token);
+        labelPart.item.resolve(cts.token)?.catch(onUnexpectedError);
 
         // render link => when the modifier is pressed and when there is a command or location
         this._activeInlayHintPart =
@@ -475,12 +475,14 @@ export class InlayHintsController implements IEditorContribution {
           const part = label.part;
           if (part.location) {
             // location -> execute go to def
-            this._instaService.invokeFunction(
-              goToDefinitionWithLocation,
-              e,
-              this._editor as IActiveCodeEditor,
-              part.location,
-            );
+            this._instaService
+              .invokeFunction(
+                goToDefinitionWithLocation,
+                e,
+                this._editor as IActiveCodeEditor,
+                part.location,
+              )
+              ?.catch(onUnexpectedError);
           } else if (languages.Command.is(part.command)) {
             // command -> execute it
             await this._invokeCommand(part.command, label.item);

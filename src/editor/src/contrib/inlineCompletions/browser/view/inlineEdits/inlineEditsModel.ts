@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { derived, IObservable } from "@vswork/core/common/observable.js";
 import { setTimeout0 } from "@vswork/core/common/platform.js";
@@ -53,7 +54,7 @@ export class ModelPerInlineEdit {
   }
 
   accept(alternativeAction?: boolean) {
-    this._model.accept(undefined, alternativeAction);
+    this._model.accept(undefined, alternativeAction)?.catch(onUnexpectedError);
   }
 
   handleInlineEditShownNextFrame(
@@ -64,12 +65,9 @@ export class ModelPerInlineEdit {
     const timeWhenShown = Date.now();
     item.addRef();
     setTimeout0(() => {
-      this._model.handleInlineSuggestionShown(
-        item,
-        viewKind,
-        viewData,
-        timeWhenShown,
-      );
+      this._model
+        .handleInlineSuggestionShown(item, viewKind, viewData, timeWhenShown)
+        ?.catch(onUnexpectedError);
       item.removeRef();
     });
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as Objects from "@vswork/core/common/objects.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
@@ -122,16 +123,18 @@ function fixReferences(literal: Record<string, unknown> | unknown[]) {
 }
 fixReferences(schema as unknown as Record<string, unknown>);
 
-ProblemMatcherRegistry.onReady().then(() => {
-  try {
-    const matcherIds = ProblemMatcherRegistry.keys().map((key) => "$" + key);
-    definitions.problemMatcherType1.oneOf![0].enum = matcherIds;
-    (
-      definitions.problemMatcherType1.oneOf![2].items as IJSONSchema
-    ).anyOf![1].enum = matcherIds;
-  } catch (err) {
-    console.log("Installing problem matcher ids failed");
-  }
-});
+ProblemMatcherRegistry.onReady()
+  .then(() => {
+    try {
+      const matcherIds = ProblemMatcherRegistry.keys().map((key) => "$" + key);
+      definitions.problemMatcherType1.oneOf![0].enum = matcherIds;
+      (
+        definitions.problemMatcherType1.oneOf![2].items as IJSONSchema
+      ).anyOf![1].enum = matcherIds;
+    } catch (err) {
+      console.log("Installing problem matcher ids failed");
+    }
+  })
+  .catch(onUnexpectedError);
 
 export default schema;

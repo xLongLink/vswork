@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -260,7 +261,7 @@ export abstract class AbstractChatEditingModifiedFileEntry
 
             const remain = Math.round(future - Date.now());
             if (remain <= 0) {
-              this.accept();
+              this.accept()?.catch(onUnexpectedError);
             } else {
               const handle = setTimeout(update, 100);
               this._autoAcceptCtrl.set(

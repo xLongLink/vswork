@@ -10,7 +10,10 @@ import { IKeybindingService } from "@vswork/platform/keybinding/common/keybindin
 import { DomEmitter } from "@vswork/core/browser/event.js";
 import { Color } from "@vswork/core/common/color.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import {
   IDisposable,
   toDisposable,
@@ -683,16 +686,18 @@ class LogStorageAction extends Action2 {
 
     storageService.log();
 
-    dialogService.info(
-      localize(
-        "storageLogDialogMessage",
-        "The storage database contents have been logged to the developer tools.",
-      ),
-      localize(
-        "storageLogDialogDetails",
-        "Open developer tools from the menu and select the Console tab.",
-      ),
-    );
+    dialogService
+      .info(
+        localize(
+          "storageLogDialogMessage",
+          "The storage database contents have been logged to the developer tools.",
+        ),
+        localize(
+          "storageLogDialogDetails",
+          "Open developer tools from the menu and select the Console tab.",
+        ),
+      )
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -743,7 +748,7 @@ class LogWorkingCopiesAction extends Action2 {
 
     logService.info(msg.join("\n"));
 
-    outputService.showChannel(windowLogId, true);
+    await outputService.showChannel(windowLogId, true);
   }
 }
 
@@ -1000,10 +1005,12 @@ class StopTrackDisposables extends Action2 {
         Array.from(disposableLeaks),
       );
       if (leaks) {
-        editorService.openEditor({
-          resource: undefined,
-          contents: leaks.details,
-        });
+        editorService
+          .openEditor({
+            resource: undefined,
+            contents: leaks.details,
+          })
+          ?.catch(onUnexpectedError);
       }
     }
 

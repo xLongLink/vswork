@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getWindows } from "@vswork/core/browser/dom.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -77,9 +78,9 @@ export class WorkbenchUnattendedRestartParticipants
 
     // Participants register up to the `AfterRestored` phase, whose contributions are created when idle
     let restoredContributionsCreated = false;
-    Registry.as<IWorkbenchContributionsRegistry>(
-      WorkbenchExtensions.Workbench,
-    ).whenRestored.then(() => (restoredContributionsCreated = true));
+    Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench)
+      .whenRestored.then(() => (restoredContributionsCreated = true))
+      .catch(onUnexpectedError);
     this._register(
       unattendedRestartService.registerParticipant({
         check: () =>

@@ -109,6 +109,7 @@ import {
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import {
+  onUnexpectedError,
   CancellationError,
   errorHandler,
   setUnexpectedErrorHandler,
@@ -3488,7 +3489,7 @@ suite("WorkspaceContextService - Workspace Editing", () => {
           { path: testObject.getWorkspace().folders[1].uri.path },
         ],
       };
-      fileService.writeFile(
+      await fileService.writeFile(
         testObject.getWorkspace().configuration!,
         VSBuffer.fromString(JSON.stringify(workspace, null, "\t")),
       );
@@ -8836,7 +8837,9 @@ suite("WorkspaceConfigurationService-Multiroot", () => {
             }
           }),
         );
-        workspaceService.addFolders([{ uri }]);
+        Promise.resolve(workspaceService.addFolders([{ uri }])).catch(
+          onUnexpectedError,
+        );
       });
     }));
 

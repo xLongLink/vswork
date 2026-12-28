@@ -80,17 +80,19 @@ export class ExtensionsAutoProfiler implements IWorkbenchContribution {
       return;
     }
 
-    timerService.perfBaseline.then((value) => {
-      if (value < 0) {
-        return; // too slow for profiling
-      }
-      this._perfBaseline = value;
-      this._unresponsiveListener =
-        _extensionService.onDidChangeResponsiveChange(
-          this._onDidChangeResponsiveChange,
-          this,
-        );
-    });
+    timerService.perfBaseline
+      .then((value) => {
+        if (value < 0) {
+          return; // too slow for profiling
+        }
+        this._perfBaseline = value;
+        this._unresponsiveListener =
+          _extensionService.onDidChangeResponsiveChange(
+            this._onDidChangeResponsiveChange,
+            this,
+          );
+      })
+      .catch(onUnexpectedError);
   }
 
   dispose(): void {
@@ -149,7 +151,7 @@ export class ExtensionsAutoProfiler implements IWorkbenchContribution {
 
       try {
         // stop profiling and analyse results
-        this._processCpuProfile(await session.stop());
+        this._processCpuProfile(await session.stop())?.catch(onUnexpectedError);
       } catch (err) {
         onUnexpectedError(err);
       } finally {

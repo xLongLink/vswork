@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Sequencer } from "@vswork/core/common/async.js";
@@ -579,7 +580,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
     // When the explorer viewer is loaded, listen to changes to the editor input
     this._register(
       this.editorService.onDidActiveEditorChange(() => {
-        this.selectActiveFile();
+        this.selectActiveFile()?.catch(onUnexpectedError);
       }),
     );
 
@@ -603,7 +604,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
           // Update the collapse / expand  button state
           this.updateAnyCollapsedContext();
           // Find resource to focus from active editor input if set
-          this.selectActiveFile(true);
+          this.selectActiveFile(true)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -986,7 +987,9 @@ export class ExplorerView extends ViewPane implements IExplorerView {
         );
         if (e.element === null && !scrollingByPage) {
           // click in empty area -> create a new file #116676
-          this.commandService.executeCommand(NEW_FILE_COMMAND_ID);
+          this.commandService
+            .executeCommand(NEW_FILE_COMMAND_ID)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1016,7 +1019,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
       (event.affectsConfiguration("explorer.decorations.colors") ||
         event.affectsConfiguration("explorer.decorations.badges"))
     ) {
-      this.refresh(true);
+      this.refresh(true)?.catch(onUnexpectedError);
     }
   }
 
@@ -1302,13 +1305,15 @@ export class ExplorerView extends ViewPane implements IExplorerView {
       }
     });
 
-    this.progressService.withProgress(
-      {
-        location: ProgressLocation.Explorer,
-        delay: this.layoutService.isRestored() ? 800 : 1500, // reduce progress visibility when still restoring
-      },
-      (_progress) => promise,
-    );
+    this.progressService
+      .withProgress(
+        {
+          location: ProgressLocation.Explorer,
+          delay: this.layoutService.isRestored() ? 800 : 1500, // reduce progress visibility when still restoring
+        },
+        (_progress) => promise,
+      )
+      ?.catch(onUnexpectedError);
 
     await promise;
   }
@@ -1574,7 +1579,9 @@ registerAction2(
 
     run(accessor: ServicesAccessor): void {
       const commandService = accessor.get(ICommandService);
-      commandService.executeCommand(NEW_FILE_COMMAND_ID);
+      commandService
+        .executeCommand(NEW_FILE_COMMAND_ID)
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1599,7 +1606,9 @@ registerAction2(
 
     run(accessor: ServicesAccessor): void {
       const commandService = accessor.get(ICommandService);
-      commandService.executeCommand(NEW_FOLDER_COMMAND_ID);
+      commandService
+        .executeCommand(NEW_FOLDER_COMMAND_ID)
+        ?.catch(onUnexpectedError);
     }
   },
 );

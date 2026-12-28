@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import * as types from "@vswork/core/common/types.js";
 import { EventType as TouchEventType } from "@vswork/core/browser/touch.js";
@@ -154,21 +155,25 @@ export class UnifiedSubmenuActionView extends SubmenuEntryActionViewItem {
         if (this._renderLabel) {
           this._actionLabel.classList.add("notebook-label");
           this._actionLabel.innerText = this._action.label;
-          this._hover?.update(
-            primaryAction.tooltip.length
-              ? primaryAction.tooltip
-              : primaryAction.label,
-          );
+          Promise.resolve(
+            this._hover?.update(
+              primaryAction.tooltip.length
+                ? primaryAction.tooltip
+                : primaryAction.label,
+            ),
+          ).catch(onUnexpectedError);
         }
       } else {
         if (this._renderLabel) {
           this._actionLabel.classList.add("notebook-label");
           this._actionLabel.innerText = this._action.label;
-          this._hover?.update(
-            this._action.tooltip.length
-              ? this._action.tooltip
-              : this._action.label,
-          );
+          Promise.resolve(
+            this._hover?.update(
+              this._action.tooltip.length
+                ? this._action.tooltip
+                : this._action.label,
+            ),
+          ).catch(onUnexpectedError);
         }
       }
     }

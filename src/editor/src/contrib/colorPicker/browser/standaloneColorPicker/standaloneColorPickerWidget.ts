@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "../colorPicker.css";
 import {
   Disposable,
@@ -140,17 +141,16 @@ export class StandaloneColorPickerWidget
         this._render(result.value, result.foundInEditor);
       }),
     );
-    this._start(selection);
+    this._start(selection)?.catch(onUnexpectedError);
     this._body.style.zIndex = "50";
     this._editor.addContentWidget(this);
   }
 
   public updateEditor() {
     if (this._colorHover) {
-      this._standaloneColorPickerParticipant.updateEditorModel(
-        this._colorHover,
-        this._selections,
-      );
+      this._standaloneColorPickerParticipant
+        .updateEditorModel(this._colorHover, this._selections)
+        ?.catch(onUnexpectedError);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { INativeHostService } from "@vswork/platform/native/common/native.js";
 import { IEditorService } from "../../services/editor/common/editorService.js";
@@ -131,7 +132,7 @@ export class ShowGPUInfoAction extends Action2 {
 
   run(accessor: ServicesAccessor) {
     const nativeHostService = accessor.get(INativeHostService);
-    nativeHostService.openGPUInfoWindow();
+    nativeHostService.openGPUInfoWindow()?.catch(onUnexpectedError);
   }
 }
 
@@ -147,7 +148,7 @@ export class ShowContentTracingAction extends Action2 {
 
   run(accessor: ServicesAccessor) {
     const nativeHostService = accessor.get(INativeHostService);
-    nativeHostService.openContentTracingWindow();
+    nativeHostService.openContentTracingWindow()?.catch(onUnexpectedError);
   }
 }
 

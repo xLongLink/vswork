@@ -292,7 +292,7 @@ export function renderMarkdown(
     const newTokens = fillInIncompleteTokens(tokens);
     // Unlike parse(), lexer() and parser() skip extension walkTokens hooks
     if (opts.walkTokens) {
-      markedInstance.walkTokens(newTokens, opts.walkTokens);
+      void markedInstance.walkTokens(newTokens, opts.walkTokens);
     }
     renderedMarkdown = markedInstance.parser(newTokens, opts);
   } else {
@@ -342,23 +342,25 @@ export function renderMarkdown(
   }
 
   if (codeBlocks.length > 0) {
-    Promise.all(codeBlocks).then((tuples) => {
-      if (isDisposed) {
-        return;
-      }
-      const renderedElements = new Map(tuples);
-      const placeholderElements =
-        outElement.querySelectorAll<HTMLDivElement>(`div[data-code]`);
-      for (const placeholderElement of placeholderElements) {
-        const renderedElement = renderedElements.get(
-          placeholderElement.dataset.code ?? "",
-        );
-        if (renderedElement) {
-          DOM.reset(placeholderElement, renderedElement);
+    Promise.all(codeBlocks)
+      .then((tuples) => {
+        if (isDisposed) {
+          return;
         }
-      }
-      options.asyncRenderCallback?.();
-    });
+        const renderedElements = new Map(tuples);
+        const placeholderElements =
+          outElement.querySelectorAll<HTMLDivElement>(`div[data-code]`);
+        for (const placeholderElement of placeholderElements) {
+          const renderedElement = renderedElements.get(
+            placeholderElement.dataset.code ?? "",
+          );
+          if (renderedElement) {
+            DOM.reset(placeholderElement, renderedElement);
+          }
+        }
+        options.asyncRenderCallback?.();
+      })
+      .catch(onUnexpectedError);
   } else if (syncCodeBlocks.length > 0) {
     const renderedElements = new Map(syncCodeBlocks);
     const placeholderElements =

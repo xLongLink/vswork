@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { CopyButton } from "@vswork/core/browser/ui/button/copyButton.js";
@@ -210,10 +211,12 @@ export class ChatDebugDetailPanel extends Disposable {
     this.firstFocusableElement = fullScreenButton.element;
     this.detailDisposables.add(
       fullScreenButton.onDidClick(() => {
-        this.editorService.openEditor({
-          contents: this.currentDetailText,
-          resource: undefined,
-        } satisfies IUntitledTextResourceEditorInput);
+        this.editorService
+          .openEditor({
+            contents: this.currentDetailText,
+            resource: undefined,
+          } satisfies IUntitledTextResourceEditorInput)
+          ?.catch(onUnexpectedError);
       }),
     );
 

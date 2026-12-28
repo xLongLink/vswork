@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { IWorkbenchEnvironmentService } from "../../environment/common/environmentService.js";
 import { IRemoteAgentService } from "../common/remoteAgentService.js";
@@ -65,7 +66,7 @@ class RemoteConnectionFailureNotificationContribution implements IWorkbenchContr
     // Let's cover the case where connecting to fetch the remote extension info fails
     remoteAgentService.getRawEnvironment().then(undefined, (err) => {
       if (!RemoteAuthorityResolverError.isHandled(err)) {
-        this._presentConnectionError(err);
+        this._presentConnectionError(err)?.catch(onUnexpectedError);
       }
     });
   }

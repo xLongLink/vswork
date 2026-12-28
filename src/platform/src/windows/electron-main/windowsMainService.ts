@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { app, BrowserWindow, WebContents, shell } from "electron";
 import { addUNCHostToAllowlist } from "@vswork/core/node/unc.js";
@@ -679,7 +680,9 @@ export class WindowsMainService
         }
       }
 
-      this.workspacesHistoryMainService.addRecentlyOpened(recents);
+      this.workspacesHistoryMainService
+        .addRecentlyOpened(recents)
+        ?.catch(onUnexpectedError);
     }
 
     // Handle `<app> --wait`
@@ -710,7 +713,7 @@ export class WindowsMainService
         } catch (error) {
           // ignore - could have been deleted from the window already
         }
-      })();
+      })().catch(onUnexpectedError);
     }
   }
 
@@ -1392,37 +1395,39 @@ export class WindowsMainService
         // Path does not exist: show a warning box
         const uri = this.resourceFromOpenable(pathToOpen);
 
-        this.dialogMainService.showMessageBox(
-          {
-            type: "info",
-            buttons: [
-              localize(
-                { key: "ok", comment: ["&& denotes a mnemonic"] },
-                "&&OK",
-              ),
-            ],
-            message:
-              uri.scheme === Schemas.file
-                ? localize("pathNotExistTitle", "Path does not exist")
-                : localize("uriInvalidTitle", "URI can not be opened"),
-            detail:
-              uri.scheme === Schemas.file
-                ? localize(
-                    "pathNotExistDetail",
-                    "The path '{0}' does not exist on this computer.",
-                    getPathLabel(uri, {
-                      os: OS,
-                      tildify: this.environmentMainService,
-                    }),
-                  )
-                : localize(
-                    "uriInvalidDetail",
-                    "The URI '{0}' is not valid and can not be opened.",
-                    uri.toString(true),
-                  ),
-          },
-          BrowserWindow.getFocusedWindow() ?? undefined,
-        );
+        this.dialogMainService
+          .showMessageBox(
+            {
+              type: "info",
+              buttons: [
+                localize(
+                  { key: "ok", comment: ["&& denotes a mnemonic"] },
+                  "&&OK",
+                ),
+              ],
+              message:
+                uri.scheme === Schemas.file
+                  ? localize("pathNotExistTitle", "Path does not exist")
+                  : localize("uriInvalidTitle", "URI can not be opened"),
+              detail:
+                uri.scheme === Schemas.file
+                  ? localize(
+                      "pathNotExistDetail",
+                      "The path '{0}' does not exist on this computer.",
+                      getPathLabel(uri, {
+                        os: OS,
+                        tildify: this.environmentMainService,
+                      }),
+                    )
+                  : localize(
+                      "uriInvalidDetail",
+                      "The URI '{0}' is not valid and can not be opened.",
+                      uri.toString(true),
+                    ),
+            },
+            BrowserWindow.getFocusedWindow() ?? undefined,
+          )
+          ?.catch(onUnexpectedError);
 
         return undefined;
       }),
@@ -1815,7 +1820,9 @@ export class WindowsMainService
       const fileUri = URI.file(path);
 
       // since file does not seem to exist anymore, remove from recent
-      this.workspacesHistoryMainService.removeRecentlyOpened([fileUri]);
+      this.workspacesHistoryMainService
+        .removeRecentlyOpened([fileUri])
+        ?.catch(onUnexpectedError);
 
       // assume this is a file that does not yet exist
       if (options.ignoreFileNotFound && error.code === "ENOENT") {
@@ -1897,7 +1904,9 @@ export class WindowsMainService
     }
 
     if (response === 2) {
-      shell.openExternal("https://aka.ms/vscode-windows-unc");
+      shell
+        .openExternal("https://aka.ms/vscode-windows-unc")
+        ?.catch(onUnexpectedError);
 
       return this.onUNCHostNotAllowed(path, options); // keep showing the dialog until decision (https://github.com/microsoft/vscode/issues/181956)
     }
@@ -2068,7 +2077,9 @@ export class WindowsMainService
       extensionDevelopmentPaths,
     );
     if (existingWindow) {
-      this.lifecycleMainService.reload(existingWindow, openConfig.cli);
+      this.lifecycleMainService
+        .reload(existingWindow, openConfig.cli)
+        ?.catch(onUnexpectedError);
       existingWindow.focus(); // make sure it gets focus and is restored
 
       return [existingWindow];
@@ -2471,7 +2482,8 @@ export class WindowsMainService
               defaultProfile,
             );
           }
-        });
+        })
+        .catch(onUnexpectedError);
     } else {
       await this.doOpenInBrowserWindow(
         window,

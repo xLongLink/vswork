@@ -64,7 +64,10 @@ import { EditOperation } from "@vswork/editor/common/core/editOperation.js";
 import { Selection } from "@vswork/editor/common/core/selection.js";
 import { IUserDataProfileService } from "../../userDataProfile/common/userDataProfile.js";
 import { IUserDataProfilesService } from "@vswork/platform/userDataProfile/common/userDataProfile.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 import { IFilesConfigurationService } from "../../filesConfiguration/common/filesConfigurationService.js";
 
 export const enum ConfigurationEditingErrorCode {
@@ -529,13 +532,19 @@ export class ConfigurationEditing {
     const options: IOpenSettingsOptions = { jsonEditor: true };
     switch (operation.target) {
       case EditableConfigurationTarget.USER_LOCAL:
-        this.preferencesService.openUserSettings(options);
+        this.preferencesService
+          .openUserSettings(options)
+          ?.catch(onUnexpectedError);
         break;
       case EditableConfigurationTarget.USER_REMOTE:
-        this.preferencesService.openRemoteSettings(options);
+        this.preferencesService
+          .openRemoteSettings(options)
+          ?.catch(onUnexpectedError);
         break;
       case EditableConfigurationTarget.WORKSPACE:
-        this.preferencesService.openWorkspaceSettings(options);
+        this.preferencesService
+          .openWorkspaceSettings(options)
+          ?.catch(onUnexpectedError);
         break;
       case EditableConfigurationTarget.WORKSPACE_FOLDER:
         if (operation.resource) {
@@ -543,10 +552,12 @@ export class ConfigurationEditing {
             operation.resource,
           );
           if (workspaceFolder) {
-            this.preferencesService.openFolderSettings({
-              folderUri: workspaceFolder.uri,
-              jsonEditor: true,
-            });
+            this.preferencesService
+              .openFolderSettings({
+                folderUri: workspaceFolder.uri,
+                jsonEditor: true,
+              })
+              ?.catch(onUnexpectedError);
           }
         }
         break;
@@ -559,7 +570,9 @@ export class ConfigurationEditing {
               this.configurationService.layoutSettings?.resource,
             )
           ) {
-            this.preferencesService.openLayoutSettings(options);
+            this.preferencesService
+              .openLayoutSettings(options)
+              ?.catch(onUnexpectedError);
           } else {
             this.openFile(operation.resource);
           }
@@ -569,7 +582,9 @@ export class ConfigurationEditing {
   }
 
   private openFile(resource: URI): void {
-    this.editorService.openEditor({ resource, options: { pinned: true } });
+    this.editorService
+      .openEditor({ resource, options: { pinned: true } })
+      ?.catch(onUnexpectedError);
   }
 
   private toConfigurationEditingError(

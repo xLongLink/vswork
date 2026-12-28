@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
@@ -46,20 +47,24 @@ export class ExtHostCodeMapper
         edits: vscode.TextEdit | vscode.TextEdit[],
       ) => {
         edits = asArray(edits);
-        this._proxy.$handleProgress(internalRequest.requestId, {
-          uri: target,
-          edits: edits.map(TextEdit.from),
-        });
+        this._proxy
+          .$handleProgress(internalRequest.requestId, {
+            uri: target,
+            edits: edits.map(TextEdit.from),
+          })
+          ?.catch(onUnexpectedError);
       },
       notebookEdit: (
         target: vscode.Uri,
         edits: vscode.NotebookEdit | vscode.NotebookEdit[],
       ) => {
         edits = asArray(edits);
-        this._proxy.$handleProgress(internalRequest.requestId, {
-          uri: target,
-          edits: edits.map(NotebookEdit.from),
-        });
+        this._proxy
+          .$handleProgress(internalRequest.requestId, {
+            uri: target,
+            edits: edits.map(NotebookEdit.from),
+          })
+          ?.catch(onUnexpectedError);
       },
     };
 
@@ -90,10 +95,12 @@ export class ExtHostCodeMapper
     provider: vscode.MappedEditsProvider2,
   ): vscode.Disposable {
     const handle = ExtHostCodeMapper._providerHandlePool++;
-    this._proxy.$registerCodeMapperProvider(
-      handle,
-      extension.displayName ?? extension.name,
-    );
+    this._proxy
+      .$registerCodeMapperProvider(
+        handle,
+        extension.displayName ?? extension.name,
+      )
+      ?.catch(onUnexpectedError);
     this.providers.set(handle, provider);
     let disposed = false;
     return {

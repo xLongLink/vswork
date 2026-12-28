@@ -181,7 +181,10 @@ import {
 } from "../../../common/editor/filteredEditorGroupModel.js";
 import { IReadonlyEditorGroupModel } from "../../../common/editor/editorGroupModel.js";
 import { IHostService } from "../../../services/host/browser/host.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import { applyDragImage } from "@vswork/core/browser/ui/dnd/dnd.js";
 import {
   getEditorsTransferVeto,
@@ -364,7 +367,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
     // Resolve the correct path library for the OS we are on
     // If we are connected to remote, this accounts for the
     // remote OS.
-    (async () => (this.path = await this.pathService.path))();
+    (async () => (this.path = await this.pathService.path))().catch(
+      onUnexpectedError,
+    );
 
     // React to decorations changing for our resource labels
     this._register(
@@ -701,18 +706,20 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
             EventHelper.stop(e);
 
-            this.editorService.openEditor(
-              {
-                resource: undefined,
-                untitledOrigin: "tabBarDoubleClick",
-                options: {
-                  pinned: true,
-                  index: this.groupView.count, // always at the end
-                  override: DEFAULT_EDITOR_ASSOCIATION.id,
+            this.editorService
+              .openEditor(
+                {
+                  resource: undefined,
+                  untitledOrigin: "tabBarDoubleClick",
+                  options: {
+                    pinned: true,
+                    index: this.groupView.count, // always at the end
+                    override: DEFAULT_EDITOR_ASSOCIATION.id,
+                  },
                 },
-              },
-              this.groupView.id,
-            );
+                this.groupView.id,
+              )
+              ?.catch(onUnexpectedError);
           },
         ),
       );
@@ -818,7 +825,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
             lastDragEvent,
             tabsContainer,
             isNewWindowOperation,
-          );
+          )?.catch(onUnexpectedError);
         },
 
         onDrop: (e) => {
@@ -833,7 +840,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
               e,
               isGroupTransfer ? this.groupView.count : this.tabsModel.count,
               tabsContainer,
-            );
+            )?.catch(onUnexpectedError);
           }
         },
       }),
@@ -899,7 +906,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
           }
 
           // Open it
-          this.groupView.openEditor(nextEditor);
+          this.groupView.openEditor(nextEditor)?.catch(onUnexpectedError);
 
           // Disable normal scrolling, opening the editor will already reveal it properly
           EventHelper.stop(e, true);
@@ -1800,10 +1807,12 @@ export class MultiEditorTabsControl extends EditorTabsControl {
             }
 
             this.blockRevealActiveTabOnce();
-            this.closeEditorAction.run({
-              groupId: this.groupView.id,
-              editorIndex: this.groupView.getIndexOfEditor(editor),
-            });
+            this.closeEditorAction
+              .run({
+                groupId: this.groupView.id,
+                editorIndex: this.groupView.getIndexOfEditor(editor),
+              })
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -1841,7 +1850,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
           handled = true;
           const editor = this.tabsModel.getEditorByIndex(tabIndex);
           if (editor) {
-            this.groupView.openEditor(editor);
+            this.groupView.openEditor(editor)?.catch(onUnexpectedError);
           }
         }
 
@@ -1876,11 +1885,13 @@ export class MultiEditorTabsControl extends EditorTabsControl {
           const target = this.groupView.getEditorByIndex(editorIndex);
           if (target) {
             handled = true;
-            this.groupView.openEditor(
-              target,
-              { preserveFocus: true },
-              { focusTabControl: true },
-            );
+            this.groupView
+              .openEditor(
+                target,
+                { preserveFocus: true },
+                { focusTabControl: true },
+              )
+              ?.catch(onUnexpectedError);
           }
         }
 
@@ -2045,9 +2056,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
               draggedOverTab &&
               this.tabsModel.activeEditor !== draggedOverTab
             ) {
-              this.groupView.openEditor(draggedOverTab, {
-                preserveFocus: true,
-              });
+              this.groupView
+                .openEditor(draggedOverTab, {
+                  preserveFocus: true,
+                })
+                ?.catch(onUnexpectedError);
             }
           }
 
@@ -2110,7 +2123,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
             targetIndex++;
           }
 
-          this.onDrop(e, targetIndex, tabsContainer);
+          this.onDrop(e, targetIndex, tabsContainer)?.catch(onUnexpectedError);
         },
       }),
     );
@@ -4409,9 +4422,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
           }
         }
 
-        this.editorService.openEditors(editors, this.groupView, {
-          validateTrust: true,
-        });
+        this.editorService
+          .openEditors(editors, this.groupView, {
+            validateTrust: true,
+          })
+          ?.catch(onUnexpectedError);
       }
 
       this.treeItemsTransfer.clearData(DraggedTreeItemsIdentifier.prototype);
@@ -4423,13 +4438,15 @@ export class MultiEditorTabsControl extends EditorTabsControl {
         ResourcesDropHandler,
         { allowWorkspaceOpen: false },
       );
-      dropHandler.handleDrop(
-        e,
-        getWindow(this.parent),
-        () => this.groupView,
-        () => this.groupView.focus(),
-        options,
-      );
+      dropHandler
+        .handleDrop(
+          e,
+          getWindow(this.parent),
+          () => this.groupView,
+          () => this.groupView.focus(),
+          options,
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 

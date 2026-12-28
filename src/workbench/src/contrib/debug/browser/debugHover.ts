@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -533,9 +534,12 @@ export class DebugHoverWidget implements IContentWidget {
 
       // Do this in beforeRender once the content widget is no longer display=none so that its elements' sizes will be measured correctly.
       this.isUpdatingTree = true;
-      this.tree.setInput(expression).finally(() => {
-        this.isUpdatingTree = false;
-      });
+      this.tree
+        .setInput(expression)
+        .finally(() => {
+          this.isUpdatingTree = false;
+        })
+        .catch(onUnexpectedError);
     }
 
     return null;

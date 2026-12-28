@@ -431,7 +431,7 @@ suite("AgentPluginActions", () => {
     );
   });
 
-  test("offers scoped enablement actions for host-published plugins", () => {
+  test("offers scoped enablement actions for host-published plugins", async () => {
     const customization = {
       type: CustomizationType.Plugin,
       id: "host-plugin",
@@ -462,7 +462,7 @@ suite("AgentPluginActions", () => {
       actions.map((action) => action.label),
       ["Disable", "Enable (Workspace)", "Enable (Session)"],
     );
-    actions[1].run();
+    await actions[1].run();
     assert.deepStrictEqual(calls, [
       [
         URI.parse("vscode-agent-session:///session-1"),
@@ -570,7 +570,7 @@ suite("AgentPluginActions", () => {
     });
   }
 
-  test("writes host-discovered global plugin enablement to the host", () => {
+  test("writes host-discovered global plugin enablement to the host", async () => {
     const customization = {
       type: CustomizationType.Plugin,
       id: "host-plugin",
@@ -604,7 +604,7 @@ suite("AgentPluginActions", () => {
       true,
     );
 
-    actions[0].run();
+    await actions[0].run();
 
     assert.deepStrictEqual(
       { clientCalls, hostCalls },

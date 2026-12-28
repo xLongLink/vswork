@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IActionViewItem } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import {
@@ -231,14 +232,13 @@ export class DebugViewPaneContainer extends ViewPaneContainer {
     }
 
     if (state === State.Initializing) {
-      this.progressService.withProgress(
-        { location: VIEWLET_ID },
-        (_progress) => {
+      this.progressService
+        .withProgress({ location: VIEWLET_ID }, (_progress) => {
           return new Promise<void>((resolve) => {
             this.progressResolve = resolve;
           });
-        },
-      );
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IAccessibilityService,
   AccessibilitySupport,
@@ -118,11 +119,13 @@ class LinuxAccessibilityContribution implements IWorkbenchContribution {
   ) {
     const forceRendererAccessibility = () => {
       if (accessibilityService.isScreenReaderOptimized()) {
-        jsonEditingService.write(
-          environmentService.argvResource,
-          [{ path: ["force-renderer-accessibility"], value: true }],
-          true,
-        );
+        jsonEditingService
+          .write(
+            environmentService.argvResource,
+            [{ path: ["force-renderer-accessibility"], value: true }],
+            true,
+          )
+          ?.catch(onUnexpectedError);
       }
     };
     forceRendererAccessibility();

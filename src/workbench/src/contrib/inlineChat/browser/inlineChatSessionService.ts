@@ -7,7 +7,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IMarkdownString } from "@vswork/core/common/htmlContent.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -266,7 +269,8 @@ export function rephraseInlineChat(
 
   accessor
     .get(IChatService)
-    .removeRequest(session.chatModel.sessionResource, request.id);
+    .removeRequest(session.chatModel.sessionResource, request.id)
+    ?.catch(onUnexpectedError);
   session.chatModel.inputModel.setState({ inputText: request.message.text });
   session.setTerminationState(undefined);
   return request.message.text;

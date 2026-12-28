@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/modelPicker.css";
 
 import * as dom from "@vswork/core/browser/dom.js";
@@ -430,13 +431,15 @@ export class ModelPickerWidget extends Disposable {
 
     // Trust reads as untrusted until initialization resolves; gate on it so a
     // trusted workspace doesn't briefly render as restricted at startup.
-    this._workspaceTrustManagementService.workspaceTrustInitialized.then(() => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      this._workspaceTrustInitialized = true;
-      this._renderLabel();
-    });
+    this._workspaceTrustManagementService.workspaceTrustInitialized
+      .then(() => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        this._workspaceTrustInitialized = true;
+        this._renderLabel();
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this._entitlementService.onDidChangeUsageBasedBilling(() => {
@@ -811,7 +814,9 @@ export class ModelPickerWidget extends Disposable {
    * refreshes the picker.
    */
   private _requestSetup(): void {
-    this._commandService.executeCommand(CHAT_SETUP_ACTION_ID);
+    this._commandService
+      .executeCommand(CHAT_SETUP_ACTION_ID)
+      ?.catch(onUnexpectedError);
   }
 
   render(container: HTMLElement): void {
@@ -1152,13 +1157,15 @@ export class ModelPickerWidget extends Disposable {
       return undefined;
     }
     return (file) => {
-      this._commandService.executeCommand(
-        MANAGE_CHAT_COMMAND_ID,
-        undefined,
-        SessionType.AgentHostCopilot,
-        MODEL_ROUTERS_EDITOR_ID,
-        file,
-      );
+      this._commandService
+        .executeCommand(
+          MANAGE_CHAT_COMMAND_ID,
+          undefined,
+          SessionType.AgentHostCopilot,
+          MODEL_ROUTERS_EDITOR_ID,
+          file,
+        )
+        ?.catch(onUnexpectedError);
     };
   }
 

@@ -123,6 +123,7 @@ import {
 } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
+  onUnexpectedError,
   errorHandler,
   setUnexpectedErrorHandler,
 } from "@vswork/core/common/errors.js";
@@ -1513,13 +1514,15 @@ suite("SessionChangesEditor input", () => {
     const clearWith = (shownElsewhere: boolean) => {
       otherGroupShows.value = shownElsewhere;
       cleared.length = 0;
-      EditorPane.prototype.setInput.call(
-        editor,
-        input,
-        undefined,
-        {},
-        CancellationToken.None,
-      );
+      Promise.resolve(
+        EditorPane.prototype.setInput.call(
+          editor,
+          input,
+          undefined,
+          {},
+          CancellationToken.None,
+        ),
+      ).catch(onUnexpectedError);
       editor.clearInput();
       return cleared.length;
     };
@@ -1961,8 +1964,8 @@ suite("SessionChangesEditor chat changes loading", () => {
     const settingNextResolvingDiffs = setInput(nextResolvingDiffs.input);
     await timeout(50);
     const nextDiffsResolvingRightAway = progressShown();
-    resolvingDiffs.resolve();
-    nextResolvingDiffs.resolve();
+    await resolvingDiffs.resolve();
+    await nextResolvingDiffs.resolve();
     await Promise.all([settingResolvingDiffs, settingNextResolvingDiffs]);
     editor.clearInput();
 

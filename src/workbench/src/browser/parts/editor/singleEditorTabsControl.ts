@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/singleeditortabscontrol.css";
 import {
   EditorResourceAccessor,
@@ -164,7 +165,7 @@ export class SingleEditorTabsControl extends EditorTabsControl {
             lastDragEvent,
             titleContainer,
             isNewWindowOperation,
-          );
+          )?.catch(onUnexpectedError);
         },
       }),
     );
@@ -239,7 +240,9 @@ export class SingleEditorTabsControl extends EditorTabsControl {
           this.groupsView.partOptions,
         )
       ) {
-        this.groupView.closeEditor(this.tabsModel.activeEditor);
+        this.groupView
+          .closeEditor(this.tabsModel.activeEditor)
+          ?.catch(onUnexpectedError);
       }
     }
   }

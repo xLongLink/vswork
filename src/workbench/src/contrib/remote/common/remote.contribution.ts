@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IWorkbenchContribution,
   WorkbenchPhase,
@@ -59,27 +60,30 @@ export class LabelContribution implements IWorkbenchContribution {
   }
 
   private registerFormatters(): void {
-    this.remoteAgentService.getEnvironment().then((remoteEnvironment) => {
-      const os = remoteEnvironment?.os || OS;
-      const formatting: ResourceLabelFormatting = {
-        label: "${path}",
-        separator: os === OperatingSystem.Windows ? "\\" : "/",
-        tildify: os !== OperatingSystem.Windows,
-        normalizeDriveLetter: os === OperatingSystem.Windows,
-        workspaceSuffix: isWeb ? undefined : Schemas.vscodeRemote,
-      };
-      this.labelService.registerFormatter({
-        scheme: Schemas.vscodeRemote,
-        formatting,
-      });
-
-      if (remoteEnvironment) {
+    this.remoteAgentService
+      .getEnvironment()
+      .then((remoteEnvironment) => {
+        const os = remoteEnvironment?.os || OS;
+        const formatting: ResourceLabelFormatting = {
+          label: "${path}",
+          separator: os === OperatingSystem.Windows ? "\\" : "/",
+          tildify: os !== OperatingSystem.Windows,
+          normalizeDriveLetter: os === OperatingSystem.Windows,
+          workspaceSuffix: isWeb ? undefined : Schemas.vscodeRemote,
+        };
         this.labelService.registerFormatter({
-          scheme: Schemas.vscodeUserData,
+          scheme: Schemas.vscodeRemote,
           formatting,
         });
-      }
-    });
+
+        if (remoteEnvironment) {
+          this.labelService.registerFormatter({
+            scheme: Schemas.vscodeUserData,
+            formatting,
+          });
+        }
+      })
+      .catch(onUnexpectedError);
   }
 }
 
@@ -101,9 +105,11 @@ class RemoteChannelsContribution
         "download",
         new DownloadServiceChannel(downloadService),
       );
-      connection.withChannel("logger", async (channel) =>
-        this._register(new RemoteLoggerChannelClient(loggerService, channel)),
-      );
+      connection
+        .withChannel("logger", async (channel) =>
+          this._register(new RemoteLoggerChannelClient(loggerService, channel)),
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -132,14 +138,17 @@ class RemoteInvalidWorkspaceDetector
     // the user to a valid workspace.
     // (see https://github.com/microsoft/vscode/issues/133872)
     if (this.environmentService.remoteAuthority) {
-      remoteAgentService.getEnvironment().then((remoteEnv) => {
-        if (remoteEnv) {
-          // we use the presence of `remoteEnv` to figure out
-          // if we got a healthy remote connection
-          // (see https://github.com/microsoft/vscode/issues/135331)
-          this.validateRemoteWorkspace();
-        }
-      });
+      remoteAgentService
+        .getEnvironment()
+        .then((remoteEnv) => {
+          if (remoteEnv) {
+            // we use the presence of `remoteEnv` to figure out
+            // if we got a healthy remote connection
+            // (see https://github.com/microsoft/vscode/issues/135331)
+            this.validateRemoteWorkspace()?.catch(onUnexpectedError);
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 

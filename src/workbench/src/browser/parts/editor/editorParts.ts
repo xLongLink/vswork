@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   EditorGroupLayout,
@@ -205,7 +206,7 @@ export class EditorParts
 
     this.mostRecentActiveParts = [this.mainPart];
 
-    this.restoreParts();
+    this.restoreParts()?.catch(onUnexpectedError);
     this.registerListeners();
   }
 
@@ -216,7 +217,9 @@ export class EditorParts
         this._store,
       )((e) => this.onDidChangeMementoState(e)),
     );
-    this.whenReady.then(() => this.registerGroupsContextKeyListeners());
+    this.whenReady
+      .then(() => this.registerGroupsContextKeyListeners())
+      .catch(onUnexpectedError);
   }
 
   protected createMainEditorPart(): MainEditorPart {
@@ -1005,7 +1008,7 @@ export class EditorParts
 
       const state = this.loadState();
       if (state) {
-        this.applyState(state);
+        this.applyState(state)?.catch(onUnexpectedError);
       }
     }
   }

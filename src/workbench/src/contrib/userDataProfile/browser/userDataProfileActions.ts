@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize2 } from "@vswork/core/nls.js";
 import { Categories } from "@vswork/platform/action/common/actionCommonCategories.js";
 import {
@@ -30,7 +31,10 @@ class CreateTransientProfileAction extends Action2 {
   }
 
   async run(accessor: ServicesAccessor) {
-    accessor.get(IHostService).openWindow({ forceTempProfile: true });
+    accessor
+      .get(IHostService)
+      .openWindow({ forceTempProfile: true })
+      ?.catch(onUnexpectedError);
   }
 }
 

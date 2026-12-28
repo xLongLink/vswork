@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../common/contributions.js";
 import { localize } from "@vswork/core/nls.js";
 import { dirname, basename } from "@vswork/core/common/resources.js";
@@ -45,9 +46,11 @@ export class StartupProfiler implements IWorkbenchContribution {
     Promise.all([
       lifecycleService.when(LifecyclePhase.Eventually),
       extensionService.whenInstalledExtensionsRegistered(),
-    ]).then(() => {
-      this._stopProfiling();
-    });
+    ])
+      .then(() => {
+        this._stopProfiling();
+      })
+      .catch(onUnexpectedError);
   }
 
   private _stopProfiling(): void {
@@ -73,13 +76,16 @@ export class StartupProfiler implements IWorkbenchContribution {
           new Promise<void>((resolve) => {
             // (2) wait for main that recreates the fail to signal profiling has stopped
             const check = () => {
-              this._fileService.exists(profileFilenamePrefix).then((exists) => {
-                if (exists) {
-                  resolve();
-                } else {
-                  setTimeout(check, 500);
-                }
-              });
+              this._fileService
+                .exists(profileFilenamePrefix)
+                .then((exists) => {
+                  if (exists) {
+                    resolve();
+                  } else {
+                    setTimeout(check, 500);
+                  }
+                })
+                .catch(onUnexpectedError);
             };
             check();
           }),
@@ -129,38 +135,48 @@ export class StartupProfiler implements IWorkbenchContribution {
               Promise.all<any>([
                 this._nativeHostService.showItemInFolder(files[0].fsPath),
                 this._createPerfIssue(files.map((file) => basename(file))),
-              ]).then(() => {
-                // keep window stable until restart is selected
-                return this._dialogService
-                  .confirm({
-                    type: "info",
-                    message: localize("prof.thanks", "Thanks for helping us."),
-                    detail: localize(
-                      "prof.detail.restart",
-                      "A final restart is required to continue to use '{0}'. Again, thank you for your contribution.",
-                      this._productService.nameLong,
-                    ),
-                    primaryButton: localize(
-                      {
-                        key: "prof.restart.button",
-                        comment: ["&& denotes a mnemonic"],
-                      },
-                      "&&Restart",
-                    ),
-                  })
-                  .then((res) => {
-                    // now we are ready to restart
-                    if (res.confirmed) {
-                      this._nativeHostService.relaunch({ removeArgs });
-                    }
-                  });
-              });
+              ])
+                .then(() => {
+                  // keep window stable until restart is selected
+                  return this._dialogService
+                    .confirm({
+                      type: "info",
+                      message: localize(
+                        "prof.thanks",
+                        "Thanks for helping us.",
+                      ),
+                      detail: localize(
+                        "prof.detail.restart",
+                        "A final restart is required to continue to use '{0}'. Again, thank you for your contribution.",
+                        this._productService.nameLong,
+                      ),
+                      primaryButton: localize(
+                        {
+                          key: "prof.restart.button",
+                          comment: ["&& denotes a mnemonic"],
+                        },
+                        "&&Restart",
+                      ),
+                    })
+                    .then((res) => {
+                      // now we are ready to restart
+                      if (res.confirmed) {
+                        this._nativeHostService
+                          .relaunch({ removeArgs })
+                          ?.catch(onUnexpectedError);
+                      }
+                    });
+                })
+                .catch(onUnexpectedError);
             } else {
               // simply restart
-              this._nativeHostService.relaunch({ removeArgs });
+              this._nativeHostService
+                .relaunch({ removeArgs })
+                ?.catch(onUnexpectedError);
             }
           });
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private async _createPerfIssue(files: string[]): Promise<void> {
@@ -189,10 +205,12 @@ export class StartupProfiler implements IWorkbenchContribution {
     const baseUrl = reportIssueUrl;
     const queryStringPrefix = baseUrl.indexOf("?") === -1 ? "?" : "&";
 
-    this._openerService.open(
-      URI.parse(
-        `${baseUrl}${queryStringPrefix}body=${encodeURIComponent(body)}`,
-      ),
-    );
+    this._openerService
+      .open(
+        URI.parse(
+          `${baseUrl}${queryStringPrefix}body=${encodeURIComponent(body)}`,
+        ),
+      )
+      ?.catch(onUnexpectedError);
   }
 }

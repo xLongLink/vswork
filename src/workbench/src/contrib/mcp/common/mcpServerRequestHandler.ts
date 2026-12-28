@@ -15,7 +15,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import {
@@ -200,7 +203,9 @@ export class McpServerRequestHandler extends Disposable {
           token,
         );
         mcp._serverInit = initialized;
-        mcp._sendLogLevelToServer(opts.logger.getLevel());
+        mcp
+          ._sendLogLevelToServer(opts.logger.getLevel())
+          ?.catch(onUnexpectedError);
 
         mcp.sendNotification<MCP.InitializedNotification>({
           method: "notifications/initialized",
@@ -298,7 +303,7 @@ export class McpServerRequestHandler extends Disposable {
     // Listen for log level changes and forward them to the MCP server
     this._register(
       logger.onDidChangeLogLevel((logLevel) => {
-        this._sendLogLevelToServer(logLevel);
+        this._sendLogLevelToServer(logLevel)?.catch(onUnexpectedError);
       }),
     );
   }
@@ -1002,7 +1007,8 @@ export class McpTask<T extends MCP.Result>
                 if (r && !cts.token.isCancellationRequested) {
                   this._lastTaskState.set(r, undefined);
                 }
-              });
+              })
+              .catch(onUnexpectedError);
           }, pollInterval),
         );
       }),
@@ -1023,7 +1029,7 @@ export class McpTask<T extends MCP.Result>
           );
           store.dispose();
         } else if (status === "cancelled") {
-          this.promise.cancel();
+          this.promise.cancel()?.catch(onUnexpectedError);
           store.dispose();
         } else if (status === "input_required") {
           const handler = this._handler.read(reader);
@@ -1041,12 +1047,14 @@ export class McpTask<T extends MCP.Result>
         } else if (status === "completed") {
           const handler = this._handler.read(reader);
           if (handler) {
-            this.promise.settleWith(
-              handler.getTaskResult(
-                { taskId: _task.taskId },
-                _token,
-              ) as Promise<T>,
-            );
+            this.promise
+              .settleWith(
+                handler.getTaskResult(
+                  { taskId: _task.taskId },
+                  _token,
+                ) as Promise<T>,
+              )
+              ?.catch(onUnexpectedError);
             store.dispose();
           }
         } else if (status === "working") {

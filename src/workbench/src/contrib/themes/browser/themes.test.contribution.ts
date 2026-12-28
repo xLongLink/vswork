@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import type * as Parser from "@vscode/tree-sitter-wasm";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
@@ -551,9 +552,11 @@ async function captureTokens(
         })
       : null;
     if (file) {
-      process(file).then((result) => {
-        console.log(result);
-      });
+      process(file)
+        .then((result) => {
+          console.log(result);
+        })
+        .catch(onUnexpectedError);
     } else {
       console.log("No file editor active");
     }

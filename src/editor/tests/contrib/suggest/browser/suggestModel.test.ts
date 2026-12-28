@@ -990,7 +990,7 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
       await assertEvent(
         model.onDidSuggest,
         () => {
-          editor.runCommand(CoreEditingCommands.DeleteLeft, null);
+          editor.runCommandSync(CoreEditingCommands.DeleteLeft, null);
         },
         (event) => {
           assert.strictEqual(event.triggerOptions.auto, true);
@@ -1977,11 +1977,11 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
       );
       for (const key of keys) {
         if (key === "Backspace") {
-          editor.runCommand(CoreEditingCommands.DeleteLeft, null);
+          await editor.runCommand(CoreEditingCommands.DeleteLeft, null);
         } else if (key === "Left") {
-          editor.runCommand(CoreNavigationCommands.CursorLeft, null);
+          await editor.runCommand(CoreNavigationCommands.CursorLeft, null);
         } else if (key === "Right") {
-          editor.runCommand(CoreNavigationCommands.CursorRight, null);
+          await editor.runCommand(CoreNavigationCommands.CursorRight, null);
         } else if (key === "Escape") {
           suggestModel.cancel();
         } else if (key === "TurnOffReopenOnDelete") {

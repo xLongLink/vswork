@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { EventType as TouchEventType } from "@vswork/core/browser/touch.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -90,7 +91,9 @@ export class NotebookStickyLine extends Disposable {
   }
 
   private focusCell() {
-    this.notebookEditor.focusNotebookCell(this.entry.cell, "container");
+    this.notebookEditor
+      .focusNotebookCell(this.entry.cell, "container")
+      ?.catch(onUnexpectedError);
     const cellScrollTop = this.notebookEditor.getAbsoluteTopOfElement(
       this.entry.cell,
     );
@@ -371,7 +374,7 @@ export class NotebookStickyScroll extends Disposable {
             // if we don't end up updating the content, we need to avoid leaking the map
             this.disposeStickyLineMap(computed);
           }
-        });
+        })?.catch(onUnexpectedError);
       }),
     );
   }

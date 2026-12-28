@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isMacintosh } from "@vswork/core/common/platform.js";
 import { ProxyChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -42,10 +43,12 @@ export class WindowIgnoreMenuShortcutsManager {
 
   protected setIgnoreMenuShortcuts(value: boolean) {
     if (this._shouldToggleMenuShortcutsEnablement) {
-      this._webviewMainService.setIgnoreMenuShortcuts(
-        { windowId: this._nativeHostService.windowId },
-        value,
-      );
+      this._webviewMainService
+        .setIgnoreMenuShortcuts(
+          { windowId: this._nativeHostService.windowId },
+          value,
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 }

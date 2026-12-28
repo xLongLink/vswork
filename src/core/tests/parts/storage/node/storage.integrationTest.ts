@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../../src/common/errors.js";
 import * as fs from "fs";
 import { deepStrictEqual, ok, strictEqual } from "assert";
 import { tmpdir } from "os";
@@ -49,7 +50,9 @@ flakySuite("Storage Library", function () {
 
       ok(!storage.getObject("foo"));
       const uri = URI.file("path/to/folder");
-      storage.set("foo", { bar: uri });
+      Promise.resolve(storage.set("foo", { bar: uri })).catch(
+        onUnexpectedError,
+      );
       deepStrictEqual(storage.getObject("foo"), { bar: uri });
 
       await storage.close();
@@ -84,7 +87,10 @@ flakySuite("Storage Library", function () {
       const set4Promise = storage.set("barObject", { bar: "baz" });
 
       let flushPromiseResolved = false;
-      storage.whenFlushed().then(() => (flushPromiseResolved = true));
+      storage
+        .whenFlushed()
+        .then(() => (flushPromiseResolved = true))
+        .catch(onUnexpectedError);
 
       strictEqual(storage.get("bar"), "foo");
       strictEqual(storage.getNumber("barNumber"), 55);
@@ -110,10 +116,12 @@ flakySuite("Storage Library", function () {
       changes = new Set<string>();
 
       // Does not trigger events for same update values
-      storage.set("bar", "foo");
-      storage.set("barNumber", 55);
-      storage.set("barBoolean", true);
-      storage.set("barObject", { bar: "baz" });
+      Promise.resolve(storage.set("bar", "foo")).catch(onUnexpectedError);
+      Promise.resolve(storage.set("barNumber", 55)).catch(onUnexpectedError);
+      Promise.resolve(storage.set("barBoolean", true)).catch(onUnexpectedError);
+      Promise.resolve(storage.set("barObject", { bar: "baz" })).catch(
+        onUnexpectedError,
+      );
       strictEqual(changes.size, 0);
 
       // Simple deletes
@@ -136,10 +144,10 @@ flakySuite("Storage Library", function () {
       changes = new Set<string>();
 
       // Does not trigger events for same delete values
-      storage.delete("bar");
-      storage.delete("barNumber");
-      storage.delete("barBoolean");
-      storage.delete("barObject");
+      Promise.resolve(storage.delete("bar")).catch(onUnexpectedError);
+      Promise.resolve(storage.delete("barNumber")).catch(onUnexpectedError);
+      Promise.resolve(storage.delete("barBoolean")).catch(onUnexpectedError);
+      Promise.resolve(storage.delete("barObject")).catch(onUnexpectedError);
       strictEqual(changes.size, 0);
 
       let deletePromiseResolved = false;
@@ -233,15 +241,18 @@ flakySuite("Storage Library", function () {
     const set2Promise = storage.set("bar", "foo");
 
     let flushPromiseResolved = false;
-    storage.whenFlushed().then(() => (flushPromiseResolved = true));
+    storage
+      .whenFlushed()
+      .then(() => (flushPromiseResolved = true))
+      .catch(onUnexpectedError);
 
     strictEqual(storage.get("foo"), "bar");
     strictEqual(storage.get("bar"), "foo");
 
     let setPromiseResolved = false;
-    Promise.all([set1Promise, set2Promise]).then(
-      () => (setPromiseResolved = true),
-    );
+    Promise.all([set1Promise, set2Promise])
+      .then(() => (setPromiseResolved = true))
+      .catch(onUnexpectedError);
 
     await storage.close();
 
@@ -270,9 +281,9 @@ flakySuite("Storage Library", function () {
     ok(!storage.get("bar"));
 
     let deletePromiseResolved = false;
-    Promise.all([delete1Promise, delete2Promise]).then(
-      () => (deletePromiseResolved = true),
-    );
+    Promise.all([delete1Promise, delete2Promise])
+      .then(() => (deletePromiseResolved = true))
+      .catch(onUnexpectedError);
 
     await storage.close();
 
@@ -295,11 +306,14 @@ flakySuite("Storage Library", function () {
     );
     await storage.init();
 
-    storage.set("foo", "bar");
-    storage.set("bar", "foo");
+    Promise.resolve(storage.set("foo", "bar")).catch(onUnexpectedError);
+    Promise.resolve(storage.set("bar", "foo")).catch(onUnexpectedError);
 
     let flushPromiseResolved = false;
-    storage.whenFlushed().then(() => (flushPromiseResolved = true));
+    storage
+      .whenFlushed()
+      .then(() => (flushPromiseResolved = true))
+      .catch(onUnexpectedError);
 
     strictEqual(flushPromiseResolved, false);
 
@@ -327,7 +341,10 @@ flakySuite("Storage Library", function () {
       const set3Promise = storage.set("foo", "bar3");
 
       let flushPromiseResolved = false;
-      storage.whenFlushed().then(() => (flushPromiseResolved = true));
+      storage
+        .whenFlushed()
+        .then(() => (flushPromiseResolved = true))
+        .catch(onUnexpectedError);
 
       strictEqual(storage.get("foo"), "bar3");
       strictEqual(changes.size, 1);
@@ -822,32 +839,42 @@ flakySuite("SQLite Storage Library", function () {
 
       await storage.init();
 
-      storage.set("foo", "bar");
-      storage.set("some/foo/path", "some/bar/path");
+      Promise.resolve(storage.set("foo", "bar")).catch(onUnexpectedError);
+      Promise.resolve(storage.set("some/foo/path", "some/bar/path")).catch(
+        onUnexpectedError,
+      );
 
       await timeout(2);
 
-      storage.set("foo1", "bar");
-      storage.set("some/foo1/path", "some/bar/path");
+      Promise.resolve(storage.set("foo1", "bar")).catch(onUnexpectedError);
+      Promise.resolve(storage.set("some/foo1/path", "some/bar/path")).catch(
+        onUnexpectedError,
+      );
 
       await timeout(2);
 
-      storage.set("foo2", "bar");
-      storage.set("some/foo2/path", "some/bar/path");
+      Promise.resolve(storage.set("foo2", "bar")).catch(onUnexpectedError);
+      Promise.resolve(storage.set("some/foo2/path", "some/bar/path")).catch(
+        onUnexpectedError,
+      );
 
       await timeout(2);
 
-      storage.delete("foo1");
-      storage.delete("some/foo1/path");
+      Promise.resolve(storage.delete("foo1")).catch(onUnexpectedError);
+      Promise.resolve(storage.delete("some/foo1/path")).catch(
+        onUnexpectedError,
+      );
 
       await timeout(2);
 
-      storage.delete("foo4");
-      storage.delete("some/foo4/path");
+      Promise.resolve(storage.delete("foo4")).catch(onUnexpectedError);
+      Promise.resolve(storage.delete("some/foo4/path")).catch(
+        onUnexpectedError,
+      );
 
       await timeout(5);
 
-      storage.set("foo3", "bar");
+      Promise.resolve(storage.set("foo3", "bar")).catch(onUnexpectedError);
       await storage.set("some/foo3/path", "some/bar/path");
 
       const items = await storage.getStorage().getItems();

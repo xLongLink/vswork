@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal as RawXtermTerminal } from "@xterm/xterm";
 import * as dom from "@vswork/core/browser/dom.js";
 import { AutoOpenBarrier } from "@vswork/core/common/async.js";
@@ -178,7 +179,7 @@ class TerminalSuggestContribution
       this._ctx.instance.onDidFocus(() => {
         const xtermRaw = this._ctx.instance.xterm?.raw;
         if (xtermRaw) {
-          this._prepareAddonLayout(xtermRaw);
+          this._prepareAddonLayout(xtermRaw)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -297,9 +298,9 @@ class TerminalSuggestContribution
         this._terminalSuggestWidgetVisibleContextKey,
       ));
     xterm.loadAddon(addon);
-    this._loadLspCompletionAddon(xterm);
+    this._loadLspCompletionAddon(xterm)?.catch(onUnexpectedError);
 
-    this._prepareAddonLayout(xterm);
+    this._prepareAddonLayout(xterm)?.catch(onUnexpectedError);
 
     this.add(
       dom.addDisposableListener(
@@ -319,7 +320,7 @@ class TerminalSuggestContribution
     this.add(
       addon.onAcceptedCompletion(async (text) => {
         this._ctx.instance.focus();
-        this._ctx.instance.sendText(text, false);
+        this._ctx.instance.sendText(text, false)?.catch(onUnexpectedError);
       }),
     );
     const clipboardContrib = TerminalClipboardContribution.get(
@@ -353,7 +354,9 @@ class TerminalSuggestContribution
       return;
     }
     // Relies on shell type being set
-    this._loadLspCompletionAddon(this._ctx.instance.xterm.raw);
+    this._loadLspCompletionAddon(this._ctx.instance.xterm.raw)?.catch(
+      onUnexpectedError,
+    );
   }
 
   private _updateContainerForTarget(
@@ -364,7 +367,9 @@ class TerminalSuggestContribution
       return;
     }
 
-    this._prepareAddonLayout(this._ctx.instance.xterm.raw);
+    this._prepareAddonLayout(this._ctx.instance.xterm.raw)?.catch(
+      onUnexpectedError,
+    );
   }
 
   private async _prepareAddonLayout(xterm: RawXtermTerminal): Promise<void> {
@@ -477,7 +482,8 @@ registerTerminalAction({
   run: (c, accessor) => {
     accessor
       .get(IConfigurationService)
-      .updateValue(TerminalSuggestSettingId.SelectionMode, "partial");
+      .updateValue(TerminalSuggestSettingId.SelectionMode, "partial")
+      ?.catch(onUnexpectedError);
   },
 });
 registerTerminalAction({
@@ -528,7 +534,8 @@ registerTerminalAction({
   run: (c, accessor) => {
     accessor
       .get(IConfigurationService)
-      .updateValue(TerminalSuggestSettingId.SelectionMode, "always");
+      .updateValue(TerminalSuggestSettingId.SelectionMode, "always")
+      ?.catch(onUnexpectedError);
   },
 });
 registerTerminalAction({
@@ -575,7 +582,8 @@ registerTerminalAction({
   run: (c, accessor) => {
     accessor
       .get(IConfigurationService)
-      .updateValue(TerminalSuggestSettingId.SelectionMode, "never");
+      .updateValue(TerminalSuggestSettingId.SelectionMode, "never")
+      ?.catch(onUnexpectedError);
   },
 });
 
@@ -624,10 +632,12 @@ registerTerminalAction({
         commands: "off",
         arguments: "off",
         unknown: "off",
-      });
+      })
+      ?.catch(onUnexpectedError);
     accessor
       .get(IConfigurationService)
-      .updateValue(TerminalSuggestSettingId.SuggestOnTriggerCharacters, false);
+      .updateValue(TerminalSuggestSettingId.SuggestOnTriggerCharacters, false)
+      ?.catch(onUnexpectedError);
   },
 });
 
@@ -676,10 +686,12 @@ registerTerminalAction({
         commands: "on",
         arguments: "on",
         unknown: "off",
-      });
+      })
+      ?.catch(onUnexpectedError);
     accessor
       .get(IConfigurationService)
-      .updateValue(TerminalSuggestSettingId.SuggestOnTriggerCharacters, true);
+      .updateValue(TerminalSuggestSettingId.SuggestOnTriggerCharacters, true)
+      ?.catch(onUnexpectedError);
   },
 });
 
@@ -705,7 +717,8 @@ registerTerminalAction({
   run: (c, accessor) => {
     accessor
       .get(IOpenerService)
-      .open("https://aka.ms/vscode-terminal-intellisense");
+      .open("https://aka.ms/vscode-terminal-intellisense")
+      ?.catch(onUnexpectedError);
   },
 });
 
@@ -1099,7 +1112,7 @@ registerActiveInstanceAction({
     TerminalSuggestContribution.get(activeInstance)?.addon?.hideSuggestWidget(
       true,
     );
-    activeInstance.sendText("\u001b[A", false); // Up arrow
+    activeInstance.sendText("\u001b[A", false)?.catch(onUnexpectedError); // Up arrow
   },
 });
 

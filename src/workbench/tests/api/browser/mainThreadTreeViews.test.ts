@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import assert from "assert";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -190,15 +191,17 @@ suite("MainThreadHostTreeView", function () {
         NullTelemetryService,
       ),
     );
-    mainThreadTreeViews.$registerTreeViewDataProvider(testTreeViewId, {
-      showCollapseAll: false,
-      canSelectMany: false,
-      dropMimeTypes: [],
-      dragMimeTypes: [],
-      hasHandleDrag: true,
-      hasHandleDrop: false,
-      manuallyManageCheckboxes: false,
-    });
+    Promise.resolve(
+      mainThreadTreeViews.$registerTreeViewDataProvider(testTreeViewId, {
+        showCollapseAll: false,
+        canSelectMany: false,
+        dropMimeTypes: [],
+        dragMimeTypes: [],
+        hasHandleDrag: true,
+        hasHandleDrop: false,
+        manuallyManageCheckboxes: false,
+      }),
+    ).catch(onUnexpectedError);
     await testExtensionService.whenInstalledExtensionsRegistered();
   });
 
@@ -415,18 +418,20 @@ suite("MainThreadHostTreeView", function () {
         NullTelemetryService,
       ),
     );
-    dragTestMainThreadTreeViews.$registerTreeViewDataProvider(
-      testTreeViewIdWithDrag,
-      {
-        showCollapseAll: false,
-        canSelectMany: false,
-        dropMimeTypes: [],
-        dragMimeTypes: [Mimes.uriList],
-        hasHandleDrag: true,
-        hasHandleDrop: false,
-        manuallyManageCheckboxes: false,
-      },
-    );
+    Promise.resolve(
+      dragTestMainThreadTreeViews.$registerTreeViewDataProvider(
+        testTreeViewIdWithDrag,
+        {
+          showCollapseAll: false,
+          canSelectMany: false,
+          dropMimeTypes: [],
+          dragMimeTypes: [Mimes.uriList],
+          hasHandleDrag: true,
+          hasHandleDrop: false,
+          manuallyManageCheckboxes: false,
+        },
+      ),
+    ).catch(onUnexpectedError);
     await dragTestExtensionService.whenInstalledExtensionsRegistered();
 
     // Get the tree view and its drag controller

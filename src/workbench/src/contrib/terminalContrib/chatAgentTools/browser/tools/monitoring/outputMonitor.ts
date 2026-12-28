@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
@@ -229,12 +230,14 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
     // handles a cancelled token correctly by firing onDidFinishCommand in
     // its finally block, so we always call it when we're still the current
     // CTS (even if the token has since been cancelled).
-    timeout(0).then(() => {
-      if (this._currentMonitoringCts !== cts) {
-        return;
-      }
-      this._startMonitoring(command, invocationContext, cts.token);
-    });
+    timeout(0)
+      .then(() => {
+        if (this._currentMonitoringCts !== cts) {
+          return;
+        }
+        return this._startMonitoring(command, invocationContext, cts.token);
+      })
+      .catch(onUnexpectedError);
   }
 
   private async _startMonitoring(
@@ -381,7 +384,7 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
       this._command,
       this._invocationContext,
       this._currentMonitoringCts.token,
-    );
+    ).catch(onUnexpectedError);
   }
 
   /**

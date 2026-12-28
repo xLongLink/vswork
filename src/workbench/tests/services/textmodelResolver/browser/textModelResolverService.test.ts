@@ -197,7 +197,7 @@ suite("Workbench - TextModelResolverService", () => {
     await timeout(0);
     assert.strictEqual(disposed, false); // not disposed because model still dirty
 
-    textModel.revert();
+    await textModel.revert();
 
     await timeout(0);
     assert.strictEqual(disposed, true); // now disposed because model got reverted
@@ -238,7 +238,7 @@ suite("Workbench - TextModelResolverService", () => {
       textModel.resource,
     );
 
-    textModel.revert();
+    await textModel.revert();
 
     await timeout(0);
     assert.strictEqual(disposed, false); // not disposed because we got another ref meanwhile

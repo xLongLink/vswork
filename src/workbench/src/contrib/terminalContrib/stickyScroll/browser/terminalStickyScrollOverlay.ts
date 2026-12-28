@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { SerializeAddon as SerializeAddonType } from "@xterm/addon-serialize";
 import type { WebglAddon as WebglAddonType } from "@xterm/addon-webgl";
 import type { LigaturesAddon as LigaturesAddonType } from "@xterm/addon-ligatures";
@@ -174,56 +175,61 @@ export class TerminalStickyScrollOverlay extends Disposable {
     this._register(this._instance.onDidChangeTarget(() => this._syncOptions()));
 
     // Eagerly create the overlay
-    xtermCtor.then((ctor) => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      this._stickyScrollOverlay = this._register(
-        new ctor({
-          rows: 1,
-          cols: this._xterm.raw.cols,
-          allowProposedApi: true,
-          ...this._getOptions(),
-        }),
-      );
-      this._refreshGpuAcceleration();
-
-      this._register(
-        configurationService.onDidChangeConfiguration((e) => {
-          if (e.affectsConfiguration(TERMINAL_CONFIG_SECTION)) {
-            this._syncOptions();
-          }
-        }),
-      );
-      this._register(
-        this._themeService.onDidColorThemeChange(() => {
-          this._syncOptions();
-        }),
-      );
-      this._register(
-        this._xterm.raw.onResize(() => {
-          this._syncOptions();
-          this._refresh();
-        }),
-      );
-      this._register(
-        this._instance.onDidChangeVisibility((isVisible) => {
-          if (isVisible) {
-            this._refresh();
-          }
-        }),
-      );
-
-      this._xtermAddonLoader.importAddon("serialize").then((SerializeAddon) => {
+    xtermCtor
+      .then((ctor) => {
         if (this._store.isDisposed) {
           return;
         }
-        this._serializeAddon = this._register(new SerializeAddon());
-        this._xterm.raw.loadAddon(this._serializeAddon);
-        // Trigger a render as the serialize addon is required to render
-        this._refresh();
-      });
-    });
+        this._stickyScrollOverlay = this._register(
+          new ctor({
+            rows: 1,
+            cols: this._xterm.raw.cols,
+            allowProposedApi: true,
+            ...this._getOptions(),
+          }),
+        );
+        this._refreshGpuAcceleration()?.catch(onUnexpectedError);
+
+        this._register(
+          configurationService.onDidChangeConfiguration((e) => {
+            if (e.affectsConfiguration(TERMINAL_CONFIG_SECTION)) {
+              this._syncOptions();
+            }
+          }),
+        );
+        this._register(
+          this._themeService.onDidColorThemeChange(() => {
+            this._syncOptions();
+          }),
+        );
+        this._register(
+          this._xterm.raw.onResize(() => {
+            this._syncOptions();
+            this._refresh();
+          }),
+        );
+        this._register(
+          this._instance.onDidChangeVisibility((isVisible) => {
+            if (isVisible) {
+              this._refresh();
+            }
+          }),
+        );
+
+        this._xtermAddonLoader
+          .importAddon("serialize")
+          .then((SerializeAddon) => {
+            if (this._store.isDisposed) {
+              return;
+            }
+            this._serializeAddon = this._register(new SerializeAddon());
+            this._xterm.raw.loadAddon(this._serializeAddon);
+            // Trigger a render as the serialize addon is required to render
+            this._refresh();
+          })
+          .catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   layout(): void {
@@ -583,13 +589,16 @@ export class TerminalStickyScrollOverlay extends Disposable {
       },
     );
 
-    this._xtermAddonLoader.importAddon("ligatures").then((LigaturesAddon) => {
-      if (this._store.isDisposed || !this._stickyScrollOverlay) {
-        return;
-      }
-      this._ligaturesAddon = new LigaturesAddon();
-      this._stickyScrollOverlay.loadAddon(this._ligaturesAddon);
-    });
+    this._xtermAddonLoader
+      .importAddon("ligatures")
+      .then((LigaturesAddon) => {
+        if (this._store.isDisposed || !this._stickyScrollOverlay) {
+          return;
+        }
+        this._ligaturesAddon = new LigaturesAddon();
+        this._stickyScrollOverlay.loadAddon(this._ligaturesAddon);
+      })
+      .catch(onUnexpectedError);
 
     // Scroll to the command on click
     this._register(
@@ -663,7 +672,7 @@ export class TerminalStickyScrollOverlay extends Disposable {
       this._stickyScrollOverlay,
       this._terminalConfigurationService.config.fontRendering,
     );
-    this._refreshGpuAcceleration();
+    this._refreshGpuAcceleration()?.catch(onUnexpectedError);
   }
 
   private _getOptions(): ITerminalOptions {

@@ -530,7 +530,7 @@ async function extractImagesFromMarkdown(
   resolve: (href: string) => string,
 ): Promise<IChatExtractedImage[]> {
   const tokens: (marked.Tokens.Image | marked.Tokens.Link)[] = [];
-  marked.walkTokens(marked.lexer(part.content.value), (token) => {
+  void marked.walkTokens(marked.lexer(part.content.value), (token) => {
     if (token.type === "image" || token.type === "link") {
       tokens.push(token as marked.Tokens.Image | marked.Tokens.Link);
     }

@@ -104,7 +104,7 @@ async function main() {
 
   startServer(testWebLocation, serverArgs);
   if (openSystemBrowser) {
-    open(`http://${HOST}:${PORT}/`);
+    await open(`http://${HOST}:${PORT}/`);
   }
 }
 

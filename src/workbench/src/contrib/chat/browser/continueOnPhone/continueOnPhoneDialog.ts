@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/continueOnPhone.css";
 import {
   $,
@@ -148,7 +149,9 @@ export class ContinueOnPhoneDialog extends Disposable {
     this._register(
       addDisposableListener(link, EventType.CLICK, (e) => {
         e.preventDefault();
-        this._openerService.open(URI.parse(href), { openExternal: true });
+        this._openerService
+          .open(URI.parse(href), { openExternal: true })
+          ?.catch(onUnexpectedError);
       }),
     );
   }

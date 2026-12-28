@@ -28,7 +28,7 @@ class AppInsightsCoreMock implements IAppInsightsCore {
     isAsync: boolean,
     unloadComplete: (unloadState: ITelemetryUnloadState) => void,
   ): void {
-    // No-op
+    unloadComplete({ reason: 0, isAsync, flushComplete: true });
   }
 }
 
@@ -37,8 +37,8 @@ suite("AIAdapter", () => {
   let adapter: OneDataSystemWebAppender;
   const prefix = "prefix";
 
-  teardown(() => {
-    adapter.flush();
+  teardown(async () => {
+    await adapter.flush();
   });
 
   ensureNoDisposablesAreLeakedInTestSuite();

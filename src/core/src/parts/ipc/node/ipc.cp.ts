@@ -173,7 +173,9 @@ export class Client implements IChannelClient, IDisposable {
       this.activeRequests.delete(disposable);
 
       if (this.activeRequests.size === 0 && this.disposeDelayer) {
-        this.disposeDelayer.trigger(() => this.disposeClient());
+        this.disposeDelayer
+          .trigger(() => this.disposeClient())
+          ?.catch(errors.onUnexpectedError);
       }
     };
     result.then(cleanup, cleanup);
@@ -206,7 +208,9 @@ export class Client implements IChannelClient, IDisposable {
         listener.dispose();
 
         if (this.activeRequests.size === 0 && this.disposeDelayer) {
-          this.disposeDelayer.trigger(() => this.disposeClient());
+          this.disposeDelayer
+            .trigger(() => this.disposeClient())
+            ?.catch(errors.onUnexpectedError);
         }
       },
     });

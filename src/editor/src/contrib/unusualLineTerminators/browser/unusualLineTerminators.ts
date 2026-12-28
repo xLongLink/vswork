@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { basename } from "@vswork/core/common/resources.js";
 import { ICodeEditor } from "../../../browser/editorBrowser.js";
@@ -67,14 +68,14 @@ export class UnusualLineTerminatorsDetector
           this._config = this._editor.getOption(
             EditorOption.unusualLineTerminators,
           );
-          this._checkForUnusualLineTerminators();
+          this._checkForUnusualLineTerminators()?.catch(onUnexpectedError);
         }
       }),
     );
 
     this._register(
       this._editor.onDidChangeModel(() => {
-        this._checkForUnusualLineTerminators();
+        this._checkForUnusualLineTerminators()?.catch(onUnexpectedError);
       }),
     );
 
@@ -84,11 +85,11 @@ export class UnusualLineTerminatorsDetector
           // skip checking in case of undoing
           return;
         }
-        this._checkForUnusualLineTerminators();
+        this._checkForUnusualLineTerminators()?.catch(onUnexpectedError);
       }),
     );
 
-    this._checkForUnusualLineTerminators();
+    this._checkForUnusualLineTerminators()?.catch(onUnexpectedError);
   }
 
   private async _checkForUnusualLineTerminators(): Promise<void> {

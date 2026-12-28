@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/unifiedQuickAccess.css";
 import {
   $,
@@ -272,7 +273,7 @@ export class UnifiedQuickAccess extends Disposable {
         // 1. Send-to-agent item is explicitly selected, OR
         // 2. No real items are active AND user has typed something
         if (sendToAgentSelected || (!hasRealActiveItem && filterText)) {
-          this._sendMessage(picker.value);
+          this._sendMessage(picker.value)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -437,7 +438,7 @@ export class UnifiedQuickAccess extends Disposable {
         e.stopPropagation();
         const hasInput = picker.value.trim().length > 0;
         if (hasInput) {
-          this._sendMessageRaw(picker.value);
+          this._sendMessageRaw(picker.value)?.catch(onUnexpectedError);
         } else {
           this._openChat();
         }
@@ -490,7 +491,9 @@ export class UnifiedQuickAccess extends Disposable {
    */
   private _openChat(): void {
     this.hide();
-    this.commandService.executeCommand(CHAT_OPEN_ACTION_ID);
+    this.commandService
+      .executeCommand(CHAT_OPEN_ACTION_ID)
+      ?.catch(onUnexpectedError);
   }
 
   /**
@@ -513,7 +516,9 @@ export class UnifiedQuickAccess extends Disposable {
       query: message,
       isPartialQuery: false,
     };
-    this.commandService.executeCommand(CHAT_OPEN_ACTION_ID, options);
+    this.commandService
+      .executeCommand(CHAT_OPEN_ACTION_ID, options)
+      ?.catch(onUnexpectedError);
   }
 
   /**
@@ -551,7 +556,9 @@ export class UnifiedQuickAccess extends Disposable {
       query: message,
       isPartialQuery: false,
     };
-    this.commandService.executeCommand(CHAT_OPEN_ACTION_ID, options);
+    this.commandService
+      .executeCommand(CHAT_OPEN_ACTION_ID, options)
+      ?.catch(onUnexpectedError);
   }
 
   /**

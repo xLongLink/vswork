@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isMacintosh } from "@vswork/core/common/platform.js";
 import * as nls from "@vswork/core/nls.js";
 import { ICommandHandler } from "@vswork/platform/commands/common/commands.js";
@@ -270,12 +271,9 @@ registerAction2(
         if (isSearchTreeFolderMatch(focus)) {
           viewer.toggleCollapsed(focus);
         } else {
-          searchView.open(
-            <FileMatchOrMatch>tree.getFocus()[0],
-            false,
-            false,
-            true,
-          );
+          searchView
+            .open(<FileMatchOrMatch>tree.getFocus()[0], false, false, true)
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -309,12 +307,9 @@ registerAction2(
           ISearchResult,
           RenderableMatch
         > = searchView.getControl();
-        searchView.open(
-          <FileMatchOrMatch>tree.getFocus()[0],
-          false,
-          true,
-          true,
-        );
+        searchView
+          .open(<FileMatchOrMatch>tree.getFocus()[0], false, true, true)
+          ?.catch(onUnexpectedError);
       }
     }
   },
@@ -348,9 +343,9 @@ registerAction2(
           ISearchResult,
           RenderableMatch
         > = searchView.getControl();
-        searchView.openEditorWithMultiCursor(
-          <FileMatchOrMatch>tree.getFocus()[0],
-        );
+        searchView
+          .openEditorWithMultiCursor(<FileMatchOrMatch>tree.getFocus()[0])
+          ?.catch(onUnexpectedError);
       }
     }
   },
@@ -627,9 +622,11 @@ function togglePreserveCaseCommand(accessor: ServicesAccessor) {
 
 const focusSearchListCommand: ICommandHandler = (accessor) => {
   const viewsService = accessor.get(IViewsService);
-  openSearchView(viewsService).then((searchView) => {
-    searchView?.moveFocusToResults();
-  });
+  openSearchView(viewsService)
+    .then((searchView) => {
+      searchView?.moveFocusToResults();
+    })
+    .catch(onUnexpectedError);
 };
 
 async function focusNextSearchResult(accessor: ServicesAccessor): Promise<any> {

@@ -129,8 +129,6 @@ export class NativeLifecycleService extends AbstractLifecycleService {
       reason,
       willRestart,
       veto(value, id) {
-        vetos.push(value);
-
         // Log any veto instantly
         if (value === true) {
           logService.info(`[lifecycle]: Shutdown was prevented (id: ${id})`);
@@ -139,16 +137,18 @@ export class NativeLifecycleService extends AbstractLifecycleService {
         // Track promise completion
         else if (value instanceof Promise) {
           pendingVetos.add(id);
-          value
+          value = value
             .then((veto) => {
               if (veto === true) {
                 logService.info(
                   `[lifecycle]: Shutdown was prevented (id: ${id})`,
                 );
               }
+              return veto;
             })
             .finally(() => pendingVetos.delete(id));
         }
+        vetos.push(value);
       },
       finalVeto(value, id) {
         if (!finalVeto) {
@@ -238,8 +238,7 @@ export class NativeLifecycleService extends AbstractLifecycleService {
             typeof promiseOrPromiseFn === "function"
               ? promiseOrPromiseFn()
               : promiseOrPromiseFn;
-          promise.finally(() => pendingJoiners.delete(joiner));
-          joiners.push(promise);
+          joiners.push(promise.finally(() => pendingJoiners.delete(joiner)));
         }
       },
       force: () => {

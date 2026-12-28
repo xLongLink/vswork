@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
@@ -615,10 +616,12 @@ export class TestingDecorations
           return;
         }
 
-        msgThrottler.queue(() => {
-          this.applyResults();
-          return timeout(100);
-        });
+        msgThrottler
+          .queue(() => {
+            this.applyResults();
+            return timeout(100);
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -801,7 +804,7 @@ export class TestingDecorations
           break;
         }
       }
-    })();
+    })().catch(onUnexpectedError);
   }
 
   private applyResults() {
@@ -1354,14 +1357,14 @@ abstract class RunTestDecoration {
           alternateAction
             ? TestRunProfileBitset.Run
             : TestRunProfileBitset.Debug,
-        );
+        )?.catch(onUnexpectedError);
         break;
       case DefaultGutterClickAction.Coverage:
         this.runWith(
           alternateAction
             ? TestRunProfileBitset.Debug
             : TestRunProfileBitset.Coverage,
-        );
+        )?.catch(onUnexpectedError);
         break;
       case DefaultGutterClickAction.Run:
       default:
@@ -1369,7 +1372,7 @@ abstract class RunTestDecoration {
           alternateAction
             ? TestRunProfileBitset.Debug
             : TestRunProfileBitset.Run,
-        );
+        )?.catch(onUnexpectedError);
         break;
     }
 
@@ -1534,16 +1537,18 @@ abstract class RunTestDecoration {
               return;
             }
 
-            this.testService.runResolvedTests({
-              group: profile.group,
-              targets: [
-                {
-                  profileId: profile.profileId,
-                  controllerId: profile.controllerId,
-                  testIds: [test.item.extId],
-                },
-              ],
-            });
+            this.testService
+              .runResolvedTests({
+                group: profile.group,
+                targets: [
+                  {
+                    profileId: profile.profileId,
+                    controllerId: profile.controllerId,
+                    testIds: [test.item.extId],
+                  },
+                ],
+              })
+              ?.catch(onUnexpectedError);
           },
         ),
       );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -109,47 +110,50 @@ export class MainThreadTreeViews
       options,
     );
 
-    this.extensionService.whenInstalledExtensionsRegistered().then(() => {
-      const dataProvider = new TreeViewDataProvider(
-        treeViewId,
-        this._proxy,
-        this.notificationService,
-      );
-      const disposables = new DisposableStore();
-      this._dataProviders.set(treeViewId, {
-        dataProvider,
-        dispose: () => disposables.dispose(),
-      });
-      const dndController =
-        options.hasHandleDrag || options.hasHandleDrop
-          ? new TreeViewDragAndDropController(
-              treeViewId,
-              options.dropMimeTypes,
-              options.dragMimeTypes,
-              options.hasHandleDrag,
-              this._proxy,
-            )
-          : undefined;
-      const viewer = this.getTreeView(treeViewId);
-      if (viewer) {
-        // Order is important here. The internal tree isn't created until the dataProvider is set.
-        // Set all other properties first!
-        viewer.showCollapseAllAction = options.showCollapseAll;
-        viewer.canSelectMany = options.canSelectMany;
-        viewer.manuallyManageCheckboxes = options.manuallyManageCheckboxes;
-        viewer.dragAndDropController = dndController;
-        if (dndController) {
-          this._dndControllers.set(treeViewId, dndController);
-        }
-        viewer.dataProvider = dataProvider;
-        this.registerListeners(treeViewId, viewer, disposables);
-        this._proxy.$setVisible(treeViewId, viewer.visible);
-      } else {
-        this.notificationService.error(
-          "No view is registered with id: " + treeViewId,
+    this.extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        const dataProvider = new TreeViewDataProvider(
+          treeViewId,
+          this._proxy,
+          this.notificationService,
         );
-      }
-    });
+        const disposables = new DisposableStore();
+        this._dataProviders.set(treeViewId, {
+          dataProvider,
+          dispose: () => disposables.dispose(),
+        });
+        const dndController =
+          options.hasHandleDrag || options.hasHandleDrop
+            ? new TreeViewDragAndDropController(
+                treeViewId,
+                options.dropMimeTypes,
+                options.dragMimeTypes,
+                options.hasHandleDrag,
+                this._proxy,
+              )
+            : undefined;
+        const viewer = this.getTreeView(treeViewId);
+        if (viewer) {
+          // Order is important here. The internal tree isn't created until the dataProvider is set.
+          // Set all other properties first!
+          viewer.showCollapseAllAction = options.showCollapseAll;
+          viewer.canSelectMany = options.canSelectMany;
+          viewer.manuallyManageCheckboxes = options.manuallyManageCheckboxes;
+          viewer.dragAndDropController = dndController;
+          if (dndController) {
+            this._dndControllers.set(treeViewId, dndController);
+          }
+          viewer.dataProvider = dataProvider;
+          this.registerListeners(treeViewId, viewer, disposables);
+          this._proxy.$setVisible(treeViewId, viewer.visible);
+        } else {
+          this.notificationService.error(
+            "No view is registered with id: " + treeViewId,
+          );
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   $reveal(

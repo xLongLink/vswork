@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
@@ -313,7 +314,7 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 
       disposables.add(
         quickTree.onDidHide(() => {
-          updateApprovals();
+          updateApprovals()?.catch(onUnexpectedError);
           disposables.dispose();
           resolve(false);
         }),
@@ -484,9 +485,11 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
       description: localize("openSettings", "Open settings"),
       closesPicker: true,
       onDidOpen: () => {
-        this._preferencesService.openUserSettings({
-          query: ChatConfiguration.AutoApprovedUrls,
-        });
+        this._preferencesService
+          .openUserSettings({
+            query: ChatConfiguration.AutoApprovedUrls,
+          })
+          ?.catch(onUnexpectedError);
       },
     });
 

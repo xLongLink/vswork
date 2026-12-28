@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { addDisposableListener } from "@vswork/core/browser/dom.js";
 import { CachedFunction } from "@vswork/core/common/cache.js";
 import { getStructuralKey } from "@vswork/core/common/equals.js";
@@ -355,13 +356,15 @@ export class AccessibilitySignalService
     let playing = true;
     const playSound = () => {
       if (playing) {
-        this.playSignal(signal, { allowManyInParallel: true }).finally(() => {
-          setTimeout(() => {
-            if (playing) {
-              playSound();
-            }
-          }, milliseconds);
-        });
+        this.playSignal(signal, { allowManyInParallel: true })
+          .finally(() => {
+            setTimeout(() => {
+              if (playing) {
+                playSound();
+              }
+            }, milliseconds);
+          })
+          .catch(onUnexpectedError);
       }
     };
     playSound();

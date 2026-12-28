@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { match, splitGlobAware } from "@vswork/core/common/glob.js";
 import { ResourceMap, ResourceSet } from "@vswork/core/common/map.js";
@@ -775,7 +776,9 @@ export class ComputeAutomaticInstructions {
       });
       if (modelInvocableSkills && modelInvocableSkills.length > 0) {
         // Log per-skill telemetry for each skill loaded into context
-        this._logSkillLoadedTelemetry(modelInvocableSkills);
+        this._logSkillLoadedTelemetry(modelInvocableSkills)?.catch(
+          onUnexpectedError,
+        );
         for (const skill of modelInvocableSkills) {
           debugInfo.debugDetails.push({
             category: "skill",

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ITreeNavigator } from "@vswork/core/browser/ui/tree/tree.js";
 import * as nls from "@vswork/core/nls.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -437,14 +438,15 @@ async function performReplace(
           ) ||
           nextFocusElement instanceof MatchInNotebook
         ) {
-          viewlet?.open(nextFocusElement, true);
+          viewlet?.open(nextFocusElement, true)?.catch(onUnexpectedError);
         } else {
           instantiationService
             .invokeFunction((accessor) => accessor.get(IReplaceService))
-            .openReplacePreview(nextFocusElement, true);
+            .openReplacePreview(nextFocusElement, true)
+            ?.catch(onUnexpectedError);
         }
       } else if (isSearchTreeFileMatch(nextFocusElement)) {
-        viewlet?.open(nextFocusElement, true);
+        viewlet?.open(nextFocusElement, true)?.catch(onUnexpectedError);
       }
     }
   }

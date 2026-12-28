@@ -6,7 +6,10 @@
 import { Action } from "@vswork/core/common/actions.js";
 import { assertNever, softAssertNever } from "@vswork/core/common/assert.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { autorun } from "@vswork/core/common/observable.js";
@@ -236,18 +239,20 @@ export class McpElicitationService implements IMcpElicitationService {
             }),
           );
 
-          carousel.completion.p.then((result) => {
-            if (!result.answers) {
-              resolve({ action: "cancel" });
-            } else {
-              const content = this._convertCarouselAnswersToElicitResult(
-                result.answers,
-                idToPropertyMap,
-                elicitation.requestedSchema.properties,
-              );
-              resolve({ action: "accept", content });
-            }
-          });
+          carousel.completion.p
+            .then((result) => {
+              if (!result.answers) {
+                resolve({ action: "cancel" });
+              } else {
+                const content = this._convertCarouselAnswersToElicitResult(
+                  result.answers,
+                  idToPropertyMap,
+                  elicitation.requestedSchema.properties,
+                );
+                resolve({ action: "accept", content });
+              }
+            })
+            .catch(onUnexpectedError);
           return;
         }
       }
@@ -360,7 +365,7 @@ export class McpElicitationService implements IMcpElicitationService {
             async () => {
               const result = await this._doElicitUrl(elicitation, token);
               resolve(result);
-              completePromise.then(() => part.hide());
+              completePromise.then(() => part.hide()).catch(onUnexpectedError);
               return result.action === "accept"
                 ? ElicitationState.Accepted
                 : ElicitationState.Rejected;

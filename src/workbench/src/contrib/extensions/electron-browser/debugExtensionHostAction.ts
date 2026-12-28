@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { randomPort } from "@vswork/core/common/ports.js";
@@ -150,7 +151,9 @@ export class DebugExtensionHostInDevToolsAction extends Action2 {
 
     if (items.length === 1) {
       const portInfo = items[0].portInfo;
-      nativeHostService.openDevToolsWindow(portInfo.devtoolsUrl!);
+      nativeHostService
+        .openDevToolsWindow(portInfo.devtoolsUrl!)
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -164,7 +167,9 @@ export class DebugExtensionHostInDevToolsAction extends Action2 {
 
     if (selected) {
       const portInfo = selected.portInfo;
-      nativeHostService.openDevToolsWindow(portInfo.devtoolsUrl!);
+      nativeHostService
+        .openDevToolsWindow(portInfo.devtoolsUrl!)
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -208,7 +213,7 @@ export class DebugExtensionHostInNewWindowAction extends Action2 {
 
     const storage = instantiationService.createInstance(Storage);
     storage.storeDebugOnNewWindow(port);
-    hostService.openWindow();
+    hostService.openWindow()?.catch(onUnexpectedError);
   }
 }
 
@@ -239,7 +244,7 @@ export class DebugRendererInNewWindowAction extends Action2 {
     const storage = instantiationService.createInstance(Storage);
     storage.storeRendererDebugOnNewWindow(attach);
     // Force local window since Chrome debugging only works locally
-    hostService.openWindow({ remoteAuthority: null });
+    hostService.openWindow({ remoteAuthority: null })?.catch(onUnexpectedError);
   }
 }
 
@@ -287,7 +292,7 @@ export class DebugExtensionHostAndRendererAction extends Action2 {
     storage.storeDebugOnNewWindow(extHostPort);
     storage.storeRendererDebugOnNewWindow(rendererAttach);
     // Force local window since Chrome debugging only works locally
-    hostService.openWindow({ remoteAuthority: null });
+    hostService.openWindow({ remoteAuthority: null })?.catch(onUnexpectedError);
   }
 }
 
@@ -447,6 +452,6 @@ export class DebugExtensionsContribution
       );
     }
 
-    Promise.all(debugPromises);
+    Promise.all(debugPromises).catch(onUnexpectedError);
   }
 }

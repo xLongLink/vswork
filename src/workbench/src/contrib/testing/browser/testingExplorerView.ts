@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IActionViewItemOptions } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
@@ -571,17 +572,19 @@ export class TestingExplorerView extends ViewPane {
               : profile.label,
             run: () => {
               const { include, exclude } = this.getTreeIncludeExclude(profile);
-              this.testService.runResolvedTests({
-                exclude: exclude.map((e) => e.item.extId),
-                group: profile.group,
-                targets: [
-                  {
-                    profileId: profile.profileId,
-                    controllerId: profile.controllerId,
-                    testIds: include.map((i) => i.item.extId),
-                  },
-                ],
-              });
+              this.testService
+                .runResolvedTests({
+                  exclude: exclude.map((e) => e.item.extId),
+                  group: profile.group,
+                  targets: [
+                    {
+                      profileId: profile.profileId,
+                      controllerId: profile.controllerId,
+                      testIds: include.map((i) => i.item.extId),
+                    },
+                  ],
+                })
+                ?.catch(onUnexpectedError);
             },
           }),
         );
@@ -945,7 +948,9 @@ class ResultSummaryView extends Disposable {
     }
 
     count.textContent = `${counts.passed}/${counts.totalWillBeRun}`;
-    this.countHover.update(getTestProgressText(counts));
+    Promise.resolve(this.countHover.update(getTestProgressText(counts))).catch(
+      onUnexpectedError,
+    );
     this.renderActivityBadge(counts, live.length > 0);
 
     if (!this.elementsWereAttached) {
@@ -1290,14 +1295,12 @@ class TestingExplorerViewModel extends Disposable {
 
         if (!e.element.children.size && e.element.test.item.uri) {
           if (!this.tryPeekError(e.element)) {
-            commandService.executeCommand(
-              "vscode.revealTest",
-              e.element.test.item.extId,
-              {
+            commandService
+              .executeCommand("vscode.revealTest", e.element.test.item.extId, {
                 openToSide: e.sideBySide,
                 preserveFocus: true,
-              },
-            );
+              })
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -1634,10 +1637,12 @@ class TestingExplorerViewModel extends Disposable {
     );
 
     if (toRun.length) {
-      this.testService.runTests({
-        group: TestRunProfileBitset.Run,
-        tests: toRun.map((t) => t.test),
-      });
+      this.testService
+        .runTests({
+          group: TestRunProfileBitset.Run,
+          tests: toRun.map((t) => t.test),
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -2341,7 +2346,9 @@ class TestItemRenderer
       data.icon.className += " retired";
     }
 
-    data.hover.update(getLabelForTestTreeElement(node.element));
+    Promise.resolve(
+      data.hover.update(getLabelForTestTreeElement(node.element)),
+    ).catch(onUnexpectedError);
     if (node.element.test.item.label.trim()) {
       dom.reset(
         data.label,

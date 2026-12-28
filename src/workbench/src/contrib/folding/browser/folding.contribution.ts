@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { FoldingController } from "@vswork/editor/contrib/folding/browser/folding.js";
 import * as nls from "@vswork/core/nls.js";
@@ -53,7 +54,7 @@ class DefaultFoldingRangeProvider
       ),
     );
 
-    this._updateConfigValues();
+    this._updateConfigValues()?.catch(onUnexpectedError);
   }
 
   private async _updateConfigValues(): Promise<void> {

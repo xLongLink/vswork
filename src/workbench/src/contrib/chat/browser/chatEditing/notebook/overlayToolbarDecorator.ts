@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
@@ -127,10 +128,11 @@ export class OverlayToolbarDecorator extends Disposable {
             renderShortTitle: true,
             arg: {
               async accept() {
-                accessibilitySignalService.playSignal(
-                  AccessibilitySignal.editsKept,
-                  { allowManyInParallel: true },
-                );
+                accessibilitySignalService
+                  .playSignal(AccessibilitySignal.editsKept, {
+                    allowManyInParallel: true,
+                  })
+                  ?.catch(onUnexpectedError);
                 removeOverlay();
                 toolbarWidget.dispose();
                 for (const singleChange of change.diff.get().changes) {
@@ -139,10 +141,11 @@ export class OverlayToolbarDecorator extends Disposable {
                 return true;
               },
               async reject() {
-                accessibilitySignalService.playSignal(
-                  AccessibilitySignal.editsUndone,
-                  { allowManyInParallel: true },
-                );
+                accessibilitySignalService
+                  .playSignal(AccessibilitySignal.editsUndone, {
+                    allowManyInParallel: true,
+                  })
+                  ?.catch(onUnexpectedError);
                 removeOverlay();
                 toolbarWidget.dispose();
                 for (const singleChange of change.diff.get().changes) {

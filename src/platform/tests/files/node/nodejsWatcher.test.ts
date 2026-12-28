@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import assert from "assert";
 import { tmpdir } from "os";
@@ -126,7 +127,9 @@ suite.skip("File Watcher (node.js)", function () {
 
   function enableLogging(enable: boolean) {
     loggingEnabled = enable;
-    watcher?.setVerboseLogging(enable);
+    Promise.resolve(watcher?.setVerboseLogging(enable)).catch(
+      onUnexpectedError,
+    );
   }
 
   enableLogging(loggingEnabled);
@@ -160,7 +163,7 @@ suite.skip("File Watcher (node.js)", function () {
     watcher?.dispose();
 
     watcher = new TestNodeJSWatcher(accessor);
-    watcher?.setVerboseLogging(loggingEnabled);
+    await watcher?.setVerboseLogging(loggingEnabled);
 
     watcher.onDidLogMessage((e) => {
       if (loggingEnabled) {
@@ -411,7 +414,7 @@ suite.skip("File Watcher (node.js)", function () {
       FileChangeType.UPDATED,
     );
     await fs.promises.unlink(newFilePath);
-    Promises.writeFile(newFilePath, "Hello Atomic World");
+    await Promises.writeFile(newFilePath, "Hello Atomic World");
     await changeFuture;
   });
 
@@ -427,7 +430,7 @@ suite.skip("File Watcher (node.js)", function () {
       FileChangeType.UPDATED,
     );
     await fs.promises.unlink(newFilePath);
-    Promises.writeFile(newFilePath, "Hello Atomic World");
+    await Promises.writeFile(newFilePath, "Hello Atomic World");
     await changeFuture;
   });
 
@@ -802,7 +805,7 @@ suite.skip("File Watcher (node.js)", function () {
 
     await readyPromise.p;
 
-    Promises.writeFile(watchedPath, "Hello World");
+    await Promises.writeFile(watchedPath, "Hello World");
 
     await chunkPromise.p;
 
@@ -837,7 +840,9 @@ suite.skip("File Watcher (node.js)", function () {
     const onDidWatchFail = Event.toPromise(watcher.onWatchFail);
 
     const folderPath = join(testDir, "missing");
-    watcher.watch([{ path: folderPath, excludes: [], recursive: true }]);
+    Promise.resolve(
+      watcher.watch([{ path: folderPath, excludes: [], recursive: true }]),
+    ).catch(onUnexpectedError);
 
     await onDidWatchFail;
   });
@@ -858,7 +863,7 @@ suite.skip("File Watcher (node.js)", function () {
       FileChangeType.DELETED,
       1,
     );
-    fs.promises.unlink(filePath);
+    await fs.promises.unlink(filePath);
     await onDidWatchFail;
     await changeFuture;
     assert.strictEqual(instance.failed, true);
@@ -883,7 +888,7 @@ suite.skip("File Watcher (node.js)", function () {
         FileChangeType.DELETED,
         1,
       );
-      Promises.rm(folderPath, RimRafMode.UNLINK);
+      await Promises.rm(folderPath, RimRafMode.UNLINK);
       await onDidWatchFail;
       await changeFuture;
       assert.strictEqual(instance.failed, true);
@@ -897,7 +902,7 @@ suite.skip("File Watcher (node.js)", function () {
       await fs.promises.mkdir(folderPath);
 
       const testDisposables = new DisposableStore();
-      watcher.setVerboseLogging(true);
+      await watcher.setVerboseLogging(true);
       let rawEventCount = 0;
       testDisposables.add(
         watcher.onDidLogMessage((event) => {
@@ -1064,7 +1069,9 @@ suite.skip("File Watcher (node.js)", function () {
 
   function createParcelWatcher() {
     const recursiveWatcher = new TestParcelWatcher();
-    recursiveWatcher.setVerboseLogging(loggingEnabled);
+    Promise.resolve(recursiveWatcher.setVerboseLogging(loggingEnabled)).catch(
+      onUnexpectedError,
+    );
     recursiveWatcher.onDidLogMessage((e) => {
       if (loggingEnabled) {
         console.log(`[recursive watcher test message] ${e.message}`);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
 import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
 import {
@@ -237,7 +238,9 @@ export function registerNotificationCommands(
             getFocusedNotificationSurface(accessor.get(IListService), args),
           );
           notification.close();
-          accessibilitySignalService.playSignal(AccessibilitySignal.clear);
+          accessibilitySignalService
+            .playSignal(AccessibilitySignal.clear)
+            ?.catch(onUnexpectedError);
         }
       },
     }),
@@ -300,7 +303,7 @@ export function registerNotificationCommands(
             NotificationActionRunner,
             getFocusedNotificationSurface(accessor.get(IListService)),
           );
-        actionRunner.run(primaryAction, notification);
+        actionRunner.run(primaryAction, notification)?.catch(onUnexpectedError);
         notification.close();
         actionRunner.dispose();
       },
@@ -662,7 +665,8 @@ registerAction2(
         .updateValue(
           NotificationsSettings.NOTIFICATIONS_POSITION,
           NotificationsPosition.BOTTOM_RIGHT,
-        );
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -689,7 +693,8 @@ registerAction2(
         .updateValue(
           NotificationsSettings.NOTIFICATIONS_POSITION,
           NotificationsPosition.BOTTOM_LEFT,
-        );
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -716,7 +721,8 @@ registerAction2(
         .updateValue(
           NotificationsSettings.NOTIFICATIONS_POSITION,
           NotificationsPosition.TOP_RIGHT,
-        );
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );

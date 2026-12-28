@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -149,7 +150,9 @@ export class FoldedCellHint extends CellContentPart {
       runAllContainer,
       DOM.EventType.CLICK,
       () => {
-        this._notebookEditor.executeNotebookCells(cells);
+        this._notebookEditor
+          .executeNotebookCells(cells)
+          ?.catch(onUnexpectedError);
       },
     );
 

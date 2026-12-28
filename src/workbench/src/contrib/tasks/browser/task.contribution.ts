@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -141,7 +142,7 @@ export class TaskStatusBarContributions
     this._register(
       this._taskService.onDidStateChange((event) => {
         if (event.kind === TaskEventKind.Changed) {
-          this._updateRunningTasksStatus();
+          this._updateRunningTasksStatus()?.catch(onUnexpectedError);
         }
 
         if (!this._ignoreEventForUpdateRunningTasksCount(event)) {
@@ -197,7 +198,8 @@ export class TaskStatusBarContributions
             )
             .then(() => {
               promise = undefined;
-            });
+            })
+            .catch(onUnexpectedError);
         }
       }),
     );

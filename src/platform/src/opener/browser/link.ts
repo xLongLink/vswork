@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   $,
   append,
@@ -144,7 +145,9 @@ export class Link extends Disposable {
         if (options?.opener) {
           options.opener(this._link.href);
         } else {
-          openerService.open(this._link.href, { allowCommands: true });
+          openerService
+            .open(this._link.href, { allowCommands: true })
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -162,7 +165,7 @@ export class Link extends Disposable {
         ),
       );
     } else if (this.hover) {
-      this.hover.update(title);
+      Promise.resolve(this.hover.update(title)).catch(onUnexpectedError);
     }
   }
 }

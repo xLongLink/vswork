@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -196,23 +197,29 @@ export class CellMatch implements ICellMatch {
       // todo: get closed notebook results in search editor
       return;
     }
-    this.cell.resolveTextModel().then((textModel) => {
-      const textResultsWithContext = getTextSearchMatchWithModelContext(
-        textSearchMatches,
-        textModel,
-        this.parent.parent().query!,
-      );
-      const contexts = textResultsWithContext.filter(
-        ((result) => !resultIsMatch(result)) as (
-          a: any,
-        ) => a is ITextSearchContext,
-      );
-      contexts
-        .map((context) => ({ ...context, lineNumber: context.lineNumber + 1 }))
-        .forEach((context) => {
-          this._context.set(context.lineNumber, context.text);
-        });
-    });
+    this.cell
+      .resolveTextModel()
+      .then((textModel) => {
+        const textResultsWithContext = getTextSearchMatchWithModelContext(
+          textSearchMatches,
+          textModel,
+          this.parent.parent().query!,
+        );
+        const contexts = textResultsWithContext.filter(
+          ((result) => !resultIsMatch(result)) as (
+            a: any,
+          ) => a is ITextSearchContext,
+        );
+        contexts
+          .map((context) => ({
+            ...context,
+            lineNumber: context.lineNumber + 1,
+          }))
+          .forEach((context) => {
+            this._context.set(context.lineNumber, context.text);
+          });
+      })
+      .catch(onUnexpectedError);
   }
 
   addWebviewMatches(textSearchMatches: ITextSearchMatch[]) {
@@ -348,10 +355,9 @@ export class NotebookCompatibleFileMatch
         match.cell,
         match.range(),
       );
-      this._notebookEditorWidget.revealRangeInCenterIfOutsideViewportAsync(
-        match.cell,
-        match.range(),
-      );
+      this._notebookEditorWidget
+        .revealRangeInCenterIfOutsideViewportAsync(match.cell, match.range())
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -413,7 +419,9 @@ export class NotebookCompatibleFileMatch
       this.searchInstanceID,
     );
     if (this._selectedMatch instanceof MatchInNotebook) {
-      this.highlightCurrentFindMatchDecoration(this._selectedMatch);
+      this.highlightCurrentFindMatchDecoration(this._selectedMatch)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -464,7 +472,9 @@ export class NotebookCompatibleFileMatch
 
     this._findMatchDecorationModel?.setAllFindMatchesDecorations(matches);
     if (this._selectedMatch instanceof MatchInNotebook) {
-      this.highlightCurrentFindMatchDecoration(this._selectedMatch);
+      this.highlightCurrentFindMatchDecoration(this._selectedMatch)?.catch(
+        onUnexpectedError,
+      );
     }
     this._onChange.fire({ forceUpdateModel: modelChange });
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDebugAdapter } from "./debug.js";
 import { timeout } from "@vswork/core/common/async.js";
@@ -137,7 +138,7 @@ export abstract class AbstractDebugAdapter implements IDebugAdapter {
       this.queue.push(message);
       if (this.queue.length === 1) {
         // first item = need to start processing loop
-        this.processQueue();
+        this.processQueue()?.catch(onUnexpectedError);
       }
     }
   }

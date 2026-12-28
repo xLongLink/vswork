@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../common/errors.js";
 import { exec } from "child_process";
 import { totalmem } from "os";
 import { FileAccess } from "../common/network.js";
@@ -117,60 +118,64 @@ export function listProcesses(rootPid: number): Promise<ProcessItem> {
         }
       };
 
-      import("@vscode/windows-process-tree").then((windowsProcessTree) => {
-        windowsProcessTree.getProcessList(
-          rootPid,
-          (processList) => {
-            if (!processList) {
-              reject(new Error(`Root process ${rootPid} not found`));
-              return;
-            }
-            windowsProcessTree.getProcessCpuUsage(
-              processList,
-              (completeProcessList) => {
-                const processItems: Map<number, ProcessItem> = new Map();
-                completeProcessList.forEach((process) => {
-                  const commandLine = cleanUNCPrefix(process.commandLine || "");
-                  processItems.set(process.pid, {
-                    name: findName(commandLine),
-                    cmd: commandLine,
-                    pid: process.pid,
-                    ppid: process.ppid,
-                    load: process.cpu || 0,
-                    mem: process.memory || 0,
+      import("@vscode/windows-process-tree")
+        .then((windowsProcessTree) => {
+          windowsProcessTree.getProcessList(
+            rootPid,
+            (processList) => {
+              if (!processList) {
+                reject(new Error(`Root process ${rootPid} not found`));
+                return;
+              }
+              windowsProcessTree.getProcessCpuUsage(
+                processList,
+                (completeProcessList) => {
+                  const processItems: Map<number, ProcessItem> = new Map();
+                  completeProcessList.forEach((process) => {
+                    const commandLine = cleanUNCPrefix(
+                      process.commandLine || "",
+                    );
+                    processItems.set(process.pid, {
+                      name: findName(commandLine),
+                      cmd: commandLine,
+                      pid: process.pid,
+                      ppid: process.ppid,
+                      load: process.cpu || 0,
+                      mem: process.memory || 0,
+                    });
                   });
-                });
 
-                rootItem = processItems.get(rootPid);
-                if (rootItem) {
-                  processItems.forEach((item) => {
-                    const parent = processItems.get(item.ppid);
-                    if (parent) {
-                      if (!parent.children) {
-                        parent.children = [];
+                  rootItem = processItems.get(rootPid);
+                  if (rootItem) {
+                    processItems.forEach((item) => {
+                      const parent = processItems.get(item.ppid);
+                      if (parent) {
+                        if (!parent.children) {
+                          parent.children = [];
+                        }
+                        parent.children.push(item);
                       }
-                      parent.children.push(item);
-                    }
-                  });
+                    });
 
-                  processItems.forEach((item) => {
-                    if (item.children) {
-                      item.children = item.children.sort(
-                        (a, b) => a.pid - b.pid,
-                      );
-                    }
-                  });
-                  resolve(rootItem);
-                } else {
-                  reject(new Error(`Root process ${rootPid} not found`));
-                }
-              },
-            );
-          },
-          windowsProcessTree.ProcessDataFlag.CommandLine |
-            windowsProcessTree.ProcessDataFlag.Memory,
-        );
-      });
+                    processItems.forEach((item) => {
+                      if (item.children) {
+                        item.children = item.children.sort(
+                          (a, b) => a.pid - b.pid,
+                        );
+                      }
+                    });
+                    resolve(rootItem);
+                  } else {
+                    reject(new Error(`Root process ${rootPid} not found`));
+                  }
+                },
+              );
+            },
+            windowsProcessTree.ProcessDataFlag.CommandLine |
+              windowsProcessTree.ProcessDataFlag.Memory,
+          );
+        })
+        .catch(onUnexpectedError);
     }
 
     // OS X & Linux

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DisposableStore,
   toDisposable,
@@ -131,7 +132,9 @@ export class NotebookCellDiffDecorator extends DisposableStore {
   }
 
   public update(editor: ICodeEditor): void {
-    this.throttledDecorator.trigger(() => this._updateImpl(editor));
+    this.throttledDecorator
+      .trigger(() => this._updateImpl(editor))
+      ?.catch(onUnexpectedError);
   }
 
   private async _updateImpl(editor: ICodeEditor) {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { AppResourcePath, FileAccess } from "@vswork/core/common/network.js";
@@ -127,15 +128,15 @@ export class BrowserKeyboardMapperFactoryBase extends Disposable {
         "layoutchange",
         () => {
           // Update user keyboard map settings
-          this._getBrowserKeyMapping().then(
-            (mapping: IKeyboardMapping | null) => {
+          this._getBrowserKeyMapping()
+            .then((mapping: IKeyboardMapping | null) => {
               if (this.isKeyMappingActive(mapping)) {
                 return;
               }
 
               this.setLayoutFromBrowserAPI();
-            },
-          );
+            })
+            .catch(onUnexpectedError);
         },
       );
     }
@@ -333,13 +334,15 @@ export class BrowserKeyboardMapperFactoryBase extends Disposable {
       return;
     }
 
-    this._getBrowserKeyMapping(keyboardEvent).then((keyMap) => {
-      // might be false positive
-      if (this.isKeyMappingActive(keyMap)) {
-        return;
-      }
-      this.setActiveKeyMapping(keyMap);
-    });
+    this._getBrowserKeyMapping(keyboardEvent)
+      .then((keyMap) => {
+        // might be false positive
+        if (this.isKeyMappingActive(keyMap)) {
+          return;
+        }
+        this.setActiveKeyMapping(keyMap);
+      })
+      .catch(onUnexpectedError);
   }
 
   public getKeyboardMapper(): IKeyboardMapper {
@@ -452,15 +455,15 @@ export class BrowserKeyboardMapperFactoryBase extends Disposable {
       // The value is empty when the key is not a printable character, we skip validation.
       if (keyboardEvent.ctrlKey || keyboardEvent.metaKey) {
         setTimeout(() => {
-          this._getBrowserKeyMapping().then(
-            (keymap: IRawMixedKeyboardMapping | null) => {
+          this._getBrowserKeyMapping()
+            .then((keymap: IRawMixedKeyboardMapping | null) => {
               if (this.isKeyMappingActive(keymap)) {
                 return;
               }
 
               this.setLayoutFromBrowserAPI();
-            },
-          );
+            })
+            .catch(onUnexpectedError);
         }, 350);
       }
       return true;
@@ -575,24 +578,26 @@ export class BrowserKeyboardMapperFactory extends BrowserKeyboardMapperFactoryBa
       /* webpackIgnore: true */ FileAccess.asBrowserUri(
         `vs/workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.${platform}.js` satisfies AppResourcePath,
       ).path
-    ).then((m) => {
-      const keymapInfos: IKeymapInfo[] =
-        m.KeyboardLayoutContribution.INSTANCE.layoutInfos;
-      this._keymapInfos.push(
-        ...keymapInfos.map(
-          (info) =>
-            new KeymapInfo(
-              info.layout,
-              info.secondaryLayouts,
-              info.mapping,
-              info.isUserKeyboardLayout,
-            ),
-        ),
-      );
-      this._mru = this._keymapInfos;
-      this._initialized = true;
-      this.setLayoutFromBrowserAPI();
-    });
+    )
+      .then((m) => {
+        const keymapInfos: IKeymapInfo[] =
+          m.KeyboardLayoutContribution.INSTANCE.layoutInfos;
+        this._keymapInfos.push(
+          ...keymapInfos.map(
+            (info) =>
+              new KeymapInfo(
+                info.layout,
+                info.secondaryLayouts,
+                info.mapping,
+                info.isUserKeyboardLayout,
+              ),
+          ),
+        );
+        this._mru = this._keymapInfos;
+        this._initialized = true;
+        this.setLayoutFromBrowserAPI();
+      })
+      .catch(onUnexpectedError);
   }
 }
 
@@ -736,15 +741,18 @@ export class BrowserKeyboardLayoutService
       environmentService.keyboardLayoutResource,
       fileService,
     );
-    this._userKeyboardLayout.initialize().then(() => {
-      if (this._userKeyboardLayout.keyboardLayout) {
-        this._factory.registerKeyboardLayout(
-          this._userKeyboardLayout.keyboardLayout,
-        );
+    this._userKeyboardLayout
+      .initialize()
+      .then(() => {
+        if (this._userKeyboardLayout.keyboardLayout) {
+          this._factory.registerKeyboardLayout(
+            this._userKeyboardLayout.keyboardLayout,
+          );
 
-        this.setUserKeyboardLayoutIfMatched();
-      }
-    });
+          this.setUserKeyboardLayoutIfMatched();
+        }
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this._userKeyboardLayout.onDidChange(() => {

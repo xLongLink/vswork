@@ -13,7 +13,10 @@ import {
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toLocalISOString } from "@vswork/core/common/date.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -176,7 +179,7 @@ export class UserDataAutoSyncService
       this.updateAutoSync();
 
       if (this.hasToDisableMachineEventually()) {
-        this.disableMachineEventually();
+        this.disableMachineEventually()?.catch(onUnexpectedError);
       }
 
       this._register(
@@ -388,7 +391,7 @@ export class UserDataAutoSyncService
         true /* force soft turnoff on error */,
         true /* do not disable machine because disabling a machine makes request to server and can fail with TooManyRequests */,
       );
-      this.disableMachineEventually();
+      this.disableMachineEventually()?.catch(onUnexpectedError);
       this.logService.info(
         "[AutoSync] Turned off sync because of making too many requests to server",
       );
@@ -412,7 +415,7 @@ export class UserDataAutoSyncService
         true /* force soft turnoff on error */,
         true /* do not disable machine because disabling a machine makes request to server and can fail with upgrade required or gone */,
       );
-      this.disableMachineEventually();
+      this.disableMachineEventually()?.catch(onUnexpectedError);
       this.logService.info(
         "[AutoSync] Turned off sync because current client is not compatible with server. Requires client upgrade.",
       );
@@ -614,16 +617,16 @@ class AutoSync extends Disposable {
           this.logService.info("[AutoSync] Cancelled sync that is in progress");
           this.syncPromise = undefined;
         }
-        this.syncTask?.stop();
+        this.syncTask?.stop()?.catch(onUnexpectedError);
         this.logService.info("[AutoSync] Stopped");
       }),
     );
-    this.sync(AutoSync.INTERVAL_SYNCING, false);
+    this.sync(AutoSync.INTERVAL_SYNCING, false)?.catch(onUnexpectedError);
   }
 
   private waitUntilNextIntervalAndSync(): void {
     this.intervalHandler.value = disposableTimeout(() => {
-      this.sync(AutoSync.INTERVAL_SYNCING, false);
+      this.sync(AutoSync.INTERVAL_SYNCING, false)?.catch(onUnexpectedError);
       this.intervalHandler.value = undefined;
     }, this.interval);
   }
@@ -645,7 +648,9 @@ class AutoSync extends Disposable {
       return this.doSync(reason, disableCache, token);
     });
     this.syncPromise = syncPromise;
-    this.syncPromise.finally(() => (this.syncPromise = undefined));
+    this.syncPromise
+      .finally(() => (this.syncPromise = undefined))
+      .catch(onUnexpectedError);
     return this.syncPromise;
   }
 

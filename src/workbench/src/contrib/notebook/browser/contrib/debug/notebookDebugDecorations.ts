@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Delayer } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IRange, Range } from "@vswork/editor/common/core/range.js";
@@ -72,7 +73,9 @@ export class PausedCellDecorationContribution
           this._notebookEditor.textModel &&
           e.affectsNotebook(this._notebookEditor.textModel.uri)
         ) {
-          delayer.trigger(() => this.updateExecutionDecorations());
+          delayer
+            .trigger(() => this.updateExecutionDecorations())
+            ?.catch(onUnexpectedError);
         }
       }),
     );

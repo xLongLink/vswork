@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   IChannel,
@@ -289,9 +290,9 @@ class RemoteAgentConnection
     channelName: string,
     channel: T,
   ): void {
-    this._getOrCreateConnection().then((client) =>
-      client.registerChannel(channelName, channel),
-    );
+    this._getOrCreateConnection()
+      .then((client) => client.registerChannel(channelName, channel))
+      .catch(onUnexpectedError);
   }
 
   async getInitialConnectionTimeMs() {

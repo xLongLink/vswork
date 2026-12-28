@@ -386,7 +386,7 @@ export function registerChatTitleActions(): DisposableStore {
             .find((candidate) => candidate.id === item.requestId);
 
           chatAccessibilityService.acceptRequest(item.sessionResource);
-          chatService.resendRequest(request!, {
+          await chatService.resendRequest(request!, {
             ...widget?.getSelectedModelRequestOptions(),
             attempt: (request?.attempt ?? -1) + 1,
             ...widget?.getModeRequestOptions(),

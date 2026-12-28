@@ -57,7 +57,10 @@ import {
   convertToDAPaths,
   isSessionAttach,
 } from "../../contrib/debug/common/debugUtils.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 import { IDebugVisualizerService } from "../../contrib/debug/common/debugVisualizers.js";
 import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -335,7 +338,9 @@ export class MainThreadDebugService
           logMessage: l.logMessage,
           mode: l.mode,
         }));
-        this.debugService.addBreakpoints(uri.revive(dto.uri), rawbps);
+        this.debugService
+          .addBreakpoints(uri.revive(dto.uri), rawbps)
+          ?.catch(onUnexpectedError);
       } else if (dto.type === "function") {
         this.debugService.addFunctionBreakpoint(
           {
@@ -349,14 +354,16 @@ export class MainThreadDebugService
           dto.id,
         );
       } else if (dto.type === "data") {
-        this.debugService.addDataBreakpoint({
-          description: dto.label,
-          src: { type: DataBreakpointSetType.Variable, dataId: dto.dataId },
-          canPersist: dto.canPersist,
-          accessTypes: dto.accessTypes,
-          accessType: dto.accessType,
-          mode: dto.mode,
-        });
+        this.debugService
+          .addDataBreakpoint({
+            description: dto.label,
+            src: { type: DataBreakpointSetType.Variable, dataId: dto.dataId },
+            canPersist: dto.canPersist,
+            accessTypes: dto.accessTypes,
+            accessType: dto.accessType,
+            mode: dto.mode,
+          })
+          ?.catch(onUnexpectedError);
       }
     }
     return Promise.resolve();

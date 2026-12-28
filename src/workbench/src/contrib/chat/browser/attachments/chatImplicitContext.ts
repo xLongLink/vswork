@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -131,7 +132,7 @@ export class ChatImplicitContextContribution
                   navigation.model.onDidChangeLanguage(() => update.schedule()),
                 );
               }
-              this.updateImplicitContext();
+              this.updateImplicitContext()?.catch(onUnexpectedError);
             }),
           );
         }
@@ -183,7 +184,7 @@ export class ChatImplicitContextContribution
               () => undefined,
               500,
             )(() => {
-              this.updateImplicitContext();
+              this.updateImplicitContext()?.catch(onUnexpectedError);
             }),
           );
         }
@@ -196,18 +197,18 @@ export class ChatImplicitContextContribution
                   this.updateImplicitContext(),
                 ),
               );
-              this.updateImplicitContext();
+              this.updateImplicitContext()?.catch(onUnexpectedError);
             }),
           );
         }
 
-        this.updateImplicitContext();
+        this.updateImplicitContext()?.catch(onUnexpectedError);
       }),
     );
     this._register(
       autorun((reader) => {
         this.chatEditingService.editingSessionsObs.read(reader);
-        this.updateImplicitContext();
+        this.updateImplicitContext()?.catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -216,7 +217,7 @@ export class ChatImplicitContextContribution
           this._implicitContextEnablement = this.configurationService.getValue<{
             [mode: string]: string;
           }>("chat.implicitContext.enabled");
-          this.updateImplicitContext();
+          this.updateImplicitContext()?.catch(onUnexpectedError);
         }
       }),
     );

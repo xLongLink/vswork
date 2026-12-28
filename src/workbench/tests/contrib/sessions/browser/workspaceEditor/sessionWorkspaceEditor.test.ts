@@ -534,7 +534,9 @@ suite("SessionWorkspaceEditor", () => {
     /** Answers the question whether to save the changes before closing, from now on. */
     const answerSaveConfirm = (
       answer: ConfirmResult | Promise<ConfirmResult>,
-    ) => (saveConfirmAnswer = Promise.resolve(answer));
+    ) => {
+      saveConfirmAnswer = Promise.resolve(answer);
+    };
     return {
       container,
       widget,

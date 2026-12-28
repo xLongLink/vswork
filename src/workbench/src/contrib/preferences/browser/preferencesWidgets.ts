@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import {
@@ -231,7 +232,9 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
     const workspace = this.contextService.getWorkspace();
     if (this._folder) {
       this.labelElement.textContent = this._folder.name;
-      this.anchorElementHover.update(this._folder.name);
+      Promise.resolve(this.anchorElementHover.update(this._folder.name)).catch(
+        onUnexpectedError,
+      );
       const detailsText = this.labelWithCount(this._action.label, total);
       this.detailsElement.textContent = detailsText;
       this.dropDownElement.classList.toggle(
@@ -242,7 +245,9 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
       const labelText = this.labelWithCount(this._action.label, total);
       this.labelElement.textContent = labelText;
       this.detailsElement.textContent = "";
-      this.anchorElementHover.update(this._action.label);
+      Promise.resolve(this.anchorElementHover.update(this._action.label)).catch(
+        onUnexpectedError,
+      );
       this.dropDownElement.classList.remove("hide");
     }
 
@@ -452,7 +457,7 @@ export class SettingsTargetsWidget extends Widget {
             isWorkspaceFolder(folder)
               ? folder.uri
               : ConfigurationTarget.USER_LOCAL,
-          );
+          )?.catch(onUnexpectedError);
         },
       ),
     );
@@ -471,7 +476,7 @@ export class SettingsTargetsWidget extends Widget {
     );
 
     this.resetLabels();
-    this.update();
+    this.update()?.catch(onUnexpectedError);
 
     this.settingsSwitcherBar.push([
       this.userLocalSettings,
@@ -551,13 +556,15 @@ export class SettingsTargetsWidget extends Widget {
 
   private onWorkbenchStateChanged(): void {
     this.folderSettings.folder = null;
-    this.update();
+    this.update()?.catch(onUnexpectedError);
     if (
       this.settingsTarget === ConfigurationTarget.WORKSPACE &&
       (this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE ||
         this.isAgentsMode)
     ) {
-      this.updateTarget(ConfigurationTarget.USER_LOCAL);
+      this.updateTarget(ConfigurationTarget.USER_LOCAL)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -567,9 +574,11 @@ export class SettingsTargetsWidget extends Widget {
   setAgentsMode(isActive: boolean): void {
     if (this.isAgentsMode !== isActive) {
       this.isAgentsMode = isActive;
-      this.update();
+      this.update()?.catch(onUnexpectedError);
       if (isActive && this.settingsTarget === ConfigurationTarget.WORKSPACE) {
-        this.updateTarget(ConfigurationTarget.USER_LOCAL);
+        this.updateTarget(ConfigurationTarget.USER_LOCAL)?.catch(
+          onUnexpectedError,
+        );
       }
     }
   }
@@ -584,12 +593,14 @@ export class SettingsTargetsWidget extends Widget {
         ),
       );
     this.layoutSettings.label = this.getLayoutSettingsLabel();
-    this.update();
+    this.update()?.catch(onUnexpectedError);
     if (
       this.settingsTarget === ConfigurationTarget.LAYOUT &&
       !this.configurationService.layoutSettings
     ) {
-      this.updateTarget(ConfigurationTarget.USER_LOCAL);
+      this.updateTarget(ConfigurationTarget.USER_LOCAL)?.catch(
+        onUnexpectedError,
+      );
     }
     if (layoutTabFocused) {
       this.settingsSwitcherBar.focus(

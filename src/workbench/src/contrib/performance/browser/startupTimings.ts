@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isCodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import {
   ILifecycleService,
@@ -104,7 +105,7 @@ export class BrowserStartupTimings
       workspaceTrustService,
     );
 
-    this.logPerfMarks();
+    this.logPerfMarks()?.catch(onUnexpectedError);
   }
 
   private async logPerfMarks(): Promise<void> {

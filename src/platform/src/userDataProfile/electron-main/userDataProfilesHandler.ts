@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { ILifecycleMainService } from "../../lifecycle/electron-main/lifecycleMainService.js";
 import { ICodeWindow, LoadReason } from "../../window/electron-main/window.js";
@@ -26,7 +27,7 @@ export class UserDataProfilesHandler extends Disposable {
     this._register(
       lifecycleMainService.onWillLoadWindow((e) => {
         if (e.reason === LoadReason.LOAD) {
-          this.unsetProfileForWorkspace(e.window);
+          this.unsetProfileForWorkspace(e.window)?.catch(onUnexpectedError);
         }
       }),
     );

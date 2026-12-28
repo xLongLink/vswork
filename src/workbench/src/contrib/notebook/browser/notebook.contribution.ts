@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import {
   IDisposable,
@@ -1091,7 +1092,7 @@ class NotebookEditorManager implements IWorkbenchContribution {
       }
     }
     if (result.length > 0) {
-      this._editorService.openEditors(result);
+      this._editorService.openEditors(result)?.catch(onUnexpectedError);
     }
   }
 }
@@ -1113,7 +1114,7 @@ class SimpleNotebookWorkingCopyEditorHandler
   ) {
     super();
 
-    this._installHandler();
+    this._installHandler()?.catch(onUnexpectedError);
   }
 
   async handles(workingCopy: IWorkingCopyIdentifier): Promise<boolean> {

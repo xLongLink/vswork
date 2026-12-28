@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/editorstatus.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -638,7 +639,7 @@ class EditorStatus extends Disposable {
             : a.alias,
         run: () => {
           activeTextEditorControl.focus();
-          a.run();
+          a.run()?.catch(onUnexpectedError);
         },
       };
     });
@@ -1735,10 +1736,12 @@ export class ChangeLanguageAction extends Action2 {
 
     // User decided to configure settings for current language
     if (pick === configureLanguageSettings) {
-      preferencesService.openUserSettings({
-        jsonEditor: true,
-        revealSetting: { key: `[${currentLanguageId ?? null}]`, edit: true },
-      });
+      preferencesService
+        .openUserSettings({
+          jsonEditor: true,
+          revealSetting: { key: `[${currentLanguageId ?? null}]`, edit: true },
+        })
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -1807,7 +1810,8 @@ export class ChangeLanguageAction extends Action2 {
                     modelPreference,
                   });
                 }
-              });
+              })
+              .catch(onUnexpectedError);
           }
         }
 
@@ -1933,11 +1937,9 @@ export class ChangeLanguageAction extends Action2 {
           ) || Object.create(null);
         currentAssociations[associationKey] = language.id;
 
-        configurationService.updateValue(
-          FILES_ASSOCIATIONS_CONFIG,
-          currentAssociations,
-          target,
-        );
+        configurationService
+          .updateValue(FILES_ASSOCIATIONS_CONFIG, currentAssociations, target)
+          ?.catch(onUnexpectedError);
       }
     }, 50 /* quick input is sensitive to being opened so soon after another */);
   }

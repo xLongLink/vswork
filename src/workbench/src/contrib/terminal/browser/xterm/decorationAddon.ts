@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { IDecoration, ITerminalAddon, Terminal } from "@xterm/xterm";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IAction, Separator } from "@vswork/core/common/actions.js";
@@ -358,13 +359,13 @@ export class DecorationAddon
         }
 
         if (command.exitCode) {
-          this._accessibilitySignalService.playSignal(
-            AccessibilitySignal.terminalCommandFailed,
-          );
+          this._accessibilitySignalService
+            .playSignal(AccessibilitySignal.terminalCommandFailed)
+            ?.catch(onUnexpectedError);
         } else {
-          this._accessibilitySignalService.playSignal(
-            AccessibilitySignal.terminalCommandSucceeded,
-          );
+          this._accessibilitySignalService
+            .playSignal(AccessibilitySignal.terminalCommandSucceeded)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -711,9 +712,11 @@ export class DecorationAddon
         run: () => {
           const output = command.getOutput();
           if (isString(output)) {
-            this._clipboardService.writeText(
-              `${command.command !== "" ? command.command + "\n" : ""}${output}`,
-            );
+            this._clipboardService
+              .writeText(
+                `${command.command !== "" ? command.command + "\n" : ""}${output}`,
+              )
+              ?.catch(onUnexpectedError);
           }
         },
       });
@@ -727,7 +730,7 @@ export class DecorationAddon
         run: () => {
           const text = command.getOutput();
           if (isString(text)) {
-            this._clipboardService.writeText(text);
+            this._clipboardService.writeText(text)?.catch(onUnexpectedError);
           }
         },
       });

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import severity from "@vswork/core/common/severity.js";
 import {
@@ -246,72 +247,74 @@ export class ProductContribution implements IWorkbenchContribution {
       return;
     }
 
-    hostService.hadLastFocus().then(async (hadLastFocus) => {
-      if (!hadLastFocus) {
-        return;
-      }
+    hostService
+      .hadLastFocus()
+      .then(async (hadLastFocus) => {
+        if (!hadLastFocus) {
+          return;
+        }
 
-      const lastVersion = tryParseVersion(
-        storageService.get(
-          ProductContribution.KEY,
-          StorageScope.APPLICATION,
-          "",
-        ),
-      );
-      const currentVersion = tryParseVersion(productService.version);
-      const shouldShowReleaseNotes = configurationService.getValue<boolean>(
-        "update.showReleaseNotes",
-      );
-      const shouldShowPostInstallInfo = configurationService.getValue<boolean>(
-        "update.showPostInstallInfo",
-      );
-      const releaseNotesUrl = productService.releaseNotesUrl;
+        const lastVersion = tryParseVersion(
+          storageService.get(
+            ProductContribution.KEY,
+            StorageScope.APPLICATION,
+            "",
+          ),
+        );
+        const currentVersion = tryParseVersion(productService.version);
+        const shouldShowReleaseNotes = configurationService.getValue<boolean>(
+          "update.showReleaseNotes",
+        );
+        const shouldShowPostInstallInfo =
+          configurationService.getValue<boolean>("update.showPostInstallInfo");
+        const releaseNotesUrl = productService.releaseNotesUrl;
 
-      // was there a major/minor update? if so, open release notes (unless post-install info is enabled, which takes over)
-      if (
-        shouldShowReleaseNotes &&
-        !shouldShowPostInstallInfo &&
-        !environmentService.skipReleaseNotes &&
-        releaseNotesUrl &&
-        lastVersion &&
-        currentVersion &&
-        isMajorMinorUpdate(lastVersion, currentVersion)
-      ) {
-        showReleaseNotesInEditor(
-          instantiationService,
-          productService.version,
-          false,
-          "automaticUpdate",
-        ).then(undefined, () => {
-          notificationService.prompt(
-            severity.Info,
-            nls.localize(
-              "read the release notes",
-              "Welcome to {0} v{1}! Would you like to read the Release Notes?",
-              productService.nameLong,
-              productService.version,
-            ),
-            [
-              {
-                label: nls.localize("releaseNotes", "Release Notes"),
-                run: () => {
-                  const uri = URI.parse(releaseNotesUrl);
-                  openerService.open(uri);
+        // was there a major/minor update? if so, open release notes (unless post-install info is enabled, which takes over)
+        if (
+          shouldShowReleaseNotes &&
+          !shouldShowPostInstallInfo &&
+          !environmentService.skipReleaseNotes &&
+          releaseNotesUrl &&
+          lastVersion &&
+          currentVersion &&
+          isMajorMinorUpdate(lastVersion, currentVersion)
+        ) {
+          showReleaseNotesInEditor(
+            instantiationService,
+            productService.version,
+            false,
+            "automaticUpdate",
+          ).then(undefined, () => {
+            notificationService.prompt(
+              severity.Info,
+              nls.localize(
+                "read the release notes",
+                "Welcome to {0} v{1}! Would you like to read the Release Notes?",
+                productService.nameLong,
+                productService.version,
+              ),
+              [
+                {
+                  label: nls.localize("releaseNotes", "Release Notes"),
+                  run: () => {
+                    const uri = URI.parse(releaseNotesUrl);
+                    openerService.open(uri)?.catch(onUnexpectedError);
+                  },
                 },
-              },
-            ],
-            { priority: NotificationPriority.OPTIONAL },
-          );
-        });
-      }
+              ],
+              { priority: NotificationPriority.OPTIONAL },
+            );
+          });
+        }
 
-      storageService.store(
-        ProductContribution.KEY,
-        productService.version,
-        StorageScope.APPLICATION,
-        StorageTarget.MACHINE,
-      );
-    });
+        storageService.store(
+          ProductContribution.KEY,
+          productService.version,
+          StorageScope.APPLICATION,
+          StorageTarget.MACHINE,
+        );
+      })
+      .catch(onUnexpectedError);
   }
 }
 
@@ -356,7 +359,9 @@ export class UpdateContribution
       }),
     );
 
-    this.onUpdateStateChange(this.updateService.state);
+    this.onUpdateStateChange(this.updateService.state)?.catch(
+      onUnexpectedError,
+    );
 
     /*
 		The `update/lastKnownVersion` and `update/updateNotificationTime` storage keys are used in
@@ -398,12 +403,14 @@ export class UpdateContribution
           !state.error &&
           (await this.hostService.hadLastFocus())
         ) {
-          this.dialogService.info(
-            nls.localize(
-              "noUpdatesAvailable",
-              "There are currently no updates available.",
-            ),
-          );
+          this.dialogService
+            .info(
+              nls.localize(
+                "noUpdatesAvailable",
+                "There are currently no updates available.",
+              ),
+            )
+            ?.catch(onUnexpectedError);
         }
         break;
 
@@ -526,9 +533,11 @@ export class UpdateContribution
 
         const productVersion = this.updateService.state.update.productVersion;
         if (productVersion) {
-          this.instantiationService.invokeFunction((accessor) =>
-            showReleaseNotes(accessor, productVersion),
-          );
+          this.instantiationService
+            .invokeFunction((accessor) =>
+              showReleaseNotes(accessor, productVersion),
+            )
+            ?.catch(onUnexpectedError);
         }
       });
       MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
@@ -786,9 +795,9 @@ export class DefaultAccountUpdateContribution
       StorageScope.APPLICATION,
       undefined,
     );
-    this.throttler.queue(() =>
-      this.updateService.setInternalOrg(this.#internalOrg),
-    );
+    this.throttler
+      .queue(() => this.updateService.setInternalOrg(this.#internalOrg))
+      ?.catch(onUnexpectedError);
 
     // Check on startup
     this.refresh();
@@ -802,7 +811,7 @@ export class DefaultAccountUpdateContribution
   }
 
   private refresh(): void {
-    this.throttler.queue(() => this.doRefresh());
+    this.throttler.queue(() => this.doRefresh())?.catch(onUnexpectedError);
   }
 
   private async doRefresh(): Promise<void> {

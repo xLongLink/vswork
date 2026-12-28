@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "../common/walkThroughUtils.js";
 import "./media/walkThroughPart.css";
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
@@ -294,7 +295,9 @@ export class WalkThroughPart extends EditorPane {
       );
       return;
     }
-    this.openerService.open(this.addFrom(uri), { allowCommands: true });
+    this.openerService
+      .open(this.addFrom(uri), { allowCommands: true })
+      ?.catch(onUnexpectedError);
   }
 
   private addFrom(uri: URI) {

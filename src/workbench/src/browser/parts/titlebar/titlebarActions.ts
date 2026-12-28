@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ILocalizedString, localize, localize2 } from "@vswork/core/nls.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -87,7 +88,7 @@ export class ToggleTitleBarConfigAction extends Action2 {
   run(accessor: ServicesAccessor, ...args: unknown[]): void {
     const configService = accessor.get(IConfigurationService);
     const value = configService.getValue(this.section);
-    configService.updateValue(this.section, !value);
+    configService.updateValue(this.section, !value)?.catch(onUnexpectedError);
   }
 }
 
@@ -195,10 +196,12 @@ registerAction2(
 
     run(accessor: ServicesAccessor, ...args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
-      configService.updateValue(
-        TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-        CustomTitleBarVisibility.NEVER,
-      );
+      configService
+        .updateValue(
+          TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+          CustomTitleBarVisibility.NEVER,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -231,10 +234,12 @@ registerAction2(
 
     run(accessor: ServicesAccessor, ...args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
-      configService.updateValue(
-        TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-        CustomTitleBarVisibility.WINDOWED,
-      );
+      configService
+        .updateValue(
+          TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+          CustomTitleBarVisibility.WINDOWED,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -294,34 +299,42 @@ class ToggleCustomTitleBar extends Action2 {
     );
     switch (titleBarVisibility) {
       case CustomTitleBarVisibility.NEVER:
-        configService.updateValue(
-          TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-          CustomTitleBarVisibility.AUTO,
-        );
+        configService
+          .updateValue(
+            TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+            CustomTitleBarVisibility.AUTO,
+          )
+          ?.catch(onUnexpectedError);
         break;
       case CustomTitleBarVisibility.WINDOWED: {
         const isFullScreen = IsMainWindowFullscreenContext.evaluate(
           contextKeyService.getContext(null),
         );
         if (isFullScreen) {
-          configService.updateValue(
-            TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-            CustomTitleBarVisibility.AUTO,
-          );
+          configService
+            .updateValue(
+              TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+              CustomTitleBarVisibility.AUTO,
+            )
+            ?.catch(onUnexpectedError);
         } else {
-          configService.updateValue(
-            TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-            CustomTitleBarVisibility.NEVER,
-          );
+          configService
+            .updateValue(
+              TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+              CustomTitleBarVisibility.NEVER,
+            )
+            ?.catch(onUnexpectedError);
         }
         break;
       }
       case CustomTitleBarVisibility.AUTO:
       default:
-        configService.updateValue(
-          TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-          CustomTitleBarVisibility.NEVER,
-        );
+        configService
+          .updateValue(
+            TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+            CustomTitleBarVisibility.NEVER,
+          )
+          ?.catch(onUnexpectedError);
         break;
     }
   }
@@ -341,10 +354,12 @@ registerAction2(
 
     run(accessor: ServicesAccessor, ...args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
-      configService.updateValue(
-        TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-        CustomTitleBarVisibility.AUTO,
-      );
+      configService
+        .updateValue(
+          TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+          CustomTitleBarVisibility.AUTO,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -362,10 +377,12 @@ registerAction2(
 
     run(accessor: ServicesAccessor, ...args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
-      configService.updateValue(
-        TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-        CustomTitleBarVisibility.NEVER,
-      );
+      configService
+        .updateValue(
+          TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+          CustomTitleBarVisibility.NEVER,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -389,10 +406,12 @@ registerAction2(
 
     run(accessor: ServicesAccessor, ...args: unknown[]): void {
       const configService = accessor.get(IConfigurationService);
-      configService.updateValue(
-        TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
-        CustomTitleBarVisibility.WINDOWED,
-      );
+      configService
+        .updateValue(
+          TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+          CustomTitleBarVisibility.WINDOWED,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -450,7 +469,9 @@ registerAction2(
 
         // If tabs are visible, then set the editor actions to be in the title bar
         if (showTabs !== "none") {
-          configService.updateValue(ToggleEditorActions.settingsID, "titleBar");
+          configService
+            .updateValue(ToggleEditorActions.settingsID, "titleBar")
+            ?.catch(onUnexpectedError);
         }
 
         // If tabs are not visible, then set the editor actions to the last location the were before being hidden
@@ -459,10 +480,12 @@ registerAction2(
             ToggleEditorActions.settingsID,
             StorageScope.PROFILE,
           );
-          configService.updateValue(
-            ToggleEditorActions.settingsID,
-            storedValue ?? "default",
-          );
+          configService
+            .updateValue(
+              ToggleEditorActions.settingsID,
+              storedValue ?? "default",
+            )
+            ?.catch(onUnexpectedError);
         }
 
         storageService.remove(
@@ -472,7 +495,9 @@ registerAction2(
       }
       // Store the current value (titleBar or default) in the storage service for later to restore
       else {
-        configService.updateValue(ToggleEditorActions.settingsID, "hidden");
+        configService
+          .updateValue(ToggleEditorActions.settingsID, "hidden")
+          ?.catch(onUnexpectedError);
         storageService.store(
           ToggleEditorActions.settingsID,
           location,

@@ -681,7 +681,7 @@ suite("SnippetController2", function () {
   test("issue #90135: confusing trim whitespace edits", function () {
     ctrl = instaService.createInstance(SnippetController2, editor);
     model.setValue("");
-    editor.runCommand(CoreEditingCommands.Tab, null);
+    editor.runCommandSync(CoreEditingCommands.Tab, null);
 
     ctrl.insert("\nfoo");
     assertSelections(editor, new Selection(2, 8, 2, 8));
@@ -690,7 +690,7 @@ suite("SnippetController2", function () {
   test("issue #145727: insertSnippet can put snippet selections in wrong positions (1 of 2)", function () {
     ctrl = instaService.createInstance(SnippetController2, editor);
     model.setValue("");
-    editor.runCommand(CoreEditingCommands.Tab, null);
+    editor.runCommandSync(CoreEditingCommands.Tab, null);
 
     ctrl.insert(
       "\naProperty: aClass<${2:boolean}> = new aClass<${2:boolean}>();\n",
@@ -706,7 +706,7 @@ suite("SnippetController2", function () {
   test("issue #145727: insertSnippet can put snippet selections in wrong positions (2 of 2)", function () {
     ctrl = instaService.createInstance(SnippetController2, editor);
     model.setValue("");
-    editor.runCommand(CoreEditingCommands.Tab, null);
+    editor.runCommandSync(CoreEditingCommands.Tab, null);
 
     ctrl.insert(
       "\naProperty: aClass<${2:boolean}> = new aClass<${2:boolean}>();\n",
@@ -1147,7 +1147,7 @@ suite("SnippetController2", function () {
 
     assert.strictEqual(model.getValue(), "Some hi and more text");
 
-    editor.runCommand(CoreEditingCommands.Undo, null);
+    editor.runCommandSync(CoreEditingCommands.Undo, null);
 
     assert.strictEqual(model.getValue(), "Some text and more text");
     assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 1, 1, 1)]);

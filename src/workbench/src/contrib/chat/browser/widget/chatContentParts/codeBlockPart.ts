@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/codeBlockPart.css";
 
 import * as dom from "@vswork/core/browser/dom.js";
@@ -427,7 +428,7 @@ export class CodeBlockPart extends Disposable {
     thenRegisterOrDispose(
       this.textModelService.createModelReference(this._textModel.uri),
       this._store,
-    );
+    )?.catch(onUnexpectedError);
     this.editor.setModel(this._textModel);
   }
 
@@ -1315,10 +1316,12 @@ export class CodeCompareBlockPart extends Disposable {
         renderCodeSegments: true,
         actionHandler: {
           callback: () => {
-            this.openerService.open(data.edit.uri, {
-              fromUserGesture: true,
-              allowCommands: false,
-            });
+            this.openerService
+              .open(data.edit.uri, {
+                fromUserGesture: true,
+                allowCommands: false,
+              })
+              ?.catch(onUnexpectedError);
           },
           disposables: this._store,
         },

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { renderLabelWithIcons } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -790,10 +791,11 @@ export class OutputPeekTree extends Disposable {
           if (e.element.isOpen) {
             return coverageService.closeCoverage();
           }
-          progressService.withProgress(
-            { location: options.locationForProgress },
-            () => coverageService.openCoverage(task, true),
-          );
+          progressService
+            .withProgress({ location: options.locationForProgress }, () =>
+              coverageService.openCoverage(task, true),
+            )
+            ?.catch(onUnexpectedError);
         }
       }),
     );

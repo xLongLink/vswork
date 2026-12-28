@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -233,7 +234,7 @@ export class HTMLFileSystemProvider
         stream.error(this.toFileSystemProviderError(error));
         stream.end();
       }
-    })();
+    })().catch(onUnexpectedError);
 
     return stream;
   }

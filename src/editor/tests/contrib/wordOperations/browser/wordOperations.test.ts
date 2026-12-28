@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { isFirefox } from "@vswork/core/common/platform.js";
@@ -102,7 +103,9 @@ suite("WordOperations", () => {
 
   function runEditorCommand(editor: ICodeEditor, command: EditorCommand): void {
     instantiationService.invokeFunction((accessor) => {
-      command.runEditorCommand(accessor, editor, null);
+      Promise.resolve(command.runEditorCommand(accessor, editor, null)).catch(
+        onUnexpectedError,
+      );
     });
   }
   function cursorWordLeft(
@@ -408,7 +411,7 @@ suite("WordOperations", () => {
 
       assert.strictEqual(editor.getValue(), "foo qbar baz");
 
-      editor.runCommand(CoreEditingCommands.Undo, null);
+      editor.runCommandSync(CoreEditingCommands.Undo, null);
       assert.strictEqual(editor.getValue(), "foo bar baz");
     });
   });

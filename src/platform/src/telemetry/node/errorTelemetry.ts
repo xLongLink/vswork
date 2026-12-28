@@ -27,7 +27,7 @@ export default class ErrorTelemetry extends BaseErrorTelemetry {
           const idx = unhandledPromises.indexOf(promise);
           if (idx >= 0) {
             promise.catch((e) => {
-              unhandledPromises.splice(idx, 1);
+              void unhandledPromises.splice(idx, 1);
               if (!isCancellationError(e)) {
                 console.warn(
                   `rejected promise not handled within 1 second: ${e}`,
@@ -48,7 +48,7 @@ export default class ErrorTelemetry extends BaseErrorTelemetry {
     process.on("rejectionHandled", (promise: Promise<unknown>) => {
       const idx = unhandledPromises.indexOf(promise);
       if (idx >= 0) {
-        unhandledPromises.splice(idx, 1);
+        void unhandledPromises.splice(idx, 1);
       }
     });
 

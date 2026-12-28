@@ -75,7 +75,10 @@ import {
   IProgressStep,
   ProgressLocation,
 } from "@vswork/platform/progress/common/progress.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   TextModelEditSource,
   EditSources,
@@ -877,7 +880,7 @@ export class TextFileEditorModel
     this.installModelListeners(textModel);
 
     // Detect language from content
-    this.autoDetectLanguage();
+    this.autoDetectLanguage()?.catch(onUnexpectedError);
   }
 
   private doUpdateTextModel(
@@ -965,7 +968,7 @@ export class TextFileEditorModel
     this._onDidChangeContent.fire();
 
     // Detect language from content
-    this.autoDetectLanguage();
+    this.autoDetectLanguage()?.catch(onUnexpectedError);
   }
 
   protected override async autoDetectLanguage(): Promise<void> {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
@@ -39,7 +40,7 @@ registerAction2(
       const clipboardService = accessor.get(IClipboardService);
 
       if (context.value) {
-        clipboardService.writeText(context.value);
+        clipboardService.writeText(context.value)?.catch(onUnexpectedError);
       }
     }
   },

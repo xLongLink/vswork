@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -135,27 +136,29 @@ class NotebookEditorModelManager extends Disposable {
 
     const modelUrl = resource.toString();
 
-    this._proxy.$acceptNewModel(
-      model.uri.toString(),
-      model.metadata,
-      model.transientOptions.transientDocumentMetadata,
-      model.cells.map((cell) => ({
-        handle: cell.handle,
-        url: cell.uri.toString(),
-        source: cell.textBuffer.getLinesContent(),
-        eol: cell.textBuffer.getEOL(),
-        versionId: cell.textModel?.getVersionId() ?? 0,
-        language: cell.language,
-        mime: cell.mime,
-        cellKind: cell.cellKind,
-        outputs: cell.outputs.map((op) => ({
-          outputId: op.outputId,
-          outputs: op.outputs,
+    this._proxy
+      .$acceptNewModel(
+        model.uri.toString(),
+        model.metadata,
+        model.transientOptions.transientDocumentMetadata,
+        model.cells.map((cell) => ({
+          handle: cell.handle,
+          url: cell.uri.toString(),
+          source: cell.textBuffer.getLinesContent(),
+          eol: cell.textBuffer.getEOL(),
+          versionId: cell.textModel?.getVersionId() ?? 0,
+          language: cell.language,
+          mime: cell.mime,
+          cellKind: cell.cellKind,
+          outputs: cell.outputs.map((op) => ({
+            outputId: op.outputId,
+            outputs: op.outputs,
+          })),
+          metadata: cell.metadata,
+          internalMetadata: cell.internalMetadata,
         })),
-        metadata: cell.metadata,
-        internalMetadata: cell.internalMetadata,
-      })),
-    );
+      )
+      ?.catch(onUnexpectedError);
 
     const toDispose = new DisposableStore();
 
@@ -183,7 +186,9 @@ class NotebookEditorModelManager extends Disposable {
       toDispose.add(
         cell.onDidChangeContent((e) => {
           if (typeof e === "object" && e.type === "model") {
-            this._proxy.$acceptCellModelChanged(modelUrl, cell.handle, e.event);
+            this._proxy
+              .$acceptCellModelChanged(modelUrl, cell.handle, e.event)
+              ?.catch(onUnexpectedError);
           }
         }),
       );
@@ -268,10 +273,12 @@ class NotebookEditorModelManager extends Disposable {
           }
         });
 
-        this._proxy.$acceptModelChanged(modelUrl.toString(), {
-          rawEvents: dto,
-          versionId: event.versionId,
-        });
+        this._proxy
+          .$acceptModelChanged(modelUrl.toString(), {
+            rawEvents: dto,
+            versionId: event.versionId,
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -282,7 +289,7 @@ class NotebookEditorModelManager extends Disposable {
     );
     toDispose.add(
       toDisposable(() => {
-        this._proxy.$acceptRemovedModel(modelUrl);
+        this._proxy.$acceptRemovedModel(modelUrl)?.catch(onUnexpectedError);
       }),
     );
 

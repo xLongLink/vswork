@@ -10,7 +10,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -591,11 +594,13 @@ export class ExtHostChatSessions
       onDidChangeChatSessionItemStateEmitter,
       inputStates: new Set(),
     });
-    this._proxy.$registerChatSessionItemController(
-      controllerHandle,
-      chatSessionType,
-      !!provider.resolveChatSessionItem,
-    );
+    this._proxy
+      .$registerChatSessionItemController(
+        controllerHandle,
+        chatSessionType,
+        !!provider.resolveChatSessionItem,
+      )
+      ?.catch(onUnexpectedError);
 
     if (provider.onDidChangeChatSessionItems) {
       disposables.add(
@@ -615,11 +620,13 @@ export class ExtHostChatSessions
       disposables.add(
         provider.onDidCommitChatSessionItem((e) => {
           const { original, modified } = e;
-          this._proxy.$onDidCommitChatSessionItem(
-            controllerHandle,
-            original.resource,
-            modified.resource,
-          );
+          this._proxy
+            .$onDidCommitChatSessionItem(
+              controllerHandle,
+              original.resource,
+              modified.resource,
+            )
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -628,7 +635,9 @@ export class ExtHostChatSessions
       dispose: () => {
         this._chatSessionItemControllers.delete(controllerHandle);
         disposables.dispose();
-        this._proxy.$unregisterChatSessionItemController(controllerHandle);
+        this._proxy
+          .$unregisterChatSessionItemController(controllerHandle)
+          ?.catch(onUnexpectedError);
       },
     };
 
@@ -719,10 +728,12 @@ export class ExtHostChatSessions
         resolveChatSessionItemHandler = handler;
         const hasHandler = !!handler;
         if (hadHandler !== hasHandler && !isDisposed) {
-          proxy.$updateChatSessionItemControllerCapabilities(
-            controllerHandle,
-            hasHandler,
-          );
+          proxy
+            .$updateChatSessionItemControllerCapabilities(
+              controllerHandle,
+              hasHandler,
+            )
+            ?.catch(onUnexpectedError);
         }
       },
       get getChatSessionInputState() {
@@ -797,16 +808,20 @@ export class ExtHostChatSessions
     // later via the setter, which fires `$updateChatSessionItemControllerCapabilities` to
     // flip `supportsResolve` on. Start out as `false` so controllers that never set the
     // handler don't pay an RPC per render.
-    this._proxy.$registerChatSessionItemController(
-      controllerHandle,
-      id,
-      !!resolveChatSessionItemHandler,
-    );
+    this._proxy
+      .$registerChatSessionItemController(
+        controllerHandle,
+        id,
+        !!resolveChatSessionItemHandler,
+      )
+      ?.catch(onUnexpectedError);
 
     disposables.add(
       toDisposable(() => {
         this._chatSessionItemControllers.delete(controllerHandle);
-        this._proxy.$unregisterChatSessionItemController(controllerHandle);
+        this._proxy
+          .$unregisterChatSessionItemController(controllerHandle)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -830,7 +845,9 @@ export class ExtHostChatSessions
       capabilities,
       disposable: disposables,
     });
-    this._proxy.$registerChatSessionContentProvider(handle, chatSessionScheme);
+    this._proxy
+      .$registerChatSessionContentProvider(handle, chatSessionScheme)
+      ?.catch(onUnexpectedError);
 
     if (provider.onDidChangeChatSessionOptions) {
       disposables.add(
@@ -842,11 +859,9 @@ export class ExtHostChatSessions
           for (const update of evt.updates) {
             updates[update.optionId] = update.value;
           }
-          this._proxy.$onDidChangeChatSessionOptions(
-            handle,
-            evt.resource,
-            updates,
-          );
+          this._proxy
+            .$onDidChangeChatSessionOptions(handle, evt.resource, updates)
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -854,7 +869,9 @@ export class ExtHostChatSessions
     if (provider.onDidChangeChatSessionProviderOptions) {
       disposables.add(
         provider.onDidChangeChatSessionProviderOptions(() => {
-          this._proxy.$onDidChangeChatSessionProviderOptions(handle);
+          this._proxy
+            .$onDidChangeChatSessionProviderOptions(handle)
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -862,7 +879,9 @@ export class ExtHostChatSessions
     return new extHostTypes.Disposable(() => {
       this._chatSessionContentProviders.delete(handle);
       disposables.dispose();
-      this._proxy.$unregisterChatSessionContentProvider(handle);
+      this._proxy
+        .$unregisterChatSessionContentProvider(handle)
+        ?.catch(onUnexpectedError);
     });
   }
 
@@ -953,13 +972,15 @@ export class ExtHostChatSessions
           );
         },
         $handleAnchorResolve: (requestId, requestHandle, anchor) => {
-          this._proxy.$handleAnchorResolve(
-            handle,
-            sessionResource,
-            requestId,
-            requestHandle,
-            anchor,
-          );
+          this._proxy
+            .$handleAnchorResolve(
+              handle,
+              sessionResource,
+              requestId,
+              requestHandle,
+              anchor,
+            )
+            ?.catch(onUnexpectedError);
         },
       },
       this.commands.converter,
@@ -979,10 +1000,14 @@ export class ExtHostChatSessions
           chatSession.activeResponseStream.apiObject,
           disposeCts.token,
         ),
-      ).finally(() => {
-        // complete
-        this._proxy.$handleProgressComplete(handle, sessionResource, "ongoing");
-      });
+      )
+        .finally(() => {
+          // complete
+          this._proxy
+            .$handleProgressComplete(handle, sessionResource, "ongoing")
+            ?.catch(onUnexpectedError);
+        })
+        .catch(onUnexpectedError);
     }
     const { capabilities } = provider;
     return {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { debounce, throttle } from "@vswork/core/common/decorators.js";
 import {
@@ -93,7 +94,7 @@ export class EnvironmentVariableService
       // Asynchronously invalidate collections where extensions have been uninstalled, this is
       // async to avoid making all functions on the service synchronous and because extensions
       // being uninstalled is rare.
-      this._invalidateExtensionCollections();
+      this._invalidateExtensionCollections()?.catch(onUnexpectedError);
     }
     this.mergedCollection = this._resolveMergedCollection();
 

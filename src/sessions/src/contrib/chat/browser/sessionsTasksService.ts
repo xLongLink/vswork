@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -737,15 +738,17 @@ export class SessionsTasksService
       store.add(
         this._fileService.onDidFilesChange((e) => {
           if (e.affects(tasksUri)) {
-            this._readTasks(tasksUri, "workspace").then((tasks) =>
-              transaction((tx) => workspaceTasks.set(tasks, tx)),
-            );
+            this._readTasks(tasksUri, "workspace")
+              .then((tasks) =>
+                transaction((tx) => workspaceTasks.set(tasks, tx)),
+              )
+              .catch(onUnexpectedError);
           }
         }),
       );
-      this._readTasks(tasksUri, "workspace").then((tasks) =>
-        transaction((tx) => workspaceTasks.set(tasks, tx)),
-      );
+      this._readTasks(tasksUri, "workspace")
+        .then((tasks) => transaction((tx) => workspaceTasks.set(tasks, tx)))
+        .catch(onUnexpectedError);
     }
     return {
       tasks: derived(this, (reader) => [
@@ -787,11 +790,11 @@ export class SessionsTasksService
     store.add(
       this._fileService.onDidFilesChange((e) => {
         if (e.affects(userUri)) {
-          refresh();
+          refresh()?.catch(onUnexpectedError);
         }
       }),
     );
-    refresh();
+    refresh()?.catch(onUnexpectedError);
   }
 
   override dispose(): void {

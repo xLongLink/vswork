@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   combinedDisposable,
@@ -176,15 +177,15 @@ export class NotebookExecutionStateService
     if (lastRunSuccess !== undefined) {
       if (lastRunSuccess) {
         if (this._executions.size === 0) {
-          this._accessibilitySignalService.playSignal(
-            AccessibilitySignal.notebookCellCompleted,
-          );
+          this._accessibilitySignalService
+            .playSignal(AccessibilitySignal.notebookCellCompleted)
+            ?.catch(onUnexpectedError);
         }
         this._clearLastFailedCell(notebookUri);
       } else {
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.notebookCellFailed,
-        );
+        this._accessibilitySignalService
+          .playSignal(AccessibilitySignal.notebookCellFailed)
+          ?.catch(onUnexpectedError);
         this._setLastFailedCell(notebookUri, cellHandle);
       }
       this._lastCompletedCellHandles.set(notebookUri, cellHandle);
@@ -500,10 +501,12 @@ class NotebookExecutionListeners extends Disposable {
       this._notebookExecutionStateService.getCellExecutionsForNotebook(
         this._notebookModel.uri,
       );
-    this._notebookExecutionService.cancelNotebookCellHandles(
-      this._notebookModel,
-      exes.map((exe) => exe.cellHandle),
-    );
+    this._notebookExecutionService
+      .cancelNotebookCellHandles(
+        this._notebookModel,
+        exes.map((exe) => exe.cellHandle),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private onWillDisposeDocument(): void {
@@ -550,10 +553,12 @@ class NotebookExecutionListeners extends Disposable {
           `NotebookExecution#onWillAddRemoveCells, ${JSON.stringify([...handlesToCancel])}`,
         );
         if (handlesToCancel.length) {
-          kernel.cancelNotebookCellExecution(
-            this._notebookModel.uri,
-            handlesToCancel,
-          );
+          kernel
+            .cancelNotebookCellExecution(
+              this._notebookModel.uri,
+              handlesToCancel,
+            )
+            ?.catch(onUnexpectedError);
         }
       }
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import "./media/review.css";
 import {
@@ -612,7 +613,10 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       .get(ICodeEditorService)
       .getFocusedCodeEditor();
     if (activeCodeEditor instanceof SimpleCommentEditor) {
-      activeCodeEditor.getParentThread().submitComment();
+      activeCodeEditor
+        .getParentThread()
+        .submitComment()
+        ?.catch(onUnexpectedError);
     }
   },
 });

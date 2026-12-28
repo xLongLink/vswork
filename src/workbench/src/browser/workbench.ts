@@ -330,7 +330,7 @@ export class Workbench extends Layout {
     this._register(
       hostService.onDidChangeFocus((focus) => {
         if (!focus) {
-          storageService.flush();
+          storageService.flush()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -639,44 +639,48 @@ export class Workbench extends Layout {
     // editors to resolve slow when too many contributions get
     // instantiated, so we find a middle ground solution via
     // `Promise.race`
-    this.whenReady.finally(() =>
-      Promise.race([this.whenRestored, timeout(2000)]).finally(() => {
-        // Update perf marks only when the layout is fully
-        // restored. We want the time it takes to restore
-        // editors to be included in these numbers
+    this.whenReady
+      .finally(() =>
+        Promise.race([this.whenRestored, timeout(2000)]).finally(() => {
+          // Update perf marks only when the layout is fully
+          // restored. We want the time it takes to restore
+          // editors to be included in these numbers
 
-        function markDidStartWorkbench() {
-          mark("code/didStartWorkbench");
-          performance.measure(
-            "perf: workbench create & restore",
-            "code/didLoadWorkbenchMain",
-            "code/didStartWorkbench",
-          );
-        }
-
-        if (this.isRestored()) {
-          markDidStartWorkbench();
-        } else {
-          this.whenRestored.finally(() => markDidStartWorkbench());
-        }
-
-        // Set lifecycle phase to `Restored`
-        lifecycleService.phase = LifecyclePhase.Restored;
-
-        // Set lifecycle phase to `Eventually` after a short delay and when idle (min 2.5sec, max 5sec)
-        const eventuallyPhaseScheduler = this._register(
-          new RunOnceScheduler(() => {
-            this._register(
-              runWhenWindowIdle(
-                mainWindow,
-                () => (lifecycleService.phase = LifecyclePhase.Eventually),
-                2500,
-              ),
+          function markDidStartWorkbench() {
+            mark("code/didStartWorkbench");
+            performance.measure(
+              "perf: workbench create & restore",
+              "code/didLoadWorkbenchMain",
+              "code/didStartWorkbench",
             );
-          }, 2500),
-        );
-        eventuallyPhaseScheduler.schedule();
-      }),
-    );
+          }
+
+          if (this.isRestored()) {
+            markDidStartWorkbench();
+          } else {
+            this.whenRestored
+              .finally(() => markDidStartWorkbench())
+              .catch(onUnexpectedError);
+          }
+
+          // Set lifecycle phase to `Restored`
+          lifecycleService.phase = LifecyclePhase.Restored;
+
+          // Set lifecycle phase to `Eventually` after a short delay and when idle (min 2.5sec, max 5sec)
+          const eventuallyPhaseScheduler = this._register(
+            new RunOnceScheduler(() => {
+              this._register(
+                runWhenWindowIdle(
+                  mainWindow,
+                  () => (lifecycleService.phase = LifecyclePhase.Eventually),
+                  2500,
+                ),
+              );
+            }, 2500),
+          );
+          eventuallyPhaseScheduler.schedule();
+        }),
+      )
+      .catch(onUnexpectedError);
   }
 }

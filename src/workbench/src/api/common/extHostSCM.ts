@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { debounce } from "@vswork/core/common/decorators.js";
@@ -375,7 +376,9 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
 
   set value(value: string) {
     value = value ?? "";
-    this.#proxy.$setInputBoxValue(this._sourceControlHandle, value);
+    this.#proxy
+      .$setInputBoxValue(this._sourceControlHandle, value)
+      ?.catch(onUnexpectedError);
     this.updateValue(value);
   }
 
@@ -392,7 +395,9 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
   }
 
   set placeholder(placeholder: string) {
-    this.#proxy.$setInputBoxPlaceholder(this._sourceControlHandle, placeholder);
+    this.#proxy
+      .$setInputBoxPlaceholder(this._sourceControlHandle, placeholder)
+      ?.catch(onUnexpectedError);
     this._placeholder = placeholder;
   }
 
@@ -414,10 +419,9 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
     }
 
     this._validateInput = fn;
-    this.#proxy.$setValidationProviderIsEnabled(
-      this._sourceControlHandle,
-      !!fn,
-    );
+    this.#proxy
+      .$setValidationProviderIsEnabled(this._sourceControlHandle, !!fn)
+      ?.catch(onUnexpectedError);
   }
 
   private _enabled: boolean = true;
@@ -434,7 +438,9 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
     }
 
     this._enabled = enabled;
-    this.#proxy.$setInputBoxEnablement(this._sourceControlHandle, enabled);
+    this.#proxy
+      .$setInputBoxEnablement(this._sourceControlHandle, enabled)
+      ?.catch(onUnexpectedError);
   }
 
   private _visible: boolean = true;
@@ -451,7 +457,9 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
     }
 
     this._visible = visible;
-    this.#proxy.$setInputBoxVisibility(this._sourceControlHandle, visible);
+    this.#proxy
+      .$setInputBoxVisibility(this._sourceControlHandle, visible)
+      ?.catch(onUnexpectedError);
   }
 
   get document(): vscode.TextDocument {
@@ -476,11 +484,13 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
     type: vscode.SourceControlInputBoxValidationType,
   ) {
     checkProposedApiEnabled(this._extension, "scmValidation");
-    this.#proxy.$showValidationMessage(
-      this._sourceControlHandle,
-      message,
-      SourceControlInputBoxValidationType.from(type),
-    );
+    this.#proxy
+      .$showValidationMessage(
+        this._sourceControlHandle,
+        message,
+        SourceControlInputBoxValidationType.from(type),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   $onInputBoxValueChange(value: string): void {
@@ -535,11 +545,9 @@ class ExtHostSourceControlResourceGroup
   }
   set label(label: string) {
     this._label = label;
-    this._proxy.$updateGroupLabel(
-      this._sourceControlHandle,
-      this.handle,
-      label,
-    );
+    this._proxy
+      .$updateGroupLabel(this._sourceControlHandle, this.handle, label)
+      ?.catch(onUnexpectedError);
   }
 
   private _contextValue: string | undefined = undefined;
@@ -548,11 +556,9 @@ class ExtHostSourceControlResourceGroup
   }
   set contextValue(contextValue: string | undefined) {
     this._contextValue = contextValue;
-    this._proxy.$updateGroup(
-      this._sourceControlHandle,
-      this.handle,
-      this.features,
-    );
+    this._proxy
+      .$updateGroup(this._sourceControlHandle, this.handle, this.features)
+      ?.catch(onUnexpectedError);
   }
 
   private _hideWhenEmpty: boolean | undefined = undefined;
@@ -561,11 +567,9 @@ class ExtHostSourceControlResourceGroup
   }
   set hideWhenEmpty(hideWhenEmpty: boolean | undefined) {
     this._hideWhenEmpty = hideWhenEmpty;
-    this._proxy.$updateGroup(
-      this._sourceControlHandle,
-      this.handle,
-      this.features,
-    );
+    this._proxy
+      .$updateGroup(this._sourceControlHandle, this.handle, this.features)
+      ?.catch(onUnexpectedError);
   }
 
   get features(): SCMGroupFeatures {
@@ -778,9 +782,11 @@ class ExtHostSourceControl implements vscode.SourceControl {
     }
 
     this._activeRepositoryName = activeRepositoryName;
-    this.#proxy.$updateSourceControl(this.handle, {
-      activeRepositoryName: activeRepositoryName ?? null,
-    });
+    this.#proxy
+      .$updateSourceControl(this.handle, {
+        activeRepositoryName: activeRepositoryName ?? null,
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private _contextValue: string | undefined = undefined;
@@ -798,7 +804,9 @@ class ExtHostSourceControl implements vscode.SourceControl {
     }
 
     this._contextValue = contextValue;
-    this.#proxy.$updateSourceControl(this.handle, { contextValue });
+    this.#proxy
+      .$updateSourceControl(this.handle, { contextValue })
+      ?.catch(onUnexpectedError);
   }
 
   private _inputBox: ExtHostSCMInputBox;
@@ -818,7 +826,9 @@ class ExtHostSourceControl implements vscode.SourceControl {
     }
 
     this._count = count;
-    this.#proxy.$updateSourceControl(this.handle, { count });
+    this.#proxy
+      .$updateSourceControl(this.handle, { count })
+      ?.catch(onUnexpectedError);
   }
 
   private _quickDiffProvider: vscode.QuickDiffProvider | undefined = undefined;
@@ -835,10 +845,12 @@ class ExtHostSourceControl implements vscode.SourceControl {
     if (isProposedApiEnabled(this._extension, "quickDiffProvider")) {
       quickDiffLabel = quickDiffProvider?.label;
     }
-    this.#proxy.$updateSourceControl(this.handle, {
-      hasQuickDiffProvider: !!quickDiffProvider,
-      quickDiffLabel,
-    });
+    this.#proxy
+      .$updateSourceControl(this.handle, {
+        hasQuickDiffProvider: !!quickDiffProvider,
+        quickDiffLabel,
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private _secondaryQuickDiffProvider: vscode.QuickDiffProvider | undefined =
@@ -856,10 +868,12 @@ class ExtHostSourceControl implements vscode.SourceControl {
 
     this._secondaryQuickDiffProvider = secondaryQuickDiffProvider;
     const secondaryQuickDiffLabel = secondaryQuickDiffProvider?.label;
-    this.#proxy.$updateSourceControl(this.handle, {
-      hasSecondaryQuickDiffProvider: !!secondaryQuickDiffProvider,
-      secondaryQuickDiffLabel,
-    });
+    this.#proxy
+      .$updateSourceControl(this.handle, {
+        hasSecondaryQuickDiffProvider: !!secondaryQuickDiffProvider,
+        secondaryQuickDiffLabel,
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private _historyProvider: vscode.SourceControlHistoryProvider | undefined;
@@ -879,9 +893,11 @@ class ExtHostSourceControl implements vscode.SourceControl {
     this._historyProvider = historyProvider;
     this._historyProviderDisposable.value = new DisposableStore();
 
-    this.#proxy.$updateSourceControl(this.handle, {
-      hasHistoryProvider: !!historyProvider,
-    });
+    this.#proxy
+      .$updateSourceControl(this.handle, {
+        hasHistoryProvider: !!historyProvider,
+      })
+      ?.catch(onUnexpectedError);
 
     if (historyProvider) {
       this._historyProviderDisposable.value.add(
@@ -896,12 +912,14 @@ class ExtHostSourceControl implements vscode.SourceControl {
             historyProvider?.currentHistoryItemBaseRef,
           );
 
-          this.#proxy.$onDidChangeHistoryProviderCurrentHistoryItemRefs(
-            this.handle,
-            historyItemRef,
-            historyItemRemoteRef,
-            historyItemBaseRef,
-          );
+          this.#proxy
+            .$onDidChangeHistoryProviderCurrentHistoryItemRefs(
+              this.handle,
+              historyItemRef,
+              historyItemRemoteRef,
+              historyItemBaseRef,
+            )
+            ?.catch(onUnexpectedError);
         }),
       );
       this._historyProviderDisposable.value.add(
@@ -927,12 +945,14 @@ class ExtHostSourceControl implements vscode.SourceControl {
             icon: getHistoryItemIconDto(ref.icon),
           }));
 
-          this.#proxy.$onDidChangeHistoryProviderHistoryItemRefs(this.handle, {
-            added,
-            modified,
-            removed,
-            silent: e.silent,
-          });
+          this.#proxy
+            .$onDidChangeHistoryProviderHistoryItemRefs(this.handle, {
+              added,
+              modified,
+              removed,
+              silent: e.silent,
+            })
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -955,15 +975,19 @@ class ExtHostSourceControl implements vscode.SourceControl {
     this._artifactProvider = artifactProvider;
     this._artifactProviderDisposable.value = new DisposableStore();
 
-    this.#proxy.$updateSourceControl(this.handle, {
-      hasArtifactProvider: !!artifactProvider,
-    });
+    this.#proxy
+      .$updateSourceControl(this.handle, {
+        hasArtifactProvider: !!artifactProvider,
+      })
+      ?.catch(onUnexpectedError);
 
     if (artifactProvider) {
       this._artifactProviderDisposable.value.add(
         artifactProvider.onDidChangeArtifacts((groups: string[]) => {
           if (groups.length !== 0) {
-            this.#proxy.$onDidChangeArtifacts(this.handle, groups);
+            this.#proxy
+              .$onDidChangeArtifacts(this.handle, groups)
+              ?.catch(onUnexpectedError);
           }
         }),
       );
@@ -982,7 +1006,9 @@ class ExtHostSourceControl implements vscode.SourceControl {
     }
 
     this._commitTemplate = commitTemplate;
-    this.#proxy.$updateSourceControl(this.handle, { commitTemplate });
+    this.#proxy
+      .$updateSourceControl(this.handle, { commitTemplate })
+      ?.catch(onUnexpectedError);
   }
 
   private readonly _acceptInputDisposables =
@@ -1002,9 +1028,11 @@ class ExtHostSourceControl implements vscode.SourceControl {
       acceptInputCommand,
       this._acceptInputDisposables.value,
     );
-    this.#proxy.$updateSourceControl(this.handle, {
-      acceptInputCommand: internal,
-    });
+    this.#proxy
+      .$updateSourceControl(this.handle, {
+        acceptInputCommand: internal,
+      })
+      ?.catch(onUnexpectedError);
   }
 
   // We know what we're doing here:
@@ -1058,7 +1086,8 @@ class ExtHostSourceControl implements vscode.SourceControl {
 
     this.#proxy
       .$updateSourceControl(this.handle, { actionButton: actionButtonDto })
-      .finally(() => oldActionButtonDisposables.dispose());
+      .finally(() => oldActionButtonDisposables.dispose())
+      .catch(onUnexpectedError);
   }
 
   // We know what we're doing here:
@@ -1091,7 +1120,8 @@ class ExtHostSourceControl implements vscode.SourceControl {
 
     this.#proxy
       .$updateSourceControl(this.handle, { statusBarCommands: internal })
-      .finally(() => oldStatusBarDisposables.dispose());
+      .finally(() => oldStatusBarDisposables.dispose())
+      .catch(onUnexpectedError);
   }
 
   private _selected: boolean = false;
@@ -1138,15 +1168,17 @@ class ExtHostSourceControl implements vscode.SourceControl {
       this.handle,
       inputBoxDocumentUri,
     );
-    this.#proxy.$registerSourceControl(
-      this.handle,
-      _parent?.handle,
-      _id,
-      _label,
-      _rootUri,
-      getHistoryItemIconDto(_iconPath),
-      inputBoxDocumentUri,
-    );
+    this.#proxy
+      .$registerSourceControl(
+        this.handle,
+        _parent?.handle,
+        _id,
+        _label,
+        _rootUri,
+        getHistoryItemIconDto(_iconPath),
+        inputBoxDocumentUri,
+      )
+      ?.catch(onUnexpectedError);
 
     this.onDidDisposeParent = _parent ? _parent.onDidDispose : Event.None;
   }
@@ -1240,7 +1272,9 @@ class ExtHostSourceControl implements vscode.SourceControl {
 
         // The groups of a source control that is disposed are removed with it
         if (!this._isDisposed) {
-          this.#proxy.$unregisterGroup(this.handle, group.handle);
+          this.#proxy
+            .$unregisterGroup(this.handle, group.handle)
+            ?.catch(onUnexpectedError);
         }
       });
 
@@ -1261,7 +1295,9 @@ class ExtHostSourceControl implements vscode.SourceControl {
       this._groups.set(group.handle, group);
     }
 
-    this.#proxy.$registerGroups(this.handle, groups, splices);
+    this.#proxy
+      .$registerGroups(this.handle, groups, splices)
+      ?.catch(onUnexpectedError);
     this.createdResourceGroups.clear();
   }
 
@@ -1284,7 +1320,9 @@ class ExtHostSourceControl implements vscode.SourceControl {
     });
 
     if (splices.length > 0) {
-      this.#proxy.$spliceResourceStates(this.handle, splices);
+      this.#proxy
+        .$spliceResourceStates(this.handle, splices)
+        ?.catch(onUnexpectedError);
     }
 
     this.updatedResourceGroups.clear();
@@ -1346,7 +1384,7 @@ class ExtHostSourceControl implements vscode.SourceControl {
     this._artifactCommandsDisposables.dispose();
 
     this._groups.forEach((group) => group.dispose());
-    this.#proxy.$unregisterSourceControl(this.handle);
+    this.#proxy.$unregisterSourceControl(this.handle)?.catch(onUnexpectedError);
 
     this._onDidChangeSelection.dispose();
     this._onDidDispose.fire();

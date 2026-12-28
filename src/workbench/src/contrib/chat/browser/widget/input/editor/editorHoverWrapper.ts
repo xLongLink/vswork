@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/editorHoverWrapper.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IHoverAction } from "@vswork/core/browser/ui/hover/hover.js";
@@ -44,7 +45,7 @@ export class ChatEditorHoverWrapper {
             label: action.label,
             commandId: action.commandId,
             run: (e) => {
-              action.run(e);
+              Promise.resolve(action.run(e)).catch(onUnexpectedError);
             },
             iconClass: action.iconClass,
           },

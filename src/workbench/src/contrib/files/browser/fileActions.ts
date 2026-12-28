@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   isWindows,
@@ -847,11 +848,13 @@ export class GlobalCompareResourcesAction extends Action2 {
           URI.isUri(resource) &&
           textModelService.canHandleResource(resource)
         ) {
-          editorService.openEditor({
-            original: { resource: activeResource },
-            modified: { resource: resource },
-            options: { pinned: true },
-          });
+          editorService
+            .openEditor({
+              original: { resource: activeResource },
+              modified: { resource: resource },
+              options: { pinned: true },
+            })
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -1032,7 +1035,9 @@ export class ShowActiveFileInExplorer extends Action2 {
       { supportSideBySide: SideBySideEditor.PRIMARY },
     );
     if (resource) {
-      commandService.executeCommand(REVEAL_IN_EXPLORER_COMMAND_ID, resource);
+      commandService
+        .executeCommand(REVEAL_IN_EXPLORER_COMMAND_ID, resource)
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -1074,16 +1079,20 @@ export class OpenActiveFileInEmptyWorkspace extends Action2 {
       { supportSideBySide: SideBySideEditor.PRIMARY },
     );
     if (fileResource && fileService.hasProvider(fileResource)) {
-      hostService.openWindow([{ fileUri: fileResource }], {
-        forceNewWindow: true,
-      });
+      hostService
+        .openWindow([{ fileUri: fileResource }], {
+          forceNewWindow: true,
+        })
+        ?.catch(onUnexpectedError);
     } else {
-      dialogService.error(
-        nls.localize(
-          "openFileToShowInNewWindow.unsupportedschema",
-          "The active editor must contain an openable resource.",
-        ),
-      );
+      dialogService
+        .error(
+          nls.localize(
+            "openFileToShowInNewWindow.unsupportedschema",
+            "The active editor must contain an openable resource.",
+          ),
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -1446,7 +1455,7 @@ async function openExplorerAndCreate(
       }
       await explorerService.setEditable(newStat, null);
       if (success) {
-        onSuccess(value);
+        onSuccess(value)?.catch(onUnexpectedError);
       }
     },
   });

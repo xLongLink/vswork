@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import * as dom from "../../dom.js";
 import type { IManagedHover } from "../hover/hover.js";
 import { getBaseLayerHoverDelegate } from "../hover/hoverDelegate2.js";
@@ -141,7 +142,7 @@ export class KeybindingLabel extends Disposable {
         (this.options.disableTitle ?? false)
           ? undefined
           : this.keybinding.getAriaLabel() || undefined;
-      this.hover.update(title);
+      Promise.resolve(this.hover.update(title)).catch(onUnexpectedError);
       this.domNode.setAttribute("aria-label", title || "");
     } else if (this.options && this.options.renderUnboundKeybindings) {
       this.renderUnbound(this.domNode);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   MenuId,
@@ -71,7 +72,9 @@ class OpenUrlAction extends Action2 {
       .input({ prompt: localize("urlToOpen", "URL to open"), value })
       .then((input) => {
         if (input) {
-          openerService.open(input, { allowContributedOpeners: true });
+          openerService
+            .open(input, { allowContributedOpeners: true })
+            ?.catch(onUnexpectedError);
           storageService.store(
             OpenUrlAction.STORAGE_KEY,
             input,

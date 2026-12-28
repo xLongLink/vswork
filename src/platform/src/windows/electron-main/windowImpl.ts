@@ -106,7 +106,7 @@ import { IUserDataProfilesMainService } from "../../userDataProfile/electron-mai
 import { ILoggerMainService } from "../../log/electron-main/loggerService.js";
 import { IInstantiationService } from "../../instantiation/common/instantiation.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { errorHandler } from "@vswork/core/common/errors.js";
+import { errorHandler, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { FocusMode, IApplicationBadge } from "../../native/common/native.js";
 import { Color } from "@vswork/core/common/color.js";
 
@@ -940,7 +940,7 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
           this._onDidLeaveFullScreen.fire();
         }
-      })();
+      })().catch(onUnexpectedError);
     }
 
     const win = this.win;
@@ -1210,7 +1210,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         this.logService.error(
           `CodeWindow: extension test window did not recover from unresponsive within ${CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD / 1000}s, exiting with code 1`,
         );
-        this.lifecycleMainService.kill(1);
+        this.lifecycleMainService.kill(1).catch(onUnexpectedError);
       }, CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD),
     );
 
@@ -1513,7 +1513,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
             this.logService.error(
               "CodeWindow: extension test window renderer process gone, exiting with code 1",
             );
-            this.lifecycleMainService.kill(1);
+            this.lifecycleMainService.kill(1).catch(onUnexpectedError);
           }
           return;
         }
@@ -1523,7 +1523,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         // and then calling the normal `quit` routine.
         if (this.environmentMainService.args["enable-smoke-test-driver"]) {
           await this.destroyWindow(false, false);
-          this.lifecycleMainService.quit(); // still allow for an orderly shutdown
+          this.lifecycleMainService.quit().catch(onUnexpectedError); // still allow for an orderly shutdown
           return;
         }
 
@@ -1544,9 +1544,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
           }
 
           // Interrupt V8 and collect JavaScript stack
-          this.jsCallStackCollector.trigger(() =>
-            this.startCollectingJScallStacks(),
-          );
+          this.jsCallStackCollector
+            .trigger(() => this.startCollectingJScallStacks())
+            .catch(onUnexpectedError);
           // Stack collection will stop under any of the following conditions:
           // - The window becomes responsive again
           // - The window is destroyed i-e reopen or closed
@@ -1804,12 +1804,16 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         this.logService.trace(
           `Setting proxy to '${proxyRules}', bypassing '${proxyBypassRules}'`,
         );
-        this._win.webContents.session.setProxy({
-          proxyRules,
-          proxyBypassRules,
-          pacScript: "",
-        });
-        electron.app.setProxy({ proxyRules, proxyBypassRules, pacScript: "" });
+        this._win.webContents.session
+          .setProxy({
+            proxyRules,
+            proxyBypassRules,
+            pacScript: "",
+          })
+          .catch(onUnexpectedError);
+        electron.app
+          .setProxy({ proxyRules, proxyBypassRules, pacScript: "" })
+          .catch(onUnexpectedError);
       }
     }
   }
@@ -1897,11 +1901,13 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
     const workbench = this.environmentMainService.isBuilt
       ? "workbench.html"
       : "workbench-dev.html";
-    this._win.loadURL(
-      FileAccess.asBrowserUri(
-        `vs/code/electron-browser/workbench/${workbench}`,
-      ).toString(true),
-    );
+    this._win
+      .loadURL(
+        FileAccess.asBrowserUri(
+          `vs/code/electron-browser/workbench/${workbench}`,
+        ).toString(true),
+      )
+      .catch(onUnexpectedError);
 
     // Remember that we did load
     const wasLoaded = this.wasLoaded;
@@ -2342,11 +2348,13 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
     if (this.isReady) {
       this.send(channel, ...args);
     } else {
-      this.ready().then(() => {
-        if (!token.isCancellationRequested) {
-          this.send(channel, ...args);
-        }
-      });
+      this.ready()
+        .then(() => {
+          if (!token.isCancellationRequested) {
+            this.send(channel, ...args);
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -2468,9 +2476,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         this.jsCallStackMap.set(stack, count + 1);
       }
 
-      this.jsCallStackCollector.trigger(() =>
-        this.startCollectingJScallStacks(),
-      );
+      this.jsCallStackCollector
+        .trigger(() => this.startCollectingJScallStacks())
+        .catch(onUnexpectedError);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import {
   AsyncIterableProducer,
@@ -1171,7 +1172,7 @@ export class McpServer extends Disposable implements IMcpServer {
           });
 
           if (connection.definition.devMode) {
-            this.showOutput();
+            this.showOutput()?.catch(onUnexpectedError);
           }
         }
 
@@ -1823,14 +1824,14 @@ export class McpServer extends Disposable implements IMcpServer {
     store.add(
       handler.onDidChangeToolList(() => {
         this._logger.info("Tool list changed, refreshing tools...");
-        updateTools(undefined);
+        Promise.resolve(updateTools(undefined)).catch(onUnexpectedError);
       }),
     );
 
     store.add(
       handler.onDidChangePromptList(() => {
         this._logger.info("Prompts list changed, refreshing prompts...");
-        updatePrompts(undefined);
+        Promise.resolve(updatePrompts(undefined)).catch(onUnexpectedError);
       }),
     );
 
@@ -1844,22 +1845,24 @@ export class McpServer extends Disposable implements IMcpServer {
         },
         tx,
       );
-      updatePrompts(tx);
+      Promise.resolve(updatePrompts(tx)).catch(onUnexpectedError);
       const toolUpdate = updateTools(tx);
 
-      toolUpdate.then(async (tools) => {
-        this._telemetryService.publicLog2<
-          ServerBootData,
-          ServerBootClassification
-        >("mcp/serverBoot", {
-          supportsLogging: !!handler.capabilities.logging,
-          supportsPrompts: !!handler.capabilities.prompts,
-          supportsResources: !!handler.capabilities.resources,
-          toolCount: tools.data.length,
-          serverName: await hashMcpTelemetryValue(handler.serverInfo.name),
-          serverVersion: handler.serverInfo.version,
-        });
-      });
+      toolUpdate
+        .then(async (tools) => {
+          this._telemetryService.publicLog2<
+            ServerBootData,
+            ServerBootClassification
+          >("mcp/serverBoot", {
+            supportsLogging: !!handler.capabilities.logging,
+            supportsPrompts: !!handler.capabilities.prompts,
+            supportsResources: !!handler.capabilities.resources,
+            toolCount: tools.data.length,
+            serverName: await hashMcpTelemetryValue(handler.serverInfo.name),
+            serverVersion: handler.serverInfo.version,
+          });
+        })
+        .catch(onUnexpectedError);
     });
   }
 }
@@ -2213,10 +2216,12 @@ function warnInvalidTools(
             tooltip: "",
             label: localize("mcpBadSchema.show", "Show"),
             run: () => {
-              editorService.openEditor({
-                resource: undefined,
-                contents: errorText,
-              });
+              editorService
+                .openEditor({
+                  resource: undefined,
+                  contents: errorText,
+                })
+                ?.catch(onUnexpectedError);
             },
           },
         ],

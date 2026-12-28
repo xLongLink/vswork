@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
   getDelayedChannel,
@@ -54,17 +55,19 @@ export class UniversalWatcherClient extends AbstractUniversalWatcherClient {
           // by listening to the `onDidTerminate` event. We do not
           // consider an exit code of `0` as abnormal termination.
 
-          onDidTerminate.then(({ reason }) => {
-            if (reason?.code === 0) {
-              this.trace(
-                `terminated by itself with code ${reason.code}, signal: ${reason.signal}`,
-              );
-            } else {
-              this.onError(
-                `terminated by itself unexpectedly with code ${reason?.code}, signal: ${reason?.signal} (ETERM)`,
-              );
-            }
-          });
+          onDidTerminate
+            .then(({ reason }) => {
+              if (reason?.code === 0) {
+                this.trace(
+                  `terminated by itself with code ${reason.code}, signal: ${reason.signal}`,
+                );
+              } else {
+                this.onError(
+                  `terminated by itself unexpectedly with code ${reason?.code}, signal: ${reason?.signal} (ETERM)`,
+                );
+              }
+            })
+            .catch(onUnexpectedError);
 
           return client.getChannel("watcher");
         })(),

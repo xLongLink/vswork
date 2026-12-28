@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -156,10 +157,11 @@ export class UserDataProfilesWorkbenchContribution
     if (isWeb) {
       lifecycleService
         .when(LifecyclePhase.Eventually)
-        .then(() => userDataProfilesService.cleanUp());
+        .then(() => userDataProfilesService.cleanUp())
+        .catch(onUnexpectedError);
     }
 
-    this.reportWorkspaceProfileInfo();
+    this.reportWorkspaceProfileInfo()?.catch(onUnexpectedError);
 
     if (environmentService.options?.profileToPreview) {
       lifecycleService
@@ -168,7 +170,8 @@ export class UserDataProfilesWorkbenchContribution
           this.handleURL(
             URI.revive(environmentService.options!.profileToPreview!),
           ),
-        );
+        )
+        .catch(onUnexpectedError);
     }
 
     this.registerDropHandler();
@@ -178,7 +181,7 @@ export class UserDataProfilesWorkbenchContribution
     if (isProfileURL(uri)) {
       const editor = await this.openProfilesEditor();
       if (editor) {
-        editor.createNewProfile(uri);
+        editor.createNewProfile(uri)?.catch(onUnexpectedError);
         return true;
       }
     }
@@ -247,9 +250,9 @@ export class UserDataProfilesWorkbenchContribution
                     "The dropped profile is invalid.",
                   ),
                 );
-                editorService.openEditor(
-                  textEditorService.createTextEditor({ resource }),
-                );
+                editorService
+                  .openEditor(textEditorService.createTextEditor({ resource }))
+                  ?.catch(onUnexpectedError);
                 return true;
               }
               const editor = await that.openProfilesEditor();
@@ -650,7 +653,7 @@ export class UserDataProfilesWorkbenchContribution
 
           async run() {
             const editor = await that.openProfilesEditor();
-            editor?.createNewProfile(
+            await editor?.createNewProfile(
               that.userDataProfileService.currentProfile,
             );
           }

@@ -798,19 +798,21 @@ export class BreakpointWidget
       } else {
         const model = this.editor.getModel();
         if (model) {
-          this.debugService.addBreakpoints(model.uri, [
-            {
-              lineNumber: this.lineNumber,
-              column: this.column,
-              enabled: true,
-              condition,
-              hitCondition,
-              logMessage,
-              triggeredBy,
-              mode,
-              modeLabel,
-            },
-          ]);
+          this.debugService
+            .addBreakpoints(model.uri, [
+              {
+                lineNumber: this.lineNumber,
+                column: this.column,
+                enabled: true,
+                condition,
+                hitCondition,
+                logMessage,
+                triggeredBy,
+                mode,
+                modeLabel,
+              },
+            ])
+            ?.catch(onUnexpectedError);
         }
       }
     }

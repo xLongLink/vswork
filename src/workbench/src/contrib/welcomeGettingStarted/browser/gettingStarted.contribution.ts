@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   GettingStartedInputSerializer,
@@ -144,10 +145,12 @@ registerAction2(
           .find((walkthrough) => walkthrough.id === selectedCategory);
         if (walkthrough?.command) {
           walkthroughsService.markWalkthroughOpened(selectedCategory);
-          commandService.executeCommand(
-            walkthrough.command,
-            ...(walkthrough.commandArgs ?? []),
-          );
+          commandService
+            .executeCommand(
+              walkthrough.command,
+              ...(walkthrough.commandArgs ?? []),
+            )
+            ?.catch(onUnexpectedError);
           return;
         }
 
@@ -169,10 +172,9 @@ registerAction2(
           activeEditor.selectedCategory === selectedCategory
         ) {
           activeEditor.showWelcome = false;
-          commandService.executeCommand(
-            "walkthroughs.selectStep",
-            selectedStep,
-          );
+          commandService
+            .executeCommand("walkthroughs.selectStep", selectedStep)
+            ?.catch(onUnexpectedError);
           return;
         }
 
@@ -196,21 +198,25 @@ registerAction2(
             inactive,
           };
         }
-        editorService.openEditor(
-          {
-            resource: GettingStartedInput.RESOURCE,
-            options,
-          },
-          toSide ? SIDE_GROUP : undefined,
-        );
+        editorService
+          .openEditor(
+            {
+              resource: GettingStartedInput.RESOURCE,
+              options,
+            },
+            toSide ? SIDE_GROUP : undefined,
+          )
+          ?.catch(onUnexpectedError);
       } else {
-        editorService.openEditor(
-          {
-            resource: GettingStartedInput.RESOURCE,
-            options: { preserveFocus: toSide ?? false, inactive },
-          },
-          toSide ? SIDE_GROUP : undefined,
-        );
+        editorService
+          .openEditor(
+            {
+              resource: GettingStartedInput.RESOURCE,
+              options: { preserveFocus: toSide ?? false, inactive },
+            },
+            toSide ? SIDE_GROUP : undefined,
+          )
+          ?.catch(onUnexpectedError);
       }
     }
   },
@@ -271,7 +277,7 @@ CommandsRegistry.registerCommand({
     const editorService = accessor.get(IEditorService);
     const editorPane = editorService.activeEditorPane;
     if (editorPane instanceof GettingStartedPage) {
-      editorPane.selectStepLoose(stepID);
+      editorPane.selectStepLoose(stepID)?.catch(onUnexpectedError);
     } else {
       console.error(
         "Cannot run walkthroughs.selectStep outside of walkthrough context",
@@ -377,10 +383,9 @@ registerAction2(
         quickPick.onDidAccept(() => {
           const selection = quickPick.selectedItems[0];
           if (selection) {
-            commandService.executeCommand(
-              "workbench.action.openWalkthrough",
-              selection.id,
-            );
+            commandService
+              .executeCommand("workbench.action.openWalkthrough", selection.id)
+              ?.catch(onUnexpectedError);
           }
           quickPick.hide();
         }),
@@ -421,38 +426,41 @@ class WorkspacePlatformContribution {
     private readonly remoteAgentService: IRemoteAgentService,
     @IContextKeyService private readonly contextService: IContextKeyService,
   ) {
-    this.remoteAgentService.getEnvironment().then((env) => {
-      const remoteOS = env?.os;
+    this.remoteAgentService
+      .getEnvironment()
+      .then((env) => {
+        const remoteOS = env?.os;
 
-      const remotePlatform =
-        remoteOS === OS.Macintosh
-          ? "mac"
-          : remoteOS === OS.Windows
-            ? "windows"
-            : remoteOS === OS.Linux
-              ? "linux"
-              : undefined;
+        const remotePlatform =
+          remoteOS === OS.Macintosh
+            ? "mac"
+            : remoteOS === OS.Windows
+              ? "windows"
+              : remoteOS === OS.Linux
+                ? "linux"
+                : undefined;
 
-      if (remotePlatform) {
-        WorkspacePlatform.bindTo(this.contextService).set(remotePlatform);
-      } else if (
-        this.extensionManagementServerService.localExtensionManagementServer
-      ) {
-        if (isMacintosh) {
-          WorkspacePlatform.bindTo(this.contextService).set("mac");
-        } else if (isLinux) {
-          WorkspacePlatform.bindTo(this.contextService).set("linux");
-        } else if (isWindows) {
-          WorkspacePlatform.bindTo(this.contextService).set("windows");
+        if (remotePlatform) {
+          WorkspacePlatform.bindTo(this.contextService).set(remotePlatform);
+        } else if (
+          this.extensionManagementServerService.localExtensionManagementServer
+        ) {
+          if (isMacintosh) {
+            WorkspacePlatform.bindTo(this.contextService).set("mac");
+          } else if (isLinux) {
+            WorkspacePlatform.bindTo(this.contextService).set("linux");
+          } else if (isWindows) {
+            WorkspacePlatform.bindTo(this.contextService).set("windows");
+          }
+        } else if (
+          this.extensionManagementServerService.webExtensionManagementServer
+        ) {
+          WorkspacePlatform.bindTo(this.contextService).set("webworker");
+        } else {
+          console.error("Error: Unable to detect workspace platform");
         }
-      } else if (
-        this.extensionManagementServerService.webExtensionManagementServer
-      ) {
-        WorkspacePlatform.bindTo(this.contextService).set("webworker");
-      } else {
-        console.error("Error: Unable to detect workspace platform");
-      }
-    });
+      })
+      .catch(onUnexpectedError);
   }
 }
 

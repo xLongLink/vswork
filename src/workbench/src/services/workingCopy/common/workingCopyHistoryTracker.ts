@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { GlobalIdleValue, Limiter } from "@vswork/core/common/async.js";
@@ -191,38 +192,40 @@ export class WorkingCopyHistoryTracker
     this.pendingAddHistoryEntryOperations.set(e.workingCopy.resource, cts);
 
     // Queue new operation to add to history
-    this.limiter.queue(async () => {
-      if (cts.token.isCancellationRequested) {
-        return;
-      }
+    this.limiter
+      .queue(async () => {
+        if (cts.token.isCancellationRequested) {
+          return;
+        }
 
-      const contentVersion = this.getContentVersion(e.workingCopy.resource);
+        const contentVersion = this.getContentVersion(e.workingCopy.resource);
 
-      // Figure out source of save operation if not provided already
-      let source = e.source;
-      if (!e.source) {
-        source = this.resolveSourceFromUndoRedo(e);
-      }
+        // Figure out source of save operation if not provided already
+        let source = e.source;
+        if (!e.source) {
+          source = this.resolveSourceFromUndoRedo(e);
+        }
 
-      // Add entry
-      await this.workingCopyHistoryService.addEntry(
-        { resource: e.workingCopy.resource, source, timestamp: e.stat.mtime },
-        cts.token,
-      );
+        // Add entry
+        await this.workingCopyHistoryService.addEntry(
+          { resource: e.workingCopy.resource, source, timestamp: e.stat.mtime },
+          cts.token,
+        );
 
-      // Remember content version as being added to history
-      this.historyEntryContentVersion.set(
-        e.workingCopy.resource,
-        contentVersion,
-      );
+        // Remember content version as being added to history
+        this.historyEntryContentVersion.set(
+          e.workingCopy.resource,
+          contentVersion,
+        );
 
-      if (cts.token.isCancellationRequested) {
-        return;
-      }
+        if (cts.token.isCancellationRequested) {
+          return;
+        }
 
-      // Finally remove from pending operations
-      this.pendingAddHistoryEntryOperations.delete(e.workingCopy.resource);
-    });
+        // Finally remove from pending operations
+        this.pendingAddHistoryEntryOperations.delete(e.workingCopy.resource);
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private resolveSourceFromUndoRedo(

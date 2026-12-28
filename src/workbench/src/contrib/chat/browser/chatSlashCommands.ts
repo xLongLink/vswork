@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import {
   MarkdownString,
@@ -152,7 +153,9 @@ export class ChatSlashCommandsContribution extends Disposable {
         },
         async (_prompt, _progress, _history, _location, sessionResource) => {
           agentSessionsService.getSession(sessionResource)?.setArchived(true);
-          commandService.executeCommand(ACTION_ID_NEW_CHAT);
+          commandService
+            .executeCommand(ACTION_ID_NEW_CHAT)
+            ?.catch(onUnexpectedError);
         },
       );
     };

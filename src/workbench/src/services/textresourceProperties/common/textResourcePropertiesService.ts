@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { ITextResourcePropertiesService } from "@vswork/editor/common/services/textResourceConfiguration.js";
@@ -36,7 +37,8 @@ export class TextResourcePropertiesService implements ITextResourcePropertiesSer
   ) {
     remoteAgentService
       .getEnvironment()
-      .then((remoteEnv) => (this.remoteEnvironment = remoteEnv));
+      .then((remoteEnv) => (this.remoteEnvironment = remoteEnv))
+      .catch(onUnexpectedError);
   }
 
   getEOL(resource?: URI, language?: string): string {

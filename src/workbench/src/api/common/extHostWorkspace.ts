@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   delta as arrayDelta,
   mapArrayOrNot,
@@ -650,17 +651,19 @@ export class ExtHostWorkspace
               label: extension.displayName || extension.name,
             },
           };
-          this._messageService.$showMessage(
-            Severity.Error,
-            localize(
-              "updateerror",
-              "Extension '{0}' failed to update workspace folders: {1}",
-              extName,
-              error.toString(),
-            ),
-            options,
-            [],
-          );
+          this._messageService
+            .$showMessage(
+              Severity.Error,
+              localize(
+                "updateerror",
+                "Extension '{0}' failed to update workspace folders: {1}",
+                extName,
+                error.toString(),
+              ),
+              options,
+              [],
+            )
+            ?.catch(onUnexpectedError);
         });
     }
 

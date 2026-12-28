@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
 import { DeferredPromise, isThenable } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -321,7 +322,7 @@ class AttachFileToChatAction extends AttachResourceAction {
     if (widget) {
       widget.focusInput();
       for (const file of files) {
-        widget.attachmentModel.addFile(file);
+        widget.attachmentModel.addFile(file)?.catch(onUnexpectedError);
       }
     }
   }
@@ -423,7 +424,7 @@ class AttachPinnedEditorsToChatAction extends Action2 {
 
     widget.focusInput();
     for (const file of files) {
-      widget.attachmentModel.addFile(file);
+      widget.attachmentModel.addFile(file)?.catch(onUnexpectedError);
     }
   }
 }
@@ -509,7 +510,9 @@ class AttachSelectionToChatAction extends Action2 {
               range.endLineNumber !== context.range.endLineNumber)
           ) {
             uris.set(context.uri, context.range);
-            widget.attachmentModel.addFile(context.uri, context.range);
+            widget.attachmentModel
+              .addFile(context.uri, context.range)
+              ?.catch(onUnexpectedError);
           }
         }
       }
@@ -517,7 +520,7 @@ class AttachSelectionToChatAction extends Action2 {
       for (const uri of uris) {
         const [resource, range] = uri;
         if (!range) {
-          widget.attachmentModel.addFile(resource);
+          widget.attachmentModel.addFile(resource)?.catch(onUnexpectedError);
         }
       }
     } else {
@@ -544,7 +547,9 @@ class AttachSelectionToChatAction extends Action2 {
                 1,
               )
             : selection;
-          widget.attachmentModel.addFile(activeUri, range);
+          widget.attachmentModel
+            .addFile(activeUri, range)
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -833,7 +838,9 @@ export class AttachContextAction extends Action2 {
         if (isIContextPickItemItem(item)) {
           let isDone = true;
           if (item.item.type === "valuePick") {
-            this._handleContextPick(item.item, widget);
+            this._handleContextPick(item.item, widget)?.catch(
+              onUnexpectedError,
+            );
           } else if (item.item.type === "pickerPick") {
             isDone = await this._handleContextPickerItem(
               quickInputService,
@@ -857,12 +864,14 @@ export class AttachContextAction extends Action2 {
             return;
           }
         } else {
-          instantiationService.invokeFunction(
-            this._handleQPPick.bind(this),
-            widget,
-            isBackgroundAccept,
-            item,
-          );
+          instantiationService
+            .invokeFunction(
+              this._handleQPPick.bind(this),
+              widget,
+              isBackgroundAccept,
+              item,
+            )
+            ?.catch(onUnexpectedError);
         }
         if (isQuickChat(widget)) {
           quickChatService.open();
@@ -1087,7 +1096,9 @@ export class AttachContextAction extends Action2 {
         }
         if (selected === configureItem) {
           void defer.complete(true);
-          commandService.executeCommand(configureItem.commandId);
+          commandService
+            .executeCommand(configureItem.commandId)
+            ?.catch(onUnexpectedError);
         }
         if (!e.inBackground) {
           void defer.complete(true);

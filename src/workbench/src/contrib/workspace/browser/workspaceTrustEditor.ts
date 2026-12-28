@@ -297,7 +297,7 @@ export class WorkspaceTrustedUrisTable extends Disposable {
       this.table.onDidOpen((item) => {
         // default prevented when input box is double clicked #125052
         if (item && item.element && !item.browserEvent?.defaultPrevented) {
-          this.edit(item.element, true);
+          this.edit(item.element, true)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -643,7 +643,7 @@ export class WorkspaceTrustedUrisTable extends Disposable {
       });
 
       if (uri) {
-        this.acceptEdit(item, uri[0]);
+        this.acceptEdit(item, uri[0])?.catch(onUnexpectedError);
       } else {
         this.rejectEdit(item);
       }
@@ -720,7 +720,7 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<
       id: "editTrustedUri",
       tooltip: localize("editTrustedUri", "Edit Path"),
       run: () => {
-        this.table.edit(item, false);
+        this.table.edit(item, false)?.catch(onUnexpectedError);
       },
     };
   }
@@ -733,7 +733,7 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<
       id: "pickerTrustedUri",
       tooltip: localize("pickerTrustedUri", "Open File Picker"),
       run: () => {
-        this.table.edit(item, true);
+        this.table.edit(item, true)?.catch(onUnexpectedError);
       },
     };
   }
@@ -849,7 +849,7 @@ class TrustedUriPathColumnRenderer implements ITableRenderer<
         : item.uri.with({ path: pathToUse });
 
       if (uri) {
-        this.table.acceptEdit(item, uri);
+        this.table.acceptEdit(item, uri)?.catch(onUnexpectedError);
       }
     };
 
@@ -1399,7 +1399,7 @@ export class WorkspaceTrustEditor extends EditorPane {
     this.renderAffectedFeatures(
       settingsRequiringTrustedWorkspaceCount,
       this.getExtensionCount(),
-    );
+    )?.catch(onUnexpectedError);
 
     // Configuration Tree
     this.workspaceTrustedUrisTable.updateTable();

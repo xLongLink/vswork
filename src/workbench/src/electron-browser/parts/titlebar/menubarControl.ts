@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IAction, Separator } from "@vswork/core/common/actions.js";
 import {
   IMenuService,
@@ -82,7 +83,7 @@ export class NativeMenubarControl extends MenubarControl {
       this.recentlyOpened = await this.workspacesService.getRecentlyOpened();
 
       this.doUpdateMenubar();
-    })();
+    })().catch(onUnexpectedError);
 
     this.registerListeners();
   }
@@ -110,10 +111,9 @@ export class NativeMenubarControl extends MenubarControl {
     // Send menus to main process to be rendered by Electron
     const menubarData = { menus: {}, keybindings: {} };
     if (this.getMenubarMenus(menubarData)) {
-      this.menubarService.updateMenubar(
-        this.nativeHostService.windowId,
-        menubarData,
-      );
+      this.menubarService
+        .updateMenubar(this.nativeHostService.windowId, menubarData)
+        ?.catch(onUnexpectedError);
     }
   }
 

@@ -360,7 +360,7 @@ export async function openPickedNewSession(
     return;
   }
   const sessionsService = accessor.get(ISessionsService);
-  sessionsService.openNewSession();
+  sessionsService.openNewSession()?.catch(onUnexpectedError);
   sessionsService.focusActiveSession();
 }
 
@@ -605,10 +605,12 @@ registerAction2(
             })
             .catch(onUnexpectedError);
         } else {
-          sessionsService.openSession(selected.session.resource, {
-            preserveFocus: inBackground,
-            source: "sessionsList",
-          });
+          sessionsService
+            .openSession(selected.session.resource, {
+              preserveFocus: inBackground,
+              source: "sessionsList",
+            })
+            ?.catch(onUnexpectedError);
         }
       };
 
@@ -1901,7 +1903,9 @@ function navigateChatTab(
   const from = currentIndex === -1 ? 0 : currentIndex;
   const delta = direction === "next" ? 1 : -1;
   const next = tabs[(from + delta + tabs.length) % tabs.length];
-  sessionsService.openChat(session, next.resource, { from: host });
+  sessionsService
+    .openChat(session, next.resource, { from: host })
+    ?.catch(onUnexpectedError);
   sessionsPartService.focusPane(pane);
 }
 
@@ -2532,9 +2536,11 @@ function openChatsPicker(
     picker.onDidAccept(() => {
       const [selected] = picker.selectedItems;
       if (selected) {
-        sessionsService.openChat(session, selected.chat.resource, {
-          from: host,
-        });
+        sessionsService
+          .openChat(session, selected.chat.resource, {
+            from: host,
+          })
+          ?.catch(onUnexpectedError);
         sessionsPartService.focusPane(pane);
       }
       picker.hide();
@@ -3193,7 +3199,7 @@ export class NewSessionActionViewItemContribution
         this.updateTitleBarTreatment(),
       ),
     );
-    this.updateTitleBarTreatment();
+    this.updateTitleBarTreatment()?.catch(onUnexpectedError);
   }
 
   private async updateNewSessionButtonStyle(): Promise<void> {

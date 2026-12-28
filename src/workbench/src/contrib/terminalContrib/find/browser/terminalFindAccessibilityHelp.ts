@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -50,7 +51,9 @@ class TerminalFindAccessibilityHelpProvider
     // and close the terminal find widget. Re-open the find widget after
     // the Escape event has fully propagated through all handlers.
     setTimeout(() => {
-      this._commandService.executeCommand(TerminalFindCommandId.FindFocus);
+      this._commandService
+        .executeCommand(TerminalFindCommandId.FindFocus)
+        ?.catch(onUnexpectedError);
     }, 200);
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ObjectTree } from "@vswork/core/browser/ui/tree/objectTree.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -164,7 +165,7 @@ export class TestTreeTestHarness<
     const collection = new MainThreadTestCollection(
       { asCanonicalUri: (u) => u },
       (testId, levels) => {
-        this.c.expand(testId, levels);
+        Promise.resolve(this.c.expand(testId, levels)).catch(onUnexpectedError);
         if (!this.isProcessingDiff) {
           this.onDiff.fire(this.c.collectDiff());
         }

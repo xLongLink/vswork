@@ -1781,7 +1781,9 @@ export class CodeEditorWidget
   }
 
   protected _triggerCommand(handlerId: string, payload: unknown): void {
-    this._commandService.executeCommand(handlerId, payload);
+    this._commandService
+      .executeCommand(handlerId, payload)
+      ?.catch(onUnexpectedError);
   }
 
   private _startComposition(): void {
@@ -2603,9 +2605,9 @@ export class CodeEditorWidget
                 {
                   label: "Find and Replace",
                   run: () => {
-                    this._commandService.executeCommand(
-                      "editor.action.startFindReplaceAction",
-                    );
+                    this._commandService
+                      .executeCommand("editor.action.startFindReplaceAction")
+                      ?.catch(onUnexpectedError);
                   },
                 },
                 {
@@ -2614,12 +2616,11 @@ export class CodeEditorWidget
                     "Increase Multi Cursor Limit",
                   ),
                   run: () => {
-                    this._commandService.executeCommand(
-                      "workbench.action.openSettings2",
-                      {
+                    this._commandService
+                      .executeCommand("workbench.action.openSettings2", {
                         query: "editor.multiCursorLimit",
-                      },
-                    );
+                      })
+                      ?.catch(onUnexpectedError);
                   },
                 },
               ]);
@@ -2789,17 +2790,15 @@ export class CodeEditorWidget
             mode,
             isBlock,
           };
-          this._commandService.executeCommand(
-            editorCommon.Handler.Paste,
-            payload,
-          );
+          this._commandService
+            .executeCommand(editorCommon.Handler.Paste, payload)
+            ?.catch(onUnexpectedError);
         },
         type: (text: string) => {
           const payload: editorCommon.TypePayload = { text };
-          this._commandService.executeCommand(
-            editorCommon.Handler.Type,
-            payload,
-          );
+          this._commandService
+            .executeCommand(editorCommon.Handler.Type, payload)
+            ?.catch(onUnexpectedError);
         },
         compositionType: (
           text: string,
@@ -2816,35 +2815,33 @@ export class CodeEditorWidget
               replaceNextCharCnt,
               positionDelta,
             };
-            this._commandService.executeCommand(
-              editorCommon.Handler.CompositionType,
-              payload,
-            );
+            this._commandService
+              .executeCommand(editorCommon.Handler.CompositionType, payload)
+              ?.catch(onUnexpectedError);
           } else {
             const payload: editorCommon.ReplacePreviousCharPayload = {
               text,
               replaceCharCnt: replacePrevCharCnt,
             };
-            this._commandService.executeCommand(
-              editorCommon.Handler.ReplacePreviousChar,
-              payload,
-            );
+            this._commandService
+              .executeCommand(editorCommon.Handler.ReplacePreviousChar, payload)
+              ?.catch(onUnexpectedError);
           }
         },
         startComposition: () => {
-          this._commandService.executeCommand(
-            editorCommon.Handler.CompositionStart,
-            {},
-          );
+          this._commandService
+            .executeCommand(editorCommon.Handler.CompositionStart, {})
+            ?.catch(onUnexpectedError);
         },
         endComposition: () => {
-          this._commandService.executeCommand(
-            editorCommon.Handler.CompositionEnd,
-            {},
-          );
+          this._commandService
+            .executeCommand(editorCommon.Handler.CompositionEnd, {})
+            ?.catch(onUnexpectedError);
         },
         cut: () => {
-          this._commandService.executeCommand(editorCommon.Handler.Cut, {});
+          this._commandService
+            .executeCommand(editorCommon.Handler.Cut, {})
+            ?.catch(onUnexpectedError);
         },
       };
     }

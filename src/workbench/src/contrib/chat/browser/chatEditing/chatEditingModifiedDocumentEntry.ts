@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IReference,
   MutableDisposable,
@@ -223,7 +224,7 @@ export class ChatEditingModifiedDocumentEntry
         return;
       }
       this._register(reference);
-    })();
+    })().catch(onUnexpectedError);
 
     this._register(
       this._textModelChangeService.onDidUserEditModel(() => {

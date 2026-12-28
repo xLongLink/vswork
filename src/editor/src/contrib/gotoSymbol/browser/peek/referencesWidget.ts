@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { Orientation } from "@vswork/core/browser/ui/sash/sash.js";
@@ -370,7 +371,7 @@ export class ReferenceWidget extends peekView.PeekViewWidget {
 
   override dispose(): void {
     this._isClosing = true;
-    this.setModel(undefined);
+    this.setModel(undefined)?.catch(onUnexpectedError);
     this._callOnDispose.dispose();
     this._disposeOnNewModel.dispose();
     dispose(this._preview);
@@ -574,7 +575,7 @@ export class ReferenceWidget extends peekView.PeekViewWidget {
     ) => {
       if (element instanceof OneReference) {
         if (kind === "show") {
-          this._revealReference(element, false);
+          this._revealReference(element, false)?.catch(onUnexpectedError);
         }
         this._onDidSelectReference.fire({ element, kind, source: "tree" });
       }

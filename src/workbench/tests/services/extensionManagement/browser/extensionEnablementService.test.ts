@@ -1514,7 +1514,10 @@ suite("ExtensionEnablementService Test", () => {
     const extension = aLocalExtension("pub.a");
     installed.push(extension);
 
-    testObject.setEnablement([extension], EnablementState.DisabledWorkspace);
+    await testObject.setEnablement(
+      [extension],
+      EnablementState.DisabledWorkspace,
+    );
     instantiationService.stub(IWorkbenchEnvironmentService, {
       disableExtensions: true,
       enableExtensions: <readonly string[]>["pub.a"],

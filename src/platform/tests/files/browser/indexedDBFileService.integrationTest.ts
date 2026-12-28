@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { IndexedDB } from "@vswork/core/browser/indexedDB.js";
 import {
@@ -387,14 +388,14 @@ flakySuite("IndexedDBFileSystemProvider", function () {
     const batch3 = fileCreateBatchTester(1, "batch3");
     const batch4 = fileCreateBatchTester(20, "batch4");
 
-    batch1.create();
-    batch2.create();
+    Promise.resolve(batch1.create()).catch(onUnexpectedError);
+    Promise.resolve(batch2.create()).catch(onUnexpectedError);
     await Promise.all([
       batch1.assertContentsCorrect(),
       batch2.assertContentsCorrect(),
     ]);
-    batch3.create();
-    batch4.create();
+    Promise.resolve(batch3.create()).catch(onUnexpectedError);
+    Promise.resolve(batch4.create()).catch(onUnexpectedError);
     await Promise.all([
       batch3.assertContentsCorrect(),
       batch4.assertContentsCorrect(),

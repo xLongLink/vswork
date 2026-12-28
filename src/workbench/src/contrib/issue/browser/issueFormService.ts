@@ -70,7 +70,10 @@ import {
   CancellationToken,
   cancelOnDispose,
 } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 
 const MAX_URL_LENGTH = 7500;
 const GENERATED_BY_ISSUE_REPORTER_MARKER =
@@ -925,7 +928,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
             "&&Yes",
           ),
           run: () => {
-            this.closeReporter();
+            this.closeReporter()?.catch(onUnexpectedError);
             this.issueReporterWindow = null;
           },
         },

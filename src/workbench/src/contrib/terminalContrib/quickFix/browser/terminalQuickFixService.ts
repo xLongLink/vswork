@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
@@ -62,11 +63,13 @@ export class TerminalQuickFixService implements ITerminalQuickFixService {
         );
       });
     });
-    this.extensionQuickFixes.then((selectors) => {
-      for (const selector of selectors) {
-        this.registerCommandSelector(selector);
-      }
-    });
+    this.extensionQuickFixes
+      .then((selectors) => {
+        for (const selector of selectors) {
+          this.registerCommandSelector(selector);
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   registerCommandSelector(selector: ITerminalCommandSelector): void {
@@ -90,20 +93,22 @@ export class TerminalQuickFixService implements ITerminalQuickFixService {
     // IDisposable synchronously but we must await ITerminalContributionService.quickFixes
     // asynchronously before actually registering the provider.
     let disposed = false;
-    this.extensionQuickFixes.then(() => {
-      if (disposed) {
-        return;
-      }
-      const selector = this._selectors.get(id);
-      if (selector) {
-        // Selector is already available, register immediately
-        this._providers.set(id, provider);
-        this._onDidRegisterProvider.fire({ selector, provider });
-      } else {
-        // Selector not yet available, store provider as pending
-        this._pendingProviders.set(id, provider);
-      }
-    });
+    this.extensionQuickFixes
+      .then(() => {
+        if (disposed) {
+          return;
+        }
+        const selector = this._selectors.get(id);
+        if (selector) {
+          // Selector is already available, register immediately
+          this._providers.set(id, provider);
+          this._onDidRegisterProvider.fire({ selector, provider });
+        } else {
+          // Selector not yet available, store provider as pending
+          this._pendingProviders.set(id, provider);
+        }
+      })
+      .catch(onUnexpectedError);
     return toDisposable(() => {
       disposed = true;
       this._providers.delete(id);

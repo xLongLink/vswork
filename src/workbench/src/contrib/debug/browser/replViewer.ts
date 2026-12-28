@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { CountBadge } from "@vswork/core/browser/ui/countBadge/countBadge.js";
 import {
@@ -656,12 +657,14 @@ class SourceWidget extends Disposable {
         e.preventDefault();
         e.stopPropagation();
         if (this.source) {
-          this.source.source.openInEditor(editorService, {
-            startLineNumber: this.source.lineNumber,
-            startColumn: this.source.column,
-            endLineNumber: this.source.lineNumber,
-            endColumn: this.source.column,
-          });
+          this.source.source
+            .openInEditor(editorService, {
+              startLineNumber: this.source.lineNumber,
+              startColumn: this.source.column,
+              endLineNumber: this.source.lineNumber,
+              endColumn: this.source.column,
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -680,10 +683,12 @@ class SourceWidget extends Disposable {
         "",
       ),
     );
-    this.hover.update(
-      source
-        ? `${this.labelService.getUriLabel(source.source.uri)}:${source.lineNumber}`
-        : "",
-    );
+    Promise.resolve(
+      this.hover.update(
+        source
+          ? `${this.labelService.getUriLabel(source.source.uri)}:${source.lineNumber}`
+          : "",
+      ),
+    ).catch(onUnexpectedError);
   }
 }

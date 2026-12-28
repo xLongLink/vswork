@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
   BaseActionViewItem,
@@ -188,14 +189,14 @@ export class UpdateTitleBarContribution
     this._register(
       updateService.onStateChange((state) => {
         this.state = state;
-        this.onStateChange();
+        this.onStateChange()?.catch(onUnexpectedError);
       }),
     );
 
     this._register(
       this.configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration(UPDATE_TITLE_BAR_SETTING)) {
-          this.onStateChange();
+          this.onStateChange()?.catch(onUnexpectedError);
         }
       }),
     );

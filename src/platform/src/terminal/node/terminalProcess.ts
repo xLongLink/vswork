@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { exec } from "child_process";
 import { timeout } from "@vswork/core/common/async.js";
@@ -517,7 +518,7 @@ export class TerminalProcess
         if (this._closeTimeout) {
           this._queueProcessExit();
         }
-        this._windowsShellHelper?.checkShell();
+        this._windowsShellHelper?.checkShell()?.catch(onUnexpectedError);
         this._childProcessMonitor?.handleOutput();
       }),
     );
@@ -571,7 +572,7 @@ export class TerminalProcess
     }
     this._closeTimeout = setTimeout(() => {
       this._closeTimeout = undefined;
-      this._kill();
+      this._kill()?.catch(onUnexpectedError);
     }, ShutdownConstants.DataFlushTimeout);
   }
 
@@ -683,7 +684,7 @@ export class TerminalProcess
     // mitigation for https://github.com/microsoft/vscode/issues/71966 which causes the pty host
     // to become unresponsive, disconnecting all terminals across all windows.
     if (immediate && !isWindows) {
-      this._kill();
+      this._kill()?.catch(onUnexpectedError);
     } else {
       if (!this._closeTimeout && !this._store.isDisposed) {
         this._queueProcessExit();
@@ -691,7 +692,7 @@ export class TerminalProcess
         setTimeout(() => {
           if (this._closeTimeout && !this._store.isDisposed) {
             this._closeTimeout = undefined;
-            this._kill();
+            this._kill()?.catch(onUnexpectedError);
           }
         }, ShutdownConstants.MaximumShutdownTime);
       }

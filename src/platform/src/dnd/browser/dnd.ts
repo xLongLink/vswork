@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DataTransfers } from "@vswork/core/browser/dnd.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { DragMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -277,7 +278,7 @@ async function extractFileTransferData(
         } catch (error) {
           void result.complete(undefined);
         }
-      })();
+      })().catch(onUnexpectedError);
     }
   }
 
@@ -297,12 +298,14 @@ export async function extractFileListData(
     if (file) {
       // Skip for very large files because this operation is unbuffered
       if (file.size > 100 * ByteSize.MB) {
-        dialogService.warn(
-          localize(
-            "fileTooLarge",
-            "File is too large to open as untitled editor. Please upload it first into the file explorer and then try again.",
-          ),
-        );
+        dialogService
+          .warn(
+            localize(
+              "fileTooLarge",
+              "File is too large to open as untitled editor. Please upload it first into the file explorer and then try again.",
+            ),
+          )
+          ?.catch(onUnexpectedError);
         continue;
       }
 

@@ -1163,20 +1163,23 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
     this._goTo(diff);
 
     if (diff.lineRangeMapping.modified.isEmpty) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineDeleted,
-        { source: "diffEditor.goToDiff" },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineDeleted, {
+          source: "diffEditor.goToDiff",
+        })
+        ?.catch(onUnexpectedError);
     } else if (diff.lineRangeMapping.original.isEmpty) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineInserted,
-        { source: "diffEditor.goToDiff" },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineInserted, {
+          source: "diffEditor.goToDiff",
+        })
+        ?.catch(onUnexpectedError);
     } else if (diff) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineModified,
-        { source: "diffEditor.goToDiff" },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineModified, {
+          source: "diffEditor.goToDiff",
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1186,13 +1189,15 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
       return;
     }
     // wait for the diff computation to finish
-    this.waitForDiff().then(() => {
-      const diffs = diffModel.diff.get()?.mappings;
-      if (!diffs || diffs.length === 0) {
-        return;
-      }
-      this._goTo(diffs[0]);
-    });
+    this.waitForDiff()
+      .then(() => {
+        const diffs = diffModel.diff.get()?.mappings;
+        if (!diffs || diffs.length === 0) {
+          return;
+        }
+        this._goTo(diffs[0]);
+      })
+      .catch(onUnexpectedError);
   }
 
   accessibleDiffViewerNext(): void {
@@ -1302,20 +1307,23 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
             : m.lineRangeMapping.original.contains(e.position.lineNumber),
         );
       if (diff?.lineRangeMapping.modified.isEmpty) {
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.diffLineDeleted,
-          { source: "diffEditor.cursorPositionChanged" },
-        );
+        this._accessibilitySignalService
+          .playSignal(AccessibilitySignal.diffLineDeleted, {
+            source: "diffEditor.cursorPositionChanged",
+          })
+          ?.catch(onUnexpectedError);
       } else if (diff?.lineRangeMapping.original.isEmpty) {
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.diffLineInserted,
-          { source: "diffEditor.cursorPositionChanged" },
-        );
+        this._accessibilitySignalService
+          .playSignal(AccessibilitySignal.diffLineInserted, {
+            source: "diffEditor.cursorPositionChanged",
+          })
+          ?.catch(onUnexpectedError);
       } else if (diff) {
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.diffLineModified,
-          { source: "diffEditor.cursorPositionChanged" },
-        );
+        this._accessibilitySignalService
+          .playSignal(AccessibilitySignal.diffLineModified, {
+            source: "diffEditor.cursorPositionChanged",
+          })
+          ?.catch(onUnexpectedError);
       }
     }
   }

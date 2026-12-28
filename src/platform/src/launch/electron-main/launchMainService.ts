@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { app } from "electron";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
@@ -96,11 +97,15 @@ export class LaunchMainService implements ILaunchMainService {
       }
 
       // Make sure a window is open, ready to receive the url event
-      whenWindowReady.then(() => {
-        for (const { uri, originalUrl } of urlsToOpen) {
-          this.urlService.open(uri, { originalUrl });
-        }
-      });
+      whenWindowReady
+        .then(() => {
+          for (const { uri, originalUrl } of urlsToOpen) {
+            this.urlService
+              .open(uri, { originalUrl })
+              ?.catch(onUnexpectedError);
+          }
+        })
+        .catch(onUnexpectedError);
     }
 
     // Otherwise handle in windows service

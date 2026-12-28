@@ -968,7 +968,7 @@ suite("SearchModel", () => {
       folderQueries,
     }).asyncResults;
 
-    deferredPromise.cancel();
+    void deferredPromise.cancel();
 
     return result.then(
       () => {},

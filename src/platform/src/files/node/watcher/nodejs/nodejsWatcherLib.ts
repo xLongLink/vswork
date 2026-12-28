@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { watch, promises } from "fs";
 import { RunOnceWorker, ThrottledWorker } from "@vswork/core/common/async.js";
 import {
@@ -828,7 +829,7 @@ export async function watchFileContents(
             }
           }
         }
-      })();
+      })().catch(onUnexpectedError);
     },
   );
 

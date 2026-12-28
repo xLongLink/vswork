@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { $ } from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
@@ -149,14 +150,16 @@ export function openChatFileChangeDiff(
     );
     return;
   }
-  editorService.openEditor(
-    {
-      original: editorResource.original,
-      modified: editorResource.modified,
-      options,
-    },
-    sideBySide ? SIDE_GROUP : ACTIVE_GROUP,
-  );
+  editorService
+    .openEditor(
+      {
+        original: editorResource.original,
+        modified: editorResource.modified,
+        options,
+      },
+      sideBySide ? SIDE_GROUP : ACTIVE_GROUP,
+    )
+    ?.catch(onUnexpectedError);
 }
 
 /**
@@ -387,7 +390,7 @@ export class ChatCheckpointFileChangesSummaryContentPart
           }),
           false,
         );
-        this.editorService.openEditor(input);
+        this.editorService.openEditor(input)?.catch(onUnexpectedError);
         dom.EventHelper.stop(e, true);
       }),
     );
@@ -517,10 +520,12 @@ export class ChangesSummaryFileListPool extends Disposable {
               diff.modifiedURI,
             );
           if (fileURI) {
-            this.editorService.openEditor({
-              resource: fileURI,
-              options: { preserveFocus: true },
-            });
+            this.editorService
+              .openEditor({
+                resource: fileURI,
+                options: { preserveFocus: true },
+              })
+              ?.catch(onUnexpectedError);
             return;
           }
           // The file's origin cannot be recovered (e.g. legacy snapshot URIs):

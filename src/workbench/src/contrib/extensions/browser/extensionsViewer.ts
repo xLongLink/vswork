@@ -88,7 +88,10 @@ import { getLocationBasedViewColors } from "../../../browser/parts/views/viewPan
 import { DelayedPagedModel, IPagedModel } from "@vswork/core/common/paging.js";
 import { ExtensionIconWidget } from "./extensionsWidgets.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 
 function getAriaLabelForExtension(extension: IExtension | null): string {
   if (!extension) {
@@ -237,23 +240,26 @@ export class ExtensionsList extends Disposable {
       this.extensionsWorkbenchService.local.filter((e) =>
         areSameExtensions(e.identifier, extension.identifier),
       )[0] || extension;
-    this.extensionsWorkbenchService.open(extension, {
-      ...options,
-      modal: options.sideByside
-        ? undefined
-        : buildModalNavigationForPagedList(
-            extension,
-            () => this.list.model,
-            (extA, extB) => areSameExtensions(extA.identifier, extB.identifier),
-            (ext, modal) =>
-              this.extensionsWorkbenchService.open(ext, {
-                pinned: false,
-                modal,
-              }),
-            this.modalNavigationDisposable,
-            this.logService,
-          ),
-    });
+    this.extensionsWorkbenchService
+      .open(extension, {
+        ...options,
+        modal: options.sideByside
+          ? undefined
+          : buildModalNavigationForPagedList(
+              extension,
+              () => this.list.model,
+              (extA, extB) =>
+                areSameExtensions(extA.identifier, extB.identifier),
+              (ext, modal) =>
+                this.extensionsWorkbenchService.open(ext, {
+                  pinned: false,
+                  modal,
+                }),
+              this.modalNavigationDisposable,
+              this.logService,
+            ),
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private async onContextMenu(
@@ -366,7 +372,7 @@ export class ExtensionsGridView extends Disposable {
       if (e instanceof StandardKeyboardEvent && e.keyCode !== KeyCode.Enter) {
         return;
       }
-      openExtensionAction.run(e.ctrlKey || e.metaKey);
+      openExtensionAction.run(e.ctrlKey || e.metaKey)?.catch(onUnexpectedError);
       e.stopPropagation();
       e.preventDefault();
     };
@@ -468,7 +474,9 @@ class ExtensionRenderer implements IListRenderer<
       this.instantiationService.createInstance(OpenExtensionAction);
     const extensionDisposables = [
       dom.addDisposableListener(name, "click", (e: MouseEvent) => {
-        openExtensionAction.run(e.ctrlKey || e.metaKey);
+        openExtensionAction
+          .run(e.ctrlKey || e.metaKey)
+          ?.catch(onUnexpectedError);
         e.stopPropagation();
         e.preventDefault();
       }),
@@ -628,14 +636,16 @@ export class ExtensionsTree extends WorkbenchAsyncDataTree<
       configurationService,
     );
 
-    this.setInput(input);
+    this.setInput(input)?.catch(onUnexpectedError);
 
     this.disposables.add(
       this.onDidChangeSelection((event) => {
         if (dom.isKeyboardEvent(event.browserEvent)) {
-          extensionsWorkdbenchService.open(event.elements[0].extension, {
-            sideByside: false,
-          });
+          extensionsWorkdbenchService
+            .open(event.elements[0].extension, {
+              sideByside: false,
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );

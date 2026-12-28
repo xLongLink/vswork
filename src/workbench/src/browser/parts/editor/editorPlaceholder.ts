@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/editorplaceholder.css";
 import { localize } from "@vswork/core/nls.js";
 import { truncate } from "@vswork/core/common/strings.js";
@@ -417,7 +418,7 @@ export class ErrorPlaceholderEditor extends EditorPlaceholder {
           if (
             e.contains(resource, FileChangeType.ADDED, FileChangeType.UPDATED)
           ) {
-            this.group.openEditor(input, options);
+            this.group.openEditor(input, options)?.catch(onUnexpectedError);
           }
         }),
       );

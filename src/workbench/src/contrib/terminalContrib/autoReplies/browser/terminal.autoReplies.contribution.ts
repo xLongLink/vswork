@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { raceTimeout } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
@@ -72,7 +73,9 @@ export class TerminalAutoRepliesContribution
       // Ensure the reply is valid
       const reply = initialConfig.autoReplies[match] as string | null;
       if (reply) {
-        backend.installAutoReply(match, reply, this._ownerId);
+        backend
+          .installAutoReply(match, reply, this._ownerId)
+          ?.catch(onUnexpectedError);
         hasInstalledAutoReplies = true;
       }
     }
@@ -80,7 +83,9 @@ export class TerminalAutoRepliesContribution
     const configListener = this._register(
       this._configurationService.onDidChangeConfiguration(async (e) => {
         if (e.affectsConfiguration(TerminalAutoRepliesSettingId.AutoReplies)) {
-          backend.uninstallAllAutoReplies(this._ownerId);
+          backend
+            .uninstallAllAutoReplies(this._ownerId)
+            ?.catch(onUnexpectedError);
           const config =
             this._configurationService.getValue<ITerminalAutoRepliesConfiguration>(
               TERMINAL_CONFIG_SECTION,
@@ -89,7 +94,9 @@ export class TerminalAutoRepliesContribution
             // Ensure the reply is valid
             const reply = config.autoReplies[match] as string | null;
             if (reply) {
-              backend.installAutoReply(match, reply, this._ownerId);
+              backend
+                .installAutoReply(match, reply, this._ownerId)
+                ?.catch(onUnexpectedError);
               hasInstalledAutoReplies = true;
             }
           }

@@ -457,7 +457,7 @@ registerAction2(
       _: ServicesAccessor,
       view: SCMHistoryViewPane,
     ): Promise<void> {
-      view.pickRepository();
+      view.pickRepository()?.catch(onUnexpectedError);
     }
   },
 );
@@ -484,7 +484,7 @@ registerAction2(
       _: ServicesAccessor,
       view: SCMHistoryViewPane,
     ): Promise<void> {
-      view.pickHistoryItemRef();
+      view.pickHistoryItemRef()?.catch(onUnexpectedError);
     }
   },
 );
@@ -514,7 +514,7 @@ registerAction2(
       _: ServicesAccessor,
       view: SCMHistoryViewPane,
     ): Promise<void> {
-      view.revealCurrentHistoryItem();
+      view.revealCurrentHistoryItem()?.catch(onUnexpectedError);
     }
   },
 );
@@ -540,7 +540,7 @@ registerAction2(
       _: ServicesAccessor,
       view: SCMHistoryViewPane,
     ): Promise<void> {
-      view.refresh();
+      view.refresh()?.catch(onUnexpectedError);
     }
   },
 );
@@ -690,7 +690,7 @@ registerAction2(
         historyItemParentId,
         "",
       );
-      commandService.executeCommand("_workbench.openMultiDiffEditor", {
+      await commandService.executeCommand("_workbench.openMultiDiffEditor", {
         title,
         multiDiffSourceUri,
       });
@@ -3052,7 +3052,7 @@ export class SCMHistoryViewPane extends ViewPane {
                   // If tree is scrolled to the top, we can safely refresh the tree, otherwise we
                   // will show a visual cue that the view is outdated.
                   if (this._tree.scrollTop === 0) {
-                    this.refresh();
+                    this.refresh()?.catch(onUnexpectedError);
                     return;
                   }
 
@@ -3061,7 +3061,7 @@ export class SCMHistoryViewPane extends ViewPane {
                   return;
                 }
 
-                this.refresh();
+                this.refresh()?.catch(onUnexpectedError);
               }),
             );
 
@@ -3119,7 +3119,7 @@ export class SCMHistoryViewPane extends ViewPane {
             // since the graph for the first repository is rendered when the tree
             // input is set.
             if (!isFirstRun) {
-              this.refresh();
+              this.refresh()?.catch(onUnexpectedError);
             }
             isFirstRun = false;
           }),
@@ -3474,7 +3474,7 @@ export class SCMHistoryViewPane extends ViewPane {
           "scm.graph.pageOnScroll",
         ) === true;
       if (!pageOnScroll) {
-        this._loadMore();
+        this._loadMore()?.catch(onUnexpectedError);
         this._tree.setSelection([]);
       }
     }
@@ -3569,11 +3569,9 @@ export class SCMHistoryViewPane extends ViewPane {
                     ...args: unknown[]
                   ): void {
                     const commandService = accessor.get(ICommandService);
-                    commandService.executeCommand(
-                      actionId,
-                      ...args,
-                      historyItemRef.id,
-                    );
+                    commandService
+                      .executeCommand(actionId, ...args, historyItemRef.id)
+                      ?.catch(onUnexpectedError);
                   }
                 },
               ),

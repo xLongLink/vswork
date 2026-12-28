@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -217,9 +218,9 @@ class AbstractNewPromptFileAction extends Action2 {
         {
           label: localize("learnMore.capitalized", "Learn More"),
           run: () => {
-            openerService.open(
-              URI.parse("https://aka.ms/vscode-settings-sync-help"),
-            );
+            openerService
+              .open(URI.parse("https://aka.ms/vscode-settings-sync-help"))
+              ?.catch(onUnexpectedError);
           },
         },
       ],

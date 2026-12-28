@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { isWindows } from "@vswork/core/common/platform.js";
@@ -436,12 +437,12 @@ suite("Column selection paste", () => {
         text: model.getLinesContent(),
         selections: editor.getSelections(),
       };
-      model.undo();
+      Promise.resolve(model.undo()).catch(onUnexpectedError);
       const undone = {
         text: model.getLinesContent(),
         selections: editor.getSelections(),
       };
-      model.redo();
+      Promise.resolve(model.redo()).catch(onUnexpectedError);
       const expected = {
         text: ["xAx", "yBCy", "zDz"],
         selections: [
@@ -480,12 +481,12 @@ suite("Column selection paste", () => {
         text: model.getLinesContent(),
         selections: editor.getSelections(),
       };
-      model.undo();
+      Promise.resolve(model.undo()).catch(onUnexpectedError);
       const undone = {
         text: model.getLinesContent(),
         selections: editor.getSelections(),
       };
-      model.redo();
+      Promise.resolve(model.redo()).catch(onUnexpectedError);
       const expected = {
         text: ["\t  suffix", "x   BC", "      "],
         selections: [new Selection(3, 7, 3, 7)],
@@ -596,12 +597,12 @@ suite("Column selection paste", () => {
           text: model.getLinesContent(),
           selections: editor.getSelections(),
         };
-        model.undo();
+        Promise.resolve(model.undo()).catch(onUnexpectedError);
         const undone = {
           text: model.getLinesContent(),
           selections: editor.getSelections(),
         };
-        model.redo();
+        Promise.resolve(model.redo()).catch(onUnexpectedError);
         assert.deepStrictEqual(
           {
             after,
@@ -667,7 +668,7 @@ suite("Column selection paste", () => {
         );
         editor.setSelection(new Selection(1, 5, 1, 5));
         paste(editor);
-        editor.getModel().undo();
+        Promise.resolve(editor.getModel().undo()).catch(onUnexpectedError);
         editor.setSelection(new Selection(1, 5, 2, 7));
         paste(editor);
         assert.deepStrictEqual(events, [
@@ -687,7 +688,7 @@ suite("Column selection paste", () => {
         editor.setPosition(new Position(1, 5));
         paste(editor);
         results.push(editor.getModel().getLinesContent());
-        editor.getModel().undo();
+        Promise.resolve(editor.getModel().undo()).catch(onUnexpectedError);
       }
       assert.deepStrictEqual(
         {

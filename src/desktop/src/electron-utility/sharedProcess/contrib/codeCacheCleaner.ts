@@ -33,7 +33,9 @@ export class CodeCacheCleaner extends Disposable {
     if (currentCodeCachePath) {
       const scheduler = this._register(
         new RunOnceScheduler(() => {
-          this.cleanUpCodeCaches(currentCodeCachePath);
+          this.cleanUpCodeCaches(currentCodeCachePath)?.catch(
+            onUnexpectedError,
+          );
         }, 30 * 1000 /* after 30s */),
       );
       scheduler.schedule();

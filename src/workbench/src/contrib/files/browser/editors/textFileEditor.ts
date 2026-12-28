@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { mark } from "@vswork/core/common/performance.js";
 import { assertReturnsDefined } from "@vswork/core/common/types.js";
@@ -418,18 +419,20 @@ export class TextFileEditor extends AbstractTextCodeEditor<ICodeEditorViewState>
     editor: FileEditorInput,
     editorOptions: ITextEditorOptions,
   ): void {
-    this.editorService.replaceEditors(
-      [
-        {
-          editor,
-          replacement: {
-            resource: editor.resource,
-            options: { ...editorOptions, override: editorId },
+    this.editorService
+      .replaceEditors(
+        [
+          {
+            editor,
+            replacement: {
+              resource: editor.resource,
+              options: { ...editorOptions, override: editorId },
+            },
           },
-        },
-      ],
-      group,
-    );
+        ],
+        group,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private doOpenAsBinaryInSameEditor(
@@ -451,7 +454,7 @@ export class TextFileEditor extends AbstractTextCodeEditor<ICodeEditorViewState>
       editor.setForceOpenAsBinary();
     }
 
-    group.openEditor(editor, editorOptions);
+    group.openEditor(editor, editorOptions)?.catch(onUnexpectedError);
   }
 
   override clearInput(): void {

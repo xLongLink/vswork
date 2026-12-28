@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/browser.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { $, Dimension, IDomPosition } from "@vswork/core/browser/dom.js";
@@ -770,7 +771,7 @@ export class BrowserEditor extends EditorPane {
    * Close this editor tab (i.e. the editor input owning the current page).
    */
   closeTab(): void {
-    this.group?.closeEditor(this.input);
+    this.group?.closeEditor(this.input)?.catch(onUnexpectedError);
   }
 
   override layout(dimension?: Dimension, _position?: IDomPosition): void {
@@ -786,7 +787,9 @@ export class BrowserEditor extends EditorPane {
       // In floating windows, we need to ensure that the
       // container is ready for us to compute certain
       // layout related properties.
-      whenContainerStylesLoaded.then(() => this.layoutBrowserContainer());
+      whenContainerStylesLoaded
+        .then(() => this.layoutBrowserContainer())
+        .catch(onUnexpectedError);
     } else {
       this.layoutBrowserContainer();
     }

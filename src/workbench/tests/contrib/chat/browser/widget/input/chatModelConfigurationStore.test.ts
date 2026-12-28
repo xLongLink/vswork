@@ -1062,11 +1062,11 @@ suite("ChatModelConfigurationStore", () => {
     );
   });
 
-  test("non-default value round-trips through storage to a newly opened editor", () => {
+  test("non-default value round-trips through storage to a newly opened editor", async () => {
     const storage = store.add(new InMemoryStorageService());
 
     const editorA = createStore(storage, createStubService());
-    editorA.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editorA.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.deepStrictEqual(editorA.getModelConfiguration(MODEL), {
       thinkingEffort: "high",
     });
@@ -1078,20 +1078,20 @@ suite("ChatModelConfigurationStore", () => {
     });
   });
 
-  test("already-open editor keeps its own snapshot when another editor writes", () => {
+  test("already-open editor keeps its own snapshot when another editor writes", async () => {
     const storage = store.add(new InMemoryStorageService());
 
     const editorA = createStore(storage, createStubService());
     const editorB = createStore(storage, createStubService());
 
     // Both read 'high' first so each has an in-memory snapshot.
-    editorA.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editorA.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.deepStrictEqual(editorB.getModelConfiguration(MODEL), {
       thinkingEffort: "high",
     });
 
     // Editor B changes it; editor A's live snapshot is unaffected.
-    editorB.setModelConfiguration(MODEL, { thinkingEffort: "low" });
+    await editorB.setModelConfiguration(MODEL, { thinkingEffort: "low" });
     assert.deepStrictEqual(editorA.getModelConfiguration(MODEL), {
       thinkingEffort: "high",
     });
@@ -1100,7 +1100,7 @@ suite("ChatModelConfigurationStore", () => {
     });
   });
 
-  test("a config write from another editor does not clobber an open editor via the model-change event", () => {
+  test("a config write from another editor does not clobber an open editor via the model-change event", async () => {
     // `setModelConfiguration` mirrors to the global service, which re-emits
     // `onDidChangeLanguageModels` to EVERY store sharing the service. An
     // already-open editor must keep its own in-memory snapshot rather than
@@ -1122,11 +1122,11 @@ suite("ChatModelConfigurationStore", () => {
     const editorB = createStore(storage, service);
 
     // Editor A captures 'high'; editor B reads it then picks 'low'.
-    editorA.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editorA.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.deepStrictEqual(editorB.getModelConfiguration(MODEL), {
       thinkingEffort: "high",
     });
-    editorB.setModelConfiguration(MODEL, { thinkingEffort: "low" });
+    await editorB.setModelConfiguration(MODEL, { thinkingEffort: "low" });
 
     // The mirrored global write re-emits the model-change event to all stores.
     emitter.fire("copilot");
@@ -1141,7 +1141,7 @@ suite("ChatModelConfigurationStore", () => {
     );
   });
 
-  test("explicit reset-to-default does not revert to a stale global value (issue #320393)", () => {
+  test("explicit reset-to-default does not revert to a stale global value (issue #320393)", async () => {
     const storage = store.add(new InMemoryStorageService());
     // Profile-global is a non-default 'high'.
     const editorA = createStore(
@@ -1155,7 +1155,7 @@ suite("ChatModelConfigurationStore", () => {
     });
 
     // The user explicitly picks the schema default 'medium'.
-    editorA.setModelConfiguration(MODEL, { thinkingEffort: "medium" });
+    await editorA.setModelConfiguration(MODEL, { thinkingEffort: "medium" });
 
     // A newly opened editor — with the same non-default global — must resolve
     // to 'medium' (the persisted reset), NOT the stale global 'high'.
@@ -2102,14 +2102,14 @@ suite("ChatModelConfigurationStore", () => {
     });
   }
 
-  test("onDidChange fires for the changed model", () => {
+  test("onDidChange fires for the changed model", async () => {
     const storage = store.add(new InMemoryStorageService());
     const editor = createStore(storage, createStubService());
 
     const fired: string[] = [];
     store.add(editor.onDidChange((ids) => fired.push(...ids)));
 
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.deepStrictEqual(fired, [MODEL]);
   });
 
@@ -2172,10 +2172,10 @@ suite("ChatModelConfigurationStore", () => {
     );
   });
 
-  test("setting an unchanged value does not fire onDidChange or rewrite storage", () => {
+  test("setting an unchanged value does not fire onDidChange or rewrite storage", async () => {
     const storage = store.add(new InMemoryStorageService());
     const editor = createStore(storage, createStubService());
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
 
     const fired: string[] = [];
     store.add(editor.onDidChange((ids) => fired.push(...ids)));
@@ -2191,7 +2191,7 @@ suite("ChatModelConfigurationStore", () => {
 
     // Re-applying the same value (e.g. restoring on every input-state sync
     // while a session stays selected) must be a no-op.
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     editor.restoreModelConfiguration(MODEL, { thinkingEffort: "high" });
 
     assert.deepStrictEqual(fired, []);
@@ -2324,11 +2324,11 @@ suite("ChatModelConfigurationStore", () => {
     );
   });
 
-  test("clear() drops in-memory snapshots so the next read re-seeds from storage", () => {
+  test("clear() drops in-memory snapshots so the next read re-seeds from storage", async () => {
     const storage = store.add(new InMemoryStorageService());
     const editor = createStore(storage, createStubService());
 
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.deepStrictEqual(editor.getModelConfiguration(MODEL), {
       thinkingEffort: "high",
     });
@@ -2366,17 +2366,17 @@ suite("ChatModelConfigurationStore", () => {
     assert.strictEqual(Object.hasOwn(Object.prototype, "polluted"), false);
   });
 
-  test("re-selecting the current value does not rewrite the profile-global configuration", () => {
+  test("re-selecting the current value does not rewrite the profile-global configuration", async () => {
     const storage = store.add(new InMemoryStorageService());
     const controls = createControllableService();
     const editor = createStore(storage, controls.service);
 
     // The first selection is a real change and is mirrored to the global.
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.strictEqual(controls.setConfigCalls.length, 1);
 
     // Re-applying the same value is a local no-op and must not touch the global.
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.strictEqual(controls.setConfigCalls.length, 1);
   });
 
@@ -2534,30 +2534,30 @@ suite("ChatModelConfigurationStore", () => {
     } as unknown as ILanguageModelsService;
   }
 
-  test("changing one config key preserves the other key and its default (multi-key independence)", () => {
+  test("changing one config key preserves the other key and its default (multi-key independence)", async () => {
     const storage = store.add(new InMemoryStorageService());
     const editor = createStore(storage, createMultiKeyService());
 
     // Choosing a non-default contextSize must not drop the thinkingEffort default.
-    editor.setModelConfiguration(MODEL, { contextSize: 1_000_000 });
+    await editor.setModelConfiguration(MODEL, { contextSize: 1_000_000 });
     assert.deepStrictEqual(editor.getModelConfiguration(MODEL), {
       thinkingEffort: "medium",
       contextSize: 1_000_000,
     });
 
     // Choosing a non-default thinkingEffort must not drop the chosen contextSize.
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.deepStrictEqual(editor.getModelConfiguration(MODEL), {
       thinkingEffort: "high",
       contextSize: 1_000_000,
     });
   });
 
-  test("a non-default contextSize round-trips to a new editor and reselecting the default clears it", () => {
+  test("a non-default contextSize round-trips to a new editor and reselecting the default clears it", async () => {
     const storage = store.add(new InMemoryStorageService());
 
     const editorA = createStore(storage, createMultiKeyService());
-    editorA.setModelConfiguration(MODEL, { contextSize: 1_000_000 });
+    await editorA.setModelConfiguration(MODEL, { contextSize: 1_000_000 });
 
     // A newly opened editor inherits the persisted full-window choice, with the
     // thinkingEffort default filled in.
@@ -2570,7 +2570,7 @@ suite("ChatModelConfigurationStore", () => {
     // Reselecting the default 200K clears the override (empty marker persisted),
     // so a later editor resolves cleanly to the default tier rather than getting
     // "stuck" on the previously chosen full window.
-    editorB.setModelConfiguration(MODEL, { contextSize: 200_000 });
+    await editorB.setModelConfiguration(MODEL, { contextSize: 200_000 });
     const editorC = createStore(storage, createMultiKeyService());
     assert.deepStrictEqual(editorC.getModelConfiguration(MODEL), {
       thinkingEffort: "medium",
@@ -2639,7 +2639,7 @@ suite("ChatModelConfigurationStore", () => {
     assert.strictEqual(controls.setConfigCalls.length, 0);
   });
 
-  test("a per-scope storage key change segregates buckets (issue #320393)", () => {
+  test("a per-scope storage key change segregates buckets (issue #320393)", async () => {
     // The owner can swap the storage key when the editor's scope (e.g. session
     // type) changes. After `clear()` the next read must resolve from the new
     // key's bucket, not leak the previous scope's value.
@@ -2658,7 +2658,7 @@ suite("ChatModelConfigurationStore", () => {
       ),
     );
 
-    editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
+    await editor.setModelConfiguration(MODEL, { thinkingEffort: "high" });
     assert.deepStrictEqual(editor.getModelConfiguration(MODEL), {
       thinkingEffort: "high",
     });

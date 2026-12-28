@@ -7,6 +7,7 @@ import { stub } from "sinon";
 import { timeout } from "../../src/common/async.js";
 import { CancellationToken } from "../../src/common/cancellation.js";
 import {
+  onUnexpectedError,
   errorHandler,
   setUnexpectedErrorHandler,
 } from "../../src/common/errors.js";
@@ -849,7 +850,7 @@ suite("Event", function () {
 
       // Promise should not resolve after cancellation
       let resolved = false;
-      promise.then(() => (resolved = true));
+      promise.then(() => (resolved = true)).catch(onUnexpectedError);
 
       await timeout(10);
       assert.strictEqual(resolved, false);
@@ -954,7 +955,9 @@ suite("AsyncEmitter", function () {
       }),
     );
 
-    emitter.fireAsync({ foo: true, bar: 1 }, CancellationToken.None);
+    Promise.resolve(
+      emitter.fireAsync({ foo: true, bar: 1 }, CancellationToken.None),
+    ).catch(onUnexpectedError);
     emitter.dispose();
   });
 

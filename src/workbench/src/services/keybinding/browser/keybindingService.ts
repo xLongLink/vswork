@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 
 // base
@@ -411,11 +412,14 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
         logService,
       ),
     );
-    this.userKeybindings.initialize().then(() => {
-      if (this.userKeybindings.keybindings.length) {
-        this.updateResolver();
-      }
-    });
+    this.userKeybindings
+      .initialize()
+      .then(() => {
+        if (this.userKeybindings.keybindings.length) {
+          this.updateResolver();
+        }
+      })
+      .catch(onUnexpectedError);
     this._register(
       this.userKeybindings.onDidChange(() => {
         logService.debug("User keybindings changed");
@@ -474,7 +478,7 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
         }
 
         if (browser.isFullscreen(mainWindow)) {
-          keyboard?.lock(["Escape"]);
+          keyboard?.lock(["Escape"])?.catch(onUnexpectedError);
         } else {
           keyboard?.unlock();
         }
@@ -700,10 +704,12 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
     const listener = focusTracker.onDidBlur(() =>
       this._resetKeybindingHoldMode(),
     );
-    this._keybindingHoldMode.p.finally(() => {
-      listener.dispose();
-      focusTracker.dispose();
-    });
+    this._keybindingHoldMode.p
+      .finally(() => {
+        listener.dispose();
+        focusTracker.dispose();
+      })
+      .catch(onUnexpectedError);
     this._log(`+ Enabled hold-mode for ${commandId}.`);
     return this._keybindingHoldMode.p;
   }

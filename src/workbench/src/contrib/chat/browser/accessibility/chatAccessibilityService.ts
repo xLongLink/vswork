@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { alert, status } from "@vswork/core/browser/ui/aria/aria.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
@@ -78,10 +79,11 @@ export class ChatAccessibilityService
     model: IChatModel | undefined = this._chatService.getSession(uri),
   ): void {
     if (!skipRequestSignal) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.chatRequestSent,
-        { allowManyInParallel: true },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.chatRequestSent, {
+          allowManyInParallel: true,
+        })
+        ?.catch(onUnexpectedError);
     }
     const store = new DisposableStore();
     const scheduler = store.add(
@@ -144,10 +146,11 @@ export class ChatAccessibilityService
     const isPanelChat = typeof response !== "string";
     const responseContent =
       typeof response === "string" ? response : response?.response.toString();
-    this._accessibilitySignalService.playSignal(
-      AccessibilitySignal.chatResponseReceived,
-      { allowManyInParallel: true },
-    );
+    this._accessibilitySignalService
+      .playSignal(AccessibilitySignal.chatResponseReceived, {
+        allowManyInParallel: true,
+      })
+      ?.catch(onUnexpectedError);
     if (!response || !responseContent) {
       return;
     }
@@ -180,9 +183,10 @@ export class ChatAccessibilityService
         ? elicitation.message
         : elicitation.message.value;
     alert(title + " " + message);
-    this._accessibilitySignalService.playSignal(
-      AccessibilitySignal.chatUserActionRequired,
-      { allowManyInParallel: true },
-    );
+    this._accessibilitySignalService
+      .playSignal(AccessibilitySignal.chatUserActionRequired, {
+        allowManyInParallel: true,
+      })
+      ?.catch(onUnexpectedError);
   }
 }

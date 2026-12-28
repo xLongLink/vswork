@@ -22,7 +22,10 @@ import {
   UriList,
   VSDataTransfer,
 } from "@vswork/core/common/dataTransfer.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { HierarchicalKind } from "@vswork/core/common/hierarchicalKind.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Mimes } from "@vswork/core/common/mime.js";
@@ -613,7 +616,8 @@ export class CopyPasteController
       )
       .finally(() => {
         editorStateCts.dispose();
-      });
+      })
+      .catch(onUnexpectedError);
     this._currentPasteOperation = p;
   }
 
@@ -771,13 +775,15 @@ export class CopyPasteController
       }
     });
 
-    this._progressService.withProgress(
-      {
-        location: ProgressLocation.Window,
-        title: localize("pasteAsProgress", "Running paste handlers"),
-      },
-      () => p,
-    );
+    this._progressService
+      .withProgress(
+        {
+          location: ProgressLocation.Window,
+          title: localize("pasteAsProgress", "Running paste handlers"),
+        },
+        () => p,
+      )
+      ?.catch(onUnexpectedError);
     this._currentPasteOperation = p;
   }
 

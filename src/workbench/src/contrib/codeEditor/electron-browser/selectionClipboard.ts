@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -98,7 +99,9 @@ export class SelectionClipboard
           }
 
           const textToCopy = result.join(model.getEOL());
-          clipboardService.writeText(textToCopy, "selection");
+          clipboardService
+            .writeText(textToCopy, "selection")
+            ?.catch(onUnexpectedError);
         }, 100),
       );
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -57,7 +58,9 @@ export function renderChatCommandButton(
   store.add(
     button.onDidClick(() => {
       if (enabled) {
-        commandService.executeCommand(command.id, ...(command.arguments ?? []));
+        commandService
+          .executeCommand(command.id, ...(command.arguments ?? []))
+          ?.catch(onUnexpectedError);
       }
     }),
   );

@@ -439,7 +439,7 @@ export class CodeActionController
       this.showCodeActionList(actions, this.toCoords(newState.position), {
         includeDisabledActions,
         fromLightbulb: false,
-      });
+      })?.catch(onUnexpectedError);
     } else {
       // auto magically triggered
       if (this._actionWidgetService.isVisible) {
@@ -529,7 +529,7 @@ export class CodeActionController
           options.fromLightbulb
             ? ApplyCodeActionReason.FromAILightbulb
             : ApplyCodeActionReason.FromCodeActions,
-        );
+        )?.catch(onUnexpectedError);
         this._actionWidgetService.hide(false);
         currentDecorations.clear();
       },

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/panelpart.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { KeyMod, KeyCode } from "@vswork/core/common/keyCodes.js";
@@ -562,7 +563,9 @@ class MoveViewsBetweenPanelsAction extends Action2 {
       );
 
       if (activeViewContainer && destContainers.length === 0) {
-        viewsService.openViewContainer(activeViewContainer.id, true);
+        viewsService
+          .openViewContainer(activeViewContainer.id, true)
+          ?.catch(onUnexpectedError);
       }
     }
   }

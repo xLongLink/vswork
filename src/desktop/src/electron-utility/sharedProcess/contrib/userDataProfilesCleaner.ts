@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IUserDataProfilesService } from "@vswork/platform/userDataProfile/common/userDataProfile.js";
@@ -15,7 +16,7 @@ export class UserDataProfilesCleaner extends Disposable {
 
     const scheduler = this._register(
       new RunOnceScheduler(() => {
-        userDataProfilesService.cleanUp();
+        userDataProfilesService.cleanUp()?.catch(onUnexpectedError);
       }, 10 * 1000 /* after 10s */),
     );
     scheduler.schedule();

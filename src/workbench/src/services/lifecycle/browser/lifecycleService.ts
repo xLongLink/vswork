@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ShutdownReason,
   ILifecycleService,
@@ -140,7 +141,9 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
     // not guarantee that this is being executed
     // but if a dialog opens, we have a chance
     // to succeed.
-    this.storageService.flush(WillSaveStateReason.SHUTDOWN);
+    this.storageService
+      .flush(WillSaveStateReason.SHUTDOWN)
+      ?.catch(onUnexpectedError);
 
     let veto = false;
 
@@ -209,7 +212,7 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
       token: CancellationToken.None, // Unsupported in web
       join(promise, joiner) {
         if (typeof promise === "function") {
-          promise();
+          promise()?.catch(onUnexpectedError);
         }
         logService.error(
           `[lifecycle] Long running operations during shutdown are unsupported in the web (id: ${joiner.id})`,

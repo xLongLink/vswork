@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -698,7 +699,9 @@ export class UpdateTooltip extends Disposable {
         e.preventDefault();
         e.stopPropagation();
         if (copyValue.value) {
-          this.clipboardService.writeText(copyValue.value);
+          this.clipboardService
+            .writeText(copyValue.value)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -707,7 +710,9 @@ export class UpdateTooltip extends Disposable {
   }
 
   private runCommandAndClose(command: string, ...args: unknown[]) {
-    this.commandService.executeCommand(command, ...args);
+    this.commandService
+      .executeCommand(command, ...args)
+      ?.catch(onUnexpectedError);
     this.hoverService.hideHover(true);
   }
 }

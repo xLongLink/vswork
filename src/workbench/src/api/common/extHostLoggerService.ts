@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ILogger,
   ILoggerOptions,
@@ -49,7 +50,7 @@ export class ExtHostLoggerService
 
   override setVisibility(resource: URI, visibility: boolean): void {
     super.setVisibility(resource, visibility);
-    this._proxy.$setVisibility(resource, visibility);
+    this._proxy.$setVisibility(resource, visibility)?.catch(onUnexpectedError);
   }
 
   protected doCreateLogger(
@@ -73,10 +74,13 @@ class Logger extends AbstractMessageLogger {
   ) {
     super(loggerOptions?.logLevel === "always");
     this.setLevel(logLevel);
-    this.proxy.$createLogger(file, loggerOptions).then(() => {
-      this.doLog(this.buffer);
-      this.isLoggerCreated = true;
-    });
+    this.proxy
+      .$createLogger(file, loggerOptions)
+      .then(() => {
+        this.doLog(this.buffer);
+        this.isLoggerCreated = true;
+      })
+      .catch(onUnexpectedError);
   }
 
   protected log(level: LogLevel, message: string) {

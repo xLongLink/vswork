@@ -174,9 +174,9 @@ export class MainThreadWebviewPanels
             webview.viewType,
           );
           if (typeof viewType === "string") {
-            this._extensionService.activateByEvent(
-              `onWebviewPanel:${viewType}`,
-            );
+            this._extensionService
+              .activateByEvent(`onWebviewPanel:${viewType}`)
+              ?.catch(onUnexpectedError);
           }
           return false;
         },
@@ -188,27 +188,30 @@ export class MainThreadWebviewPanels
 
     // Once all installed extensions are registered, fail restoring webviews whose extension
     // is not available instead of waiting forever for a serializer that will never come.
-    _extensionService.whenInstalledExtensionsRegistered().then(() => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      this._register(
-        _webviewWorkbenchService.registerResolver({
-          canResolve: (webview) => !!this.getUnavailableExtension(webview),
-          resolveWebview: async (webview) => {
-            throw createEditorOpenError(
-              localize(
-                "webviewPanel.extensionUnavailable",
-                "This view can't be restored because the extension that created it ('{0}') is not installed or enabled.",
-                webview.extension?.id.value,
-              ),
-              [],
-              { forceMessage: true, forceSeverity: Severity.Info },
-            );
-          },
-        }),
-      );
-    });
+    _extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        this._register(
+          _webviewWorkbenchService.registerResolver({
+            canResolve: (webview) => !!this.getUnavailableExtension(webview),
+            resolveWebview: async (webview) => {
+              throw createEditorOpenError(
+                localize(
+                  "webviewPanel.extensionUnavailable",
+                  "This view can't be restored because the extension that created it ('{0}') is not installed or enabled.",
+                  webview.extension?.id.value,
+                ),
+                [],
+                { forceMessage: true, forceSeverity: Severity.Info },
+              );
+            },
+          }),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private getUnavailableExtension(
@@ -249,9 +252,12 @@ export class MainThreadWebviewPanels
     const disposeSub = input.webview.onDidDispose(() => {
       disposeSub.dispose();
 
-      this._proxy.$onDidDisposeWebviewPanel(handle).finally(() => {
-        this._webviewInputs.delete(handle);
-      });
+      this._proxy
+        .$onDidDisposeWebviewPanel(handle)
+        .finally(() => {
+          this._webviewInputs.delete(handle);
+        })
+        .catch(onUnexpectedError);
     });
   }
 

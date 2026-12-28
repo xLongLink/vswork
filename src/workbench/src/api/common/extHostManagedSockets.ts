@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ExtHostManagedSocketsShape,
   MainContext,
@@ -62,11 +63,15 @@ export class ExtHostManagedSockets implements IExtHostManagedSockets {
     }
     // Unregister previous factory
     if (this._factory) {
-      this._proxy.$unregisterSocketFactory(this._factory.socketFactoryId);
+      this._proxy
+        .$unregisterSocketFactory(this._factory.socketFactoryId)
+        ?.catch(onUnexpectedError);
     }
 
     this._factory = new ManagedSocketFactory(socketFactoryId, makeConnection);
-    this._proxy.$registerSocketFactory(this._factory.socketFactoryId);
+    this._proxy
+      .$registerSocketFactory(this._factory.socketFactoryId)
+      ?.catch(onUnexpectedError);
   }
 
   makeConnection(): Promise<vscode.ManagedMessagePassing> {

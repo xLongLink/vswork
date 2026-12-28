@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -239,7 +240,7 @@ export class BrowserViewGroup
     // Register the close listener before any async work so we never
     // miss a close event that fires during the await.
     const closeListener = Event.once(view.onDidClose)(() => {
-      this.removeView(viewId);
+      this.removeView(viewId)?.catch(onUnexpectedError);
     });
 
     const info = await view.debugger.getTargetInfo();

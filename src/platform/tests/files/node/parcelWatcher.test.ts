@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { realpathSync, promises } from "fs";
 import { tmpdir } from "os";
@@ -331,14 +332,16 @@ suite.skip("File Watcher (parcel)", function () {
 
   function enableLogging(enable: boolean) {
     loggingEnabled = enable;
-    watcher?.setVerboseLogging(enable);
+    Promise.resolve(watcher?.setVerboseLogging(enable)).catch(
+      onUnexpectedError,
+    );
   }
 
   enableLogging(loggingEnabled);
 
   setup(async () => {
     watcher = new TestParcelWatcher();
-    watcher.setVerboseLogging(loggingEnabled);
+    await watcher.setVerboseLogging(loggingEnabled);
 
     watcher.onDidLogMessage((e) => {
       if (loggingEnabled) {
@@ -720,7 +723,7 @@ suite.skip("File Watcher (parcel)", function () {
       FileChangeType.UPDATED,
     );
     await promises.unlink(newFilePath);
-    Promises.writeFile(newFilePath, "Hello Atomic World");
+    await Promises.writeFile(newFilePath, "Hello Atomic World");
     await changeFuture;
   });
 
@@ -1480,7 +1483,9 @@ suite.skip("File Watcher (parcel)", function () {
     const onDidWatchFail = Event.toPromise(watcher.onWatchFail);
 
     const folderPath = join(testDir, "missing");
-    watcher.watch([{ path: folderPath, excludes: [], recursive: true }]);
+    Promise.resolve(
+      watcher.watch([{ path: folderPath, excludes: [], recursive: true }]),
+    ).catch(onUnexpectedError);
 
     await onDidWatchFail;
   });
@@ -1505,7 +1510,7 @@ suite.skip("File Watcher (parcel)", function () {
       undefined,
       1,
     );
-    Promises.rm(folderPath, RimRafMode.UNLINK);
+    await Promises.rm(folderPath, RimRafMode.UNLINK);
     await onDidWatchFail;
     await changeFuture;
     assert.strictEqual(failed, true);

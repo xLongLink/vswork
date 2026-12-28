@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   LayoutPriority,
   Orientation,
@@ -865,7 +866,9 @@ export class TerminalTabbedView extends Disposable {
           } else {
             sourceInstances = [instance];
           }
-          this._terminalService.moveToTerminalView(instance);
+          this._terminalService
+            .moveToTerminalView(instance)
+            ?.catch(onUnexpectedError);
         } else if (primaryBackend) {
           const terminalIdentifier = parseTerminalUri(uri);
           if (terminalIdentifier.instanceId) {
@@ -922,10 +925,9 @@ export class TerminalTabbedView extends Disposable {
             undefined,
             undefined,
             async () => {
-              this._configurationService.updateValue(
-                TerminalSettingId.TabsLocation,
-                "right",
-              );
+              this._configurationService
+                .updateValue(TerminalSettingId.TabsLocation, "right")
+                ?.catch(onUnexpectedError);
             },
           )
         : new Action(
@@ -934,10 +936,9 @@ export class TerminalTabbedView extends Disposable {
             undefined,
             undefined,
             async () => {
-              this._configurationService.updateValue(
-                TerminalSettingId.TabsLocation,
-                "left",
-              );
+              this._configurationService
+                .updateValue(TerminalSettingId.TabsLocation, "left")
+                ?.catch(onUnexpectedError);
             },
           ),
       new Action(
@@ -946,10 +947,9 @@ export class TerminalTabbedView extends Disposable {
         undefined,
         undefined,
         async () => {
-          this._configurationService.updateValue(
-            TerminalSettingId.TabsEnabled,
-            false,
-          );
+          this._configurationService
+            .updateValue(TerminalSettingId.TabsEnabled, false)
+            ?.catch(onUnexpectedError);
         },
       ),
     ];
@@ -1020,6 +1020,8 @@ export class TerminalTabbedView extends Disposable {
   }
 
   private _focus() {
-    this._terminalGroupService.activeInstance?.focusWhenReady();
+    this._terminalGroupService.activeInstance
+      ?.focusWhenReady()
+      ?.catch(onUnexpectedError);
   }
 }

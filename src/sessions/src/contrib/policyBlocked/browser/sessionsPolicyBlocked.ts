@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/sessionsPolicyBlocked.css";
 import {
   Disposable,
@@ -427,7 +428,9 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
     this._register(
       addDisposableListener(learnMore, EventType.CLICK, (e) => {
         e.preventDefault();
-        this.openerService.open(URI.parse("https://aka.ms/VSCode/Agents/docs"));
+        this.openerService
+          .open(URI.parse("https://aka.ms/VSCode/Agents/docs"))
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -557,9 +560,11 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
     this._register(
       addDisposableListener(learnMore, EventType.CLICK, (e) => {
         e.preventDefault();
-        this.openerService.open(
-          URI.parse("https://code.visualstudio.com/docs/enterprise/overview"),
-        );
+        this.openerService
+          .open(
+            URI.parse("https://code.visualstudio.com/docs/enterprise/overview"),
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -569,7 +574,9 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
     signInButton.label = localize("accountGate.signIn", "Sign In");
     this._register(
       signInButton.onDidClick(() => {
-        this.commandService.executeCommand("workbench.action.agenticSignIn");
+        this.commandService
+          .executeCommand("workbench.action.agenticSignIn")
+          ?.catch(onUnexpectedError);
       }),
     );
     this._renderOrganizationSupportButton(card, true);
@@ -679,8 +686,10 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
     const scheme =
       this.productService.parentPolicyConfig?.urlProtocol ??
       this.productService.urlProtocol;
-    this.openerService.open(URI.from({ scheme, query: "windowId=_blank" }), {
-      openExternal: true,
-    });
+    this.openerService
+      .open(URI.from({ scheme, query: "windowId=_blank" }), {
+        openExternal: true,
+      })
+      ?.catch(onUnexpectedError);
   }
 }

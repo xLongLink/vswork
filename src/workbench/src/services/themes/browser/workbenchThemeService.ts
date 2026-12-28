@@ -310,7 +310,9 @@ export class WorkbenchThemeService
       );
     }
     themeData.setCustomizations(this.settings);
-    this.applyTheme(themeData, undefined, true);
+    this.applyTheme(themeData, undefined, true)?.catch(
+      errors.onUnexpectedError,
+    );
     this._register(
       sizeService.onDidChangeSizes(() =>
         this.updateDynamicCSSRules(this.currentColorTheme),
@@ -329,14 +331,17 @@ export class WorkbenchThemeService
       this.applyAndSetProductIconTheme(productIconData, true);
     }
 
-    extensionService.whenInstalledExtensionsRegistered().then((_) => {
-      this.installConfigurationListener();
-      this.installPreferredSchemeListener();
-      this.installRegistryListeners();
-      this.initialize(previousColorThemeSetting).catch(
-        errors.onUnexpectedError,
-      );
-    });
+    extensionService
+      .whenInstalledExtensionsRegistered()
+      .then((_) => {
+        this.installConfigurationListener();
+        this.installPreferredSchemeListener();
+        this.installRegistryListeners()?.catch(errors.onUnexpectedError);
+        this.initialize(previousColorThemeSetting).catch(
+          errors.onUnexpectedError,
+        );
+      })
+      .catch(errors.onUnexpectedError);
 
     const codiconStyleSheet = createStyleSheet();
     codiconStyleSheet.id = "codiconStyles";
@@ -535,7 +540,9 @@ export class WorkbenchThemeService
       const previousTheme =
         this.colorThemeRegistry.findThemeBySettingsId(previousSettingsId);
       if (previousTheme) {
-        this.setColorTheme(previousTheme.id, "auto");
+        this.setColorTheme(previousTheme.id, "auto")?.catch(
+          errors.onUnexpectedError,
+        );
       }
     }
   }
@@ -562,7 +569,9 @@ export class WorkbenchThemeService
         if (value) {
           const migrated = migrateThemeSettingsId(value);
           if (migrated !== value) {
-            this.configurationService.updateValue(key, migrated, target);
+            this.configurationService
+              .updateValue(key, migrated, target)
+              ?.catch(errors.onUnexpectedError);
           }
         }
       }
@@ -582,13 +591,13 @@ export class WorkbenchThemeService
           e.affectsConfiguration(ThemeSettings.DETECT_HC) ||
           e.affectsConfiguration(ThemeSettings.SYSTEM_COLOR_THEME)
         ) {
-          this.restoreColorTheme();
+          this.restoreColorTheme()?.catch(errors.onUnexpectedError);
         }
         if (e.affectsConfiguration(ThemeSettings.FILE_ICON_THEME)) {
-          this.restoreFileIconTheme();
+          this.restoreFileIconTheme()?.catch(errors.onUnexpectedError);
         }
         if (e.affectsConfiguration(ThemeSettings.PRODUCT_ICON_THEME)) {
-          this.restoreProductIconTheme();
+          this.restoreProductIconTheme()?.catch(errors.onUnexpectedError);
         }
         if (this.currentColorTheme) {
           let hasColorChanges = false;
@@ -764,7 +773,7 @@ export class WorkbenchThemeService
           highContrast: this.hostColorService.highContrast,
         };
         if (restoreColorTheme) {
-          this.restoreColorTheme();
+          this.restoreColorTheme()?.catch(errors.onUnexpectedError);
         }
       }),
     );

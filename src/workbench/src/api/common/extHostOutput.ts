@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   MainContext,
   MainThreadOutputServiceShape,
@@ -78,13 +79,17 @@ class ExtHostOutputChannel
   clear(): void {
     const till = this.offset;
     this.logger.flush();
-    this.proxy.$update(this.id, OutputChannelUpdateMode.Clear, till);
+    this.proxy
+      .$update(this.id, OutputChannelUpdateMode.Clear, till)
+      ?.catch(onUnexpectedError);
   }
 
   replace(value: string): void {
     const till = this.offset;
     this.info(value);
-    this.proxy.$update(this.id, OutputChannelUpdateMode.Replace, till);
+    this.proxy
+      .$update(this.id, OutputChannelUpdateMode.Replace, till)
+      ?.catch(onUnexpectedError);
     if (this.visible) {
       this.logger.flush();
     }
@@ -95,16 +100,18 @@ class ExtHostOutputChannel
     preserveFocus?: boolean,
   ): void {
     this.logger.flush();
-    this.proxy.$reveal(
-      this.id,
-      !!(typeof columnOrPreserveFocus === "boolean"
-        ? columnOrPreserveFocus
-        : preserveFocus),
-    );
+    this.proxy
+      .$reveal(
+        this.id,
+        !!(typeof columnOrPreserveFocus === "boolean"
+          ? columnOrPreserveFocus
+          : preserveFocus),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   hide(): void {
-    this.proxy.$close(this.id);
+    this.proxy.$close(this.id)?.catch(onUnexpectedError);
   }
 
   protected log(level: LogLevel, message: string): void {
@@ -112,7 +119,9 @@ class ExtHostOutputChannel
     log(this.logger, level, message);
     if (this.visible) {
       this.logger.flush();
-      this.proxy.$update(this.id, OutputChannelUpdateMode.Append);
+      this.proxy
+        .$update(this.id, OutputChannelUpdateMode.Append)
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -223,18 +232,20 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
       );
     }
 
-    extHostOutputChannelPromise.then((channel) => {
-      this.channels.set(channel.id, channel);
-      channel.visible = channel.id === this.visibleChannelId;
-      channelDisposables.add(
-        toDisposable(() => {
-          this.channels.delete(channel.id);
-          if (logFile) {
-            this.logOutputChannels.delete(logFile);
-          }
-        }),
-      );
-    });
+    extHostOutputChannelPromise
+      .then((channel) => {
+        this.channels.set(channel.id, channel);
+        channel.visible = channel.id === this.visibleChannelId;
+        channelDisposables.add(
+          toDisposable(() => {
+            this.channels.delete(channel.id);
+            if (logFile) {
+              this.logOutputChannels.delete(logFile);
+            }
+          }),
+        );
+      })
+      .catch(onUnexpectedError);
 
     if (logFile) {
       const logOutputChannel = this.createExtHostLogOutputChannel(
@@ -349,39 +360,51 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
         throw new Error("Channel has been closed");
       }
     };
-    channelPromise.then((channel) => channelDisposables.add(channel));
+    channelPromise
+      .then((channel) => channelDisposables.add(channel))
+      .catch(onUnexpectedError);
     return {
       get name(): string {
         return name;
       },
       append(value: string): void {
         validate();
-        channelPromise.then((channel) => channel.append(value));
+        channelPromise
+          .then((channel) => channel.append(value))
+          .catch(onUnexpectedError);
       },
       appendLine(value: string): void {
         validate();
-        channelPromise.then((channel) => channel.appendLine(value));
+        channelPromise
+          .then((channel) => channel.appendLine(value))
+          .catch(onUnexpectedError);
       },
       clear(): void {
         validate();
-        channelPromise.then((channel) => channel.clear());
+        channelPromise
+          .then((channel) => channel.clear())
+          .catch(onUnexpectedError);
       },
       replace(value: string): void {
         validate();
-        channelPromise.then((channel) => channel.replace(value));
+        channelPromise
+          .then((channel) => channel.replace(value))
+          .catch(onUnexpectedError);
       },
       show(
         columnOrPreserveFocus?: vscode.ViewColumn | boolean,
         preserveFocus?: boolean,
       ): void {
         validate();
-        channelPromise.then((channel) =>
-          channel.show(columnOrPreserveFocus, preserveFocus),
-        );
+        channelPromise
+          .then((channel) => channel.show(columnOrPreserveFocus, preserveFocus))
+          .catch(onUnexpectedError);
       },
       hide(): void {
         validate();
-        channelPromise.then((channel) => channel.hide());
+        channelPromise
+          .then((channel) => channel.hide())
+          .catch(onUnexpectedError);
       },
       dispose(): void {
         channelDisposables.dispose();
@@ -405,14 +428,16 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
       logLevel = newLogLevel;
       onDidChangeLogLevel.fire(newLogLevel);
     }
-    channelPromise.then((channel) => {
-      if (channel.logLevel !== logLevel) {
-        setLogLevel(channel.logLevel);
-      }
-      channelDisposables.add(
-        channel.onDidChangeLogLevel((e) => setLogLevel(e)),
-      );
-    });
+    channelPromise
+      .then((channel) => {
+        if (channel.logLevel !== logLevel) {
+          setLogLevel(channel.logLevel);
+        }
+        channelDisposables.add(
+          channel.onDidChangeLogLevel((e) => setLogLevel(e)),
+        );
+      })
+      .catch(onUnexpectedError);
     return {
       ...this.createExtHostOutputChannel(
         name,
@@ -425,23 +450,33 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
       onDidChangeLogLevel: onDidChangeLogLevel.event,
       trace(value: string, ...args: unknown[]): void {
         validate();
-        channelPromise.then((channel) => channel.trace(value, ...args));
+        channelPromise
+          .then((channel) => channel.trace(value, ...args))
+          .catch(onUnexpectedError);
       },
       debug(value: string, ...args: unknown[]): void {
         validate();
-        channelPromise.then((channel) => channel.debug(value, ...args));
+        channelPromise
+          .then((channel) => channel.debug(value, ...args))
+          .catch(onUnexpectedError);
       },
       info(value: string, ...args: unknown[]): void {
         validate();
-        channelPromise.then((channel) => channel.info(value, ...args));
+        channelPromise
+          .then((channel) => channel.info(value, ...args))
+          .catch(onUnexpectedError);
       },
       warn(value: string, ...args: unknown[]): void {
         validate();
-        channelPromise.then((channel) => channel.warn(value, ...args));
+        channelPromise
+          .then((channel) => channel.warn(value, ...args))
+          .catch(onUnexpectedError);
       },
       error(value: Error | string, ...args: unknown[]): void {
         validate();
-        channelPromise.then((channel) => channel.error(value, ...args));
+        channelPromise
+          .then((channel) => channel.error(value, ...args))
+          .catch(onUnexpectedError);
       },
     };
   }

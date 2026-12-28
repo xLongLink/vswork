@@ -166,10 +166,12 @@ class MarketplaceThemesPicker implements IDisposable {
       this._tokenSource.cancel();
       this._tokenSource = undefined;
     }
-    this._queryDelayer.trigger(() => {
-      this._tokenSource = new CancellationTokenSource();
-      return this.doSearch(value, this._tokenSource.token);
-    });
+    this._queryDelayer
+      .trigger(() => {
+        this._tokenSource = new CancellationTokenSource();
+        return this.doSearch(value, this._tokenSource.token);
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private async doSearch(
@@ -307,11 +309,13 @@ class MarketplaceThemesPicker implements IDisposable {
           if (isItem(e.item)) {
             const extensionId = e.item.theme?.extensionData?.extensionId;
             if (extensionId) {
-              this.extensionsWorkbenchService.openSearch(`@id:${extensionId}`);
+              this.extensionsWorkbenchService
+                .openSearch(`@id:${extensionId}`)
+                ?.catch(onUnexpectedError);
             } else {
-              this.extensionsWorkbenchService.openSearch(
-                `${this.marketplaceQuery} ${quickpick.value}`,
-              );
+              this.extensionsWorkbenchService
+                .openSearch(`${this.marketplaceQuery} ${quickpick.value}`)
+                ?.catch(onUnexpectedError);
             }
           }
         }),
@@ -380,9 +384,9 @@ class MarketplaceThemesPicker implements IDisposable {
   }
 
   private async installExtension(galleryExtension: IGalleryExtension) {
-    this.extensionsWorkbenchService.openSearch(
-      `@id:${galleryExtension.identifier.id}`,
-    );
+    this.extensionsWorkbenchService
+      .openSearch(`@id:${galleryExtension.identifier.id}`)
+      ?.catch(onUnexpectedError);
     const result = await this.dialogService.confirm({
       message: localize(
         "installExtension.confirm",
@@ -525,7 +529,7 @@ class InstalledThemesPicker {
             undefined,
             (err) => {
               onUnexpectedError(err);
-              this.setTheme(currentTheme, undefined);
+              this.setTheme(currentTheme, undefined)?.catch(onUnexpectedError);
             },
           );
         },
@@ -568,9 +572,11 @@ class InstalledThemesPicker {
                 !theme ||
                 theme.configureItem === ConfigureItem.EXTENSIONS_VIEW
               ) {
-                this.extensionsWorkbenchService.openSearch(
-                  `${this.options.marketplaceTag} ${quickpick.value}`,
-                );
+                this.extensionsWorkbenchService
+                  .openSearch(
+                    `${this.options.marketplaceTag} ${quickpick.value}`,
+                  )
+                  ?.catch(onUnexpectedError);
               } else if (theme.configureItem === ConfigureItem.BROWSE_GALLERY) {
                 if (marketplaceThemePicker) {
                   const res = await marketplaceThemePicker.openQuickPick(
@@ -610,13 +616,15 @@ class InstalledThemesPicker {
             if (isItem(e.item)) {
               const extensionId = e.item.theme?.extensionData?.extensionId;
               if (extensionId) {
-                this.extensionsWorkbenchService.openSearch(
-                  `@id:${extensionId}`,
-                );
+                this.extensionsWorkbenchService
+                  .openSearch(`@id:${extensionId}`)
+                  ?.catch(onUnexpectedError);
               } else {
-                this.extensionsWorkbenchService.openSearch(
-                  `${this.options.marketplaceTag} ${quickpick.value}`,
-                );
+                this.extensionsWorkbenchService
+                  .openSearch(
+                    `${this.options.marketplaceTag} ${quickpick.value}`,
+                  )
+                  ?.catch(onUnexpectedError);
               }
             }
           }),
@@ -976,7 +984,9 @@ registerAction2(
           if (selected[0]) {
             const theme = themes.find((t) => t.id === selected[0].id);
             if (theme) {
-              themeService.setColorTheme(theme, "preview");
+              themeService
+                .setColorTheme(theme, "preview")
+                ?.catch(onUnexpectedError);
             }
           }
         }),
@@ -1011,7 +1021,7 @@ registerAction2(
                 onUnexpectedError(error);
               }
             }
-          })();
+          })().catch(onUnexpectedError);
         }),
       );
 
@@ -1019,7 +1029,9 @@ registerAction2(
         disposables.add(
           picker.onDidHide(() => {
             if (!picker.selectedItems.length) {
-              themeService.setColorTheme(previousTheme, undefined);
+              themeService
+                .setColorTheme(previousTheme, undefined)
+                ?.catch(onUnexpectedError);
             }
             resolve();
           }),
@@ -1296,7 +1308,9 @@ registerAction2(
           (t) => t.settingsId === themeSettingId,
         );
         if (theme) {
-          themeService.setColorTheme(theme.id, "auto");
+          themeService
+            .setColorTheme(theme.id, "auto")
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -1370,7 +1384,9 @@ registerAction2(
               )
               .then(undefined, (err) => {
                 onUnexpectedError(err);
-                themeService.setColorTheme(currentTheme, undefined);
+                themeService
+                  .setColorTheme(currentTheme, undefined)
+                  ?.catch(onUnexpectedError);
               });
           },
           applyTheme ? 0 : 200,

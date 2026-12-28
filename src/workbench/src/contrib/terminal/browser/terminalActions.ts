@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   addDisposableListener,
   isKeyboardEvent,
@@ -739,7 +740,9 @@ export function registerContextualInstanceAction(
       }
       await Promise.all(results);
       if (options.runAfter) {
-        options.runAfter(instances, c, accessor, focusedInstanceArgs);
+        Promise.resolve(
+          options.runAfter(instances, c, accessor, focusedInstanceArgs),
+        ).catch(onUnexpectedError);
       }
     },
   });
@@ -936,7 +939,9 @@ async function changeSelectedTerminalsIcon(
 ): Promise<void> {
   let icon: TerminalIcon | null | undefined;
   if (c.groupService.lastAccessedMenu === "inline-tab") {
-    getResourceOrActiveInstance(c, args)?.changeIcon();
+    getResourceOrActiveInstance(c, args)
+      ?.changeIcon()
+      ?.catch(onUnexpectedError);
     return;
   }
   for (const terminal of getSelectedViewInstances(accessor) ?? []) {
@@ -956,7 +961,9 @@ async function changeSelectedTerminalsColor(
   let color: string | undefined;
   let i = 0;
   if (c.groupService.lastAccessedMenu === "inline-tab") {
-    getResourceOrActiveInstance(c, args)?.changeColor();
+    Promise.resolve(getResourceOrActiveInstance(c, args)?.changeColor()).catch(
+      onUnexpectedError,
+    );
     return;
   }
   for (const terminal of getSelectedViewInstances(accessor) ?? []) {
@@ -1135,7 +1142,7 @@ export function registerTerminalActions() {
     run: (c, _, args) => {
       const source = toOptionalUri(args) ?? c.editorService.activeInstance;
       if (source) {
-        c.service.moveToTerminalView(source);
+        c.service.moveToTerminalView(source)?.catch(onUnexpectedError);
       }
     },
   });
@@ -1379,7 +1386,7 @@ export function registerTerminalActions() {
           .getModel()
           .getValueInRange(selection, endOfLinePreference);
       }
-      instance.sendText(text, true, true);
+      instance.sendText(text, true, true)?.catch(onUnexpectedError);
       await c.service.revealActiveTerminal(true);
     },
   });
@@ -1643,7 +1650,7 @@ export function registerTerminalActions() {
 
       const terms = await backend.listProcesses();
 
-      backend.reduceConnectionGraceTime();
+      backend.reduceConnectionGraceTime()?.catch(onUnexpectedError);
 
       const unattachedTerms = terms.filter(
         (term) => !c.service.isAttachedToTerminal(term),
@@ -1896,7 +1903,7 @@ export function registerTerminalActions() {
         );
         return;
       }
-      activeInstance.rename(name);
+      activeInstance.rename(name)?.catch(onUnexpectedError);
     },
   });
 
@@ -2354,7 +2361,8 @@ export function registerTerminalActions() {
       if (item === switchTerminalShowTabsTitle) {
         accessor
           .get(IConfigurationService)
-          .updateValue(TerminalSettingId.TabsEnabled, true);
+          .updateValue(TerminalSettingId.TabsEnabled, true)
+          ?.catch(onUnexpectedError);
         return;
       }
 
@@ -2743,9 +2751,13 @@ export async function createNewTerminal(
     await focusActiveTerminal(instance, c);
   } else {
     if (c.profileService.contributedProfiles.length > 0) {
-      commandService.executeCommand(TerminalCommandId.NewWithProfile);
+      commandService
+        .executeCommand(TerminalCommandId.NewWithProfile)
+        ?.catch(onUnexpectedError);
     } else {
-      commandService.executeCommand(TerminalCommandId.Toggle);
+      commandService
+        .executeCommand(TerminalCommandId.Toggle)
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -2911,7 +2923,7 @@ async function renameWithQuickPick(
       ),
     });
     if (title) {
-      instance.rename(title);
+      instance.rename(title)?.catch(onUnexpectedError);
     }
   }
 }

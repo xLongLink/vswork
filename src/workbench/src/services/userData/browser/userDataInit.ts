@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   createDecorator,
   IInstantiationService,
@@ -112,7 +113,8 @@ class InitializeOtherResourcesContribution implements IWorkbenchContribution {
           userDataInitializeService,
           instantiationService,
         ),
-      );
+      )
+      .catch(onUnexpectedError);
   }
 
   private async initializeOtherResource(

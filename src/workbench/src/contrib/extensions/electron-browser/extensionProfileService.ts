@@ -98,9 +98,11 @@ export class ExtensionHostProfileService
       "workbench.action.extensionHostProfiler.stop",
       () => {
         this.stopProfiling();
-        this._editorService.openEditor(RuntimeExtensionsInput.instance, {
-          pinned: true,
-        });
+        this._editorService
+          .openEditor(RuntimeExtensionsInput.instance, {
+            pinned: true,
+          })
+          ?.catch(onUnexpectedError);
       },
     );
   }
@@ -203,9 +205,11 @@ export class ExtensionHostProfileService
         })
         .then((res) => {
           if (res.confirmed) {
-            this._nativeHostService.relaunch({
-              addArgs: [`--inspect-extensions=${randomPort()}`],
-            });
+            this._nativeHostService
+              .relaunch({
+                addArgs: [`--inspect-extensions=${randomPort()}`],
+              })
+              ?.catch(onUnexpectedError);
           }
         });
     }

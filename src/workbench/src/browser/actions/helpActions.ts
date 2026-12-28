@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import product from "@vswork/platform/product/common/product.js";
 import {
@@ -75,7 +76,7 @@ class KeybindingsReferenceAction extends Action2 {
         ? productService.keyboardShortcutsUrlMac
         : productService.keyboardShortcutsUrlWin;
     if (url) {
-      openerService.open(URI.parse(url));
+      openerService.open(URI.parse(url))?.catch(onUnexpectedError);
     }
   }
 }
@@ -109,7 +110,9 @@ class OpenIntroductoryVideosUrlAction extends Action2 {
     const openerService = accessor.get(IOpenerService);
 
     if (productService.introductoryVideosUrl) {
-      openerService.open(URI.parse(productService.introductoryVideosUrl));
+      openerService
+        .open(URI.parse(productService.introductoryVideosUrl))
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -143,7 +146,9 @@ class OpenTipsAndTricksUrlAction extends Action2 {
     const openerService = accessor.get(IOpenerService);
 
     if (productService.tipsAndTricksUrl) {
-      openerService.open(URI.parse(productService.tipsAndTricksUrl));
+      openerService
+        .open(URI.parse(productService.tipsAndTricksUrl))
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -182,7 +187,7 @@ class OpenDocumentationUrlAction extends Action2 {
       : productService.documentationUrl;
 
     if (url) {
-      openerService.open(URI.parse(url));
+      openerService.open(URI.parse(url))?.catch(onUnexpectedError);
     }
   }
 }
@@ -204,11 +209,13 @@ class OpenNewsletterSignupUrlAction extends Action2 {
     const productService = accessor.get(IProductService);
     const openerService = accessor.get(IOpenerService);
     const telemetryService = accessor.get(ITelemetryService);
-    openerService.open(
-      URI.parse(
-        `${productService.newsletterSignupUrl}?machineId=${encodeURIComponent(telemetryService.machineId)}`,
-      ),
-    );
+    openerService
+      .open(
+        URI.parse(
+          `${productService.newsletterSignupUrl}?machineId=${encodeURIComponent(telemetryService.machineId)}`,
+        ),
+      )
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -241,7 +248,9 @@ class OpenYouTubeUrlAction extends Action2 {
     const openerService = accessor.get(IOpenerService);
 
     if (productService.youTubeUrl) {
-      openerService.open(URI.parse(productService.youTubeUrl));
+      openerService
+        .open(URI.parse(productService.youTubeUrl))
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -275,7 +284,9 @@ class OpenRequestFeatureUrlAction extends Action2 {
     const openerService = accessor.get(IOpenerService);
 
     if (productService.requestFeatureUrl) {
-      openerService.open(URI.parse(productService.requestFeatureUrl));
+      openerService
+        .open(URI.parse(productService.requestFeatureUrl))
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -316,9 +327,11 @@ class OpenLicenseUrlAction extends Action2 {
     if (url) {
       if (language) {
         const queryArgChar = url.indexOf("?") > 0 ? "&" : "?";
-        openerService.open(URI.parse(`${url}${queryArgChar}lang=${language}`));
+        openerService
+          .open(URI.parse(`${url}${queryArgChar}lang=${language}`))
+          ?.catch(onUnexpectedError);
       } else {
-        openerService.open(URI.parse(url));
+        openerService.open(URI.parse(url))?.catch(onUnexpectedError);
       }
     }
   }
@@ -353,7 +366,9 @@ class OpenPrivacyStatementUrlAction extends Action2 {
     const openerService = accessor.get(IOpenerService);
 
     if (productService.privacyStatementUrl) {
-      openerService.open(URI.parse(productService.privacyStatementUrl));
+      openerService
+        .open(URI.parse(productService.privacyStatementUrl))
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -381,10 +396,9 @@ class GetStartedWithAccessibilityFeatures extends Action2 {
   }
   run(accessor: ServicesAccessor): void {
     const commandService = accessor.get(ICommandService);
-    commandService.executeCommand(
-      "workbench.action.openWalkthrough",
-      "SetupAccessibility",
-    );
+    commandService
+      .executeCommand("workbench.action.openWalkthrough", "SetupAccessibility")
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -407,7 +421,7 @@ class AskVSCodeCopilot extends Action2 {
 
   async run(accessor: ServicesAccessor): Promise<void> {
     const commandService = accessor.get(ICommandService);
-    commandService.executeCommand("workbench.action.chat.open", {
+    await commandService.executeCommand("workbench.action.chat.open", {
       mode: "agent",
       query: "@vscode ",
       isPartialQuery: true,

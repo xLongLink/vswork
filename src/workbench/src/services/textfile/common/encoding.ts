@@ -174,7 +174,7 @@ export function toDecodeStream(
         // decode and write buffered content
         decoder = await DecoderStream.create(detected.encoding);
         const decoded = decoder.write(VSBuffer.concat(bufferedChunks).buffer);
-        target.write(decoded);
+        void target.write(decoded);
 
         bufferedChunks.length = 0;
         bytesBuffered = 0;
@@ -199,7 +199,7 @@ export function toDecodeStream(
         onData: async (chunk) => {
           // if the decoder is ready, we just write directly
           if (decoder) {
-            target.write(decoder.write(chunk.buffer));
+            void target.write(decoder.write(chunk.buffer));
           }
 
           // otherwise we need to buffer the data until the stream is ready

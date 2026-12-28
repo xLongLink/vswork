@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { IWorkingCopy } from "../../../../src/services/workingCopy/common/workingCopy.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -77,7 +78,7 @@ suite("WorkingCopyService", () => {
     assert.strictEqual(copies[0], copy1);
 
     copy1.setDirty(true);
-    copy1.save();
+    Promise.resolve(copy1.save()).catch(onUnexpectedError);
 
     assert.strictEqual(copy1.isDirty(), true);
     assert.strictEqual(service.dirtyCount, 1);

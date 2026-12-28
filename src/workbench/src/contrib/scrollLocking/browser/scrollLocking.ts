@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -302,9 +303,11 @@ export class SyncScroll extends Disposable implements IWorkbenchContribution {
               return;
             }
 
-            holdMode.finally(() => {
-              $this.toggle();
-            });
+            holdMode
+              .finally(() => {
+                $this.toggle();
+              })
+              .catch(onUnexpectedError);
           }
         },
       ),

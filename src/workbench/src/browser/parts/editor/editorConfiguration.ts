@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import { IWorkbenchContribution } from "../../../common/contributions.js";
@@ -131,7 +132,7 @@ export class DynamicEditorConfigurations
 
       this.updateDynamicEditorConfigurations();
       this.registerListeners();
-    })();
+    })().catch(onUnexpectedError);
   }
 
   private registerListeners(): void {

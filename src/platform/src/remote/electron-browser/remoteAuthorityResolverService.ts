@@ -101,7 +101,10 @@ export class RemoteAuthorityResolverService
 
   _clearResolvedAuthority(authority: string): void {
     if (this._resolveAuthorityRequests.has(authority)) {
-      this._resolveAuthorityRequests.get(authority)!.cancel();
+      this._resolveAuthorityRequests
+        .get(authority)!
+        .cancel()
+        ?.catch(errors.onUnexpectedError);
       this._resolveAuthorityRequests.delete(authority);
     }
   }

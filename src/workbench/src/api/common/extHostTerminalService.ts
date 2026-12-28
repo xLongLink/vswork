@@ -37,7 +37,10 @@ import {
 } from "./extHostTypes.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import { localize } from "@vswork/core/nls.js";
-import { NotSupportedError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  NotSupportedError,
+} from "@vswork/core/common/errors.js";
 import {
   serializeEnvironmentDescriptionMap,
   serializeEnvironmentVariableCollection,
@@ -428,11 +431,13 @@ export class ExtHostTerminal extends Disposable {
       this._pidPromiseComplete = undefined;
     } else {
       // Recreate the promise if this is the nth processId set (e.g. reused task terminals)
-      this._pidPromise.then((pid) => {
-        if (pid !== processId) {
-          this._pidPromise = Promise.resolve(processId);
-        }
-      });
+      this._pidPromise
+        .then((pid) => {
+          if (pid !== processId) {
+            this._pidPromise = Promise.resolve(processId);
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 }
@@ -753,7 +758,8 @@ export abstract class BaseExtHostTerminalService
           return;
         }
         this._setupExtHostProcessListeners(id, p);
-      });
+      })
+      .catch(onUnexpectedError);
     this._terminals.push(terminal);
     return terminal.value;
   }
@@ -1072,7 +1078,8 @@ export abstract class BaseExtHostTerminalService
           type: ProcessPropertyType.InitialCwd,
           value: initialCwd,
         }),
-      );
+      )
+      ?.catch(onUnexpectedError);
   }
 
   public $acceptProcessRequestCwd(id: number): void {
@@ -1084,7 +1091,8 @@ export abstract class BaseExtHostTerminalService
           type: ProcessPropertyType.Cwd,
           value: cwd,
         }),
-      );
+      )
+      ?.catch(onUnexpectedError);
   }
 
   public $acceptProcessRequestLatency(id: number): Promise<number> {
@@ -1915,10 +1923,9 @@ export class WorkerExtHostTerminalService extends BaseExtHostTerminalService {
       options.name,
     );
     this._terminals.push(terminal);
-    terminal.create(
-      options,
-      this._serializeParentTerminal(options, internalOptions),
-    );
+    terminal
+      .create(options, this._serializeParentTerminal(options, internalOptions))
+      ?.catch(onUnexpectedError);
     return terminal.value;
   }
 }

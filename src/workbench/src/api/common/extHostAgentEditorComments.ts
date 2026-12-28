@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -59,15 +60,19 @@ class ExtHostAgentEditorCommentsProvider
   }
 
   addComment(range: vscode.Range, body: string): void {
-    this.proxy.$addComment(this.handle, typeConvert.Range.from(range), body);
+    this.proxy
+      .$addComment(this.handle, typeConvert.Range.from(range), body)
+      ?.catch(onUnexpectedError);
   }
 
   deleteComment(id: string): void {
-    this.proxy.$deleteComment(this.handle, id);
+    this.proxy.$deleteComment(this.handle, id)?.catch(onUnexpectedError);
   }
 
   dispose(): void {
-    this.proxy.$disposeAgentEditorComments(this.handle);
+    this.proxy
+      .$disposeAgentEditorComments(this.handle)
+      ?.catch(onUnexpectedError);
     this._onDidChange.dispose();
     this._onDidRevealComment.dispose();
     this.onDispose(this.handle);
@@ -99,7 +104,9 @@ export class ExtHostAgentEditorComments implements ExtHostAgentEditorCommentsSha
       (h) => this.providers.delete(h),
     );
     this.providers.set(handle, provider);
-    this.proxy.$createAgentEditorComments(handle, uri);
+    this.proxy
+      .$createAgentEditorComments(handle, uri)
+      ?.catch(onUnexpectedError);
     return provider;
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
 import { sequence } from "@vswork/core/common/async.js";
@@ -25,16 +26,20 @@ export function revealResourcesInOS(
       resources.map((r) => async () => {
         const localUri = toLocalFileUri(r);
         if (localUri) {
-          nativeHostService.showItemInFolder(localUri.fsPath);
+          nativeHostService
+            .showItemInFolder(localUri.fsPath)
+            ?.catch(onUnexpectedError);
         }
       }),
-    );
+    )?.catch(onUnexpectedError);
   } else if (workspaceContextService.getWorkspace().folders.length) {
     const localUri = toLocalFileUri(
       workspaceContextService.getWorkspace().folders[0].uri,
     );
     if (localUri) {
-      nativeHostService.showItemInFolder(localUri.fsPath);
+      nativeHostService
+        .showItemInFolder(localUri.fsPath)
+        ?.catch(onUnexpectedError);
     }
   }
 }

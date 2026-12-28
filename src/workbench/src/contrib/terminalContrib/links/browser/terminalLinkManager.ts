@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { EventType } from "@vswork/core/browser/dom.js";
 import {
   IMarkdownString,
@@ -279,10 +280,12 @@ export class TerminalLinkManager extends DisposableStore {
                       ...terminalConfigurationService.config.allowedLinkSchemes,
                       scheme,
                     ];
-                    this._configurationService.updateValue(
-                      `terminal.integrated.allowedLinkSchemes`,
-                      allowedLinkSchemes,
-                    );
+                    this._configurationService
+                      .updateValue(
+                        `terminal.integrated.allowedLinkSchemes`,
+                        allowedLinkSchemes,
+                      )
+                      ?.catch(onUnexpectedError);
                     resolve(true);
                   },
                 },
@@ -399,7 +402,7 @@ export class TerminalLinkManager extends DisposableStore {
           // Custom activate call (external links only)
           e.link.activate(e.link.text);
         } else {
-          this._openLink(e.link);
+          this._openLink(e.link)?.catch(onUnexpectedError);
         }
       }),
     );

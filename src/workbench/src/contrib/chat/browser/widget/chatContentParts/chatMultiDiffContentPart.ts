@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ButtonWithIcon } from "@vswork/core/browser/ui/button/button.js";
 import {
@@ -186,10 +187,9 @@ export class ChatMultiDiffContentPart
         false,
       );
       const sideBySide = e.altKey;
-      this.editorService.openEditor(
-        input,
-        sideBySide ? SIDE_GROUP : ACTIVE_GROUP,
-      );
+      this.editorService
+        .openEditor(input, sideBySide ? SIDE_GROUP : ACTIVE_GROUP)
+        ?.catch(onUnexpectedError);
       dom.EventHelper.stop(e, true);
     });
   }
@@ -345,10 +345,12 @@ export class ChatMultiDiffContentPart
                 e.element.diff.modifiedURI,
               );
             if (fileURI) {
-              this.editorService.openEditor({
-                resource: fileURI,
-                options: { preserveFocus: true },
-              });
+              this.editorService
+                .openEditor({
+                  resource: fileURI,
+                  options: { preserveFocus: true },
+                })
+                ?.catch(onUnexpectedError);
               return;
             }
             // The file's origin cannot be recovered (e.g. legacy snapshot URIs):
@@ -356,20 +358,24 @@ export class ChatMultiDiffContentPart
           }
 
           if (e.element.diff) {
-            this.editorService.openEditor({
-              original: { resource: e.element.diff.originalURI },
-              modified: { resource: e.element.diff.modifiedURI },
-              options: { preserveFocus: true },
-            });
+            this.editorService
+              .openEditor({
+                original: { resource: e.element.diff.originalURI },
+                modified: { resource: e.element.diff.modifiedURI },
+                options: { preserveFocus: true },
+              })
+              ?.catch(onUnexpectedError);
           } else {
             const fileURI =
               ChatEditingSnapshotTextModelContentProvider.getOriginalFileURI(
                 e.element.uri,
               ) ?? e.element.uri;
-            this.editorService.openEditor({
-              resource: fileURI,
-              options: { preserveFocus: true },
-            });
+            this.editorService
+              .openEditor({
+                resource: fileURI,
+                options: { preserveFocus: true },
+              })
+              ?.catch(onUnexpectedError);
           }
         }),
       );

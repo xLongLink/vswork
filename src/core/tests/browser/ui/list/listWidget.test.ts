@@ -57,7 +57,7 @@ suite("ListWidget", function () {
     listWidget.splice(0, 0, range(100));
     listWidget.focusFirst();
 
-    listWidget.focusNextPage();
+    await listWidget.focusNextPage();
     assert.strictEqual(
       listWidget.getFocus()[0],
       9,
@@ -65,11 +65,11 @@ suite("ListWidget", function () {
     );
 
     // scroll to next page is async
-    listWidget.focusNextPage();
+    await listWidget.focusNextPage();
     await timeout(0);
     assert.strictEqual(listWidget.getFocus()[0], 19, "page down to next page");
 
-    listWidget.focusPreviousPage();
+    await listWidget.focusPreviousPage();
     assert.strictEqual(
       listWidget.getFocus()[0],
       10,
@@ -77,7 +77,7 @@ suite("ListWidget", function () {
     );
 
     // scroll to previous page is async
-    listWidget.focusPreviousPage();
+    await listWidget.focusPreviousPage();
     await timeout(0);
     assert.strictEqual(
       listWidget.getFocus()[0],
@@ -128,12 +128,12 @@ suite("ListWidget", function () {
     );
 
     // scroll to next page is async
-    listWidget.focusNextPage();
+    await listWidget.focusNextPage();
     await timeout(0);
     assert.strictEqual(listWidget.getFocus()[0], 1, "page down to next page");
 
     // scroll to previous page is async
-    listWidget.focusPreviousPage();
+    await listWidget.focusPreviousPage();
     await timeout(0);
     assert.strictEqual(listWidget.getFocus()[0], 0, "page up to next page");
   });

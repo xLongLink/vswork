@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -152,7 +153,7 @@ suite("Markdown Editor promotion accessibility", () => {
       assert.strictEqual(scenario.trigger.signal.get(), true);
       const step = (scenario.presentation.payload as ISpotlightPayload)
         .steps[0];
-      step.onBeforeShow?.();
+      Promise.resolve(step.onBeforeShow?.()).catch(onUnexpectedError);
       screenReader = true;
       accessibilityChanged.fire();
       assert.strictEqual(scenario.trigger.signal.get(), false);

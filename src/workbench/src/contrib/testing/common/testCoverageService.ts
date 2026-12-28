@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import {
@@ -143,7 +144,7 @@ export class TestCoverageService
         if ("completed" in evt) {
           const coverage = evt.completed.tasks.find((t) => t.coverage.get());
           if (coverage) {
-            this.openCoverage(coverage, false);
+            this.openCoverage(coverage, false)?.catch(onUnexpectedError);
           } else {
             this.closeCoverage();
           }
@@ -173,7 +174,9 @@ export class TestCoverageService
     });
 
     if (focus && !cts.token.isCancellationRequested) {
-      this.viewsService.openView(Testing.CoverageViewId, true);
+      this.viewsService
+        .openView(Testing.CoverageViewId, true)
+        ?.catch(onUnexpectedError);
     }
   }
 

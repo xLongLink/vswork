@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import {
@@ -269,14 +270,16 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
         return;
       }
       const myToken = ++tokenPool;
-      Promise.resolve().then(() => {
-        if (myToken === tokenPool) {
-          this._proxy.$updateKernel(handle, {
-            ...data,
-            supportedLanguages: data.supportedLanguages ?? [],
-          });
-        }
-      });
+      Promise.resolve()
+        .then(() => {
+          if (myToken === tokenPool) {
+            this._proxy.$updateKernel(handle, {
+              ...data,
+              supportedLanguages: data.supportedLanguages ?? [],
+            });
+          }
+        })
+        .catch(onUnexpectedError);
     };
 
     // notebook documents that are associated to this controller
@@ -462,7 +465,9 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     this._logService.trace(
       `NotebookControllerDetectionTask[${handle}], CREATED by ${extension.identifier.value}`,
     );
-    this._proxy.$addKernelDetectionTask(handle, viewType);
+    this._proxy
+      .$addKernelDetectionTask(handle, viewType)
+      ?.catch(onUnexpectedError);
 
     const detectionTask: vscode.NotebookControllerDetectionTask = {
       dispose: () => {
@@ -491,7 +496,9 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     this._logService.trace(
       `NotebookKernelSourceActionProvider[${handle}], CREATED by ${extension.identifier.value}`,
     );
-    this._proxy.$addKernelSourceActionProvider(handle, handle, viewType);
+    this._proxy
+      .$addKernelSourceActionProvider(handle, handle, viewType)
+      ?.catch(onUnexpectedError);
 
     let subscription: vscode.Disposable | undefined;
     if (eventHandle !== undefined) {
@@ -948,12 +955,14 @@ class NotebookCellExecutionTask extends Disposable {
       },
       set executionOrder(v: number | undefined) {
         that._executionOrder = v;
-        that.update([
-          {
-            editType: CellExecutionUpdateType.ExecutionState,
-            executionOrder: that._executionOrder,
-          },
-        ]);
+        that
+          .update([
+            {
+              editType: CellExecutionUpdateType.ExecutionState,
+              executionOrder: that._executionOrder,
+            },
+          ])
+          ?.catch(onUnexpectedError);
       },
 
       start(startTime?: number): void {
@@ -967,10 +976,12 @@ class NotebookCellExecutionTask extends Disposable {
         that._state = NotebookCellExecutionTaskState.Started;
         that._onDidChangeState.fire();
 
-        that.update({
-          editType: CellExecutionUpdateType.ExecutionState,
-          runStartTime: startTime,
-        });
+        that
+          .update({
+            editType: CellExecutionUpdateType.ExecutionState,
+            runStartTime: startTime,
+          })
+          ?.catch(onUnexpectedError);
       },
 
       end(
@@ -987,7 +998,7 @@ class NotebookCellExecutionTask extends Disposable {
 
         // The last update needs to be ordered correctly and applied immediately,
         // so we use updateSoon and immediately flush.
-        that._collector.flush();
+        that._collector.flush()?.catch(onUnexpectedError);
 
         const error = createSerializeableError(executionError);
 
@@ -1159,9 +1170,11 @@ class TimeoutBasedCollector<T> {
     if (!this.currentDeferred) {
       this.currentDeferred = new DeferredPromise<void>();
       this.startedTimer = Date.now();
-      timeout(this.delay).then(() => {
-        return this.flush();
-      });
+      timeout(this.delay)
+        .then(() => {
+          return this.flush();
+        })
+        .catch(onUnexpectedError);
     }
 
     // This can be called by the extension repeatedly for a long time before the timeout is able to run.

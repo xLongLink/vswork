@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "@vswork/core/bootstrap-server.js"; // this MUST come before other imports as it changes global state
 import * as path from "node:path";
 import * as fs from "node:fs";
@@ -85,9 +86,11 @@ const nlsConfiguration = await resolveNLSConfiguration({
 });
 
 if (shouldSpawnCli) {
-  loadCode(nlsConfiguration).then((mod) => {
-    mod.spawnCli();
-  });
+  loadCode(nlsConfiguration)
+    .then((mod) => {
+      mod.spawnCli();
+    })
+    .catch(onUnexpectedError);
 } else {
   installServerProcessExitDiagnostics();
 

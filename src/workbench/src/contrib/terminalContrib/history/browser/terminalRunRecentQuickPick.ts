@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isMacintosh, OperatingSystem } from "@vswork/core/common/platform.js";
 import { ITextModel } from "@vswork/editor/common/model.js";
 import { IModelService } from "@vswork/editor/common/services/model.js";
@@ -340,14 +341,16 @@ export async function showRunRecentQuickPick(
   disposables.add(
     quickPick.onDidTriggerButton((button) => {
       if (button === fuzzySearchButton) {
-        instantiationService.invokeFunction(
-          showRunRecentQuickPick,
-          instance,
-          terminalInRunCommandPicker,
-          type,
-          fuzzySearchButton.toggle.checked ? "fuzzy" : "contiguous",
-          quickPick.value,
-        );
+        instantiationService
+          .invokeFunction(
+            showRunRecentQuickPick,
+            instance,
+            terminalInRunCommandPicker,
+            type,
+            fuzzySearchButton.toggle.checked ? "fuzzy" : "contiguous",
+            quickPick.value,
+          )
+          ?.catch(onUnexpectedError);
       }
     }),
   );
@@ -473,7 +476,9 @@ export async function showRunRecentQuickPick(
       terminalScrollStateSaved = false;
       instance.xterm?.markTracker.clear();
       instance.scrollToBottom();
-      instance.runCommand(text, !quickPick.keyMods.alt);
+      instance
+        .runCommand(text, !quickPick.keyMods.alt)
+        ?.catch(onUnexpectedError);
       if (quickPick.keyMods.alt) {
         instance.focus();
       }

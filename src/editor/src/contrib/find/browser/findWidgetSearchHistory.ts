@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IHistory } from "@vswork/core/common/history.js";
 import {
@@ -38,13 +39,13 @@ export class FindWidgetSearchHistory implements IHistory<string> {
 
   delete(t: string): boolean {
     const result = this.inMemoryValues.delete(t);
-    this.save();
+    this.save()?.catch(onUnexpectedError);
     return result;
   }
 
   add(t: string): this {
     this.inMemoryValues.add(t);
-    this.save();
+    this.save()?.catch(onUnexpectedError);
     return this;
   }
 
@@ -54,7 +55,7 @@ export class FindWidgetSearchHistory implements IHistory<string> {
 
   clear(): void {
     this.inMemoryValues.clear();
-    this.save();
+    this.save()?.catch(onUnexpectedError);
   }
 
   forEach(
@@ -67,7 +68,7 @@ export class FindWidgetSearchHistory implements IHistory<string> {
   }
   replace?(t: string[]): void {
     this.inMemoryValues = new Set(t);
-    this.save();
+    this.save()?.catch(onUnexpectedError);
   }
 
   load() {

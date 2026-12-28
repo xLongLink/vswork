@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -116,7 +117,7 @@ function registerOpenTerminalCommand(
                   cwd.path === dirname(resource.path))
               ) {
                 integratedTerminalService.setActiveInstance(instance);
-                terminalGroupService.showPanel(true);
+                terminalGroupService.showPanel(true)?.catch(onUnexpectedError);
               }
             }
           } else if (externalTerminalService) {
@@ -127,10 +128,9 @@ function registerOpenTerminalCommand(
                   : dirname(stat!.resource.fsPath),
               ),
             ).forEach((cwd) => {
-              externalTerminalService.openTerminal(
-                config.terminal.external,
-                cwd,
-              );
+              externalTerminalService
+                .openTerminal(config.terminal.external, cwd)
+                ?.catch(onUnexpectedError);
             });
           }
         });

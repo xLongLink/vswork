@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IListVirtualDelegate } from "@vswork/core/browser/ui/list/list.js";
@@ -67,7 +68,7 @@ export class ChatTreeContentPart
     this._register(
       this.tree.onDidOpen((e) => {
         if (e.element && !hasKey(e.element, { children: true })) {
-          this.openerService.open(e.element.uri);
+          this.openerService.open(e.element.uri)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -78,11 +79,14 @@ export class ChatTreeContentPart
       }),
     );
 
-    this.tree.setInput(data).then(() => {
-      if (!ref.isStale()) {
-        this.tree.layout();
-      }
-    });
+    this.tree
+      .setInput(data)
+      .then(() => {
+        if (!ref.isStale()) {
+          this.tree.layout();
+        }
+      })
+      .catch(onUnexpectedError);
 
     this.domNode = this.tree.getHTMLElement().parentElement!;
   }

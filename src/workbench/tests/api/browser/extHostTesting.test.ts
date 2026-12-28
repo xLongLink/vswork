@@ -257,8 +257,8 @@ suite("ExtHost Testing", () => {
       ]);
     });
 
-    test("parents are set correctly", () => {
-      single.expand(single.root.id, Infinity);
+    test("parents are set correctly", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
 
       const a = single.root.children.get("id-a")!;
@@ -289,8 +289,8 @@ suite("ExtHost Testing", () => {
       assert.deepStrictEqual(single.collectDiff(), []);
     });
 
-    test("watches property mutations", () => {
-      single.expand(single.root.id, Infinity);
+    test("watches property mutations", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
       single.root.children.get("id-a")!.description =
         "Hello world"; /* item a */
@@ -306,8 +306,8 @@ suite("ExtHost Testing", () => {
       ]);
     });
 
-    test("removes children", () => {
-      single.expand(single.root.id, Infinity);
+    test("removes children", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
       single.root.children.delete("id-a");
 
@@ -324,8 +324,8 @@ suite("ExtHost Testing", () => {
       assert.strictEqual(single.tree.size, 2);
     });
 
-    test("adds new children", () => {
-      single.expand(single.root.id, Infinity);
+    test("adds new children", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
       const child = new TestItemImpl("ctrlId", "id-ac", "c", undefined);
       single.root.children.get("id-a")!.children.add(child);
@@ -347,8 +347,8 @@ suite("ExtHost Testing", () => {
       assert.strictEqual(single.tree.size, 6);
     });
 
-    test("manages tags correctly", () => {
-      single.expand(single.root.id, Infinity);
+    test("manages tags correctly", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
       const tag1 = new TestTag("tag1");
       const tag2 = new TestTag("tag2");
@@ -392,8 +392,8 @@ suite("ExtHost Testing", () => {
       );
     });
 
-    test("replaces on uri change", () => {
-      single.expand(single.root.id, Infinity);
+    test("replaces on uri change", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
 
       const oldA = single.root.children.get("id-a") as TestItemImpl;
@@ -442,8 +442,8 @@ suite("ExtHost Testing", () => {
       ]);
     });
 
-    test("treats in-place replacement as mutation", () => {
-      single.expand(single.root.id, Infinity);
+    test("treats in-place replacement as mutation", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
 
       const oldA = single.root.children.get("id-a") as TestItemImpl;
@@ -938,8 +938,8 @@ suite("ExtHost Testing", () => {
       });
     });
 
-    test("treats in-place replacement as mutation deeply", () => {
-      single.expand(single.root.id, Infinity);
+    test("treats in-place replacement as mutation deeply", async () => {
+      await single.expand(single.root.id, Infinity);
       single.collectDiff();
 
       const oldA = single.root.children.get("id-a")!;

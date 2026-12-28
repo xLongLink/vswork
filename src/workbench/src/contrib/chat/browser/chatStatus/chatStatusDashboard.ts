@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   $,
   append,
@@ -741,7 +742,7 @@ export class ChatStatusDashboard extends DomWidget {
           return;
         }
         updateIndicators();
-      })();
+      })().catch(onUnexpectedError);
 
       // Update dynamically when quota data changes while the dashboard is open
       this._store.add(
@@ -1359,7 +1360,7 @@ export class ChatStatusDashboard extends DomWidget {
       );
       return;
     }
-    this.openerService.open(URI.parse(url));
+    this.openerService.open(URI.parse(url))?.catch(onUnexpectedError);
   }
 
   private runCommandAndClose(
@@ -1376,7 +1377,9 @@ export class ChatStatusDashboard extends DomWidget {
         id: commandOrFn,
         from: "chat-status",
       });
-      this.commandService.executeCommand(commandOrFn, ...args);
+      this.commandService
+        .executeCommand(commandOrFn, ...args)
+        ?.catch(onUnexpectedError);
     }
 
     this.hoverService.hideHover(true);
@@ -1828,7 +1831,7 @@ export class ChatStatusDashboard extends DomWidget {
             EventHelper.stop(e, true);
 
             checkbox.checked = !checkbox.checked;
-            accessor.writeSetting(checkbox.checked);
+            accessor.writeSetting(checkbox.checked)?.catch(onUnexpectedError);
             checkbox.focus();
           }
         }),
@@ -1837,7 +1840,7 @@ export class ChatStatusDashboard extends DomWidget {
 
     this._store.add(
       checkbox.onChange(() => {
-        accessor.writeSetting(checkbox.checked);
+        accessor.writeSetting(checkbox.checked)?.catch(onUnexpectedError);
       }),
     );
 

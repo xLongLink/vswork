@@ -232,19 +232,25 @@ export class Code {
   async exit(): Promise<void> {
     return measureAndLog(
       () =>
-        new Promise<void>((resolve) => {
+        new Promise<void>((resolve, reject) => {
           const pid = this.mainProcess.pid!;
 
           let done = false;
 
           // Start the exit flow via driver
-          this.driver.close();
+          this.driver
+            .close()
+            .catch((error) => this.logger.log(`Driver close failed: ${error}`));
 
           let safeToKill = false;
-          this.safeToKill?.then(() => {
-            this.logger.log("Smoke test exit(): safeToKill() called");
-            safeToKill = true;
-          });
+          this.safeToKill
+            ?.then(() => {
+              this.logger.log("Smoke test exit(): safeToKill() called");
+              safeToKill = true;
+            })
+            .catch((error) =>
+              this.logger.log(`Exit notification failed: ${error}`),
+            );
 
           // Await the exit of the application
           (async () => {
@@ -293,7 +299,7 @@ export class Code {
                 resolve();
               }
             }
-          })();
+          })().catch(reject);
         }),
       "Code#exit()",
       this.logger,

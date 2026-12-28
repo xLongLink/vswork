@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDisposable, Disposable } from "@vswork/core/common/lifecycle.js";
@@ -421,18 +422,20 @@ export abstract class AbstractTunnelService
     privacy: string,
     protocol: string,
   ): void {
-    this.addTunnelToMap(
-      remoteHost,
-      remotePort,
-      Promise.resolve({
-        tunnelRemoteHost: remoteHost,
-        tunnelRemotePort: remotePort,
-        localAddress,
-        privacy,
-        protocol,
-        dispose: () => Promise.resolve(),
-      }),
-    );
+    Promise.resolve(
+      this.addTunnelToMap(
+        remoteHost,
+        remotePort,
+        Promise.resolve({
+          tunnelRemoteHost: remoteHost,
+          tunnelRemotePort: remotePort,
+          localAddress,
+          privacy,
+          protocol,
+          dispose: () => Promise.resolve(),
+        }),
+      ),
+    ).catch(onUnexpectedError);
   }
 
   async getExistingTunnel(
@@ -730,12 +733,14 @@ export abstract class AbstractTunnelService
     const tunnel = tunnelProvider.forwardPort(tunnelOptions, creationInfo);
     if (tunnel) {
       const value = this.addTunnelToMap(remoteHost, remotePort, tunnel);
-      value.finally(() => {
-        this.logService.trace(
-          "ForwardedPorts: (TunnelService) Tunnel created by provider.",
-        );
-        this._factoryInProgress.delete(key);
-      });
+      value
+        .finally(() => {
+          this.logService.trace(
+            "ForwardedPorts: (TunnelService) Tunnel created by provider.",
+          );
+          this._factoryInProgress.delete(key);
+        })
+        .catch(onUnexpectedError);
       return value;
     }
     this._factoryInProgress.delete(key);

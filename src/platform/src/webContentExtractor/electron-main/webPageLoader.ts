@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type {
   BeforeSendResponse,
   BrowserWindow,
@@ -538,7 +539,9 @@ export class WebPageLoader extends Disposable {
       await this.nextFrame();
 
       if (this._requests.size === 0) {
-        this._queue.queue(() => this.extractContent());
+        this._queue
+          .queue(() => this.extractContent())
+          ?.catch(onUnexpectedError);
       } else {
         this.trace(
           `New network requests detected, deferring content extraction`,

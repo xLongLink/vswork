@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -498,7 +499,9 @@ export class ChatEditingCustomTextEditorIntegration
                 editorIdents.push(candidate);
               }
             }
-            this._editorService.closeEditors(editorIdents);
+            this._editorService
+              .closeEditors(editorIdents)
+              ?.catch(onUnexpectedError);
           }
         });
       }

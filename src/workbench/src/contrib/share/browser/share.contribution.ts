@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./share.css";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -182,39 +183,43 @@ class ShareWorkbenchContribution extends Disposable {
               const isResultText = typeof result === "string";
               await clipboardService.writeText(uriText);
 
-              dialogService.prompt({
-                type: Severity.Info,
-                message: isResultText
-                  ? localize("shareTextSuccess", "Copied text to clipboard!")
-                  : localize("shareSuccess", "Copied link to clipboard!"),
-                custom: {
-                  icon: Codicon.check,
-                  markdownDetails: [
-                    {
-                      markdown: new MarkdownString(
-                        `<div aria-label='${uriText}'>${uriText}</div>`,
-                        { supportHtml: true },
-                      ),
-                      classes: [
-                        isResultText
-                          ? "share-dialog-input-text"
-                          : "share-dialog-input-link",
-                      ],
-                    },
-                  ],
-                },
-                cancelButton: localize("close", "Close"),
-                buttons: isResultText
-                  ? []
-                  : [
+              dialogService
+                .prompt({
+                  type: Severity.Info,
+                  message: isResultText
+                    ? localize("shareTextSuccess", "Copied text to clipboard!")
+                    : localize("shareSuccess", "Copied link to clipboard!"),
+                  custom: {
+                    icon: Codicon.check,
+                    markdownDetails: [
                       {
-                        label: localize("open link", "Open Link"),
-                        run: () => {
-                          urlService.open(result, { openExternal: true });
-                        },
+                        markdown: new MarkdownString(
+                          `<div aria-label='${uriText}'>${uriText}</div>`,
+                          { supportHtml: true },
+                        ),
+                        classes: [
+                          isResultText
+                            ? "share-dialog-input-text"
+                            : "share-dialog-input-link",
+                        ],
                       },
                     ],
-              });
+                  },
+                  cancelButton: localize("close", "Close"),
+                  buttons: isResultText
+                    ? []
+                    : [
+                        {
+                          label: localize("open link", "Open Link"),
+                          run: () => {
+                            urlService
+                              .open(result, { openExternal: true })
+                              ?.catch(onUnexpectedError);
+                          },
+                        },
+                      ],
+                })
+                ?.catch(onUnexpectedError);
             }
           }
         },

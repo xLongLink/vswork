@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Delayer } from "@vswork/core/common/async.js";
 import * as platform from "@vswork/core/common/platform.js";
@@ -740,7 +741,9 @@ suite("FindController", () => {
         editor.setSelection(new Selection(1, 2, 1, 2));
 
         const startFindWithSelectionAction = new StartFindWithSelectionAction();
-        editor.runAction(startFindWithSelectionAction);
+        Promise.resolve(editor.runAction(startFindWithSelectionAction)).catch(
+          onUnexpectedError,
+        );
 
         const findState = findController.getState();
         assert.deepStrictEqual(findState.searchString, "ABC");
@@ -896,7 +899,9 @@ suite("FindController query options persistence", () => {
         };
 
         editor.setSelection(new Range(1, 1, 2, 1));
-        findController.start(findConfig);
+        Promise.resolve(findController.start(findConfig)).catch(
+          onUnexpectedError,
+        );
         assert.deepStrictEqual(findController.getState().searchScope, [
           new Selection(1, 1, 2, 1),
         ]);
@@ -907,7 +912,9 @@ suite("FindController query options persistence", () => {
           new Selection(1, 1, 2, 1),
           new Selection(2, 1, 2, 5),
         ]);
-        findController.start(findConfig);
+        Promise.resolve(findController.start(findConfig)).catch(
+          onUnexpectedError,
+        );
         assert.deepStrictEqual(findController.getState().searchScope, [
           new Selection(1, 1, 2, 1),
           new Selection(2, 1, 2, 5),

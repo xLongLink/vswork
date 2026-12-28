@@ -11,7 +11,10 @@ import {
   timeout,
 } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -2526,9 +2529,9 @@ suite("SharedChatInputComposer", () => {
 
     const first = composer._bindModel(URI.parse("draft:/first"));
     const second = composer._bindModel(URI.parse("draft:/second"));
-    resolve("/second");
+    Promise.resolve(resolve("/second")).catch(onUnexpectedError);
     await second;
-    resolve("/first");
+    Promise.resolve(resolve("/first")).catch(onUnexpectedError);
     await first;
 
     // The superseded load is shared with the session, so it is released rather than cancelled.

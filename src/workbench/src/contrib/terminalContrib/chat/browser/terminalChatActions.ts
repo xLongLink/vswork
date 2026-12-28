@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -118,12 +119,12 @@ registerActiveXtermAction({
       if (isValidOptionsObject(opts)) {
         contr.updateInput(opts.query, false);
         if (!opts.isPartialQuery) {
-          contr.terminalChatWidget?.acceptInput();
+          contr.terminalChatWidget?.acceptInput()?.catch(onUnexpectedError);
         }
       }
     }
 
-    contr.terminalChatWidget?.reveal();
+    contr.terminalChatWidget?.reveal()?.catch(onUnexpectedError);
   },
 });
 
@@ -204,7 +205,7 @@ registerActiveXtermAction({
     const contr =
       TerminalChatController.activeChatController ||
       TerminalChatController.get(activeInstance);
-    contr?.terminalChatWidget?.acceptCommand(true);
+    contr?.terminalChatWidget?.acceptCommand(true)?.catch(onUnexpectedError);
   },
 });
 
@@ -244,7 +245,7 @@ registerActiveXtermAction({
     const contr =
       TerminalChatController.activeChatController ||
       TerminalChatController.get(activeInstance);
-    contr?.terminalChatWidget?.acceptCommand(true);
+    contr?.terminalChatWidget?.acceptCommand(true)?.catch(onUnexpectedError);
   },
 });
 
@@ -287,7 +288,7 @@ registerActiveXtermAction({
     const contr =
       TerminalChatController.activeChatController ||
       TerminalChatController.get(activeInstance);
-    contr?.terminalChatWidget?.acceptCommand(false);
+    contr?.terminalChatWidget?.acceptCommand(false)?.catch(onUnexpectedError);
   },
 });
 
@@ -327,7 +328,7 @@ registerActiveXtermAction({
     const contr =
       TerminalChatController.activeChatController ||
       TerminalChatController.get(activeInstance);
-    contr?.terminalChatWidget?.acceptCommand(false);
+    contr?.terminalChatWidget?.acceptCommand(false)?.catch(onUnexpectedError);
   },
 });
 
@@ -418,7 +419,7 @@ registerActiveXtermAction({
     const contr =
       TerminalChatController.activeChatController ||
       TerminalChatController.get(activeInstance);
-    contr?.viewInChat();
+    contr?.viewInChat()?.catch(onUnexpectedError);
   },
 });
 
@@ -715,9 +716,11 @@ CommandsRegistry.registerCommand(
     const preferencesService = accessor.get(IPreferencesService);
 
     if (scopeRaw === "global") {
-      preferencesService.openSettings({
-        query: `@id:${ChatConfiguration.GlobalAutoApprove}`,
-      });
+      preferencesService
+        .openSettings({
+          query: `@id:${ChatConfiguration.GlobalAutoApprove}`,
+        })
+        ?.catch(onUnexpectedError);
     } else {
       const scope = parseInt(scopeRaw);
       const target = !isNaN(scope) ? (scope as ConfigurationTarget) : undefined;
@@ -729,25 +732,35 @@ CommandsRegistry.registerCommand(
       };
       switch (target) {
         case ConfigurationTarget.APPLICATION:
-          preferencesService.openApplicationSettings(options);
+          preferencesService
+            .openApplicationSettings(options)
+            ?.catch(onUnexpectedError);
           break;
         case ConfigurationTarget.USER:
         case ConfigurationTarget.USER_LOCAL:
-          preferencesService.openUserSettings(options);
+          preferencesService
+            .openUserSettings(options)
+            ?.catch(onUnexpectedError);
           break;
         case ConfigurationTarget.USER_REMOTE:
-          preferencesService.openRemoteSettings(options);
+          preferencesService
+            .openRemoteSettings(options)
+            ?.catch(onUnexpectedError);
           break;
         case ConfigurationTarget.WORKSPACE:
         case ConfigurationTarget.WORKSPACE_FOLDER:
-          preferencesService.openWorkspaceSettings(options);
+          preferencesService
+            .openWorkspaceSettings(options)
+            ?.catch(onUnexpectedError);
           break;
         default: {
           // Fallback if something goes wrong
-          preferencesService.openSettings({
-            target: ConfigurationTarget.USER,
-            query: `@id:${TerminalChatAgentToolsSettingId.AutoApprove}`,
-          });
+          preferencesService
+            .openSettings({
+              target: ConfigurationTarget.USER,
+              query: `@id:${TerminalChatAgentToolsSettingId.AutoApprove}`,
+            })
+            ?.catch(onUnexpectedError);
           break;
         }
       }

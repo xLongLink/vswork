@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
 import { CodeWindow } from "@vswork/core/browser/window.js";
@@ -941,11 +942,13 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
               );
               if (latestCell) {
                 latestCell.outputIsFocused = true;
-                this.notebookEditor.focusNotebookCell(latestCell, "output", {
-                  outputId: resolvedResult.output.model.outputId,
-                  skipReveal: true,
-                  outputWebviewFocused: true,
-                });
+                this.notebookEditor
+                  .focusNotebookCell(latestCell, "output", {
+                    outputId: resolvedResult.output.model.outputId,
+                    skipReveal: true,
+                    outputWebviewFocused: true,
+                  })
+                  ?.catch(onUnexpectedError);
               }
             }
             break;
@@ -988,7 +991,9 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
             const cell = this.notebookEditor.getCellById(data.cellId);
             if (cell) {
               if (data.focusNext) {
-                this.notebookEditor.focusNextNotebookCell(cell, "editor");
+                this.notebookEditor
+                  .focusNextNotebookCell(cell, "editor")
+                  ?.catch(onUnexpectedError);
               } else {
                 await this.notebookEditor.focusNotebookCell(cell, "editor");
               }
@@ -996,7 +1001,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
             break;
           }
           case "clicked-data-url": {
-            this._onDidClickDataLink(data);
+            this._onDidClickDataLink(data)?.catch(onUnexpectedError);
             break;
           }
           case "clicked-link": {
@@ -1012,12 +1017,14 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
                   }
                 }
 
-                this.openerService.open(
-                  CellUri.generateCellOutputUriWithId(
-                    this.documentUri,
-                    outputId,
-                  ),
-                );
+                this.openerService
+                  .open(
+                    CellUri.generateCellOutputUriWithId(
+                      this.documentUri,
+                      outputId,
+                    ),
+                  )
+                  ?.catch(onUnexpectedError);
                 return;
               }
               if (uri.path === "cellOutput.enableScrolling") {
@@ -1045,19 +1052,21 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
               }
 
               // We allow a very limited set of commands
-              this.openerService.open(data.href, {
-                fromUserGesture: true,
-                fromWorkspace: true,
-                allowCommands: [
-                  "github-issues.authNow",
-                  "workbench.extensions.search",
-                  "workbench.action.openSettings",
-                  "_notebook.selectKernel",
-                  // TODO@rebornix explore open output channel with name command
-                  "jupyter.viewOutput",
-                  "jupyter.createPythonEnvAndSelectController",
-                ],
-              });
+              this.openerService
+                .open(data.href, {
+                  fromUserGesture: true,
+                  fromWorkspace: true,
+                  allowCommands: [
+                    "github-issues.authNow",
+                    "workbench.extensions.search",
+                    "workbench.action.openSettings",
+                    "_notebook.selectKernel",
+                    // TODO@rebornix explore open output channel with name command
+                    "jupyter.viewOutput",
+                    "jupyter.createPythonEnvAndSelectController",
+                  ],
+                })
+                ?.catch(onUnexpectedError);
               return;
             }
 
@@ -1069,10 +1078,12 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
                 Schemas.mailto,
               )
             ) {
-              this.openerService.open(data.href, {
-                fromUserGesture: true,
-                fromWorkspace: true,
-              });
+              this.openerService
+                .open(data.href, {
+                  fromUserGesture: true,
+                  fromWorkspace: true,
+                })
+                ?.catch(onUnexpectedError);
             } else if (matchesScheme(data.href, Schemas.vscodeNotebookCell)) {
               const uri = URI.parse(data.href);
               await this._handleNotebookCellResource(uri);
@@ -1517,16 +1528,18 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
         continue;
       }
 
-      tokenizeToString(this.languageService, value, languageId).then((html) => {
-        if (this._disposed) {
-          return;
-        }
-        this._sendMessageToWebview({
-          type: "tokenizedCodeBlock",
-          html,
-          codeBlockId: id,
-        });
-      });
+      tokenizeToString(this.languageService, value, languageId)
+        .then((html) => {
+          if (this._disposed) {
+            return;
+          }
+          this._sendMessageToWebview({
+            type: "tokenizedCodeBlock",
+            html,
+            codeBlockId: id,
+          });
+        })
+        .catch(onUnexpectedError);
     }
   }
   private async _onDidClickDataLink(
@@ -1637,7 +1650,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     } else {
       const mdCells = [...this.markupPreviewMapping.values()];
       this.markupPreviewMapping.clear();
-      this.initializeMarkup(mdCells);
+      this.initializeMarkup(mdCells)?.catch(onUnexpectedError);
     }
 
     this._updateStyles();
@@ -2513,7 +2526,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
       return;
     }
 
-    this.webview?.postMessage(message, transfer);
+    this.webview?.postMessage(message, transfer)?.catch(onUnexpectedError);
   }
 
   override dispose() {

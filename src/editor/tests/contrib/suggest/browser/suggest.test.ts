@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -162,14 +163,16 @@ suite("Suggest", function () {
         undefined,
         new Set<CompletionItemProvider>().add(foo),
       ),
-    ).then(({ items, disposable }) => {
-      registration.dispose();
+    )
+      .then(({ items, disposable }) => {
+        registration.dispose();
 
-      assert.strictEqual(items.length, 1);
-      assert.ok(items[0].provider === foo);
-      disposable.dispose();
-      callback();
-    });
+        assert.strictEqual(items.length, 1);
+        assert.ok(items[0].provider === foo);
+        disposable.dispose();
+        callback();
+      })
+      .catch(onUnexpectedError);
   });
 
   test("Ctrl+space completions stopped working with the latest Insiders, #97650", async function () {

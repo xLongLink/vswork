@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   app,
   BrowserWindow,
@@ -185,10 +186,12 @@ export class Menubar extends Disposable {
         })
       ) {
         // this is one of the few supported actions when aux window has focus
-        this.windowsMainService.openEmptyWindow({
-          context: OpenContext.MENU,
-          contextWindowId: win?.id,
-        });
+        this.windowsMainService
+          .openEmptyWindow({
+            context: OpenContext.MENU,
+            contextWindowId: win?.id,
+          })
+          ?.catch(onUnexpectedError);
       }
     };
     this.fallbackMenuHandlers["workbench.action.newWindow"] = (
@@ -680,7 +683,9 @@ export class Menubar extends Disposable {
           ) {
             const confirmed = await this.confirmBeforeQuit(event);
             if (confirmed) {
-              this.nativeHostMainService.quit(undefined);
+              this.nativeHostMainService
+                .quit(undefined)
+                ?.catch(onUnexpectedError);
             }
           }
         },
@@ -1104,7 +1109,9 @@ export class Menubar extends Disposable {
             click: () =>
               setTimeout(() => {
                 this.reportMenuActionTelemetry("CheckForUpdate");
-                this.updateService.checkForUpdates(true);
+                this.updateService
+                  .checkForUpdates(true)
+                  ?.catch(onUnexpectedError);
               }, 0),
           }),
         ];
@@ -1127,7 +1134,7 @@ export class Menubar extends Disposable {
               nls.localize("miDownloadUpdate", "D&&ownload Available Update"),
             ),
             click: () => {
-              this.updateService.downloadUpdate(true);
+              this.updateService.downloadUpdate(true)?.catch(onUnexpectedError);
             },
           }),
         ];
@@ -1151,7 +1158,7 @@ export class Menubar extends Disposable {
                 ),
                 click: () => {
                   this.reportMenuActionTelemetry("InstallUpdate");
-                  this.updateService.applyUpdate();
+                  this.updateService.applyUpdate()?.catch(onUnexpectedError);
                 },
               }),
             ];
@@ -1180,7 +1187,7 @@ export class Menubar extends Disposable {
             ),
             click: () => {
               this.reportMenuActionTelemetry("RestartToUpdate");
-              this.updateService.quitAndInstall();
+              this.updateService.quitAndInstall()?.catch(onUnexpectedError);
             },
           }),
         ];
@@ -1447,7 +1454,9 @@ export class Menubar extends Disposable {
   }
 
   private openUrl(url: string, id: string): void {
-    this.nativeHostMainService.openExternal(undefined, url);
+    this.nativeHostMainService
+      .openExternal(undefined, url)
+      ?.catch(onUnexpectedError);
     this.reportMenuActionTelemetry(id);
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { isContextViewFocused } from "@vswork/core/browser/ui/contextview/contextview.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -199,7 +200,7 @@ export class InlineEditInputBox extends Disposable {
 
     const value = this.inputBox.value;
     this.dispose();
-    this._editableData.onFinish(value, success);
+    this._editableData.onFinish(value, success)?.catch(onUnexpectedError);
   }
 
   override dispose(): void {

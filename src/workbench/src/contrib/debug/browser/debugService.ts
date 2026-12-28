@@ -259,7 +259,9 @@ export class DebugService implements IDebugService {
           session.configuration.request = "attach";
           session.configuration.port = event.port;
           session.setSubId(event.subId);
-          this.launchOrAttachToSession(session);
+          this.launchOrAttachToSession(session)?.catch(
+            errors.onUnexpectedError,
+          );
         }
       }),
     );
@@ -267,7 +269,7 @@ export class DebugService implements IDebugService {
       this.extensionHostDebugService.onTerminateSession((event) => {
         const session = this.model.getSession(event.sessionId);
         if (session && session.subId === event.subId) {
-          session.disconnect();
+          session.disconnect()?.catch(errors.onUnexpectedError);
         }
       }),
     );
@@ -1106,7 +1108,9 @@ export class DebugService implements IDebugService {
         (this.viewModel.firstSessionStart &&
           internalConsoleOptions === "openOnFirstSessionStart")
       ) {
-        this.viewsService.openView(REPL_VIEW_ID, false);
+        this.viewsService
+          .openView(REPL_VIEW_ID, false)
+          ?.catch(errors.onUnexpectedError);
       }
 
       this.viewModel.firstSessionStart = false;
@@ -1134,7 +1138,9 @@ export class DebugService implements IDebugService {
 
       // Show the repl if some error got logged there #5870
       if (session && session.getReplElements().length > 0) {
-        this.viewsService.openView(REPL_VIEW_ID, false);
+        this.viewsService
+          .openView(REPL_VIEW_ID, false)
+          ?.catch(errors.onUnexpectedError);
       }
 
       if (
@@ -1298,7 +1304,9 @@ export class DebugService implements IDebugService {
                   Source.getEncodedDebugData(editor.resource).sessionId
               );
             });
-          this.editorService.closeEditors(editorsToClose);
+          this.editorService
+            .closeEditors(editorsToClose)
+            ?.catch(errors.onUnexpectedError);
         }
         this._onDidEndSession.fire({
           session,
@@ -1326,10 +1334,12 @@ export class DebugService implements IDebugService {
             this.configurationService.getValue<IDebugConfiguration>("debug")
               .openExplorerOnEnd
           ) {
-            this.paneCompositeService.openPaneComposite(
-              EXPLORER_VIEWLET_ID,
-              ViewContainerLocation.Sidebar,
-            );
+            this.paneCompositeService
+              .openPaneComposite(
+                EXPLORER_VIEWLET_ID,
+                ViewContainerLocation.Sidebar,
+              )
+              ?.catch(errors.onUnexpectedError);
           }
 
           // Data breakpoints that can not be persisted should be cleared when a session ends
@@ -1492,7 +1502,9 @@ export class DebugService implements IDebugService {
         // state conflicts...
       }
 
-      this.testService.runResolvedTests(session.correlatedTestRun.request);
+      this.testService
+        .runResolvedTests(session.correlatedTestRun.request)
+        ?.catch(errors.onUnexpectedError);
       return;
     }
 
@@ -1592,7 +1604,7 @@ export class DebugService implements IDebugService {
             err.message,
             undefined,
             !!launch?.getConfiguration(config.name),
-          );
+          )?.catch(errors.onUnexpectedError);
         }
         return undefined; // bail out
       }
@@ -2113,7 +2125,7 @@ export class DebugService implements IDebugService {
 
     for (const uri of toSend) {
       this.breakpointsToSendOnResourceSaved.delete(uri);
-      this.sendBreakpoints(uri, true);
+      this.sendBreakpoints(uri, true)?.catch(errors.onUnexpectedError);
     }
   }
 
@@ -2146,7 +2158,9 @@ export class DebugService implements IDebugService {
     const removeTempBreakPoint = (state: State): boolean => {
       if (state === State.Stopped || state === State.Inactive) {
         if (breakpointToRemove) {
-          this.removeBreakpoints(breakpointToRemove.getId());
+          this.removeBreakpoints(breakpointToRemove.getId())?.catch(
+            errors.onUnexpectedError,
+          );
         }
         return true;
       }

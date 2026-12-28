@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { toAction } from "@vswork/core/common/actions.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -90,7 +91,9 @@ suite("ChatResponseAccessibleView", () => {
 
   test("includes MCP tool titles and server origins in live and restored content", () => {
     const invocation = createMcpToolInvocation();
-    invocation.didExecuteTool(undefined);
+    Promise.resolve(invocation.didExecuteTool(undefined)).catch(
+      onUnexpectedError,
+    );
     const item = upcastPartial<IChatResponseViewModel>({
       response: upcastPartial<IResponse>({
         value: [invocation, invocation.toJSON()],

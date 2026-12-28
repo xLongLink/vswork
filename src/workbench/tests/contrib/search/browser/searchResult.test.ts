@@ -450,7 +450,7 @@ suite("SearchResult", () => {
     assert.strictEqual(target, testObject.matches()[0]);
   });
 
-  test("replace should remove the file match", function () {
+  test("replace should remove the file match", async function () {
     const voidPromise = Promise.resolve(null);
     instantiationService.stub(IReplaceService, "replace", voidPromise);
     const testObject = aSearchResult();
@@ -458,12 +458,12 @@ suite("SearchResult", () => {
       aRawMatch("/1", new TextSearchMatch("preview 1", lineOneRange)),
     ]);
 
-    testObject.replace(testObject.matches()[0]);
+    await testObject.replace(testObject.matches()[0]);
 
     return voidPromise.then(() => assert.ok(testObject.isEmpty()));
   });
 
-  test("replace should trigger the change event", function () {
+  test("replace should trigger the change event", async function () {
     const target = sinon.spy();
     const voidPromise = Promise.resolve(null);
     instantiationService.stub(IReplaceService, "replace", voidPromise);
@@ -475,7 +475,7 @@ suite("SearchResult", () => {
     store.add(testObject.onChange(target));
     const objectToRemove = testObject.matches()[0];
 
-    testObject.replace(objectToRemove);
+    await testObject.replace(objectToRemove);
 
     return voidPromise.then(() => {
       assert.ok(target.calledOnce);
@@ -486,7 +486,7 @@ suite("SearchResult", () => {
     });
   });
 
-  test("replaceAll should remove all file matches", function () {
+  test("replaceAll should remove all file matches", async function () {
     const voidPromise = Promise.resolve(null);
     instantiationService.stubPromise(IReplaceService, "replace", voidPromise);
     const testObject = aSearchResult();
@@ -495,7 +495,7 @@ suite("SearchResult", () => {
       aRawMatch("/2", new TextSearchMatch("preview 2", lineOneRange)),
     ]);
 
-    testObject.replaceAll(null!);
+    await testObject.replaceAll(null!);
 
     return voidPromise.then(() => assert.ok(testObject.isEmpty()));
   });

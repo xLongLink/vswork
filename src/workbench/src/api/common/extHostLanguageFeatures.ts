@@ -17,6 +17,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   CancellationError,
   NotImplementedError,
   isCancellationError,
@@ -3360,14 +3361,16 @@ export class ExtHostLanguageFeatures
   }
 
   $releaseCodeLenses(handle: number, cacheId: number): void {
-    this._withAdapter(
-      handle,
-      CodeLensAdapter,
-      (adapter) => Promise.resolve(adapter.releaseCodeLenses(cacheId)),
-      undefined,
-      undefined,
-      true,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        CodeLensAdapter,
+        (adapter) => Promise.resolve(adapter.releaseCodeLenses(cacheId)),
+        undefined,
+        undefined,
+        true,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   // --- declaration
@@ -3537,13 +3540,15 @@ export class ExtHostLanguageFeatures
   }
 
   $releaseHover(handle: number, id: number): void {
-    this._withAdapter(
-      handle,
-      HoverAdapter,
-      (adapter) => Promise.resolve(adapter.releaseHover(id)),
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        HoverAdapter,
+        (adapter) => Promise.resolve(adapter.releaseHover(id)),
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   // --- debug hover
@@ -3889,13 +3894,15 @@ export class ExtHostLanguageFeatures
   }
 
   $releaseCodeActions(handle: number, cacheId: number): void {
-    this._withAdapter(
-      handle,
-      CodeActionAdapter,
-      (adapter) => Promise.resolve(adapter.releaseCodeActions(cacheId)),
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        CodeActionAdapter,
+        (adapter) => Promise.resolve(adapter.releaseCodeActions(cacheId)),
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   // --- formatting
@@ -4098,7 +4105,7 @@ export class ExtHostLanguageFeatures
       (adapter) => adapter.releaseWorkspaceSymbols(id),
       undefined,
       undefined,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   // --- rename
@@ -4266,14 +4273,16 @@ export class ExtHostLanguageFeatures
     handle: number,
     semanticColoringResultId: number,
   ): void {
-    this._withAdapter(
-      handle,
-      DocumentSemanticTokensAdapter,
-      (adapter) =>
-        adapter.releaseDocumentSemanticColoring(semanticColoringResultId),
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        DocumentSemanticTokensAdapter,
+        (adapter) =>
+          adapter.releaseDocumentSemanticColoring(semanticColoringResultId),
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   registerDocumentRangeSemanticTokensProvider(
@@ -4401,7 +4410,7 @@ export class ExtHostLanguageFeatures
       (adapter) => adapter.releaseCompletionItems(id),
       undefined,
       undefined,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   // --- ghost text
@@ -4512,15 +4521,17 @@ export class ExtHostLanguageFeatures
     idx: number,
     updatedInsertText: string,
   ): void {
-    this._withAdapter(
-      handle,
-      InlineCompletionAdapter,
-      async (adapter) => {
-        adapter.handleDidShowCompletionItem(pid, idx, updatedInsertText);
-      },
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        InlineCompletionAdapter,
+        async (adapter) => {
+          adapter.handleDidShowCompletionItem(pid, idx, updatedInsertText);
+        },
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   $handleInlineCompletionPartialAccept(
@@ -4530,15 +4541,17 @@ export class ExtHostLanguageFeatures
     acceptedCharacters: number,
     info: languages.PartialAcceptInfo,
   ): void {
-    this._withAdapter(
-      handle,
-      InlineCompletionAdapter,
-      async (adapter) => {
-        adapter.handlePartialAccept(pid, idx, acceptedCharacters, info);
-      },
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        InlineCompletionAdapter,
+        async (adapter) => {
+          adapter.handlePartialAccept(pid, idx, acceptedCharacters, info);
+        },
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   $handleInlineCompletionEndOfLifetime(
@@ -4550,15 +4563,17 @@ export class ExtHostLanguageFeatures
       idx: number;
     }>,
   ): void {
-    this._withAdapter(
-      handle,
-      InlineCompletionAdapter,
-      async (adapter) => {
-        adapter.handleEndOfLifetime(pid, idx, reason);
-      },
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        InlineCompletionAdapter,
+        async (adapter) => {
+          adapter.handleEndOfLifetime(pid, idx, reason);
+        },
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   $handleInlineCompletionRejection(
@@ -4566,15 +4581,17 @@ export class ExtHostLanguageFeatures
     pid: number,
     idx: number,
   ): void {
-    this._withAdapter(
-      handle,
-      InlineCompletionAdapter,
-      async (adapter) => {
-        adapter.handleRejection(pid, idx);
-      },
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        InlineCompletionAdapter,
+        async (adapter) => {
+          adapter.handleRejection(pid, idx);
+        },
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   $freeInlineCompletionsList(
@@ -4582,15 +4599,17 @@ export class ExtHostLanguageFeatures
     pid: number,
     reason: languages.InlineCompletionsDisposeReason,
   ): void {
-    this._withAdapter(
-      handle,
-      InlineCompletionAdapter,
-      async (adapter) => {
-        adapter.disposeCompletions(pid, reason);
-      },
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        InlineCompletionAdapter,
+        async (adapter) => {
+          adapter.disposeCompletions(pid, reason);
+        },
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   $acceptInlineCompletionsUnificationState(
@@ -4604,15 +4623,17 @@ export class ExtHostLanguageFeatures
     handle: number,
     modelId: string,
   ): void {
-    this._withAdapter(
-      handle,
-      InlineCompletionAdapter,
-      async (adapter) => {
-        adapter.setCurrentModelId(modelId);
-      },
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        InlineCompletionAdapter,
+        async (adapter) => {
+          adapter.setCurrentModelId(modelId);
+        },
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   $handleInlineCompletionSetProviderOption(
@@ -4620,15 +4641,17 @@ export class ExtHostLanguageFeatures
     optionId: string,
     valueId: string,
   ): void {
-    this._withAdapter(
-      handle,
-      InlineCompletionAdapter,
-      async (adapter) => {
-        adapter.setProviderOption(optionId, valueId);
-      },
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        InlineCompletionAdapter,
+        async (adapter) => {
+          adapter.setProviderOption(optionId, valueId);
+        },
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   // --- parameter hints
@@ -4686,7 +4709,7 @@ export class ExtHostLanguageFeatures
       (adapter) => adapter.releaseSignatureHelp(id),
       undefined,
       undefined,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   // --- inline hints
@@ -4766,7 +4789,7 @@ export class ExtHostLanguageFeatures
       (adapter) => adapter.releaseHints(id),
       undefined,
       undefined,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   // --- links
@@ -4826,7 +4849,7 @@ export class ExtHostLanguageFeatures
       undefined,
       undefined,
       true,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   registerColorProvider(
@@ -5032,13 +5055,15 @@ export class ExtHostLanguageFeatures
   }
 
   $releaseCallHierarchy(handle: number, sessionId: string): void {
-    this._withAdapter(
-      handle,
-      CallHierarchyAdapter,
-      (adapter) => Promise.resolve(adapter.releaseSession(sessionId)),
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        CallHierarchyAdapter,
+        (adapter) => Promise.resolve(adapter.releaseSession(sessionId)),
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   // --- type hierarchy
@@ -5107,13 +5132,15 @@ export class ExtHostLanguageFeatures
   }
 
   $releaseTypeHierarchy(handle: number, sessionId: string): void {
-    this._withAdapter(
-      handle,
-      TypeHierarchyAdapter,
-      (adapter) => Promise.resolve(adapter.releaseSession(sessionId)),
-      undefined,
-      undefined,
-    );
+    Promise.resolve(
+      this._withAdapter(
+        handle,
+        TypeHierarchyAdapter,
+        (adapter) => Promise.resolve(adapter.releaseSession(sessionId)),
+        undefined,
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   // --- Document on drop
@@ -5203,7 +5230,7 @@ export class ExtHostLanguageFeatures
       (adapter) => Promise.resolve(adapter.releaseDropEdits(cacheId)),
       undefined,
       undefined,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   // --- copy/paste actions
@@ -5314,7 +5341,7 @@ export class ExtHostLanguageFeatures
       (adapter) => Promise.resolve(adapter.releasePasteEdits(cacheId)),
       undefined,
       undefined,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   // --- configuration

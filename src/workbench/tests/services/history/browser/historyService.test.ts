@@ -998,7 +998,7 @@ suite("HistoryService", function () {
       }),
     );
 
-    historyService.goLast(GoFilter.EDITS);
+    await historyService.goLast(GoFilter.EDITS);
     await onDidActiveEditorChange.p;
 
     assert.strictEqual(
@@ -1025,7 +1025,7 @@ suite("HistoryService", function () {
       }),
     );
 
-    historyService.reopenLastClosedEditor();
+    await historyService.reopenLastClosedEditor();
     await onDidActiveEditorChange.p;
 
     assert.strictEqual(
@@ -2768,28 +2768,28 @@ suite("HistoryService", function () {
     let editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openPreviouslyUsedEditor();
+    await historyService.openPreviouslyUsedEditor();
     await editorChangePromise;
     assert.strictEqual(part.activeGroup.activeEditor, input1);
 
     editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openNextRecentlyUsedEditor();
+    await historyService.openNextRecentlyUsedEditor();
     await editorChangePromise;
     assert.strictEqual(part.activeGroup.activeEditor, input2);
 
     editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openPreviouslyUsedEditor(part.activeGroup.id);
+    await historyService.openPreviouslyUsedEditor(part.activeGroup.id);
     await editorChangePromise;
     assert.strictEqual(part.activeGroup.activeEditor, input1);
 
     editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openNextRecentlyUsedEditor(part.activeGroup.id);
+    await historyService.openNextRecentlyUsedEditor(part.activeGroup.id);
     await editorChangePromise;
     assert.strictEqual(part.activeGroup.activeEditor, input2);
 
@@ -2816,7 +2816,7 @@ suite("HistoryService", function () {
     let editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openPreviouslyUsedEditor();
+    await historyService.openPreviouslyUsedEditor();
     await editorChangePromise;
     assert.strictEqual(part.activeGroup, rootGroup);
     assert.strictEqual(rootGroup.activeEditor, input1);
@@ -2824,7 +2824,7 @@ suite("HistoryService", function () {
     editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openNextRecentlyUsedEditor();
+    await historyService.openNextRecentlyUsedEditor();
     await editorChangePromise;
     assert.strictEqual(part.activeGroup, sideGroup);
     assert.strictEqual(sideGroup.activeEditor, input2);
@@ -2856,7 +2856,7 @@ suite("HistoryService", function () {
     let editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openPreviouslyUsedEditor();
+    await historyService.openPreviouslyUsedEditor();
     await editorChangePromise;
     assert.strictEqual(part.activeGroup.activeEditor, input2);
 
@@ -2866,14 +2866,14 @@ suite("HistoryService", function () {
     editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openPreviouslyUsedEditor();
+    await historyService.openPreviouslyUsedEditor();
     await editorChangePromise;
     assert.strictEqual(part.activeGroup.activeEditor, input2);
 
     editorChangePromise = Event.toPromise(
       editorService.onDidActiveEditorChange,
     );
-    historyService.openNextRecentlyUsedEditor();
+    await historyService.openNextRecentlyUsedEditor();
     await editorChangePromise;
     assert.strictEqual(part.activeGroup.activeEditor, input4);
 

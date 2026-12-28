@@ -233,9 +233,9 @@ export class MainThreadCustomEditors
             webview instanceof CustomEditorDiffInput ||
             webview instanceof CustomEditorSideBySideDiffInput
           ) {
-            extensionService.activateByEvent(
-              `onCustomEditor:${webview.viewType}`,
-            );
+            extensionService
+              .activateByEvent(`onCustomEditor:${webview.viewType}`)
+              ?.catch(onUnexpectedError);
           }
           return false;
         },
@@ -478,11 +478,9 @@ export class MainThreadCustomEditors
                 {},
                 CancellationToken.None,
               );
-              this._proxyCustomEditors.$onMoveCustomEditor(
-                handle,
-                newResource,
-                viewType,
-              );
+              this._proxyCustomEditors
+                .$onMoveCustomEditor(handle, newResource, viewType)
+                ?.catch(onUnexpectedError);
               oldModel.dispose();
             });
           }
@@ -789,7 +787,7 @@ export class MainThreadCustomEditors
       cancellation.onCancellationRequested(() => {
         pending.cancellation.cancel();
         if (!pending.started) {
-          pending.promise.cancel();
+          pending.promise.cancel()?.catch(onUnexpectedError);
           cleanup();
         }
       }),
@@ -799,41 +797,43 @@ export class MainThreadCustomEditors
 
     if (pending.original && pending.modified && !pending.started) {
       pending.started = true;
-      pending.promise.settleWith(
-        (async () => {
-          try {
-            const originalResource =
-              modelType === CustomEditorModelType.Text
-                ? this._uriIdentityService.asCanonicalUri(
-                    webviewInput.originalResource,
-                  )
-                : webviewInput.originalResource;
-            const modifiedResource =
-              modelType === CustomEditorModelType.Text
-                ? this._uriIdentityService.asCanonicalUri(
-                    webviewInput.modifiedResource,
-                  )
-                : webviewInput.modifiedResource;
-            await this._proxyCustomEditors.$resolveCustomEditorSideBySideDiff(
-              originalResource,
-              modifiedResource,
-              {
-                original: pending.original!.handle,
-                modified: pending.modified!.handle,
-              },
-              viewType,
-              {
-                original: pending.original!.initData,
-                modified: pending.modified!.initData,
-              },
-              position,
-              pending.cancellation.token,
-            );
-          } finally {
-            cleanup();
-          }
-        })(),
-      );
+      pending.promise
+        .settleWith(
+          (async () => {
+            try {
+              const originalResource =
+                modelType === CustomEditorModelType.Text
+                  ? this._uriIdentityService.asCanonicalUri(
+                      webviewInput.originalResource,
+                    )
+                  : webviewInput.originalResource;
+              const modifiedResource =
+                modelType === CustomEditorModelType.Text
+                  ? this._uriIdentityService.asCanonicalUri(
+                      webviewInput.modifiedResource,
+                    )
+                  : webviewInput.modifiedResource;
+              await this._proxyCustomEditors.$resolveCustomEditorSideBySideDiff(
+                originalResource,
+                modifiedResource,
+                {
+                  original: pending.original!.handle,
+                  modified: pending.modified!.handle,
+                },
+                viewType,
+                {
+                  original: pending.original!.initData,
+                  modified: pending.modified!.initData,
+                },
+                position,
+                pending.cancellation.token,
+              );
+            } finally {
+              cleanup();
+            }
+          })(),
+        )
+        ?.catch(onUnexpectedError);
     }
 
     return pending.promise.p;
@@ -1046,7 +1046,10 @@ class MainThreadCustomEditorModel
     // the untitled text model so it is no longer tracked as a separate dirty
     // working copy (avoids double-dirty prompts, see #125293).
     if (untitledDocumentData && resource.scheme === Schemas.untitled) {
-      untitledTextEditorService.get(resource)?.revert();
+      untitledTextEditorService
+        .get(resource)
+        ?.revert()
+        ?.catch(onUnexpectedError);
     }
 
     return instantiationService.createInstance(
@@ -1120,7 +1123,9 @@ class MainThreadCustomEditorModel
       this._undoService.removeElements(this._editorResource);
     }
 
-    this._proxy.$disposeCustomDocument(this._editorResource, this._viewType);
+    this._proxy
+      .$disposeCustomDocument(this._editorResource, this._viewType)
+      ?.catch(onUnexpectedError);
 
     super.dispose();
   }
@@ -1306,11 +1311,9 @@ class MainThreadCustomEditorModel
     }
 
     if (!options?.soft) {
-      this._proxy.$revert(
-        this._editorResource,
-        this.viewType,
-        CancellationToken.None,
-      );
+      this._proxy
+        .$revert(this._editorResource, this.viewType, CancellationToken.None)
+        ?.catch(onUnexpectedError);
     }
 
     this.change(() => {

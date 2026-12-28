@@ -244,7 +244,7 @@ export class MarkerHoverParticipant implements IEditorHoverParticipant<MarkerHov
 
         disposables.add(
           dom.addDisposableListener(codeLink, "click", (e) => {
-            this._openerService.open(code.target);
+            this._openerService.open(code.target)?.catch(onUnexpectedError);
             e.preventDefault();
             e.stopPropagation();
           }),
@@ -356,7 +356,7 @@ export class MarkerHoverParticipant implements IEditorHoverParticipant<MarkerHov
           run: () => {
             context.hide();
             this._editor.setSelection(Range.lift(markerHover.range));
-            action.run();
+            action.run()?.catch(onUnexpectedError);
           },
         });
       }
@@ -438,12 +438,14 @@ export class MarkerHoverParticipant implements IEditorHoverParticipant<MarkerHov
             showing = true;
             const controller = CodeActionController.get(this._editor);
             const elementPosition = dom.getDomNodePagePosition(target);
-            controller?.showCodeActions(markerCodeActionTrigger, actions, {
-              x: elementPosition.left,
-              y: elementPosition.top,
-              width: elementPosition.width,
-              height: elementPosition.height,
-            });
+            controller
+              ?.showCodeActions(markerCodeActionTrigger, actions, {
+                x: elementPosition.left,
+                y: elementPosition.top,
+                width: elementPosition.width,
+                height: elementPosition.height,
+              })
+              ?.catch(onUnexpectedError);
           },
         });
 
@@ -457,12 +459,14 @@ export class MarkerHoverParticipant implements IEditorHoverParticipant<MarkerHov
             iconClass: ThemeIcon.asClassName(Codicon.sparkle),
             run: () => {
               const controller = CodeActionController.get(this._editor);
-              controller?.applyCodeAction(
-                aiCodeAction,
-                false,
-                false,
-                ApplyCodeActionReason.FromProblemsHover,
-              );
+              controller
+                ?.applyCodeAction(
+                  aiCodeAction,
+                  false,
+                  false,
+                  ApplyCodeActionReason.FromProblemsHover,
+                )
+                ?.catch(onUnexpectedError);
             },
           });
         } else {

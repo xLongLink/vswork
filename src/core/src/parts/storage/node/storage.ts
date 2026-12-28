@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import * as fs from "fs";
 import { timeout } from "../../../common/async.js";
 import { Event } from "../../../common/event.js";
@@ -263,7 +264,7 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
                   (error) => {
                     // In case of an error updating items, still ensure to close the connection
                     // to prevent SQLITE_BUSY errors when the connection is reestablished
-                    closeRecoveryConnection();
+                    closeRecoveryConnection()?.catch(onUnexpectedError);
 
                     return Promise.reject(error);
                   },

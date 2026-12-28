@@ -544,7 +544,9 @@ class AsyncFindController<TInput, T, TFilterData> extends FindController<
     this.activeTokenSource?.cancel();
     this.activeTokenSource = new CancellationTokenSource();
 
-    this.taskQueue.trigger(() => this.applyPatternAsync());
+    this.taskQueue
+      .trigger(() => this.applyPatternAsync())
+      ?.catch(onUnexpectedError);
   }
 
   private async applyPatternAsync(): Promise<void> {
@@ -1650,10 +1652,12 @@ export class AsyncDataTree<
     node.refreshPromise = cancelablePromise;
     this.subTreeRefreshPromises.set(node, cancelablePromise);
 
-    cancelablePromise.finally(() => {
-      node.refreshPromise = undefined;
-      this.subTreeRefreshPromises.delete(node);
-    });
+    cancelablePromise
+      .finally(() => {
+        node.refreshPromise = undefined;
+        this.subTreeRefreshPromises.delete(node);
+      })
+      .catch(onUnexpectedError);
 
     return cancelablePromise;
   }

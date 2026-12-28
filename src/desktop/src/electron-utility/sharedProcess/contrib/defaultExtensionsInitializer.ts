@@ -21,7 +21,10 @@ import {
   IFileStat,
   toFileOperationResult,
 } from "@vswork/platform/files/common/files.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
 
 const defaultExtensionsInitStatusKey = "initializing-default-extensions";
@@ -53,14 +56,16 @@ export class DefaultExtensionsInitializer extends Disposable {
         StorageScope.APPLICATION,
         StorageTarget.MACHINE,
       );
-      this.initializeDefaultExtensions().then(() =>
-        storageService.store(
-          defaultExtensionsInitStatusKey,
-          false,
-          StorageScope.APPLICATION,
-          StorageTarget.MACHINE,
-        ),
-      );
+      this.initializeDefaultExtensions()
+        .then(() =>
+          storageService.store(
+            defaultExtensionsInitStatusKey,
+            false,
+            StorageScope.APPLICATION,
+            StorageTarget.MACHINE,
+          ),
+        )
+        .catch(onUnexpectedError);
     }
   }
 

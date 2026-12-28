@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ITreeContextMenuEvent } from "@vswork/core/browser/ui/tree/tree.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -173,7 +174,9 @@ export class NotebookVariablesView extends ViewPane {
 
     this.tree.layout();
     if (this.activeNotebook) {
-      this.tree.setInput({ kind: "root", notebook: this.activeNotebook });
+      this.tree
+        .setInput({ kind: "root", notebook: this.activeNotebook })
+        ?.catch(onUnexpectedError);
     }
 
     this._register(this.tree.onContextMenu((e) => this.onContextMenu(e)));
@@ -243,7 +246,9 @@ export class NotebookVariablesView extends ViewPane {
     }
 
     if (doUpdate) {
-      this.tree?.setInput({ kind: "root", notebook: notebookDocument });
+      this.tree
+        ?.setInput({ kind: "root", notebook: notebookDocument })
+        ?.catch(onUnexpectedError);
       this.updateScheduler.schedule();
     }
   }
@@ -262,7 +267,7 @@ export class NotebookVariablesView extends ViewPane {
       e.editor.resource &&
       e.editor.resource.toString() === this.activeNotebook?.uri.toString()
     ) {
-      this.tree?.setInput({ kind: "empty" });
+      this.tree?.setInput({ kind: "empty" })?.catch(onUnexpectedError);
       this.updateScheduler.schedule();
     }
   }

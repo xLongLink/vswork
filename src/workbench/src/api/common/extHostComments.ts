@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { debounce } from "@vswork/core/common/decorators.js";
@@ -557,24 +558,26 @@ export function createExtHostComments(
         this._id = `${commentControllerId}.${this.handle}`;
       }
 
-      proxy.$createCommentThread(
-        _commentControllerHandle,
-        this.handle,
-        this._id,
-        this._uri,
-        extHostTypeConverter.Range.from(this._range),
-        this._comments.map((cmt) =>
-          convertToDTOComment(
-            this,
-            cmt,
-            this._commentsMap,
-            this.extensionDescription,
+      proxy
+        .$createCommentThread(
+          _commentControllerHandle,
+          this.handle,
+          this._id,
+          this._uri,
+          extHostTypeConverter.Range.from(this._range),
+          this._comments.map((cmt) =>
+            convertToDTOComment(
+              this,
+              cmt,
+              this._commentsMap,
+              this.extensionDescription,
+            ),
           ),
-        ),
-        extensionDescription.identifier,
-        this._isTemplate,
-        editorId,
-      );
+          extensionDescription.identifier,
+          this._isTemplate,
+          editorId,
+        )
+        ?.catch(onUnexpectedError);
 
       this._localDisposables = [new types.Disposable(onDidDispose)];
       this._isDiposed = false;
@@ -587,7 +590,9 @@ export function createExtHostComments(
 
       this._localDisposables.push({
         dispose: () => {
-          proxy.$deleteCommentThread(_commentControllerHandle, this.handle);
+          proxy
+            .$deleteCommentThread(_commentControllerHandle, this.handle)
+            ?.catch(onUnexpectedError);
         },
       });
 
@@ -728,13 +733,15 @@ export function createExtHostComments(
       }
       this.modifications = {};
 
-      proxy.$updateCommentThread(
-        this._commentControllerHandle,
-        this.handle,
-        this._id!,
-        this._uri,
-        formattedModifications,
-      );
+      proxy
+        .$updateCommentThread(
+          this._commentControllerHandle,
+          this.handle,
+          this._id!,
+          this._uri,
+          formattedModifications,
+        )
+        ?.catch(onUnexpectedError);
     }
 
     getCommentByUniqueId(uniqueId: number): vscode.Comment | undefined {
@@ -837,7 +844,9 @@ export function createExtHostComments(
       if (provider?.resourceHints) {
         checkProposedApiEnabled(this._extension, "commentingRangeHint");
       }
-      proxy.$updateCommentingRanges(this.handle, provider?.resourceHints);
+      proxy
+        .$updateCommentingRanges(this.handle, provider?.resourceHints)
+        ?.catch(onUnexpectedError);
     }
 
     private _reactionHandler?: ReactionHandler;
@@ -849,9 +858,11 @@ export function createExtHostComments(
     set reactionHandler(handler: ReactionHandler | undefined) {
       this._reactionHandler = handler;
 
-      proxy.$updateCommentControllerFeatures(this.handle, {
-        reactionHandler: !!handler,
-      });
+      proxy
+        .$updateCommentControllerFeatures(this.handle, {
+          reactionHandler: !!handler,
+        })
+        ?.catch(onUnexpectedError);
     }
 
     private _options: languages.CommentOptions | undefined;
@@ -863,9 +874,11 @@ export function createExtHostComments(
     set options(options: languages.CommentOptions | undefined) {
       this._options = options;
 
-      proxy.$updateCommentControllerFeatures(this.handle, {
-        options: this._options,
-      });
+      proxy
+        .$updateCommentControllerFeatures(this.handle, {
+          options: this._options,
+        })
+        ?.catch(onUnexpectedError);
     }
 
     private _activeComment: vscode.Comment | undefined;
@@ -892,12 +905,14 @@ export function createExtHostComments(
       private _label: string,
       onDidDispose: () => void,
     ) {
-      proxy.$registerCommentController(
-        this.handle,
-        _id,
-        _label,
-        this._extension.identifier.value,
-      );
+      proxy
+        .$registerCommentController(
+          this.handle,
+          _id,
+          _label,
+          this._extension.identifier.value,
+        )
+        ?.catch(onUnexpectedError);
 
       const that = this;
       this.value = Object.freeze({
@@ -944,7 +959,9 @@ export function createExtHostComments(
       this._localDisposables = [];
       this._localDisposables.push({
         dispose: () => {
-          proxy.$unregisterCommentController(this.handle);
+          proxy
+            .$unregisterCommentController(this.handle)
+            ?.catch(onUnexpectedError);
         },
       });
       this._localDisposables.push({ dispose: onDidDispose });

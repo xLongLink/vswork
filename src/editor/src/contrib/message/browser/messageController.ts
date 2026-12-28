@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { renderMarkdown } from "@vswork/core/browser/markdownRenderer.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -103,7 +104,11 @@ export class MessageController implements IEditorContribution {
           sanitizerConfig: getEditorMarkdownSanitizerConfig(this._editor),
           actionHandler: (url, mdStr) => {
             this.closeMessage();
-            openLinkFromMarkdown(this._openerService, url, mdStr.isTrusted);
+            openLinkFromMarkdown(
+              this._openerService,
+              url,
+              mdStr.isTrusted,
+            )?.catch(onUnexpectedError);
           },
         }),
       );

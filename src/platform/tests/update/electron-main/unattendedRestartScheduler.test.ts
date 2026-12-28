@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -563,8 +564,8 @@ suite("UnattendedRestartScheduler", () => {
       await timeout(10);
       unplugged.switchToBattery();
       heated.changeThermalState("serious");
-      unplugged.answerWindows();
-      heated.answerWindows();
+      Promise.resolve(unplugged.answerWindows()).catch(onUnexpectedError);
+      Promise.resolve(heated.answerWindows()).catch(onUnexpectedError);
       await timeout(UNATTENDED_RESTART_LOCKED_DURATION + 20 * SECOND);
       unplugged.unlock();
       heated.unlock();
@@ -587,7 +588,7 @@ suite("UnattendedRestartScheduler", () => {
       fixture.holdWindowAnswers();
       await timeout(2 * SECOND);
       fixture.switchToBattery();
-      fixture.answerWindows();
+      Promise.resolve(fixture.answerWindows()).catch(onUnexpectedError);
       await timeout(20 * SECOND);
       fixture.unlock();
 
@@ -611,8 +612,8 @@ suite("UnattendedRestartScheduler", () => {
       resumed.suspend();
       resumed.resume();
       await timeout(10);
-      relocked.answerWindows();
-      resumed.answerWindows();
+      Promise.resolve(relocked.answerWindows()).catch(onUnexpectedError);
+      Promise.resolve(resumed.answerWindows()).catch(onUnexpectedError);
       await timeout(UNATTENDED_RESTART_LOCKED_DURATION + 20 * SECOND);
 
       assert.deepStrictEqual(

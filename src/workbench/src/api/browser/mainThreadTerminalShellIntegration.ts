@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   combinedDisposable,
@@ -201,15 +202,18 @@ export class MainThreadTerminalShellIntegration
   $executeCommand(terminalId: number, commandLine: string): void {
     this._terminalService
       .getInstanceFromId(terminalId)
-      ?.runCommand(commandLine, true);
+      ?.runCommand(commandLine, true)
+      ?.catch(onUnexpectedError);
   }
 
   private _enableShellIntegration(instance: ITerminalInstance): void {
-    this._extensionService.activateByEvent("onTerminalShellIntegration:*");
+    this._extensionService
+      .activateByEvent("onTerminalShellIntegration:*")
+      ?.catch(onUnexpectedError);
     if (instance.shellType) {
-      this._extensionService.activateByEvent(
-        `onTerminalShellIntegration:${instance.shellType}`,
-      );
+      this._extensionService
+        .activateByEvent(`onTerminalShellIntegration:${instance.shellType}`)
+        ?.catch(onUnexpectedError);
     }
     this._proxy.$shellIntegrationChange(
       instance.instanceId,

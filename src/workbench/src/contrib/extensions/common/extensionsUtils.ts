@@ -98,10 +98,12 @@ export class KeymapExtensions
   ): void {
     const onPrompt = (confirmed: boolean) => {
       if (confirmed) {
-        this.extensionEnablementService.setEnablement(
-          oldKeymaps.map((keymap) => keymap.local),
-          EnablementState.DisabledGlobally,
-        );
+        this.extensionEnablementService
+          .setEnablement(
+            oldKeymaps.map((keymap) => keymap.local),
+            EnablementState.DisabledGlobally,
+          )
+          ?.catch(onUnexpectedError);
       }
     };
 

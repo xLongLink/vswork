@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/notebookFind.css";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -131,9 +132,11 @@ registerAction2(
       const controller = editor.getContribution<NotebookFindContrib>(
         NotebookFindContrib.id,
       );
-      controller.show(undefined, {
-        findScope: { findScopeType: NotebookFindScopeType.None },
-      });
+      controller
+        .show(undefined, {
+          findScope: { findScopeType: NotebookFindScopeType.None },
+        })
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -263,7 +266,9 @@ function openFindWidget(
     options = { focus: focusWidget };
   }
 
-  controller.show(searchStringOptions?.searchString, options);
+  controller
+    .show(searchStringOptions?.searchString, options)
+    ?.catch(onUnexpectedError);
   return true;
 }
 

@@ -8,7 +8,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { onUnexpectedExternalError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  onUnexpectedExternalError,
+} from "@vswork/core/common/errors.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { IDisposable, IReference } from "@vswork/core/common/lifecycle.js";
 import { LinkedList } from "@vswork/core/common/linkedList.js";
@@ -397,9 +400,11 @@ export async function formatDocumentRangesWithProvider(
       },
     );
   }
-  accessibilitySignalService.playSignal(AccessibilitySignal.format, {
-    userGesture,
-  });
+  accessibilitySignalService
+    .playSignal(AccessibilitySignal.format, {
+      userGesture,
+    })
+    ?.catch(onUnexpectedError);
   return true;
 }
 
@@ -536,9 +541,11 @@ export async function formatDocumentWithProvider(
       },
     );
   }
-  accessibilitySignalService.playSignal(AccessibilitySignal.format, {
-    userGesture,
-  });
+  accessibilitySignalService
+    .playSignal(AccessibilitySignal.format, {
+      userGesture,
+    })
+    ?.catch(onUnexpectedError);
   return true;
 }
 

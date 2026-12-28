@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatDebug.css";
 
 import * as DOM from "@vswork/core/browser/dom.js";
@@ -445,7 +446,9 @@ export class ChatDebugEditor extends EditorPane {
 
     this.chatDebugService.activeSessionResource = sessionResource;
     if (!this.chatDebugService.hasInvokedProviders(sessionResource)) {
-      this.chatDebugService.invokeProviders(sessionResource);
+      this.chatDebugService
+        .invokeProviders(sessionResource)
+        ?.catch(onUnexpectedError);
     }
     this.trackSessionModelChanges(sessionResource);
 

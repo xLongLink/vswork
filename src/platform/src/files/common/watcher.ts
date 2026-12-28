@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   GLOBSTAR,
@@ -227,7 +228,9 @@ export abstract class AbstractWatcherClient extends Disposable {
 
     // Ask implementors to create the watcher
     this.watcher = this.createWatcher(disposables);
-    this.watcher.setVerboseLogging(this.verboseLogging);
+    this.watcher
+      .setVerboseLogging(this.verboseLogging)
+      ?.catch(onUnexpectedError);
 
     // Wire in event handlers
     disposables.add(
@@ -299,7 +302,7 @@ export abstract class AbstractWatcherClient extends Disposable {
     this.restartCounter++;
 
     this.init();
-    this.watch(requests);
+    this.watch(requests)?.catch(onUnexpectedError);
   }
 
   async watch(requests: IUniversalWatchRequest[]): Promise<void> {

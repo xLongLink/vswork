@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -885,7 +886,7 @@ export class ChatSpeechToTextService
             hasActiveOrStartingSession &&
             !this._isEntitledForBackend(backend)
           ) {
-            this.cancel();
+            this.cancel()?.catch(onUnexpectedError);
           }
         });
       }),
@@ -1318,9 +1319,11 @@ export class ChatSpeechToTextService
     // ready (see _handleModelStatus), so it lands with the "Listening…"
     // placeholder rather than at the start of the download.
     if (!this._isPreparingModel) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.voiceRecordingStarted,
-      );
+      Promise.resolve(
+        this._accessibilitySignalService.playSignal(
+          AccessibilitySignal.voiceRecordingStarted,
+        ),
+      ).catch(onUnexpectedError);
     }
   }
 
@@ -1464,9 +1467,11 @@ export class ChatSpeechToTextService
     this._cancelBackend();
     this._teardown();
     this._setState(ChatSpeechToTextState.Idle);
-    this._accessibilitySignalService.playSignal(
-      AccessibilitySignal.dictationDisconnected,
-    );
+    Promise.resolve(
+      this._accessibilitySignalService.playSignal(
+        AccessibilitySignal.dictationDisconnected,
+      ),
+    ).catch(onUnexpectedError);
     this._notificationService.error(message);
   }
 
@@ -1623,9 +1628,11 @@ export class ChatSpeechToTextService
       // The recording-started cue was deferred while the model prepared;
       // now that we are actually listening, play it (if still recording).
       if (wasPreparing && this._state === ChatSpeechToTextState.Recording) {
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.voiceRecordingStarted,
-        );
+        Promise.resolve(
+          this._accessibilitySignalService.playSignal(
+            AccessibilitySignal.voiceRecordingStarted,
+          ),
+        ).catch(onUnexpectedError);
       }
     } else if (status.state === LocalTranscriptionModelState.Error) {
       this._logModelPrepareTelemetry(status);
@@ -1673,21 +1680,23 @@ export class ChatSpeechToTextService
     if (!this._downloadNotification) {
       const deferred = new DeferredPromise<void>();
       let report: IProgress<IProgressStep> = Progress.None;
-      this._progressService.withProgress(
-        {
-          location: ProgressLocation.Notification,
-          telemetry: NotificationTelemetryId.DictationModelPrepare,
-          title: localize(
-            "chatStt.preparingModel",
-            "Preparing speech-to-text model…",
-          ),
-          delay: 500,
-        },
-        (progress) => {
-          report = progress;
-          return deferred.p;
-        },
-      );
+      this._progressService
+        .withProgress(
+          {
+            location: ProgressLocation.Notification,
+            telemetry: NotificationTelemetryId.DictationModelPrepare,
+            title: localize(
+              "chatStt.preparingModel",
+              "Preparing speech-to-text model…",
+            ),
+            delay: 500,
+          },
+          (progress) => {
+            report = progress;
+            return deferred.p;
+          },
+        )
+        ?.catch(onUnexpectedError);
       this._downloadNotification = {
         report,
         complete: () => deferred.complete(),
@@ -1833,9 +1842,11 @@ export class ChatSpeechToTextService
       this._activeBackend === "mai" &&
       !this._transcriptionClient.isConnected
     ) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.dictationDisconnected,
-      );
+      Promise.resolve(
+        this._accessibilitySignalService.playSignal(
+          AccessibilitySignal.dictationDisconnected,
+        ),
+      ).catch(onUnexpectedError);
     }
     this._failSession(
       "audio",
@@ -1878,9 +1889,11 @@ export class ChatSpeechToTextService
     // Flush trailing audio before stopping the backend so transport ordering is preserved.
     await this._flushCapture?.();
     this._stopCapture();
-    this._accessibilitySignalService.playSignal(
-      AccessibilitySignal.voiceRecordingStopped,
-    );
+    Promise.resolve(
+      this._accessibilitySignalService.playSignal(
+        AccessibilitySignal.voiceRecordingStopped,
+      ),
+    ).catch(onUnexpectedError);
 
     const stopMs = Date.now();
     const liveTranscript = this._transcript;
@@ -2226,9 +2239,11 @@ export class ChatSpeechToTextService
     this._teardown();
     this._setState(ChatSpeechToTextState.Idle);
     if (wasRecording) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.voiceRecordingStopped,
-      );
+      Promise.resolve(
+        this._accessibilitySignalService.playSignal(
+          AccessibilitySignal.voiceRecordingStopped,
+        ),
+      ).catch(onUnexpectedError);
     }
     await pendingStart;
     await pendingStop;
@@ -2240,7 +2255,7 @@ export class ChatSpeechToTextService
       this._transcriptionClient.disconnect();
       return;
     }
-    this._localTranscription.cancel();
+    this._localTranscription.cancel()?.catch(onUnexpectedError);
   }
 
   private async _startCapture(

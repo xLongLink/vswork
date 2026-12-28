@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   IDisposable,
@@ -285,7 +286,7 @@ export class ViewsService extends Disposable implements IViewsService {
         .getViewContainersByLocation(to)
         .filter((vc) => this.isViewContainerActive(vc.id)).length === 1
     ) {
-      this.openViewContainer(viewContainer.id);
+      this.openViewContainer(viewContainer.id)?.catch(onUnexpectedError);
     }
   }
 
@@ -991,7 +992,8 @@ export class ViewsService extends Disposable implements IViewsService {
         ): void {
           accessor
             .get(IViewsService)
-            .openView(viewDescriptor.id, !options?.preserveFocus);
+            .openView(viewDescriptor.id, !options?.preserveFocus)
+            ?.catch(onUnexpectedError);
         }
       },
     );
@@ -1054,7 +1056,10 @@ export class ViewsService extends Disposable implements IViewsService {
             undefined,
             this.desc.id,
           );
-          accessor.get(IViewsService).openView(viewDescriptor.id, true);
+          accessor
+            .get(IViewsService)
+            .openView(viewDescriptor.id, true)
+            ?.catch(onUnexpectedError);
         }
       },
     );

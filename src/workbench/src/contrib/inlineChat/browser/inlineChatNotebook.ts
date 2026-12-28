@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
@@ -37,7 +38,9 @@ export class InlineChatNotebookContribution {
               // cancel all sibling sessions
               for (const editor of editors) {
                 if (editor !== newSessionEditor) {
-                  InlineChatController.get(editor)?.acceptSession();
+                  InlineChatController.get(editor)
+                    ?.acceptSession()
+                    ?.catch(onUnexpectedError);
                 }
               }
               break;

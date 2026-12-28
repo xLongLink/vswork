@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -42,40 +43,44 @@ export class ExtensionEnablementWorkspaceTrustTransitionParticipant
       // workspace trust state has been initialized. There is no need to execute
       // the participant as part of the initialization process, as the workspace
       // trust state is initialized before starting the extension host.
-      workspaceTrustManagementService.workspaceTrustInitialized.then(() => {
-        const workspaceTrustTransitionParticipant =
-          new (class implements IWorkspaceTrustTransitionParticipant {
-            async participate(trusted: boolean): Promise<void> {
-              if (trusted) {
-                // Untrusted -> Trusted
-                await extensionEnablementService.updateExtensionsEnablementsWhenWorkspaceTrustChanges();
-              } else {
-                // Trusted -> Untrusted
-                if (environmentService.remoteAuthority) {
-                  hostService.reload();
-                } else {
-                  const stopped = await extensionService.stopExtensionHosts(
-                    localize(
-                      "restartExtensionHost.reason",
-                      "Changing workspace trust",
-                    ),
-                  );
+      workspaceTrustManagementService.workspaceTrustInitialized
+        .then(() => {
+          const workspaceTrustTransitionParticipant =
+            new (class implements IWorkspaceTrustTransitionParticipant {
+              async participate(trusted: boolean): Promise<void> {
+                if (trusted) {
+                  // Untrusted -> Trusted
                   await extensionEnablementService.updateExtensionsEnablementsWhenWorkspaceTrustChanges();
-                  if (stopped) {
-                    extensionService.startExtensionHosts();
+                } else {
+                  // Trusted -> Untrusted
+                  if (environmentService.remoteAuthority) {
+                    hostService.reload()?.catch(onUnexpectedError);
+                  } else {
+                    const stopped = await extensionService.stopExtensionHosts(
+                      localize(
+                        "restartExtensionHost.reason",
+                        "Changing workspace trust",
+                      ),
+                    );
+                    await extensionEnablementService.updateExtensionsEnablementsWhenWorkspaceTrustChanges();
+                    if (stopped) {
+                      extensionService
+                        .startExtensionHosts()
+                        ?.catch(onUnexpectedError);
+                    }
                   }
                 }
               }
-            }
-          })();
+            })();
 
-        // Execute BEFORE the workspace trust transition completes
-        this._register(
-          workspaceTrustManagementService.addWorkspaceTrustTransitionParticipant(
-            workspaceTrustTransitionParticipant,
-          ),
-        );
-      });
+          // Execute BEFORE the workspace trust transition completes
+          this._register(
+            workspaceTrustManagementService.addWorkspaceTrustTransitionParticipant(
+              workspaceTrustTransitionParticipant,
+            ),
+          );
+        })
+        .catch(onUnexpectedError);
     }
   }
 }

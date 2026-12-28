@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/processExplorer.css";
 import { localize } from "@vswork/core/nls.js";
 import { $, append, Dimension, getDocument } from "@vswork/core/browser/dom.js";
@@ -303,7 +304,7 @@ class ProcessItemHover extends Disposable {
   update(content: string): void {
     if (this.content !== content) {
       this.content = content;
-      this.hover.update(content);
+      Promise.resolve(this.hover.update(content)).catch(onUnexpectedError);
     }
   }
 }
@@ -445,7 +446,7 @@ export abstract class ProcessExplorerControl extends Disposable {
   protected create(container: HTMLElement): void {
     this.createProcessTree(container);
 
-    this.update();
+    this.update()?.catch(onUnexpectedError);
   }
 
   private createProcessTree(container: HTMLElement): void {
@@ -560,7 +561,9 @@ export abstract class ProcessExplorerControl extends Disposable {
             .filter((e) => !!e);
           if (rows) {
             const text = rows.map((e) => e.innerText).filter((e) => !!e);
-            this.clipboardService.writeText(text.join("\n"));
+            this.clipboardService
+              .writeText(text.join("\n"))
+              ?.catch(onUnexpectedError);
           }
         },
       }),
@@ -574,7 +577,9 @@ export abstract class ProcessExplorerControl extends Disposable {
           const processList =
             getDocument(container).getElementById("process-explorer");
           if (processList) {
-            this.clipboardService.writeText(processList.innerText);
+            this.clipboardService
+              .writeText(processList.innerText)
+              ?.catch(onUnexpectedError);
           }
         },
       }),
@@ -637,7 +642,9 @@ export abstract class ProcessExplorerControl extends Disposable {
       config.port = Number(matches.groups!.port); // override port
     }
 
-    this.commandService.executeCommand("debug.startFromConfig", config);
+    this.commandService
+      .executeCommand("debug.startFromConfig", config)
+      ?.catch(onUnexpectedError);
   }
 
   private getSelectedPids(): number[] {
@@ -660,7 +667,7 @@ export abstract class ProcessExplorerControl extends Disposable {
     this.tree?.updateChildren();
     this.layoutTree();
 
-    this.delayer.trigger(() => this.update());
+    this.delayer.trigger(() => this.update())?.catch(onUnexpectedError);
   }
 
   focus(): void {

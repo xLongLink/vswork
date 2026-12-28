@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
   WorkbenchActionExecutedClassification,
@@ -285,7 +286,11 @@ export class PostUpdateWidgetContribution
             }),
             {
               actionHandler: (link, mdStr) => {
-                openLinkFromMarkdown(this.openerService, link, mdStr.isTrusted);
+                openLinkFromMarkdown(
+                  this.openerService,
+                  link,
+                  mdStr.isTrusted,
+                )?.catch(onUnexpectedError);
                 this.hoverService.hideHover(true);
               },
             },
@@ -304,7 +309,11 @@ export class PostUpdateWidgetContribution
           }),
           {
             actionHandler: (link, mdStr) => {
-              openLinkFromMarkdown(this.openerService, link, mdStr.isTrusted);
+              openLinkFromMarkdown(
+                this.openerService,
+                link,
+                mdStr.isTrusted,
+              )?.catch(onUnexpectedError);
               this.hoverService.hideHover(true);
             },
           },

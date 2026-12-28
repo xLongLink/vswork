@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { IPayloadData, IXHROverride } from "@microsoft/1ds-post-js";
 import { streamToBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -137,7 +138,9 @@ export class OneDataSystemAppender extends AbstractOneDataSystemAppender {
     const customHttpXHROverride: IXHROverride = {
       sendPOST: (payload: IPayloadData, oncomplete: OnCompleteFunc) => {
         // Fire off the async request without awaiting it
-        sendPostAsync(requestService, payload, oncomplete);
+        sendPostAsync(requestService, payload, oncomplete)?.catch(
+          onUnexpectedError,
+        );
       },
     };
 

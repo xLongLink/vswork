@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
   IKeyboardEvent,
@@ -458,18 +459,20 @@ export class BreakpointsView extends ViewPane {
             e.editorOptions.pinned || !e.editorOptions.preserveFocus,
             this.debugService,
             this.editorService,
-          );
+          )?.catch(onUnexpectedError);
         }
         if (element instanceof InstructionBreakpoint) {
           const disassemblyView = await this.editorService.openEditor(
             DisassemblyViewInput.instance,
           );
           // Focus on double click
-          (disassemblyView as DisassemblyView).goToInstructionAndOffset(
-            element.instructionReference,
-            element.offset,
-            dom.isMouseEvent(e.browserEvent) && e.browserEvent.detail === 2,
-          );
+          (disassemblyView as DisassemblyView)
+            .goToInstructionAndOffset(
+              element.instructionReference,
+              element.offset,
+              dom.isMouseEvent(e.browserEvent) && e.browserEvent.detail === 2,
+            )
+            ?.catch(onUnexpectedError);
         }
         if (
           dom.isMouseEvent(e.browserEvent) &&
@@ -494,10 +497,9 @@ export class BreakpointsView extends ViewPane {
           if (focused.length > 0) {
             const element = focused[0];
             if (element && !(element instanceof BreakpointsFolderItem)) {
-              this.debugService.enableOrDisableBreakpoints(
-                !element.enabled,
-                element,
-              );
+              this.debugService
+                .enableOrDisableBreakpoints(!element.enabled, element)
+                ?.catch(onUnexpectedError);
               event.preventDefault();
               event.stopPropagation();
             }
@@ -1068,7 +1070,9 @@ class BreakpointsFolderRenderer implements ICompressibleTreeRenderer<
         const checked = data.checkbox.checked;
         const enabled = checked === "mixed" ? true : checked;
         for (const bp of data.context.breakpoints) {
-          this.debugService.enableOrDisableBreakpoints(enabled, bp);
+          this.debugService
+            .enableOrDisableBreakpoints(enabled, bp)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1249,10 +1253,9 @@ class BreakpointsRenderer implements ICompressibleTreeRenderer<
 
     data.templateDisposables.add(
       data.checkbox.onChange(() => {
-        this.debugService.enableOrDisableBreakpoints(
-          !data.context.enabled,
-          data.context,
-        );
+        this.debugService
+          .enableOrDisableBreakpoints(!data.context.enabled, data.context)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -1462,10 +1465,9 @@ class ExceptionBreakpointsRenderer implements ICompressibleTreeRenderer<
     data.checkbox = createCheckbox(data.templateDisposables);
     data.templateDisposables.add(
       data.checkbox.onChange(() => {
-        this.debugService.enableOrDisableBreakpoints(
-          !data.context.enabled,
-          data.context,
-        );
+        this.debugService
+          .enableOrDisableBreakpoints(!data.context.enabled, data.context)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -1624,10 +1626,9 @@ class FunctionBreakpointsRenderer implements ICompressibleTreeRenderer<
     data.checkbox = createCheckbox(data.templateDisposables);
     data.templateDisposables.add(
       data.checkbox.onChange(() => {
-        this.debugService.enableOrDisableBreakpoints(
-          !data.context.enabled,
-          data.context,
-        );
+        this.debugService
+          .enableOrDisableBreakpoints(!data.context.enabled, data.context)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -1810,10 +1811,9 @@ class DataBreakpointsRenderer implements ICompressibleTreeRenderer<
     data.checkbox = createCheckbox(data.templateDisposables);
     data.templateDisposables.add(
       data.checkbox.onChange(() => {
-        this.debugService.enableOrDisableBreakpoints(
-          !data.context.enabled,
-          data.context,
-        );
+        this.debugService
+          .enableOrDisableBreakpoints(!data.context.enabled, data.context)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -2007,10 +2007,9 @@ class InstructionBreakpointsRenderer implements ICompressibleTreeRenderer<
     data.checkbox = createCheckbox(data.templateDisposables);
     data.templateDisposables.add(
       data.checkbox.onChange(() => {
-        this.debugService.enableOrDisableBreakpoints(
-          !data.context.enabled,
-          data.context,
-        );
+        this.debugService
+          .enableOrDisableBreakpoints(!data.context.enabled, data.context)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -2172,23 +2171,31 @@ class FunctionBreakpointInputRenderer implements ICompressibleTreeRenderer<
 
         if (success) {
           if (template.type === "name") {
-            this.debugService.updateFunctionBreakpoint(id, {
-              name: inputBox.value,
-            });
+            this.debugService
+              .updateFunctionBreakpoint(id, {
+                name: inputBox.value,
+              })
+              ?.catch(onUnexpectedError);
           }
           if (template.type === "condition") {
-            this.debugService.updateFunctionBreakpoint(id, {
-              condition: inputBox.value,
-            });
+            this.debugService
+              .updateFunctionBreakpoint(id, {
+                condition: inputBox.value,
+              })
+              ?.catch(onUnexpectedError);
           }
           if (template.type === "hitCount") {
-            this.debugService.updateFunctionBreakpoint(id, {
-              hitCondition: inputBox.value,
-            });
+            this.debugService
+              .updateFunctionBreakpoint(id, {
+                hitCondition: inputBox.value,
+              })
+              ?.catch(onUnexpectedError);
           }
         } else {
           if (template.type === "name" && !template.breakpoint.name) {
-            this.debugService.removeFunctionBreakpoints(id);
+            this.debugService
+              .removeFunctionBreakpoints(id)
+              ?.catch(onUnexpectedError);
           } else {
             this.view.renderInputBox(undefined);
           }
@@ -2368,14 +2375,18 @@ class DataBreakpointInputRenderer implements ICompressibleTreeRenderer<
 
         if (success) {
           if (template.type === "condition") {
-            this.debugService.updateDataBreakpoint(id, {
-              condition: inputBox.value,
-            });
+            this.debugService
+              .updateDataBreakpoint(id, {
+                condition: inputBox.value,
+              })
+              ?.catch(onUnexpectedError);
           }
           if (template.type === "hitCount") {
-            this.debugService.updateDataBreakpoint(id, {
-              hitCondition: inputBox.value,
-            });
+            this.debugService
+              .updateDataBreakpoint(id, {
+                hitCondition: inputBox.value,
+              })
+              ?.catch(onUnexpectedError);
           }
         } else {
           this.view.renderInputBox(undefined);
@@ -2553,10 +2564,12 @@ class ExceptionBreakpointInputRenderer implements ICompressibleTreeRenderer<
       if (success) {
         newCondition = inputBox.value !== "" ? inputBox.value : undefined;
       }
-      this.debugService.setExceptionBreakpointCondition(
-        templateData.currentBreakpoint,
-        newCondition,
-      );
+      this.debugService
+        .setExceptionBreakpointCondition(
+          templateData.currentBreakpoint,
+          newCondition,
+        )
+        ?.catch(onUnexpectedError);
     };
 
     toDispose.add(
@@ -3262,9 +3275,11 @@ registerAction2(
 
     run(accessor: ServicesAccessor): void {
       const debugService = accessor.get(IDebugService);
-      debugService.setBreakpointsActivated(
-        !debugService.getModel().areBreakpointsActivated(),
-      );
+      debugService
+        .setBreakpointsActivated(
+          !debugService.getModel().areBreakpointsActivated(),
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -3363,10 +3378,10 @@ registerAction2(
 
     run(accessor: ServicesAccessor): void {
       const debugService = accessor.get(IDebugService);
-      debugService.removeBreakpoints();
-      debugService.removeFunctionBreakpoints();
-      debugService.removeDataBreakpoints();
-      debugService.removeInstructionBreakpoints();
+      debugService.removeBreakpoints()?.catch(onUnexpectedError);
+      debugService.removeFunctionBreakpoints()?.catch(onUnexpectedError);
+      debugService.removeDataBreakpoints()?.catch(onUnexpectedError);
+      debugService.removeInstructionBreakpoints()?.catch(onUnexpectedError);
     }
   },
 );
@@ -3727,24 +3742,29 @@ registerAction2(
           mode: picked.mode,
           modeLabel: picked.label,
         });
-        debugService.updateBreakpoints(breakpoint.originalUri, data, false);
+        debugService
+          .updateBreakpoints(breakpoint.originalUri, data, false)
+          ?.catch(onUnexpectedError);
       } else if (breakpoint instanceof InstructionBreakpoint) {
-        debugService.removeInstructionBreakpoints(
-          breakpoint.instructionReference,
-          breakpoint.offset,
-        );
-        debugService.addInstructionBreakpoint({
-          ...breakpoint.toJSON(),
-          mode: picked.mode,
-          modeLabel: picked.label,
-        });
+        debugService
+          .removeInstructionBreakpoints(
+            breakpoint.instructionReference,
+            breakpoint.offset,
+          )
+          ?.catch(onUnexpectedError);
+        debugService
+          .addInstructionBreakpoint({
+            ...breakpoint.toJSON(),
+            mode: picked.mode,
+            modeLabel: picked.label,
+          })
+          ?.catch(onUnexpectedError);
       } else if (breakpoint instanceof ExceptionBreakpoint) {
         breakpoint.mode = picked.mode;
         breakpoint.modeLabel = picked.label;
-        debugService.setExceptionBreakpointCondition(
-          breakpoint,
-          breakpoint.condition,
-        ); // no-op to trigger a re-send
+        debugService
+          .setExceptionBreakpointCondition(breakpoint, breakpoint.condition)
+          ?.catch(onUnexpectedError); // no-op to trigger a re-send
       }
     }
   },

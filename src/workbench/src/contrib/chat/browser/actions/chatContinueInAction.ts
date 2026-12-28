@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isAbsolute } from "@vswork/core/common/path.js";
 import { basename } from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -159,9 +160,11 @@ export class CreateRemoteAgentJobAction {
     commandService: ICommandService,
     continuationTarget: ResolvedChatSessionsExtensionPoint,
   ) {
-    commandService.executeCommand(
-      `${NEW_CHAT_SESSION_ACTION_ID}.${continuationTarget.type}`,
-    );
+    commandService
+      .executeCommand(
+        `${NEW_CHAT_SESSION_ACTION_ID}.${continuationTarget.type}`,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   /**
@@ -319,7 +322,7 @@ export class CreateRemoteAgentJobAction {
       }
 
       const attachedContext = widget.input.getAttachedAndImplicitContext();
-      widget.input.acceptInput(true);
+      widget.input.acceptInput(true)?.catch(onUnexpectedError);
 
       // For inline editor mode, add selection or cursor information
       if (widget.location === ChatAgentLocation.EditorInline) {

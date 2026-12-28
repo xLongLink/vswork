@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancelablePromise,
   notCancellablePromise,
@@ -50,7 +51,8 @@ export class CommandService extends Disposable implements ICommandService {
     super();
     this._extensionService
       .whenInstalledExtensionsRegistered()
-      .then((value) => (this._extensionHostIsReady = value));
+      .then((value) => (this._extensionHostIsReady = value))
+      .catch(onUnexpectedError);
     this._starActivation = null;
   }
 
@@ -84,7 +86,9 @@ export class CommandService extends Disposable implements ICommandService {
       // if the extension host didn't start yet, we will execute the registered
       // command immediately and send an activation event, but not wait for it
       if (!this._extensionHostIsReady) {
-        this._extensionService.activateByEvent(activationEvent); // intentionally not awaited
+        this._extensionService
+          .activateByEvent(activationEvent)
+          ?.catch(onUnexpectedError); // intentionally not awaited
         return this._tryExecuteCommand(id, args);
       }
 

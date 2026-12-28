@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { FuzzyScore } from "@vswork/core/common/filters.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
@@ -139,7 +140,7 @@ class InlineCompletionResults
 
       // resolve the first N suggestions eagerly
       if (resolveCount-- >= 0) {
-        item.resolve(CancellationToken.None);
+        item.resolve(CancellationToken.None)?.catch(onUnexpectedError);
       }
     }
     return result;
@@ -297,7 +298,7 @@ export class SuggestInlineCompletions
     _completions: InlineCompletionResults,
     item: SuggestInlineCompletion,
   ): void {
-    item.completion.resolve(CancellationToken.None);
+    item.completion.resolve(CancellationToken.None)?.catch(onUnexpectedError);
   }
 
   disposeInlineCompletions(result: InlineCompletionResults): void {

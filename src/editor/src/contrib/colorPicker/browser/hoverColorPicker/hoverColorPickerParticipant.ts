@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { AsyncIterableProducer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { ICodeEditor } from "../../../../browser/editorBrowser.js";
@@ -219,7 +220,13 @@ export class HoverColorPickerParticipant implements IEditorHoverParticipant<Colo
     );
     disposables.add(
       model.onDidChangeColor((color: Color) => {
-        updateColorPresentations(editorModel, model, color, range, colorHover);
+        updateColorPresentations(
+          editorModel,
+          model,
+          color,
+          range,
+          colorHover,
+        )?.catch(onUnexpectedError);
       }),
     );
     disposables.add(

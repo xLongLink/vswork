@@ -67,7 +67,7 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { createSingleCallFunction } from "@vswork/core/common/functional.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
-import { canceled } from "@vswork/core/common/errors.js";
+import { onUnexpectedError, canceled } from "@vswork/core/common/errors.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { WebFileSystemAccess } from "@vswork/platform/files/browser/webFileSystemAccess.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -141,10 +141,9 @@ export class BrowserFileUpload {
     );
 
     // Also indicate progress in the files view
-    this.progressService.withProgress(
-      { location: VIEW_ID, delay: 500 },
-      () => uploadPromise,
-    );
+    this.progressService
+      .withProgress({ location: VIEW_ID, delay: 500 }, () => uploadPromise)
+      .catch(onUnexpectedError);
 
     return uploadPromise;
   }
@@ -583,10 +582,9 @@ export class ExternalFileImport {
     );
 
     // Also indicate progress in the files view
-    this.progressService.withProgress(
-      { location: VIEW_ID, delay: 500 },
-      () => importPromise,
-    );
+    this.progressService
+      .withProgress({ location: VIEW_ID, delay: 500 }, () => importPromise)
+      .catch(onUnexpectedError);
 
     return importPromise;
   }
@@ -627,7 +625,7 @@ export class ExternalFileImport {
     }
 
     // Pass focus to window
-    this.hostService.focus(targetWindow);
+    this.hostService.focus(targetWindow).catch(onUnexpectedError);
 
     // Handle folders by adding to workspace if we are in workspace context and if dropped on top
     const folders = resolvedFiles
@@ -908,10 +906,12 @@ export class ExternalFileImport {
           resourceFileEdits[0].newResource!,
         );
         if (item && !item.isDirectory) {
-          this.editorService.openEditor({
-            resource: item.resource,
-            options: { pinned: true },
-          });
+          this.editorService
+            .openEditor({
+              resource: item.resource,
+              options: { pinned: true },
+            })
+            .catch(onUnexpectedError);
         }
       }
     }
@@ -968,10 +968,9 @@ export class FileDownload {
     );
 
     // Also indicate progress in the files view
-    this.progressService.withProgress(
-      { location: VIEW_ID, delay: 500 },
-      () => downloadPromise,
-    );
+    this.progressService
+      .withProgress({ location: VIEW_ID, delay: 500 }, () => downloadPromise)
+      .catch(onUnexpectedError);
 
     return downloadPromise;
   }
@@ -1098,7 +1097,7 @@ export class FileDownload {
       token,
     );
     if (token.isCancellationRequested) {
-      target.close();
+      target.close().catch(onUnexpectedError);
       return;
     }
 
@@ -1119,7 +1118,7 @@ export class FileDownload {
         sourceStream,
         {
           onData: (data) => {
-            target.write(data.buffer as Uint8Array<ArrayBuffer>);
+            void target.write(data.buffer as Uint8Array<ArrayBuffer>);
             this.reportProgress(
               contents.name,
               contents.size,
@@ -1153,7 +1152,7 @@ export class FileDownload {
       token,
     );
     if (!token.isCancellationRequested) {
-      target.write(contents.value.buffer as Uint8Array<ArrayBuffer>);
+      await target.write(contents.value.buffer as Uint8Array<ArrayBuffer>);
       this.reportProgress(
         contents.name,
         contents.size,
@@ -1162,7 +1161,7 @@ export class FileDownload {
       );
     }
 
-    target.close();
+    target.close().catch(onUnexpectedError);
   }
 
   private async downloadFileBrowser(

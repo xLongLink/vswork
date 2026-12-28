@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -163,7 +164,7 @@ suite("linked editing", () => {
             if (handlerId === Handler.Type || handlerId === Handler.Paste) {
               editor.trigger(source, handlerId, payload);
             } else if (handlerId === "deleteLeft") {
-              editor.runCommand(CoreEditingCommands.DeleteLeft, payload);
+              editor.runCommandSync(CoreEditingCommands.DeleteLeft, payload);
             } else if (handlerId === "deleteWordLeft") {
               instantiationService.invokeFunction((accessor) =>
                 new DeleteWordLeft().runEditorCommand(
@@ -173,23 +174,25 @@ suite("linked editing", () => {
                 ),
               );
             } else if (handlerId === "deleteAllLeft") {
-              instantiationService.invokeFunction((accessor) =>
-                new DeleteAllLeftAction().runEditorCommand(
-                  accessor,
-                  editor,
-                  payload,
+              Promise.resolve(
+                instantiationService.invokeFunction((accessor) =>
+                  new DeleteAllLeftAction().runEditorCommand(
+                    accessor,
+                    editor,
+                    payload,
+                  ),
                 ),
-              );
+              ).catch(onUnexpectedError);
             } else {
               throw new Error(`Unknown handler ${handlerId}!`);
             }
             return linkedEditingContribution.currentSyncTriggerPromise;
           },
           undo() {
-            editor.runCommand(CoreEditingCommands.Undo, null);
+            editor.runCommandSync(CoreEditingCommands.Undo, null);
           },
           redo() {
-            editor.runCommand(CoreEditingCommands.Redo, null);
+            editor.runCommandSync(CoreEditingCommands.Redo, null);
           },
         };
 

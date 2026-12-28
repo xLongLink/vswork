@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ILogService,
   ILoggerService,
@@ -81,7 +82,7 @@ class DefaultLogLevelsService
     this._register(
       this.fileService.onDidFilesChange((e) => {
         if (e.contains(this.environmentService.argvResource)) {
-          this.onDidChangeArgv();
+          this.onDidChangeArgv()?.catch(onUnexpectedError);
         }
       }),
     );

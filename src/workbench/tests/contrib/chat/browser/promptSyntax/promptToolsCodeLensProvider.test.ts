@@ -463,7 +463,7 @@ suite("PromptToolsCodeLensProvider", () => {
         model.getValue(),
         `---\ntarget: github-copilot\ntools: [${expected}]\n---\n`,
       );
-      model.undo();
+      await model.undo();
       assert.strictEqual(
         model.getValue(),
         `---\ntarget: github-copilot\ntools: ${tools}\n---\n`,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { defaultGenerator } from "@vswork/core/common/idGenerator.js";
 import { IFileQuery } from "../../../services/search/common/search.js";
 import { equals } from "@vswork/core/common/objects.js";
@@ -104,8 +105,8 @@ export class FileQueryCacheState {
         }
 
         this.loadingPhase = LoadingPhase.Disposed;
-        this.disposeFn(this._cacheKey);
-      })();
+        this.disposeFn(this._cacheKey)?.catch(onUnexpectedError);
+      })().catch(onUnexpectedError);
     } else {
       this.loadingPhase = LoadingPhase.Disposed;
     }

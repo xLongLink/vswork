@@ -177,11 +177,9 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
         preserveFocus: options.preserveFocus,
       };
 
-      this.editorService.openEditor(
-        this.editorService.activeEditor,
-        editorOptions,
-        SIDE_GROUP,
-      );
+      this.editorService
+        .openEditor(this.editorService.activeEditor, editorOptions, SIDE_GROUP)
+        ?.catch(onUnexpectedError);
     }
 
     // Otherwise let parent handle it

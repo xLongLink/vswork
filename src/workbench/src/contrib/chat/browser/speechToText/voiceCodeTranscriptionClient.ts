@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -239,9 +240,9 @@ export class VoiceCodeTranscriptionClient
     this._stopPing();
     this._clearConnectTimeout();
     this._clearSessionInitTimeout();
-    this._connectDeferred?.cancel();
+    this._connectDeferred?.cancel()?.catch(onUnexpectedError);
     this._connectDeferred = undefined;
-    this._sessionInit?.cancel();
+    this._sessionInit?.cancel()?.catch(onUnexpectedError);
     this._sessionInit = undefined;
     const socket = this._socket;
     this._socket = undefined;

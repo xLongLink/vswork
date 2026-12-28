@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/aiCustomizationTreeView.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
@@ -1007,9 +1008,11 @@ export class AICustomizationViewPane extends ViewPane {
     this.treeDisposables.add(
       this.tree.onDidOpen(async (e) => {
         if (e.element && e.element.type === "file") {
-          this.editorService.openEditor({
-            resource: e.element.uri,
-          });
+          this.editorService
+            .openEditor({
+              resource: e.element.uri,
+            })
+            ?.catch(onUnexpectedError);
         } else if (e.element && e.element.type === "link") {
           const input = AICustomizationManagementEditorInput.getOrCreate();
           const editor = await this.editorService.openEditor(input, {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IWorkbenchEnvironmentService } from "../../environment/common/environmentService.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -56,9 +57,14 @@ class SharedProcessTunnel extends Disposable implements RemoteTunnel {
   }
 
   private _updateAddress(): void {
-    this._addressProvider.getAddress().then((address) => {
-      this._sharedProcessTunnelService.setAddress(this._id, address);
-    });
+    this._addressProvider
+      .getAddress()
+      .then((address) => {
+        this._sharedProcessTunnelService
+          .setAddress(this._id, address)
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   public override async dispose(): Promise<void> {
@@ -90,7 +96,9 @@ export class TunnelService extends AbstractTunnelService {
     this._register(
       lifecycleService.onDidShutdown(() => {
         this._activeSharedProcessTunnels.forEach((id) => {
-          this._sharedProcessTunnelService.destroyTunnel(id);
+          this._sharedProcessTunnelService
+            .destroyTunnel(id)
+            ?.catch(onUnexpectedError);
         });
       }),
     );

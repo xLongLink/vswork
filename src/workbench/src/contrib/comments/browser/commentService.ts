@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CommentThreadChangedEvent,
   CommentInfo,
@@ -465,7 +466,7 @@ export class CommentService extends Disposable implements ICommentService {
         }
         // Allows comment providers to cause their commenting ranges to be prefetched by opening text documents in the background.
         if (!this._commentingRangeResources.has(model.uri.toString())) {
-          this.getDocumentComments(model.uri);
+          this.getDocumentComments(model.uri)?.catch(onUnexpectedError);
         }
       }),
     );

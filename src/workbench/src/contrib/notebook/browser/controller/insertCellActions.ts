@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
@@ -282,7 +283,7 @@ registerAction2(
     ): Promise<void> {
       context = context ?? this.getEditorContextFromArgsOrActive(accessor);
       if (context) {
-        this.runWithContext(accessor, context);
+        this.runWithContext(accessor, context)?.catch(onUnexpectedError);
       }
     }
 
@@ -329,7 +330,7 @@ registerAction2(
     ): Promise<void> {
       context = context ?? this.getEditorContextFromArgsOrActive(accessor);
       if (context) {
-        this.runWithContext(accessor, context);
+        this.runWithContext(accessor, context)?.catch(onUnexpectedError);
       }
     }
 

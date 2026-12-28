@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import sinon from "sinon";
 import { URI } from "@vswork/core/common/uri.js";
@@ -925,10 +926,10 @@ suite("Untitled text editors", () => {
     let canDispose = false;
     (async () => {
       canDispose = await canDisposePromise;
-    })();
+    })().catch(onUnexpectedError);
 
     assert.strictEqual(canDispose, false);
-    model.revert({ soft: true });
+    await model.revert({ soft: true });
 
     await timeout(0);
 

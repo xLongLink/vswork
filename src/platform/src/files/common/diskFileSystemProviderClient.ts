@@ -6,7 +6,7 @@
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { canceled } from "@vswork/core/common/errors.js";
+import { onUnexpectedError, canceled } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -163,7 +163,9 @@ export class DiskFileSystemProviderClient
       )((dataOrErrorOrEnd) => {
         // data
         if (dataOrErrorOrEnd instanceof VSBuffer) {
-          stream.write(dataOrErrorOrEnd.buffer);
+          Promise.resolve(stream.write(dataOrErrorOrEnd.buffer)).catch(
+            onUnexpectedError,
+          );
         }
 
         // end or error
@@ -360,7 +362,9 @@ export class DiskFileSystemProviderClient
     // back to us when we ask to dispose the watcher later.
     const req = generateUuid();
 
-    this.channel.call("watch", [this.sessionId, req, resource, opts]);
+    this.channel
+      .call("watch", [this.sessionId, req, resource, opts])
+      ?.catch(onUnexpectedError);
 
     return toDisposable(() =>
       this.channel.call("unwatch", [this.sessionId, req]),

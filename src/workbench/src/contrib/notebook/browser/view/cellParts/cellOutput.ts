@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { FastDomNode } from "@vswork/core/browser/fastDomNode.js";
 import { renderMarkdown } from "@vswork/core/browser/markdownRenderer.js";
@@ -175,11 +176,13 @@ class CellOutputElement extends Disposable {
       ) {
         // Same mimetype, same renderer, call the extension renderer to update
         const index = this.viewCell.outputsViewModels.indexOf(this.output);
-        this.notebookEditor.updateOutput(
-          this.viewCell,
-          this.renderResult,
-          this.viewCell.getOutputOffset(index),
-        );
+        this.notebookEditor
+          .updateOutput(
+            this.viewCell,
+            this.renderResult,
+            this.viewCell.getOutputOffset(index),
+          )
+          ?.catch(onUnexpectedError);
         return;
       }
     }
@@ -291,7 +294,7 @@ class CellOutputElement extends Disposable {
         index,
         currentMimeType,
         mimeTypes,
-      );
+      )?.catch(onUnexpectedError);
     } else {
       this._register(
         autorun((reader) => {
@@ -304,7 +307,7 @@ class CellOutputElement extends Disposable {
               index,
               currentMimeType,
               mimeTypes,
-            );
+            )?.catch(onUnexpectedError);
           } else if (!visible) {
             this.toolbarDisposables.clear();
           }
@@ -339,12 +342,14 @@ class CellOutputElement extends Disposable {
       return undefined;
     }
 
-    this.notebookEditor.createOutput(
-      this.viewCell,
-      this.renderResult,
-      this.viewCell.getOutputOffset(index),
-      false,
-    );
+    this.notebookEditor
+      .createOutput(
+        this.viewCell,
+        this.renderResult,
+        this.viewCell.getOutputOffset(index),
+        false,
+      )
+      ?.catch(onUnexpectedError);
     innerContainer.classList.add("background");
 
     return { initRenderIsSynchronous: false };
@@ -631,7 +636,7 @@ class CellOutputElement extends Disposable {
     }
 
     if (pick.id === "installRenderers") {
-      this._showJupyterExtension();
+      this._showJupyterExtension()?.catch(onUnexpectedError);
       return;
     }
 
@@ -696,10 +701,9 @@ class CellOutputElement extends Disposable {
   }
 
   private _relayoutCell() {
-    this.notebookEditor.layoutNotebookCell(
-      this.viewCell,
-      this.viewCell.layoutInfo.totalHeight,
-    );
+    this.notebookEditor
+      .layoutNotebookCell(this.viewCell, this.viewCell.layoutInfo.totalHeight)
+      ?.catch(onUnexpectedError);
   }
 
   override dispose() {
@@ -883,12 +887,14 @@ export class CellOutputContainer extends CellContentPart {
       const viewHandler = this._outputEntries[index];
       const outputEntry = viewHandler.element;
       if (outputEntry.renderResult) {
-        this.notebookEditor.createOutput(
-          this.viewCell,
-          outputEntry.renderResult as IInsetRenderOutput,
-          this.viewCell.getOutputOffset(index),
-          false,
-        );
+        this.notebookEditor
+          .createOutput(
+            this.viewCell,
+            outputEntry.renderResult as IInsetRenderOutput,
+            this.viewCell.getOutputOffset(index),
+            false,
+          )
+          ?.catch(onUnexpectedError);
       } else {
         outputEntry.render(undefined);
       }
@@ -1182,11 +1188,13 @@ export class CellOutputContainer extends CellContentPart {
       renderMarkdown(md, {
         actionHandler: (content) => {
           if (content === "command:workbench.action.openLargeOutput") {
-            this.openerService.open(
-              CellUri.generateCellOutputUriWithId(
-                this.notebookEditor.textModel!.uri,
-              ),
-            );
+            this.openerService
+              .open(
+                CellUri.generateCellOutputUriWithId(
+                  this.notebookEditor.textModel!.uri,
+                ),
+              )
+              ?.catch(onUnexpectedError);
           }
         },
       }),
@@ -1197,10 +1205,9 @@ export class CellOutputContainer extends CellContentPart {
   }
 
   private _relayoutCell() {
-    this.notebookEditor.layoutNotebookCell(
-      this.viewCell,
-      this.viewCell.layoutInfo.totalHeight,
-    );
+    this.notebookEditor
+      .layoutNotebookCell(this.viewCell, this.viewCell.layoutInfo.totalHeight)
+      ?.catch(onUnexpectedError);
   }
 
   override dispose() {

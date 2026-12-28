@@ -2875,11 +2875,11 @@ suite("EditorGroupsService", () => {
     assert.strictEqual(leftFiredCount, 1);
     assert.strictEqual(rightFiredCount, 0);
 
-    rightGroup.openEditor(secondInput);
+    await rightGroup.openEditor(secondInput);
     assert.strictEqual(leftFiredCount, 1);
     assert.strictEqual(rightFiredCount, 1);
 
-    group.openEditor(thirdInput);
+    await group.openEditor(thirdInput);
     assert.strictEqual(leftFiredCount, 2);
     assert.strictEqual(rightFiredCount, 1);
 

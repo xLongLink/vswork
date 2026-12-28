@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -313,7 +314,9 @@ abstract class SubmitAction extends Action2 {
     } else if (widget?.viewModel?.model.checkpoint) {
       widget.viewModel.model.setCheckpoint(undefined);
     }
-    widget?.acceptInput(context?.inputValue, context?.acceptInputOptions);
+    widget
+      ?.acceptInput(context?.inputValue, context?.acceptInputOptions)
+      ?.catch(onUnexpectedError);
   }
 
   private async handleDelegation(
@@ -1054,7 +1057,9 @@ class SubmitWithoutDispatchingAction extends Action2 {
 
     const widgetService = accessor.get(IChatWidgetService);
     const widget = context?.widget ?? widgetService.lastFocusedWidget;
-    widget?.acceptInput(context?.inputValue, { noCommandDetection: true });
+    widget
+      ?.acceptInput(context?.inputValue, { noCommandDetection: true })
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -1108,7 +1113,7 @@ export class ChatSubmitWithCodebaseAction extends Action2 {
         : undefined,
       kind: "tool",
     });
-    widget.acceptInput();
+    widget.acceptInput()?.catch(onUnexpectedError);
   }
 }
 
@@ -1173,7 +1178,9 @@ class SendToNewChatAction extends Action2 {
       undefined,
     );
 
-    widget.acceptInput(inputBeforeClear, { storeToHistory: true });
+    widget
+      .acceptInput(inputBeforeClear, { storeToHistory: true })
+      ?.catch(onUnexpectedError);
   }
 }
 

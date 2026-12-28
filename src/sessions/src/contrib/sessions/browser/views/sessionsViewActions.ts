@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { isMobile, isWeb } from "@vswork/core/common/platform.js";
@@ -102,7 +103,7 @@ registerAction2(
     override async run(accessor: ServicesAccessor) {
       accessor.get(INewSessionComposerService).notifyUserNavigation();
       const sessionsService = accessor.get(ISessionsService);
-      sessionsService.openNewSession();
+      await sessionsService.openNewSession();
     }
   },
 );
@@ -375,13 +376,15 @@ async function openNewSessionInGroup(
   }
 
   accessor.get(INewSessionComposerService).notifyUserNavigation();
-  sessionsService.openNewSession();
+  Promise.resolve(sessionsService.openNewSession()).catch(onUnexpectedError);
   sessionGroupsService.setPendingNewSessionGroup(context.group.id);
 
   // On mobile web, the sidebar drawer covers the viewport; close it so
   // the new session view becomes visible after creation.
   if (isWeb && isMobile) {
-    commandService.executeCommand(CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID);
+    commandService
+      .executeCommand(CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID)
+      ?.catch(onUnexpectedError);
   }
 
   sessionsService.focusActiveSession();

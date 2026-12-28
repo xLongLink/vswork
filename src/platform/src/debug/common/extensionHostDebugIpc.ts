@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -86,7 +87,7 @@ export class ExtensionHostDebugChannelClient
   }
 
   reload(sessionId: string): void {
-    this.channel.call("reload", [sessionId]);
+    this.channel.call("reload", [sessionId])?.catch(onUnexpectedError);
   }
 
   get onReload(): Event<IReloadSessionEvent> {
@@ -94,7 +95,7 @@ export class ExtensionHostDebugChannelClient
   }
 
   close(sessionId: string): void {
-    this.channel.call("close", [sessionId]);
+    this.channel.call("close", [sessionId])?.catch(onUnexpectedError);
   }
 
   get onClose(): Event<ICloseSessionEvent> {
@@ -102,7 +103,9 @@ export class ExtensionHostDebugChannelClient
   }
 
   attachSession(sessionId: string, port: number, subId?: string): void {
-    this.channel.call("attach", [sessionId, port, subId]);
+    this.channel
+      .call("attach", [sessionId, port, subId])
+      ?.catch(onUnexpectedError);
   }
 
   get onAttachSession(): Event<IAttachSessionEvent> {
@@ -110,7 +113,9 @@ export class ExtensionHostDebugChannelClient
   }
 
   terminateSession(sessionId: string, subId?: string): void {
-    this.channel.call("terminate", [sessionId, subId]);
+    this.channel
+      .call("terminate", [sessionId, subId])
+      ?.catch(onUnexpectedError);
   }
 
   get onTerminateSession(): Event<ITerminateSessionEvent> {

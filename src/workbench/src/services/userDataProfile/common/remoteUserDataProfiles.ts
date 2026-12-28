@@ -26,7 +26,10 @@ import { IUserDataProfileService } from "./userDataProfile.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { IWorkbenchEnvironmentService } from "../../environment/common/environmentService.js";
 import { UserDataProfilesService } from "@vswork/platform/userDataProfile/common/userDataProfileIpc.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 
 const associatedRemoteProfilesKey = "associatedRemoteProfiles";
 
@@ -100,7 +103,7 @@ class RemoteUserDataProfilesService
       ]);
     }
 
-    this.cleanUp();
+    this.cleanUp()?.catch(onUnexpectedError);
   }
 
   private async onDidChangeLocalProfiles(

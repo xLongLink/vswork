@@ -183,7 +183,7 @@ export class NewWorktreeChoice implements IWorkspacePickerNewWorktreeOption {
     const state = this._stateOf(draft.session);
     if (!state.chosen && !state.defaulted) {
       state.defaulted = true;
-      this._write(draft, state, false);
+      this._write(draft, state, false)?.catch(onUnexpectedError);
     }
   }
 

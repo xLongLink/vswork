@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { spawn } from "child_process";
 import { realpath, watch } from "fs";
 import { timeout } from "@vswork/core/common/async.js";
@@ -132,23 +133,26 @@ abstract class AbstractUpdateService implements IUpdateService {
     this.setState(State.Restarting(this.state.update));
     this.logService.trace("update#quitAndInstall(): before lifecycle quit()");
 
-    this.lifecycleMainService.quit(true /* will restart */).then((vetod) => {
-      this.logService.trace(
-        `update#quitAndInstall(): after lifecycle quit() with veto: ${vetod}`,
-      );
-      if (vetod) {
-        this.logService.info(
-          "update#quitAndInstall(): quit was vetoed, restoring Ready state",
+    this.lifecycleMainService
+      .quit(true /* will restart */)
+      .then((vetod) => {
+        this.logService.trace(
+          `update#quitAndInstall(): after lifecycle quit() with veto: ${vetod}`,
         );
-        this.setState(readyState);
-        return;
-      }
+        if (vetod) {
+          this.logService.info(
+            "update#quitAndInstall(): quit was vetoed, restoring Ready state",
+          );
+          this.setState(readyState);
+          return;
+        }
 
-      this.logService.trace(
-        "update#quitAndInstall(): running raw#quitAndInstall()",
-      );
-      this.doQuitAndInstall();
-    });
+        this.logService.trace(
+          "update#quitAndInstall(): running raw#quitAndInstall()",
+        );
+        this.doQuitAndInstall();
+      })
+      .catch(onUnexpectedError);
 
     return Promise.resolve(undefined);
   }

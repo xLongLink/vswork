@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -231,7 +232,7 @@ class NotebookModelReferenceCollection extends ReferenceCollection<
       } finally {
         this.modelsToDispose.delete(key); // Untrack as being disposed
       }
-    })();
+    })().catch(onUnexpectedError);
   }
 }
 

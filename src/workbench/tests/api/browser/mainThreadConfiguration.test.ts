@@ -85,7 +85,7 @@ suite("MainThreadConfiguration", function () {
     instantiationService.dispose();
   });
 
-  test("update resource configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", function () {
+  test("update resource configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -95,7 +95,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.resource",
       "value",
@@ -106,7 +106,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update resource configuration without configuration target defaults to workspace in folder workspace when resource is provider", function () {
+  test("update resource configuration without configuration target defaults to workspace in folder workspace when resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -116,7 +116,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.resource",
       "value",
@@ -127,7 +127,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update resource configuration without configuration target defaults to workspace in folder workspace when no resource is provider", function () {
+  test("update resource configuration without configuration target defaults to workspace in folder workspace when no resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -137,7 +137,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.resource",
       "value",
@@ -148,7 +148,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update window configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", function () {
+  test("update window configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -158,7 +158,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.window",
       "value",
@@ -169,7 +169,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update window configuration without configuration target defaults to workspace in multi root workspace when resource is provided", function () {
+  test("update window configuration without configuration target defaults to workspace in multi root workspace when resource is provided", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -179,7 +179,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.window",
       "value",
@@ -190,7 +190,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update window configuration without configuration target defaults to workspace in folder workspace when resource is provider", function () {
+  test("update window configuration without configuration target defaults to workspace in folder workspace when resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -200,7 +200,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.window",
       "value",
@@ -211,7 +211,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update window configuration without configuration target defaults to workspace in folder workspace when no resource is provider", function () {
+  test("update window configuration without configuration target defaults to workspace in folder workspace when no resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -221,7 +221,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.window",
       "value",
@@ -232,7 +232,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update resource configuration without configuration target defaults to folder", function () {
+  test("update resource configuration without configuration target defaults to folder", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -242,7 +242,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       null,
       "extHostConfiguration.resource",
       "value",
@@ -253,7 +253,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE_FOLDER, target.args[0][3]);
   });
 
-  test("update configuration with user configuration target", function () {
+  test("update configuration with user configuration target", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -263,7 +263,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       ConfigurationTarget.USER,
       "extHostConfiguration.window",
       "value",
@@ -274,7 +274,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.USER, target.args[0][3]);
   });
 
-  test("update configuration with workspace configuration target", function () {
+  test("update configuration with workspace configuration target", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -284,7 +284,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       ConfigurationTarget.WORKSPACE,
       "extHostConfiguration.window",
       "value",
@@ -295,7 +295,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("update configuration with folder configuration target", function () {
+  test("update configuration with folder configuration target", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -305,7 +305,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$updateConfigurationOption(
+    await testObject.$updateConfigurationOption(
       ConfigurationTarget.WORKSPACE_FOLDER,
       "extHostConfiguration.window",
       "value",
@@ -316,7 +316,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE_FOLDER, target.args[0][3]);
   });
 
-  test("remove resource configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", function () {
+  test("remove resource configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -326,7 +326,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.resource",
       undefined,
@@ -336,7 +336,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("remove resource configuration without configuration target defaults to workspace in folder workspace when resource is provider", function () {
+  test("remove resource configuration without configuration target defaults to workspace in folder workspace when resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -346,7 +346,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.resource",
       { resource: URI.file("abc") },
@@ -356,7 +356,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("remove resource configuration without configuration target defaults to workspace in folder workspace when no resource is provider", function () {
+  test("remove resource configuration without configuration target defaults to workspace in folder workspace when no resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -366,7 +366,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.resource",
       undefined,
@@ -376,7 +376,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("remove window configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", function () {
+  test("remove window configuration without configuration target defaults to workspace in multi root workspace when no resource is provided", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -386,7 +386,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.window",
       undefined,
@@ -396,7 +396,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("remove window configuration without configuration target defaults to workspace in multi root workspace when resource is provided", function () {
+  test("remove window configuration without configuration target defaults to workspace in multi root workspace when resource is provided", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -406,7 +406,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.window",
       { resource: URI.file("abc") },
@@ -416,7 +416,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("remove window configuration without configuration target defaults to workspace in folder workspace when resource is provider", function () {
+  test("remove window configuration without configuration target defaults to workspace in folder workspace when resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -426,7 +426,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.window",
       { resource: URI.file("abc") },
@@ -436,7 +436,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("remove window configuration without configuration target defaults to workspace in folder workspace when no resource is provider", function () {
+  test("remove window configuration without configuration target defaults to workspace in folder workspace when no resource is provider", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.FOLDER });
@@ -446,7 +446,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.window",
       undefined,
@@ -456,7 +456,7 @@ suite("MainThreadConfiguration", function () {
     assert.strictEqual(ConfigurationTarget.WORKSPACE, target.args[0][3]);
   });
 
-  test("remove configuration without configuration target defaults to folder", function () {
+  test("remove configuration without configuration target defaults to folder", async function () {
     instantiationService.stub(IWorkspaceContextService, <
       IWorkspaceContextService
     >{ getWorkbenchState: () => WorkbenchState.WORKSPACE });
@@ -466,7 +466,7 @@ suite("MainThreadConfiguration", function () {
         SingleProxyRPCProtocol(proxy),
       );
 
-    testObject.$removeConfigurationOption(
+    await testObject.$removeConfigurationOption(
       null,
       "extHostConfiguration.resource",
       { resource: URI.file("abc") },

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { getCodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -82,7 +83,7 @@ class LanguageDetectionStatusContribution implements IWorkbenchContribution {
       this._combinedEntry?.dispose();
       this._combinedEntry = undefined;
     }
-    this._delayer.trigger(() => this._doUpdate());
+    this._delayer.trigger(() => this._doUpdate())?.catch(onUnexpectedError);
   }
 
   private async _doUpdate(): Promise<void> {

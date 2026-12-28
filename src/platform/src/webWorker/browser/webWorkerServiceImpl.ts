@@ -214,25 +214,29 @@ export class WebWorker extends Disposable implements IWebWorker {
     const errorHandler = (ev: ErrorEvent) => {
       this._onError.fire(ev);
     };
-    this.worker.then((w) => {
-      w.onmessage = (ev) => {
-        this._onMessage.fire(ev.data);
-      };
-      w.onmessageerror = (ev) => {
-        this._onError.fire(ev);
-      };
-      if (typeof w.addEventListener === "function") {
-        w.addEventListener("error", errorHandler);
-      }
-    });
+    this.worker
+      .then((w) => {
+        w.onmessage = (ev) => {
+          this._onMessage.fire(ev.data);
+        };
+        w.onmessageerror = (ev) => {
+          this._onError.fire(ev);
+        };
+        if (typeof w.addEventListener === "function") {
+          w.addEventListener("error", errorHandler);
+        }
+      })
+      .catch(onUnexpectedError);
     this._register(
       toDisposable(() => {
-        this.worker?.then((w) => {
-          w.onmessage = null;
-          w.onmessageerror = null;
-          w.removeEventListener("error", errorHandler);
-          w.terminate();
-        });
+        this.worker
+          ?.then((w) => {
+            w.onmessage = null;
+            w.onmessageerror = null;
+            w.removeEventListener("error", errorHandler);
+            w.terminate();
+          })
+          ?.catch(onUnexpectedError);
         this.worker = null;
       }),
     );
@@ -243,15 +247,17 @@ export class WebWorker extends Disposable implements IWebWorker {
   }
 
   public postMessage(message: unknown, transfer: Transferable[]): void {
-    this.worker?.then((w) => {
-      try {
-        w.postMessage(message, transfer);
-      } catch (err) {
-        onUnexpectedError(err);
-        onUnexpectedError(
-          new Error(`FAILED to post message to worker`, { cause: err }),
-        );
-      }
-    });
+    this.worker
+      ?.then((w) => {
+        try {
+          w.postMessage(message, transfer);
+        } catch (err) {
+          onUnexpectedError(err);
+          onUnexpectedError(
+            new Error(`FAILED to post message to worker`, { cause: err }),
+          );
+        }
+      })
+      ?.catch(onUnexpectedError);
   }
 }

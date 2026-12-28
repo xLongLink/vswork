@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -62,7 +63,7 @@ export const renderSearchMessage = (
               triggerSearch();
             }
           } else if (parsed.scheme === Schemas.https) {
-            openerService.open(parsed);
+            openerService.open(parsed)?.catch(onUnexpectedError);
           } else {
             if (parsed.scheme === Schemas.command && !message.trusted) {
               notificationService.error(

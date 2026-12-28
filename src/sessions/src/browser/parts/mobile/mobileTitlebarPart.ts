@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./mobileChatShell.css";
 import {
   Disposable,
@@ -351,7 +352,7 @@ export class MobileTitlebarPart extends Disposable {
         }
       }),
     );
-    this.refreshAccount();
+    this.refreshAccount()?.catch(onUnexpectedError);
 
     this.registerTitleListener();
 
@@ -524,7 +525,9 @@ export class MobileTitlebarPart extends Disposable {
     if (!this.latestChanges.length) {
       return;
     }
-    this.commandService.executeCommand(MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID);
+    this.commandService
+      .executeCommand(MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID)
+      ?.catch(onUnexpectedError);
   }
 
   // --- Account Indicator --- //

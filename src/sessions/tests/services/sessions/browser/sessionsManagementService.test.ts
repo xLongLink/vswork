@@ -10833,7 +10833,7 @@ suite("SessionsManagementService", () => {
     assert.strictEqual(activeSessionOf(view)?.sessionId, "open");
 
     // Opening a new session view inherits the active session's workspace.
-    view.openNewSession();
+    await view.openNewSession();
 
     assert.deepStrictEqual(
       {
@@ -10898,7 +10898,7 @@ suite("SessionsManagementService", () => {
 
     // Without the inherit option, no new session is created from the active
     // session's workspace; the empty new-session view is shown instead.
-    view.openNewSession();
+    await view.openNewSession();
 
     assert.deepStrictEqual(
       {
@@ -11736,7 +11736,7 @@ suite("SessionsManagementService", () => {
     );
 
     // Compose an in-progress new session (pending draft) for workspace A.
-    view.openNewSession({ folderUri: workspaceA });
+    await view.openNewSession({ folderUri: workspaceA });
     assert.strictEqual(activeSessionOf(view)?.sessionId, "pending");
 
     // Navigate to the established session, which shares workspace A.
@@ -11745,7 +11745,7 @@ suite("SessionsManagementService", () => {
 
     // Opening a new session view inherits workspace A and always creates a
     // fresh draft for it (no workspace de-duplication).
-    view.openNewSession();
+    await view.openNewSession();
 
     assert.deepStrictEqual(
       {

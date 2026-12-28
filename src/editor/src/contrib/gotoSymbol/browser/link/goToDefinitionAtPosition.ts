@@ -171,7 +171,7 @@ export class GotoDefinitionAtPositionEditorContribution implements IEditorContri
 
     const position = mouseEvent.target.position!;
 
-    this.startFindDefinition(position);
+    this.startFindDefinition(position)?.catch(onUnexpectedError);
   }
 
   private async startFindDefinition(position: Position): Promise<void> {

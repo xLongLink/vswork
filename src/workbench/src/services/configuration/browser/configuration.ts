@@ -121,7 +121,9 @@ export class DefaultConfiguration extends BaseDefaultConfiguration {
 
   override reload(): ConfigurationModel {
     this.cachedConfigurationDefaultsOverrides = {};
-    this.updateCachedConfigurationDefaultsOverrides();
+    this.updateCachedConfigurationDefaultsOverrides()?.catch(
+      errors.onUnexpectedError,
+    );
     return super.reload();
   }
 
@@ -165,7 +167,9 @@ export class DefaultConfiguration extends BaseDefaultConfiguration {
   ): void {
     super.onDidUpdateConfiguration(properties, defaultsOverrides);
     if (defaultsOverrides) {
-      this.updateCachedConfigurationDefaultsOverrides();
+      this.updateCachedConfigurationDefaultsOverrides()?.catch(
+        errors.onUnexpectedError,
+      );
     }
   }
 
@@ -754,32 +758,35 @@ export class RemoteUserConfiguration extends Disposable {
         { scopes: REMOTE_MACHINE_SCOPES },
         logService,
       );
-    remoteAgentService.getEnvironment().then(async (environment) => {
-      if (environment) {
-        const userConfiguration = this._register(
-          new FileServiceBasedRemoteUserConfiguration(
-            environment.settingsPath,
-            { scopes: REMOTE_MACHINE_SCOPES },
-            this._fileService,
-            uriIdentityService,
-            logService,
-          ),
-        );
-        this._register(
-          userConfiguration.onDidChangeConfiguration((configurationModel) =>
-            this.onDidUserConfigurationChange(configurationModel),
-          ),
-        );
-        this._userConfigurationInitializationPromise =
-          userConfiguration.initialize();
-        const configurationModel =
-          await this._userConfigurationInitializationPromise;
-        this._userConfiguration.dispose();
-        this._userConfiguration = userConfiguration;
-        this.onDidUserConfigurationChange(configurationModel);
-        this._onDidInitialize.fire(configurationModel);
-      }
-    });
+    remoteAgentService
+      .getEnvironment()
+      .then(async (environment) => {
+        if (environment) {
+          const userConfiguration = this._register(
+            new FileServiceBasedRemoteUserConfiguration(
+              environment.settingsPath,
+              { scopes: REMOTE_MACHINE_SCOPES },
+              this._fileService,
+              uriIdentityService,
+              logService,
+            ),
+          );
+          this._register(
+            userConfiguration.onDidChangeConfiguration((configurationModel) =>
+              this.onDidUserConfigurationChange(configurationModel),
+            ),
+          );
+          this._userConfigurationInitializationPromise =
+            userConfiguration.initialize();
+          const configurationModel =
+            await this._userConfigurationInitializationPromise;
+          this._userConfiguration.dispose();
+          this._userConfiguration = userConfiguration;
+          this.onDidUserConfigurationChange(configurationModel);
+          this._onDidInitialize.fire(configurationModel);
+        }
+      })
+      .catch(errors.onUnexpectedError);
   }
 
   async initialize(): Promise<ConfigurationModel> {
@@ -815,7 +822,7 @@ export class RemoteUserConfiguration extends Disposable {
   private onDidUserConfigurationChange(
     configurationModel: ConfigurationModel,
   ): void {
-    this.updateCache();
+    this.updateCache()?.catch(errors.onUnexpectedError);
     this._onDidChangeConfiguration.fire(configurationModel);
   }
 
@@ -1116,7 +1123,9 @@ export class WorkspaceConfiguration extends Disposable {
         )
       ) {
         this._workspaceConfiguration = this._cachedConfiguration;
-        this.waitAndInitialize(this._workspaceIdentifier);
+        this.waitAndInitialize(this._workspaceIdentifier)?.catch(
+          errors.onUnexpectedError,
+        );
       } else {
         this.doInitialize(
           new FileServiceBasedWorkspaceConfiguration(
@@ -1215,7 +1224,9 @@ export class WorkspaceConfiguration extends Disposable {
         skipUnregistered: this.isUntrusted(),
       });
       this.doInitialize(fileServiceBasedWorkspaceConfiguration);
-      this.onDidWorkspaceConfigurationChange(false, true);
+      this.onDidWorkspaceConfigurationChange(false, true)?.catch(
+        errors.onUnexpectedError,
+      );
     }
   }
 
@@ -1245,7 +1256,7 @@ export class WorkspaceConfiguration extends Disposable {
     if (reload) {
       await this.reload();
     }
-    this.updateCache();
+    this.updateCache()?.catch(errors.onUnexpectedError);
     this._onDidUpdateConfiguration.fire(fromCache);
   }
 
@@ -1678,21 +1689,23 @@ export class FolderConfiguration extends Disposable {
     );
     if (useCache && this.configurationCache.needsCaching(workspaceFolder.uri)) {
       this.folderConfiguration = this.cachedFolderConfiguration;
-      whenProviderRegistered(workspaceFolder.uri, fileService).then(() => {
-        this.folderConfiguration = this._register(
-          this.createFileServiceBasedConfiguration(
-            fileService,
-            uriIdentityService,
-            logService,
-          ),
-        );
-        this._register(
-          this.folderConfiguration.onDidChange((e) =>
-            this.onDidFolderConfigurationChange(),
-          ),
-        );
-        this.onDidFolderConfigurationChange();
-      });
+      whenProviderRegistered(workspaceFolder.uri, fileService)
+        .then(() => {
+          this.folderConfiguration = this._register(
+            this.createFileServiceBasedConfiguration(
+              fileService,
+              uriIdentityService,
+              logService,
+            ),
+          );
+          this._register(
+            this.folderConfiguration.onDidChange((e) =>
+              this.onDidFolderConfigurationChange(),
+            ),
+          );
+          this.onDidFolderConfigurationChange();
+        })
+        .catch(errors.onUnexpectedError);
     } else {
       this.folderConfiguration = this._register(
         this.createFileServiceBasedConfiguration(
@@ -1722,7 +1735,7 @@ export class FolderConfiguration extends Disposable {
     const configurationModel = this.folderConfiguration.reparse(
       this.getParseOptions(),
     );
-    this.updateCache();
+    this.updateCache()?.catch(errors.onUnexpectedError);
     return configurationModel;
   }
 
@@ -1752,7 +1765,7 @@ export class FolderConfiguration extends Disposable {
   }
 
   private onDidFolderConfigurationChange(): void {
-    this.updateCache();
+    this.updateCache()?.catch(errors.onUnexpectedError);
     this._onDidChange.fire();
   }
 
@@ -1794,10 +1807,9 @@ export class FolderConfiguration extends Disposable {
     ) {
       const [settingsContent, standAloneConfigurationContents] =
         await this.folderConfiguration.resolveContents();
-      this.cachedFolderConfiguration.updateConfiguration(
-        settingsContent,
-        standAloneConfigurationContents,
-      );
+      this.cachedFolderConfiguration
+        .updateConfiguration(settingsContent, standAloneConfigurationContents)
+        ?.catch(errors.onUnexpectedError);
     }
   }
 

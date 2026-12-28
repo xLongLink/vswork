@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   MutableDisposable,
@@ -95,21 +96,25 @@ export class AccessibilityStatus
         {
           label: localize("screenReaderDetectedExplanation.answerYes", "Yes"),
           run: () => {
-            this.configurationService.updateValue(
-              "editor.accessibilitySupport",
-              "on",
-              ConfigurationTarget.USER,
-            );
+            this.configurationService
+              .updateValue(
+                "editor.accessibilitySupport",
+                "on",
+                ConfigurationTarget.USER,
+              )
+              ?.catch(onUnexpectedError);
           },
         },
         {
           label: localize("screenReaderDetectedExplanation.answerNo", "No"),
           run: () => {
-            this.configurationService.updateValue(
-              "editor.accessibilitySupport",
-              "off",
-              ConfigurationTarget.USER,
-            );
+            this.configurationService
+              .updateValue(
+                "editor.accessibilitySupport",
+                "off",
+                ConfigurationTarget.USER,
+              )
+              ?.catch(onUnexpectedError);
           },
         },
         {
@@ -118,9 +123,11 @@ export class AccessibilityStatus
             "Learn More",
           ),
           run: () => {
-            this.openerService.open(
-              "https://code.visualstudio.com/docs/editor/accessibility#_screen-readers",
-            );
+            this.openerService
+              .open(
+                "https://code.visualstudio.com/docs/editor/accessibility#_screen-readers",
+              )
+              ?.catch(onUnexpectedError);
           },
         },
       ],

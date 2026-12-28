@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   IPickerQuickAccessItem,
@@ -298,7 +299,7 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
           this.openSymbol(provider, symbol, token, {
             keyMods,
             forceOpenSideBySide: true,
-          });
+          })?.catch(onUnexpectedError);
 
           return TriggerAction.CLOSE_PICKER;
         },
@@ -333,7 +334,7 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
             keyMods,
             preserveFocus: event.inBackground,
             forcePinned: event.inBackground,
-          });
+          })?.catch(onUnexpectedError);
         },
       });
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -64,7 +65,9 @@ export class NotificationAccessibleView implements IAccessibleViewImplementation
         return;
       }
       let notification = initialNotification;
-      commandService.executeCommand("notifications.showList");
+      commandService
+        .executeCommand("notifications.showList")
+        ?.catch(onUnexpectedError);
       let notificationIndex: number | undefined;
       const list = listService.lastFocusedList;
       if (list instanceof WorkbenchList) {
@@ -75,7 +78,9 @@ export class NotificationAccessibleView implements IAccessibleViewImplementation
       }
 
       function focusList(): void {
-        commandService.executeCommand("notifications.showList");
+        commandService
+          .executeCommand("notifications.showList")
+          ?.catch(onUnexpectedError);
         if (list && notificationIndex !== undefined) {
           list.domFocus();
           try {
@@ -282,7 +287,9 @@ function getActionsFromNotification(
         "accessibleView",
       );
       notification.close();
-      accessibilitySignalService.playSignal(AccessibilitySignal.clear);
+      accessibilitySignalService
+        .playSignal(AccessibilitySignal.clear)
+        ?.catch(onUnexpectedError);
     },
     enabled: true,
     class: ThemeIcon.asClassName(Codicon.clearAll),

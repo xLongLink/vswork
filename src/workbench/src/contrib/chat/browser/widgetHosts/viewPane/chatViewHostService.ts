@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { DeferredPromise, raceTimeout } from "@vswork/core/common/async.js";
 import {
@@ -206,10 +207,9 @@ export class ChatViewPaneHost implements IChatViewHost {
       transition.add(view.beginSessionsListSuppression());
       const progress = new DeferredPromise<void>();
       transition.add(toDisposable(() => progress.complete()));
-      this.progressService.withProgress(
-        { location: ChatViewId },
-        () => progress.p,
-      );
+      this.progressService
+        .withProgress({ location: ChatViewId }, () => progress.p)
+        ?.catch(onUnexpectedError);
     }
     try {
       if (options.local) {

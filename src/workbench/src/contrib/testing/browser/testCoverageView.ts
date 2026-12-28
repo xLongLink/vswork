@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import {
@@ -457,9 +458,9 @@ class TestCoverageTree extends Disposable {
             ]);
           }
 
-          el.value!.details().then((details) =>
-            this.updateWithDetails(el, details),
-          );
+          el.value!.details()
+            .then((details) => this.updateWithDetails(el, details))
+            .catch(onUnexpectedError);
         }
       }),
     );
@@ -474,7 +475,9 @@ class TestCoverageTree extends Disposable {
             resource = e.element.uri;
             selection = e.element.location;
           } else if (e.element instanceof CurrentlyFilteredTo) {
-            commandService.executeCommand(TestCommandId.CoverageFilterToTest);
+            commandService
+              .executeCommand(TestCommandId.CoverageFilterToTest)
+              ?.catch(onUnexpectedError);
             return;
           }
         }
@@ -482,24 +485,26 @@ class TestCoverageTree extends Disposable {
           return;
         }
 
-        editorService.openEditor(
-          {
-            resource,
-            options: {
-              selection:
-                selection instanceof Position
-                  ? Range.fromPositions(selection, selection)
-                  : selection,
-              revealIfOpened: true,
-              selectionRevealType:
-                TextEditorSelectionRevealType.NearTopIfOutsideViewport,
-              preserveFocus: e.editorOptions.preserveFocus,
-              pinned: e.editorOptions.pinned,
-              source: EditorOpenSource.USER,
+        editorService
+          .openEditor(
+            {
+              resource,
+              options: {
+                selection:
+                  selection instanceof Position
+                    ? Range.fromPositions(selection, selection)
+                    : selection,
+                revealIfOpened: true,
+                selectionRevealType:
+                  TextEditorSelectionRevealType.NearTopIfOutsideViewport,
+                preserveFocus: e.editorOptions.preserveFocus,
+                pinned: e.editorOptions.pinned,
+                source: EditorOpenSource.USER,
+              },
             },
-          },
-          e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP,
-        );
+            e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
   }
@@ -1103,7 +1108,8 @@ registerAction2(
             selected ? selected.testId : previousSelection,
             undefined,
           );
-        });
+        })
+        .catch(onUnexpectedError);
     }
   },
 );

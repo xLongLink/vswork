@@ -75,7 +75,7 @@ suite("CommandService", function () {
     );
   });
 
-  test("!onReady, but executeCommand", function () {
+  test("!onReady, but executeCommand", async function () {
     let callCounter = 0;
     const reg = CommandsRegistry.registerCommand(
       "bar",
@@ -96,7 +96,7 @@ suite("CommandService", function () {
       ),
     );
 
-    service.executeCommand("bar");
+    await service.executeCommand("bar");
     assert.strictEqual(callCounter, 1);
     reg.dispose();
   });

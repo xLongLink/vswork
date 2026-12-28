@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal as RawXtermTerminal } from "@xterm/xterm";
 import {
   Disposable,
@@ -42,27 +43,31 @@ class TerminalResizeDimensionsOverlayContribution
 
   xtermOpen(xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
     // Initialize resize dimensions overlay
-    this._ctx.processManager.ptyProcessReady.then(() => {
-      // Wait a second to avoid resize events during startup like when opening a terminal or
-      // when a terminal reconnects. Ideally we'd have an actual event to listen to here.
-      timeout(1000).then(() => {
-        if (this._store.isDisposed) {
-          return;
-        }
-        this._updateOverlay(xterm);
-        this._register(
-          this._configurationService.onDidChangeConfiguration((e) => {
-            if (
-              e.affectsConfiguration(
-                TerminalResizeDimensionsOverlaySettingId.Enabled,
-              )
-            ) {
-              this._updateOverlay(xterm);
+    this._ctx.processManager.ptyProcessReady
+      .then(() => {
+        // Wait a second to avoid resize events during startup like when opening a terminal or
+        // when a terminal reconnects. Ideally we'd have an actual event to listen to here.
+        timeout(1000)
+          .then(() => {
+            if (this._store.isDisposed) {
+              return;
             }
-          }),
-        );
-      });
-    });
+            this._updateOverlay(xterm);
+            this._register(
+              this._configurationService.onDidChangeConfiguration((e) => {
+                if (
+                  e.affectsConfiguration(
+                    TerminalResizeDimensionsOverlaySettingId.Enabled,
+                  )
+                ) {
+                  this._updateOverlay(xterm);
+                }
+              }),
+            );
+          })
+          .catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   private _updateOverlay(

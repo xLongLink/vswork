@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { randomPath } from "@vswork/core/common/extpath.js";
@@ -132,7 +133,7 @@ export class MergeEditorOpenContentsFromJSON extends Action2 {
       },
       result: { resource: resultUri },
     };
-    editorService.openEditor(input);
+    await editorService.openEditor(input);
   }
 }
 
@@ -226,16 +227,18 @@ export class OpenSelectionInTemporaryMergeEditor extends MergeEditorAction {
       )
       .join("\n");
 
-    new MergeEditorOpenContentsFromJSON().run(accessor, {
-      data: {
-        base,
-        input1,
-        input2,
-        result,
-        languageId: viewModel.resultCodeEditorView.editor
-          .getModel()!
-          .getLanguageId(),
-      },
-    });
+    new MergeEditorOpenContentsFromJSON()
+      .run(accessor, {
+        data: {
+          base,
+          input1,
+          input2,
+          result,
+          languageId: viewModel.resultCodeEditorView.editor
+            .getModel()!
+            .getLanguageId(),
+        },
+      })
+      ?.catch(onUnexpectedError);
   }
 }

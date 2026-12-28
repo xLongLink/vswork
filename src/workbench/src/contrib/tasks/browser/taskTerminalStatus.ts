@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -218,9 +219,9 @@ export class TaskTerminalStatus extends Disposable {
       (!terminalData.problemMatcher.maxMarkerSeverity ||
         terminalData.problemMatcher.maxMarkerSeverity < MarkerSeverity.Warning)
     ) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.taskCompleted,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.taskCompleted)
+        ?.catch(onUnexpectedError);
       if (terminalData.task.configurationProperties.isBackground) {
         for (const status of terminalData.terminal.statusList.statuses) {
           terminalData.terminal.statusList.remove(status);
@@ -233,16 +234,16 @@ export class TaskTerminalStatus extends Disposable {
       (terminalData.problemMatcher.maxMarkerSeverity !== undefined &&
         terminalData.problemMatcher.maxMarkerSeverity === MarkerSeverity.Error)
     ) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.taskFailed,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.taskFailed)
+        ?.catch(onUnexpectedError);
       terminalData.terminal.statusList.add(FAILED_TASK_STATUS);
     } else if (
       terminalData.problemMatcher.maxMarkerSeverity === MarkerSeverity.Warning
     ) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.taskFailed,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.taskFailed)
+        ?.catch(onUnexpectedError);
       terminalData.terminal.statusList.add(WARNING_TASK_STATUS);
     } else if (
       terminalData.problemMatcher.maxMarkerSeverity === MarkerSeverity.Info
@@ -262,16 +263,16 @@ export class TaskTerminalStatus extends Disposable {
     }
     terminalData.terminal.statusList.remove(terminalData.status);
     if (terminalData.problemMatcher.numberOfMatches === 0) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.taskCompleted,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.taskCompleted)
+        ?.catch(onUnexpectedError);
       terminalData.terminal.statusList.add(SUCCEEDED_INACTIVE_TASK_STATUS);
     } else if (
       terminalData.problemMatcher.maxMarkerSeverity === MarkerSeverity.Error
     ) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.taskFailed,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.taskFailed)
+        ?.catch(onUnexpectedError);
       terminalData.terminal.statusList.add(FAILED_INACTIVE_TASK_STATUS);
     } else if (
       terminalData.problemMatcher.maxMarkerSeverity === MarkerSeverity.Warning

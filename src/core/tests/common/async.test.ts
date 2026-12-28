@@ -11,7 +11,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "../../src/common/cancellation.js";
-import { isCancellationError } from "../../src/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "../../src/common/errors.js";
 import { Event } from "../../src/common/event.js";
 import { URI } from "../../src/common/uri.js";
 import { runWithFakedTimers } from "./timeTravelScheduler.js";
@@ -1015,7 +1018,7 @@ suite("Async", () => {
 
       assert.strictEqual(queue.size, 0);
 
-      queue.queue(f1);
+      Promise.resolve(queue.queue(f1)).catch(onUnexpectedError);
       assert.strictEqual(queue.size, 1);
 
       const p = queue.queue(f2);
@@ -1038,8 +1041,8 @@ suite("Async", () => {
       };
 
       const p1 = queue.queue(task);
-      queue.queue(task);
-      queue.queue(task);
+      Promise.resolve(queue.queue(task)).catch(onUnexpectedError);
+      Promise.resolve(queue.queue(task)).catch(onUnexpectedError);
       assert.strictEqual(queue.size, 3);
 
       await p1;
@@ -1059,8 +1062,8 @@ suite("Async", () => {
       };
 
       const p1 = queue.queue(task);
-      queue.queue(task);
-      queue.queue(task);
+      Promise.resolve(queue.queue(task)).catch(onUnexpectedError);
+      Promise.resolve(queue.queue(task)).catch(onUnexpectedError);
       assert.strictEqual(queue.size, 3);
 
       await p1;
@@ -1151,10 +1154,10 @@ suite("Async", () => {
       const d = queue.onDrained(() => {
         drainCount++;
       });
-      queue.queue(async () => {});
-      queue.queue(async () => {});
-      queue.queue(async () => {});
-      queue.queue(async () => {});
+      Promise.resolve(queue.queue(async () => {})).catch(onUnexpectedError);
+      Promise.resolve(queue.queue(async () => {})).catch(onUnexpectedError);
+      Promise.resolve(queue.queue(async () => {})).catch(onUnexpectedError);
+      Promise.resolve(queue.queue(async () => {})).catch(onUnexpectedError);
       assert.strictEqual(drainCount, 0);
       assert.strictEqual(queue.size, 4);
 
@@ -1178,10 +1181,10 @@ suite("Async", () => {
         const f4 = () => async.timeout(20).then(() => res.push(4));
         const f5 = () => async.timeout(0).then(() => res.push(5));
 
-        queue.queue(f1);
-        queue.queue(f2);
-        queue.queue(f3);
-        queue.queue(f4);
+        Promise.resolve(queue.queue(f1)).catch(onUnexpectedError);
+        Promise.resolve(queue.queue(f2)).catch(onUnexpectedError);
+        Promise.resolve(queue.queue(f3)).catch(onUnexpectedError);
+        Promise.resolve(queue.queue(f4)).catch(onUnexpectedError);
         return queue.queue(f5).then(() => {
           assert.strictEqual(res[0], 1);
           assert.strictEqual(res[1], 2);
@@ -1205,10 +1208,10 @@ suite("Async", () => {
       const f4 = () => async.timeout(20).then(() => res.push(4));
       const f5 = () => async.timeout(0).then(() => res.push(5));
 
-      queue.queue(f1);
-      queue.queue(f2);
+      Promise.resolve(queue.queue(f1)).catch(onUnexpectedError);
+      Promise.resolve(queue.queue(f2)).catch(onUnexpectedError);
       queue.queue(f3).then(undefined, () => (error = true));
-      queue.queue(f4);
+      Promise.resolve(queue.queue(f4)).catch(onUnexpectedError);
       return queue.queue(f5).then(() => {
         assert.strictEqual(res[0], 1);
         assert.strictEqual(res[1], 2);
@@ -1262,14 +1265,14 @@ suite("Async", () => {
 
       const q1 = queue.queue(f1);
       const q2 = queue.queue(f2);
-      queue.queue(f3);
+      Promise.resolve(queue.queue(f3)).catch(onUnexpectedError);
 
       q1.then(() => {
         assert.ok(!drained);
         q2.then(() => {
           assert.ok(!drained);
-        });
-      });
+        }).catch(onUnexpectedError);
+      }).catch(onUnexpectedError);
 
       await onDrained;
       assert.ok(drained);
@@ -1283,25 +1286,34 @@ suite("Async", () => {
       await queue.whenDrained(); // returns immediately since empty
 
       let done1 = false;
-      queue.queueFor(URI.file("/some/path"), async () => {
-        done1 = true;
-      });
+      Promise.resolve(
+        queue.queueFor(URI.file("/some/path"), async () => {
+          done1 = true;
+        }),
+      ).catch(onUnexpectedError);
       await queue.whenDrained(); // returns immediately since no work scheduled
       assert.strictEqual(done1, true);
 
       let done2 = false;
-      queue.queueFor(URI.file("/some/other/path"), async () => {
-        done2 = true;
-      });
+      Promise.resolve(
+        queue.queueFor(URI.file("/some/other/path"), async () => {
+          done2 = true;
+        }),
+      ).catch(onUnexpectedError);
       await queue.whenDrained(); // returns immediately since no work scheduled
       assert.strictEqual(done2, true);
 
       // schedule some work
       const w1 = new async.DeferredPromise<void>();
-      queue.queueFor(URI.file("/some/path"), () => w1.p);
+      Promise.resolve(queue.queueFor(URI.file("/some/path"), () => w1.p)).catch(
+        onUnexpectedError,
+      );
 
       let drained = false;
-      queue.whenDrained().then(() => (drained = true));
+      queue
+        .whenDrained()
+        .then(() => (drained = true))
+        .catch(onUnexpectedError);
       assert.strictEqual(drained, false);
       await w1.complete();
       await async.timeout(0);
@@ -1310,11 +1322,18 @@ suite("Async", () => {
       // schedule some work
       const w2 = new async.DeferredPromise<void>();
       const w3 = new async.DeferredPromise<void>();
-      queue.queueFor(URI.file("/some/path"), () => w2.p);
-      queue.queueFor(URI.file("/some/other/path"), () => w3.p);
+      Promise.resolve(queue.queueFor(URI.file("/some/path"), () => w2.p)).catch(
+        onUnexpectedError,
+      );
+      Promise.resolve(
+        queue.queueFor(URI.file("/some/other/path"), () => w3.p),
+      ).catch(onUnexpectedError);
 
       drained = false;
-      queue.whenDrained().then(() => (drained = true));
+      queue
+        .whenDrained()
+        .then(() => (drained = true))
+        .catch(onUnexpectedError);
 
       queue.dispose();
       await async.timeout(0);
@@ -1379,7 +1398,9 @@ suite("Async", () => {
       assert.ok(!sequentializer.hasQueued());
 
       // pending removes itself after done (use async.timeout)
-      sequentializer.run(2, async.timeout(1));
+      Promise.resolve(sequentializer.run(2, async.timeout(1))).catch(
+        onUnexpectedError,
+      );
       assert.ok(sequentializer.isRunning());
       assert.ok(sequentializer.isRunning(2));
       assert.ok(!sequentializer.hasQueued());
@@ -1396,12 +1417,14 @@ suite("Async", () => {
       const sequentializer = new async.TaskSequentializer();
 
       let pendingDone = false;
-      sequentializer.run(
-        1,
-        async.timeout(1).then(() => {
-          pendingDone = true;
-        }),
-      );
+      sequentializer
+        .run(
+          1,
+          async.timeout(1).then(() => {
+            pendingDone = true;
+          }),
+        )
+        .catch(onUnexpectedError);
 
       // queued finishes instantly
       let queuedDone = false;
@@ -1423,12 +1446,14 @@ suite("Async", () => {
       const sequentializer = new async.TaskSequentializer();
 
       let pendingDone = false;
-      sequentializer.run(
-        1,
-        async.timeout(1).then(() => {
-          pendingDone = true;
-        }),
-      );
+      sequentializer
+        .run(
+          1,
+          async.timeout(1).then(() => {
+            pendingDone = true;
+          }),
+        )
+        .catch(onUnexpectedError);
 
       // queued finishes after async.timeout
       let queuedDone = false;
@@ -1455,12 +1480,14 @@ suite("Async", () => {
       const sequentializer = new async.TaskSequentializer();
 
       let pendingDone = false;
-      sequentializer.run(
-        1,
-        async.timeout(1).then(() => {
-          pendingDone = true;
-        }),
-      );
+      sequentializer
+        .run(
+          1,
+          async.timeout(1).then(() => {
+            pendingDone = true;
+          }),
+        )
+        .catch(onUnexpectedError);
 
       await sequentializer.join();
       assert.ok(pendingDone);
@@ -1471,20 +1498,24 @@ suite("Async", () => {
       const sequentializer = new async.TaskSequentializer();
 
       let pendingDone = false;
-      sequentializer.run(
-        1,
-        async.timeout(1).then(() => {
-          pendingDone = true;
-        }),
-      );
+      sequentializer
+        .run(
+          1,
+          async.timeout(1).then(() => {
+            pendingDone = true;
+          }),
+        )
+        .catch(onUnexpectedError);
 
       // queued finishes after async.timeout
       let queuedDone = false;
-      sequentializer.queue(() =>
-        async.timeout(1).then(() => {
-          queuedDone = true;
-        }),
-      );
+      sequentializer
+        .queue(() =>
+          async.timeout(1).then(() => {
+            queuedDone = true;
+          }),
+        )
+        .catch(onUnexpectedError);
 
       await sequentializer.join();
       assert.ok(pendingDone);
@@ -1497,12 +1528,14 @@ suite("Async", () => {
       const sequentializer = new async.TaskSequentializer();
 
       let pendingDone = false;
-      sequentializer.run(
-        1,
-        async.timeout(1).then(() => {
-          pendingDone = true;
-        }),
-      );
+      sequentializer
+        .run(
+          1,
+          async.timeout(1).then(() => {
+            pendingDone = true;
+          }),
+        )
+        .catch(onUnexpectedError);
 
       // queued finishes after async.timeout
       let firstDone = false;
@@ -1539,7 +1572,9 @@ suite("Async", () => {
 
       let pendingCancelled = false;
       const timeout = async.timeout(1, ctsTimeout.token);
-      sequentializer.run(1, timeout, () => (pendingCancelled = true));
+      Promise.resolve(
+        sequentializer.run(1, timeout, () => (pendingCancelled = true)),
+      ).catch(onUnexpectedError);
       sequentializer.cancelRunning();
 
       assert.ok(pendingCancelled);
@@ -1885,7 +1920,7 @@ suite("Async", () => {
     test("cancels", async () => {
       const deferred = new async.DeferredPromise<number>();
       assert.strictEqual(deferred.isRejected, false);
-      deferred.cancel();
+      void deferred.cancel();
       assert.strictEqual((await deferred.p.catch((e) => e)).name, "Canceled");
       assert.strictEqual(deferred.isRejected, true);
     });

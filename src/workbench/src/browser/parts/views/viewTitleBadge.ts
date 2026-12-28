@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/viewTitleBadge.css";
 import { $, append } from "@vswork/core/browser/dom.js";
 import type { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
@@ -88,7 +89,9 @@ export class ViewTitleBadgeWidget extends Disposable {
       ? `view-title-badge-icon ${ThemeIcon.asClassName(badge.icon)}`
       : "view-title-badge-icon";
     this.label.textContent = badge?.label ?? "";
-    this.hover.update(badge?.tooltip ?? "");
+    Promise.resolve(this.hover.update(badge?.tooltip ?? "")).catch(
+      onUnexpectedError,
+    );
     this._onDidChange.fire();
   }
 }

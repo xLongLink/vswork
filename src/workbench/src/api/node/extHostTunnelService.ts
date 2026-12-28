@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { exec } from "child_process";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -253,8 +254,10 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
   ) {
     super(extHostRpc, initData, logService);
     if (isLinux && initData.remote.isRemote && initData.remote.authority) {
-      this._proxy.$setRemoteTunnelService(process.pid);
-      this.setInitialCandidates();
+      this._proxy
+        .$setRemoteTunnelService(process.pid)
+        ?.catch(onUnexpectedError);
+      this.setInitialCandidates()?.catch(onUnexpectedError);
     }
   }
 
@@ -482,7 +485,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
       try {
         await t.waitForReady();
       } catch (error) {
-        t.dispose();
+        t.dispose()?.catch(onUnexpectedError);
         throw error;
       }
 
@@ -493,7 +496,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
         remoteAddress: { port: t.tunnelRemotePort, host: t.tunnelRemoteHost },
         onDidDispose: disposeEmitter.event,
         dispose: () => {
-          t.dispose();
+          t.dispose()?.catch(onUnexpectedError);
           disposeEmitter.fire();
           disposeEmitter.dispose();
         },

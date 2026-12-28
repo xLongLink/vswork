@@ -16,7 +16,10 @@ import {
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { memoize } from "@vswork/core/common/decorators.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { hash } from "@vswork/core/common/hash.js";
 import * as path from "@vswork/core/common/path.js";
 import { basename } from "@vswork/core/common/path.js";
@@ -439,18 +442,20 @@ export class Win32UpdateService
                       {
                         data: (data) => {
                           downloadedBytes += data.byteLength;
-                          progressDelayer.trigger(() => {
-                            this.setState(
-                              State.Downloading(
-                                update,
-                                explicit,
-                                this._overwrite,
-                                downloadedBytes,
-                                totalBytes,
-                                startTime,
-                              ),
-                            );
-                          });
+                          progressDelayer
+                            .trigger(() => {
+                              this.setState(
+                                State.Downloading(
+                                  update,
+                                  explicit,
+                                  this._overwrite,
+                                  downloadedBytes,
+                                  totalBytes,
+                                  startTime,
+                                ),
+                              );
+                            })
+                            ?.catch(onUnexpectedError);
                           return data;
                         },
                       },
@@ -482,7 +487,7 @@ export class Win32UpdateService
               }
 
               this.availableUpdate = { packagePath };
-              this.saveUpdateMetadata(update);
+              this.saveUpdateMetadata(update)?.catch(onUnexpectedError);
               this.setState(
                 State.Downloaded(update, explicit, this._overwrite),
               );
@@ -491,7 +496,7 @@ export class Win32UpdateService
                 "update.enableWindowsBackgroundUpdates",
               );
               if (fastUpdatesEnabled && this.productService.target === "user") {
-                this.doApplyUpdate();
+                this.doApplyUpdate()?.catch(onUnexpectedError);
               } else {
                 this.setState(State.Ready(update, explicit, this._overwrite));
               }
@@ -529,22 +534,26 @@ export class Win32UpdateService
 
     this.checkPromise = promise;
 
-    promise.finally(() => {
-      if (this.checkCancellationTokenSource === cts) {
-        this.checkCancellationTokenSource = undefined;
-      }
-      if (this.checkPromise === promise) {
-        this.checkPromise = undefined;
-      }
-      cts.dispose();
-    });
+    promise
+      .finally(() => {
+        if (this.checkCancellationTokenSource === cts) {
+          this.checkCancellationTokenSource = undefined;
+        }
+        if (this.checkPromise === promise) {
+          this.checkPromise = undefined;
+        }
+        cts.dispose();
+      })
+      .catch(onUnexpectedError);
   }
 
   protected override async doDownloadUpdate(
     state: AvailableForDownload,
   ): Promise<void> {
     if (state.update.url) {
-      this.nativeHostMainService.openExternal(undefined, state.update.url);
+      this.nativeHostMainService
+        .openExternal(undefined, state.update.url)
+        ?.catch(onUnexpectedError);
     }
     this.setState(State.Idle(this.getUpdateType()));
   }
@@ -734,13 +743,15 @@ export class Win32UpdateService
 
     // Poll for progress and ready mutex for 1 hour.
     cancelTimeout.schedule();
-    poll().finally(() => {
-      cancelTimeout.dispose();
-      if (this.updateCancellationTokenSource === cts) {
-        this.updateCancellationTokenSource = undefined;
-      }
-      cts.dispose();
-    });
+    poll()
+      .finally(() => {
+        cancelTimeout.dispose();
+        if (this.updateCancellationTokenSource === cts) {
+          this.updateCancellationTokenSource = undefined;
+        }
+        cts.dispose();
+      })
+      .catch(onUnexpectedError);
   }
 
   protected override async cancelUpdate(): Promise<void> {
@@ -1004,7 +1015,7 @@ export class Win32UpdateService
     this.setState(State.Downloaded(update, true, false));
 
     if (fastUpdatesEnabled && this.productService.target === "user") {
-      this.doApplyUpdate();
+      this.doApplyUpdate()?.catch(onUnexpectedError);
     } else {
       this.setState(State.Ready(update, true, false));
     }

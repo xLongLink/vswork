@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { getActiveWindow } from "@vswork/core/browser/dom.js";
 import { Categories } from "@vswork/platform/action/common/actionCommonCategories.js";
@@ -39,7 +40,7 @@ export class OpenWebviewDeveloperToolsAction extends Action2 {
           "Using standard dev tools to debug iframe based webview",
         ),
       );
-      nativeHostService.openDevTools();
+      nativeHostService.openDevTools()?.catch(onUnexpectedError);
     }
   }
 }

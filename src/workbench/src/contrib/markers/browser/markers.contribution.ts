@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./markersFileDecorations.js";
 import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
 import {
@@ -492,7 +493,7 @@ registerAction2(
       });
     }
     async run(accessor: ServicesAccessor): Promise<void> {
-      accessor.get(IViewsService).openView(Markers.MARKERS_VIEW_ID, true);
+      await accessor.get(IViewsService).openView(Markers.MARKERS_VIEW_ID, true);
     }
   },
 );
@@ -776,7 +777,9 @@ registerAction2(
       if (viewsService.isViewVisible(Markers.MARKERS_VIEW_ID)) {
         viewsService.closeView(Markers.MARKERS_VIEW_ID);
       } else {
-        viewsService.openView(Markers.MARKERS_VIEW_ID, true);
+        viewsService
+          .openView(Markers.MARKERS_VIEW_ID, true)
+          ?.catch(onUnexpectedError);
       }
     }
   },

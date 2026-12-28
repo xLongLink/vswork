@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { timeout } from "@vswork/core/common/async.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -136,7 +139,10 @@ export class InlineEditsOnboardingExperience extends Disposable {
               break;
             }
             case UserKind.SecondTime: {
-              this._indicator.get()?.triggerAnimation();
+              this._indicator
+                .get()
+                ?.triggerAnimation()
+                ?.catch(onUnexpectedError);
               break;
             }
           }
@@ -148,7 +154,7 @@ export class InlineEditsOnboardingExperience extends Disposable {
       autorun((reader) => {
         if (this._collapsedView.isVisible.read(reader)) {
           if (this.getNewUserType() !== UserKind.Active) {
-            this._collapsedView.triggerAnimation();
+            this._collapsedView.triggerAnimation()?.catch(onUnexpectedError);
           }
         }
       }),

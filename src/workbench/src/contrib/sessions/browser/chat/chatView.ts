@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isLocalAgentHostProviderDisabledByPolicy } from "@vswork/agents/common/agentService.js";
 import "./media/chatView.css";
 import { $, isHTMLElement, size } from "@vswork/core/browser/dom.js";
@@ -1670,7 +1671,9 @@ export class ChatView extends AbstractChatView {
       this._layoutChatWidget();
     } else {
       this._preparationModel.clear();
-      this._loadChat(resource, session);
+      Promise.resolve(this._loadChat(resource, session)).catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -1758,7 +1761,9 @@ export class ChatView extends AbstractChatView {
     ) {
       return;
     }
-    this._loadChat(resource, this._currentSessionObs.get());
+    Promise.resolve(
+      this._loadChat(resource, this._currentSessionObs.get()),
+    ).catch(onUnexpectedError);
   }
 
   /**
@@ -1865,7 +1870,9 @@ export class ChatView extends AbstractChatView {
       }
       this._clearCurrentChat(session, resource);
       this._setLoading(true);
-      this._loadChat(resource, session, { inputModelToPreserve });
+      Promise.resolve(
+        this._loadChat(resource, session, { inputModelToPreserve }),
+      ).catch(onUnexpectedError);
     });
     this.showProgressWhile(reloaded, ChatView.LOADING_FEEDBACK_DELAY_MS);
   }

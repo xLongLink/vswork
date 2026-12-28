@@ -1840,7 +1840,7 @@ export class AICustomizationManagementEditor extends EditorPane {
             this.contentNavigationGeneration++,
           closeEditor: () => {
             if (this.input) {
-              this.group.closeEditor(this.input);
+              this.group.closeEditor(this.input)?.catch(onUnexpectedError);
             }
           },
           reviewMigrations: () => {
@@ -2137,7 +2137,9 @@ export class AICustomizationManagementEditor extends EditorPane {
     // Handle create actions - AI-guided creation
     this.editorDisposables.add(
       this.listWidget.onDidRequestCreate(({ type, workspaceFolder }) => {
-        this.createNewItemWithAI(type, workspaceFolder);
+        this.createNewItemWithAI(type, workspaceFolder)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
 
@@ -2145,7 +2147,12 @@ export class AICustomizationManagementEditor extends EditorPane {
     this.editorDisposables.add(
       this.listWidget.onDidRequestCreateManual(
         ({ type, target, rootFileName, workspaceFolder }) => {
-          this.createNewItemManual(type, target, rootFileName, workspaceFolder);
+          this.createNewItemManual(
+            type,
+            target,
+            rootFileName,
+            workspaceFolder,
+          )?.catch(onUnexpectedError);
         },
       ),
     );
@@ -2204,7 +2211,9 @@ export class AICustomizationManagementEditor extends EditorPane {
       this.editorDisposables.add(
         DOM.addDisposableListener(modelsLink, "click", (e) => {
           e.preventDefault();
-          this.openerService.open(URI.parse(modelsLink.href));
+          this.openerService
+            .open(URI.parse(modelsLink.href))
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -2239,7 +2248,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 
       this.editorDisposables.add(
         this.mcpListWidget.onDidSelectServer((server) => {
-          this.showEmbeddedMcpDetail(server);
+          this.showEmbeddedMcpDetail(server)?.catch(onUnexpectedError);
         }),
       );
 
@@ -2315,7 +2324,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 
       this.editorDisposables.add(
         this.pluginListWidget.onDidSelectPlugin((item) => {
-          this.showEmbeddedPluginDetail(item);
+          this.showEmbeddedPluginDetail(item)?.catch(onUnexpectedError);
         }),
       );
       this.editorDisposables.add(
@@ -2347,7 +2356,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 
       this.editorDisposables.add(
         this.toolsListWidget.onDidSelectServer((server) => {
-          this.showEmbeddedMcpDetail(server);
+          this.showEmbeddedMcpDetail(server)?.catch(onUnexpectedError);
         }),
       );
       this.editorDisposables.add(
@@ -6652,7 +6661,7 @@ export class AICustomizationManagementEditor extends EditorPane {
       target: "workspace",
     });
     if (this.input) {
-      this.group.closeEditor(this.input);
+      this.group.closeEditor(this.input)?.catch(onUnexpectedError);
     }
     await this.workspaceService.generateCustomization(type, workspaceFolder);
   }
@@ -9649,7 +9658,9 @@ export class AICustomizationManagementEditor extends EditorPane {
     this.mcpDetailScrollable?.scanDomNode();
     const label = this.getDetailOriginLabel(origin);
     this.mcpDetailBackButton?.setAttribute("aria-label", label);
-    this.mcpDetailBackHover?.update(label);
+    Promise.resolve(this.mcpDetailBackHover?.update(label)).catch(
+      onUnexpectedError,
+    );
     this.refreshMcpDetailMigrationState();
     this.updateMigrationDetailActions();
     void this.refreshCustomizationMigrationInfo();
@@ -10019,7 +10030,7 @@ export class AICustomizationManagementEditor extends EditorPane {
     );
     this.editorDisposables.add(
       this.embeddedPluginDetail.onDidRequestOpenSkill((uri) => {
-        this.openSkillFromPluginDetail(uri);
+        this.openSkillFromPluginDetail(uri)?.catch(onUnexpectedError);
       }),
     );
     this.editorDisposables.add(
@@ -10027,7 +10038,7 @@ export class AICustomizationManagementEditor extends EditorPane {
         this.openPromptsItemFromPluginDetail(
           AICustomizationManagementSection.Agents,
           uri,
-        );
+        )?.catch(onUnexpectedError);
       }),
     );
     this.editorDisposables.add(
@@ -10174,7 +10185,9 @@ export class AICustomizationManagementEditor extends EditorPane {
   private updatePluginDetailBackButton(): void {
     const label = this.getDetailOriginLabel(this.pluginDetailOrigin);
     this.pluginDetailBackButton?.setAttribute("aria-label", label);
-    this.pluginDetailBackHover?.update(label);
+    Promise.resolve(this.pluginDetailBackHover?.update(label)).catch(
+      onUnexpectedError,
+    );
   }
 
   private async openSkillFromPluginDetail(uri: URI): Promise<void> {

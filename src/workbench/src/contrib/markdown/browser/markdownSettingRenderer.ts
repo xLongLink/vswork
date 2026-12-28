@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import type { Tokens } from "@vswork/core/common/marked/marked.js";
@@ -362,7 +363,11 @@ export class SimpleSettingRenderer {
           tooltip: trySettingMessage,
           label: trySettingMessage,
           run: () => {
-            this.setSetting(settingId, currentSettingValue, newSettingValue);
+            this.setSetting(
+              settingId,
+              currentSettingValue,
+              newSettingValue,
+            )?.catch(onUnexpectedError);
           },
         });
       }
@@ -392,7 +397,7 @@ export class SimpleSettingRenderer {
       tooltip: nls.localize("copySettingId", "Copy Setting ID"),
       label: nls.localize("copySettingId", "Copy Setting ID"),
       run: () => {
-        this._clipboardService.writeText(settingId);
+        this._clipboardService.writeText(settingId)?.catch(onUnexpectedError);
       },
     });
 

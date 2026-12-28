@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IExtHostWorkspaceProvider } from "../common/extHostWorkspace.js";
 import {
   ConfigurationInspect,
@@ -213,12 +214,14 @@ export function connectProxyResolver(
             "ProxyResolver#loadAdditionalCertificates: Loading certificates from main process",
           );
           const certs = extHostWorkspace.loadCertificates(); // Loading from main process to share cache.
-          certs.then((certs) =>
-            extHostLogService.trace(
-              "ProxyResolver#loadAdditionalCertificates: Loaded certificates from main process",
-              certs.length,
-            ),
-          );
+          certs
+            .then((certs) =>
+              extHostLogService.trace(
+                "ProxyResolver#loadAdditionalCertificates: Loaded certificates from main process",
+                certs.length,
+              ),
+            )
+            .catch(onUnexpectedError);
           promises.push(certs);
         }
       }

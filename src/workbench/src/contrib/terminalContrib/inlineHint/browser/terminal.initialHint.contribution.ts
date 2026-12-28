@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type {
   IDecoration,
   ITerminalAddon,
@@ -402,10 +403,9 @@ class TerminalInitialHintWidget extends Disposable {
     const ariaLabelParts: string[] = [];
 
     const handleDontShowClick = () => {
-      this._configurationService.updateValue(
-        TerminalInitialHintSettingId.Enabled,
-        false,
-      );
+      this._configurationService
+        .updateValue(TerminalInitialHintSettingId.Enabled, false)
+        ?.catch(onUnexpectedError);
     };
 
     const dontShowHintHandler: IContentActionHandler = {
@@ -434,7 +434,7 @@ class TerminalInitialHintWidget extends Disposable {
           id: "terminalCopilotCli.hintAction",
           from: "hint",
         });
-        this._instance.sendText("copilot", false);
+        this._instance.sendText("copilot", false)?.catch(onUnexpectedError);
       };
       const copilotCliHint = localize(
         {
@@ -477,9 +477,9 @@ class TerminalInitialHintWidget extends Disposable {
       );
 
       const handleSuggestClick = () => {
-        this._commandService.executeCommand(
-          TerminalSuggestCommandId.TriggerSuggest,
-        );
+        this._commandService
+          .executeCommand(TerminalSuggestCommandId.TriggerSuggest)
+          ?.catch(onUnexpectedError);
       };
 
       const { before: suggestBefore, after: suggestAfter } =

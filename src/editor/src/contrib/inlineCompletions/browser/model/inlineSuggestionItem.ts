@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import {
   IObservable,
   ITransaction,
@@ -247,14 +250,16 @@ abstract class InlineSuggestionItemBase {
   ) {
     const insertText =
       this.action?.kind === "edit" ? this.action.textReplacement.text : ""; // TODO@hediet support insertText === undefined
-    this._data.reportInlineEditShown(
-      commandService,
-      insertText,
-      viewKind,
-      viewData,
-      this.computeEditKind(model),
-      timeWhenShown,
-    );
+    this._data
+      .reportInlineEditShown(
+        commandService,
+        insertText,
+        viewKind,
+        viewData,
+        this.computeEditKind(model),
+        timeWhenShown,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   public reportPartialAccept(

@@ -27,6 +27,7 @@ import { Codicon } from "@vswork/core/common/codicons.js";
 import { groupBy } from "@vswork/core/common/collections.js";
 import { debounce } from "@vswork/core/common/decorators.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -210,14 +211,16 @@ export class BaseIssueReporterService extends Disposable {
         undefined,
         true,
         async () => {
-          this.delayedSubmit.trigger(async () => {
-            this.setSubmittingState(true);
-            try {
-              await this.createIssue(true);
-            } finally {
-              this.setSubmittingState(false);
-            }
-          });
+          this.delayedSubmit
+            .trigger(async () => {
+              this.setSubmittingState(true);
+              try {
+                await this.createIssue(true);
+              } finally {
+                this.setSubmittingState(false);
+              }
+            })
+            ?.catch(onUnexpectedError);
         },
       ),
     );
@@ -228,14 +231,16 @@ export class BaseIssueReporterService extends Disposable {
         undefined,
         true,
         async () => {
-          this.delayedSubmit.trigger(async () => {
-            this.setSubmittingState(true);
-            try {
-              await this.createIssue(false);
-            } finally {
-              this.setSubmittingState(false);
-            }
-          });
+          this.delayedSubmit
+            .trigger(async () => {
+              this.setSubmittingState(true);
+              try {
+                await this.createIssue(false);
+              } finally {
+                this.setSubmittingState(false);
+              }
+            })
+            ?.catch(onUnexpectedError);
         },
       ),
     );
@@ -246,14 +251,16 @@ export class BaseIssueReporterService extends Disposable {
         undefined,
         true,
         async () => {
-          this.delayedSubmit.trigger(async () => {
-            this.setSubmittingState(true);
-            try {
-              await this.createIssue(true, true);
-            } finally {
-              this.setSubmittingState(false);
-            }
-          });
+          this.delayedSubmit
+            .trigger(async () => {
+              this.setSubmittingState(true);
+              try {
+                await this.createIssue(true, true);
+              } finally {
+                this.setSubmittingState(false);
+              }
+            })
+            ?.catch(onUnexpectedError);
         },
       ),
     );
@@ -300,7 +307,7 @@ export class BaseIssueReporterService extends Disposable {
 
     // Handle case where extension is pre-selected through the command
     if ((data.data || data.uri) && targetExtension) {
-      this.updateExtensionStatus(targetExtension);
+      this.updateExtensionStatus(targetExtension)?.catch(onUnexpectedError);
     }
 
     // initialize the reporting button(s)
@@ -311,7 +318,7 @@ export class BaseIssueReporterService extends Disposable {
   }
 
   render(): void {
-    this.renderBlocks();
+    this.renderBlocks()?.catch(onUnexpectedError);
   }
 
   setInitialFocus() {
@@ -415,7 +422,7 @@ export class BaseIssueReporterService extends Disposable {
       );
       this._register(
         this.publicGithubButton.onDidClick(() => {
-          this.createAction.run();
+          this.createAction.run()?.catch(onUnexpectedError);
         }),
       );
       this.publicGithubButton.label = localize(
@@ -430,7 +437,7 @@ export class BaseIssueReporterService extends Disposable {
       );
       this._register(
         this.publicGithubButton.onDidClick(() => {
-          this.createAction.run();
+          this.createAction.run()?.catch(onUnexpectedError);
         }),
       );
       this.publicGithubButton.label = localize(
@@ -445,7 +452,7 @@ export class BaseIssueReporterService extends Disposable {
       );
       this._register(
         this.publicGithubButton.onDidClick(() => {
-          this.previewAction.run();
+          this.previewAction.run()?.catch(onUnexpectedError);
         }),
       );
       this.publicGithubButton.label = localize(
@@ -519,7 +526,7 @@ export class BaseIssueReporterService extends Disposable {
       );
       this._register(
         this.internalGithubButton.onDidClick(() => {
-          this.privateAction.run();
+          this.privateAction.run()?.catch(onUnexpectedError);
         }),
       );
 
@@ -602,7 +609,7 @@ export class BaseIssueReporterService extends Disposable {
         extension.bugsUrl = uri.toString();
       }
     } catch (e) {
-      this.renderBlocks();
+      this.renderBlocks()?.catch(onUnexpectedError);
     }
   }
 
@@ -739,7 +746,9 @@ export class BaseIssueReporterService extends Disposable {
               }
               if (this.selectedExtension === selectedExtensionId) {
                 // repopulates the fields with the new data given the selected extension.
-                this.updateExtensionStatus(matches[0]);
+                this.updateExtensionStatus(matches[0])?.catch(
+                  onUnexpectedError,
+                );
                 this.openReporter = false;
               }
             } else {
@@ -747,7 +756,7 @@ export class BaseIssueReporterService extends Disposable {
               this.clearSearchResults();
               this.clearExtensionData();
               this.validateSelectedExtension();
-              this.updateExtensionStatus(matches[0]);
+              this.updateExtensionStatus(matches[0])?.catch(onUnexpectedError);
             }
           }
 
@@ -959,12 +968,14 @@ export class BaseIssueReporterService extends Disposable {
     // We handle clicks in the dropdown actions now
 
     this.addEventListener("disableExtensions", "click", () => {
-      this.issueFormService.reloadWithExtensionsDisabled();
+      this.issueFormService
+        .reloadWithExtensionsDisabled()
+        ?.catch(onUnexpectedError);
     });
 
     this.addEventListener("extensionBugsLink", "click", (e: Event) => {
       const url = (<HTMLElement>e.target).innerText;
-      this.openLink(url);
+      this.openLink(url)?.catch(onUnexpectedError);
     });
 
     this.addEventListener("disableExtensions", "keydown", (e: Event) => {
@@ -973,7 +984,9 @@ export class BaseIssueReporterService extends Disposable {
         (e as KeyboardEvent).key === "Enter" ||
         (e as KeyboardEvent).key === " "
       ) {
-        this.issueFormService.reloadWithExtensionsDisabled();
+        this.issueFormService
+          .reloadWithExtensionsDisabled()
+          ?.catch(onUnexpectedError);
       }
     });
 
@@ -981,16 +994,18 @@ export class BaseIssueReporterService extends Disposable {
       const cmdOrCtrlKey = isMacintosh ? e.metaKey : e.ctrlKey;
       // Cmd/Ctrl+Enter previews issue and closes window
       if (cmdOrCtrlKey && e.key === "Enter") {
-        this.delayedSubmit.trigger(async () => {
-          this.setSubmittingState(true);
-          try {
-            if (await this.createIssue()) {
-              this.close();
+        this.delayedSubmit
+          .trigger(async () => {
+            this.setSubmittingState(true);
+            try {
+              if (await this.createIssue()) {
+                this.close()?.catch(onUnexpectedError);
+              }
+            } finally {
+              this.setSubmittingState(false);
             }
-          } finally {
-            this.setSubmittingState(false);
-          }
-        });
+          })
+          ?.catch(onUnexpectedError);
       }
 
       // Cmd/Ctrl + w closes issue window
@@ -1004,9 +1019,11 @@ export class BaseIssueReporterService extends Disposable {
         const { issueDescription } = this.issueReporterModel.getData();
         if (!this.hasBeenSubmitted && (issueTitle || issueDescription)) {
           // fire and forget
-          this.issueFormService.showConfirmCloseDialog();
+          this.issueFormService
+            .showConfirmCloseDialog()
+            ?.catch(onUnexpectedError);
         } else {
-          this.close();
+          this.close()?.catch(onUnexpectedError);
         }
       }
 
@@ -1028,7 +1045,7 @@ export class BaseIssueReporterService extends Disposable {
         target.tagName === "A" &&
         target.getAttribute("target") === "_blank"
       ) {
-        this.openLink(<MouseEvent>e);
+        this.openLink(<MouseEvent>e)?.catch(onUnexpectedError);
       }
     });
   }
@@ -1738,7 +1755,7 @@ export class BaseIssueReporterService extends Disposable {
       throw error;
     }
     await this.openLink(issueUrl);
-    this.close();
+    this.close()?.catch(onUnexpectedError);
     return true;
   }
 
@@ -1989,13 +2006,13 @@ export class BaseIssueReporterService extends Disposable {
         ".block-extension-data",
       )!;
       show(extensionDataBlock);
-      this.renderBlocks();
+      this.renderBlocks()?.catch(onUnexpectedError);
     }
 
     const uri = this.data.uri;
     if (uri) {
       extension.uri = uri;
-      this.updateIssueReporterUri(extension);
+      this.updateIssueReporterUri(extension)?.catch(onUnexpectedError);
     }
 
     this.validateSelectedExtension();
@@ -2003,7 +2020,7 @@ export class BaseIssueReporterService extends Disposable {
     this.searchExtensionIssues(title);
 
     this.updateButtonStates();
-    this.renderBlocks();
+    this.renderBlocks()?.catch(onUnexpectedError);
   }
 
   public validateSelectedExtension(): void {
@@ -2058,7 +2075,7 @@ export class BaseIssueReporterService extends Disposable {
     }
     showLoading.append(element);
 
-    this.renderBlocks();
+    this.renderBlocks()?.catch(onUnexpectedError);
   }
 
   public removeLoading(element: HTMLElement, fromReporter: boolean = false) {
@@ -2081,7 +2098,7 @@ export class BaseIssueReporterService extends Disposable {
     if (hideLoading.firstChild) {
       element.remove();
     }
-    this.renderBlocks();
+    this.renderBlocks()?.catch(onUnexpectedError);
   }
 
   private setExtensionValidationMessage(): void {

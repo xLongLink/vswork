@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getActiveWindow, getWindow } from "@vswork/core/browser/dom.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -423,9 +424,11 @@ class SelectSpeechToTextMicrophoneAction extends Action2 {
     const devices = await navigator.mediaDevices.enumerateDevices();
 
     if (!devices.some((device) => device.kind === "audioinput")) {
-      quickInputService.pick([
-        { label: localize("chatStt.noMicrophones", "No microphones found") },
-      ]);
+      quickInputService
+        .pick([
+          { label: localize("chatStt.noMicrophones", "No microphones found") },
+        ])
+        ?.catch(onUnexpectedError);
       return;
     }
 

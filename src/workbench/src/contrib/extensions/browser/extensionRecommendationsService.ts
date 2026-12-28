@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   IExtensionManagementService,
@@ -161,7 +162,7 @@ export class ExtensionRecommendationsService
       )(() => this._onDidChangeRecommendations.fire()),
     );
 
-    this.promptWorkspaceRecommendations();
+    this.promptWorkspaceRecommendations()?.catch(onUnexpectedError);
   }
 
   private isEnabled(): boolean {
@@ -185,7 +186,7 @@ export class ExtensionRecommendationsService
     };
   } {
     /* Activate proactive recommendations */
-    this.activateProactiveRecommendations();
+    this.activateProactiveRecommendations()?.catch(onUnexpectedError);
 
     const output: {
       [id: string]: {

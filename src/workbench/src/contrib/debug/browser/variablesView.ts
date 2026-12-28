@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
@@ -256,9 +257,9 @@ export class VariablesView extends ViewPane implements IDebugViewWithVariables {
         this.tree,
       ),
     );
-    this.tree.setInput(
-      this.debugService.getViewModel().focusedStackFrame ?? null,
-    );
+    this.tree
+      .setInput(this.debugService.getViewModel().focusedStackFrame ?? null)
+      ?.catch(onUnexpectedError);
 
     CONTEXT_VARIABLES_FOCUSED.bindTo(this.tree.contextKeyService);
 
@@ -282,7 +283,7 @@ export class VariablesView extends ViewPane implements IDebugViewWithVariables {
           stackFrame.forgetScopes();
         }
         forgetScopes = true;
-        this.tree.updateChildren();
+        this.tree.updateChildren()?.catch(onUnexpectedError);
       }),
     );
     this._register(this.tree);
@@ -670,7 +671,7 @@ export class VisualizedVariableRenderer extends AbstractExpressionsRenderer {
       }
 
       const parent: IExpression = tree.getParentElement(original);
-      tree.updateChildren(parent, false, false);
+      tree.updateChildren(parent, false, false)?.catch(onUnexpectedError);
     });
   }
 
@@ -734,11 +735,14 @@ export class VisualizedVariableRenderer extends AbstractExpressionsRenderer {
       onFinish: (value: string, success: boolean) => {
         viz.errorMessage = undefined;
         if (success) {
-          viz.edit(value).then(() => {
-            // Do not refresh scopes due to a node limitation #15520
-            forgetScopes = false;
-            this.debugService.getViewModel().updateViews();
-          });
+          viz
+            .edit(value)
+            .then(() => {
+              // Do not refresh scopes due to a node limitation #15520
+              forgetScopes = false;
+              this.debugService.getViewModel().updateViews();
+            })
+            .catch(onUnexpectedError);
         }
       },
     };
@@ -849,7 +853,8 @@ export class VariablesRenderer extends AbstractExpressionsRenderer {
               // Do not refresh scopes due to a node limitation #15520
               forgetScopes = false;
               this.debugService.getViewModel().updateViews();
-            });
+            })
+            .catch(onUnexpectedError);
         }
       },
     };
@@ -911,7 +916,8 @@ export class VariablesRenderer extends AbstractExpressionsRenderer {
             { icon: true, label: false },
           );
         }
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private pickVisualizer(
@@ -937,7 +943,7 @@ export class VariablesRenderer extends AbstractExpressionsRenderer {
       }
 
       if (resolved.type === DebugVisualizationType.Command) {
-        viz.execute();
+        viz.execute()?.catch(onUnexpectedError);
       } else {
         const replacement = await this.visualization.getVisualizedNodeFor(
           resolved.id,
@@ -1063,11 +1069,11 @@ CommandsRegistry.registerCommand({
         (evaluation) => evaluation.body.result,
       );
       if (result.length) {
-        clipboardService.writeText(result.join("\n"));
+        clipboardService.writeText(result.join("\n"))?.catch(onUnexpectedError);
       }
     } catch (e) {
       const result = elements.map((element) => element.value);
-      clipboardService.writeText(result.join("\n"));
+      clipboardService.writeText(result.join("\n"))?.catch(onUnexpectedError);
     }
   },
 });

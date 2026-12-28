@@ -1011,7 +1011,7 @@ export class BrowserMain extends Disposable {
               }
             }
 
-            hostService.reload();
+            hostService.reload()?.catch(onUnexpectedError);
           }
         },
       ),

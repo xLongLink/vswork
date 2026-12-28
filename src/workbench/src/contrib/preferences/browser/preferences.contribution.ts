@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import {
   Disposable,
@@ -784,10 +785,13 @@ class PreferencesActionsContribution
             if (editorPane instanceof SettingsEditor2) {
               editorPane.focusSearch(`@tag:usesOnlineServices`);
             } else {
-              accessor.get(IPreferencesService).openSettings({
-                jsonEditor: false,
-                query: "@tag:usesOnlineServices",
-              });
+              accessor
+                .get(IPreferencesService)
+                .openSettings({
+                  jsonEditor: false,
+                  query: "@tag:usesOnlineServices",
+                })
+                ?.catch(onUnexpectedError);
             }
           }
         },
@@ -835,10 +839,13 @@ class PreferencesActionsContribution
             });
           }
           run(accessor: ServicesAccessor) {
-            accessor.get(IPreferencesService).openWorkspaceSettings({
-              jsonEditor: false,
-              query: `@tag:${REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG}`,
-            });
+            accessor
+              .get(IPreferencesService)
+              .openWorkspaceSettings({
+                jsonEditor: false,
+                query: `@tag:${REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG}`,
+              })
+              ?.catch(onUnexpectedError);
           }
         },
       ),
@@ -866,7 +873,8 @@ class PreferencesActionsContribution
             } else {
               accessor
                 .get(IPreferencesService)
-                .openSettings({ jsonEditor: false, query: "@tag:telemetry" });
+                .openSettings({ jsonEditor: false, query: "@tag:telemetry" })
+                ?.catch(onUnexpectedError);
             }
           }
         },
@@ -875,64 +883,77 @@ class PreferencesActionsContribution
 
     this.registerSettingsEditorActions();
 
-    this.extensionService.whenInstalledExtensionsRegistered().then(() => {
-      const remoteAuthority = this.environmentService.remoteAuthority;
-      const hostLabel =
-        this.labelService.getHostLabel(Schemas.vscodeRemote, remoteAuthority) ||
-        remoteAuthority;
-      this._register(
-        registerAction2(
-          class extends Action2 {
-            constructor() {
-              super({
-                id: "workbench.action.openRemoteSettings",
-                title: nls.localize2(
-                  "openRemoteSettings",
-                  "Open Remote Settings ({0})",
-                  hostLabel,
-                ),
-                category,
-                menu: {
-                  id: MenuId.CommandPalette,
-                  when: RemoteNameContext.notEqualsTo(""),
-                },
-              });
-            }
-            run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
-              args = sanitizeOpenSettingsArgs(args);
-              return accessor.get(IPreferencesService).openRemoteSettings(args);
-            }
-          },
-        ),
-      );
-      this._register(
-        registerAction2(
-          class extends Action2 {
-            constructor() {
-              super({
-                id: "workbench.action.openRemoteSettingsFile",
-                title: nls.localize2(
-                  "openRemoteSettingsJSON",
-                  "Open Remote Settings (JSON) ({0})",
-                  hostLabel,
-                ),
-                category,
-                menu: {
-                  id: MenuId.CommandPalette,
-                  when: RemoteNameContext.notEqualsTo(""),
-                },
-              });
-            }
-            run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
-              args = sanitizeOpenSettingsArgs(args);
-              return accessor
-                .get(IPreferencesService)
-                .openRemoteSettings({ jsonEditor: true, ...args });
-            }
-          },
-        ),
-      );
-    });
+    this.extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        const remoteAuthority = this.environmentService.remoteAuthority;
+        const hostLabel =
+          this.labelService.getHostLabel(
+            Schemas.vscodeRemote,
+            remoteAuthority,
+          ) || remoteAuthority;
+        this._register(
+          registerAction2(
+            class extends Action2 {
+              constructor() {
+                super({
+                  id: "workbench.action.openRemoteSettings",
+                  title: nls.localize2(
+                    "openRemoteSettings",
+                    "Open Remote Settings ({0})",
+                    hostLabel,
+                  ),
+                  category,
+                  menu: {
+                    id: MenuId.CommandPalette,
+                    when: RemoteNameContext.notEqualsTo(""),
+                  },
+                });
+              }
+              run(
+                accessor: ServicesAccessor,
+                args?: IOpenSettingsActionOptions,
+              ) {
+                args = sanitizeOpenSettingsArgs(args);
+                return accessor
+                  .get(IPreferencesService)
+                  .openRemoteSettings(args);
+              }
+            },
+          ),
+        );
+        this._register(
+          registerAction2(
+            class extends Action2 {
+              constructor() {
+                super({
+                  id: "workbench.action.openRemoteSettingsFile",
+                  title: nls.localize2(
+                    "openRemoteSettingsJSON",
+                    "Open Remote Settings (JSON) ({0})",
+                    hostLabel,
+                  ),
+                  category,
+                  menu: {
+                    id: MenuId.CommandPalette,
+                    when: RemoteNameContext.notEqualsTo(""),
+                  },
+                });
+              }
+              run(
+                accessor: ServicesAccessor,
+                args?: IOpenSettingsActionOptions,
+              ) {
+                args = sanitizeOpenSettingsArgs(args);
+                return accessor
+                  .get(IPreferencesService)
+                  .openRemoteSettings({ jsonEditor: true, ...args });
+              }
+            },
+          ),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private registerSettingsEditorActions() {
@@ -1640,7 +1661,9 @@ class PreferencesActionsContribution
       handler: (accessor, args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
-          editorPane.defineKeybinding(editorPane.activeKeybindingEntry!, false);
+          editorPane
+            .defineKeybinding(editorPane.activeKeybindingEntry!, false)
+            ?.catch(onUnexpectedError);
         }
       },
     });
@@ -1659,7 +1682,9 @@ class PreferencesActionsContribution
       handler: (accessor, args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
-          editorPane.defineKeybinding(editorPane.activeKeybindingEntry!, true);
+          editorPane
+            .defineKeybinding(editorPane.activeKeybindingEntry!, true)
+            ?.catch(onUnexpectedError);
         }
       },
     });
@@ -1701,7 +1726,9 @@ class PreferencesActionsContribution
       handler: (accessor, args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
-          editorPane.removeKeybinding(editorPane.activeKeybindingEntry!);
+          editorPane
+            .removeKeybinding(editorPane.activeKeybindingEntry!)
+            ?.catch(onUnexpectedError);
         }
       },
     });
@@ -1717,7 +1744,9 @@ class PreferencesActionsContribution
       handler: (accessor, args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
-          editorPane.resetKeybinding(editorPane.activeKeybindingEntry!);
+          editorPane
+            .resetKeybinding(editorPane.activeKeybindingEntry!)
+            ?.catch(onUnexpectedError);
         }
       },
     });
@@ -2138,7 +2167,7 @@ class SettingsEditorContribution extends Disposable {
     private readonly workspaceContextService: IWorkspaceContextService,
   ) {
     super();
-    this._createPreferencesRenderer();
+    this._createPreferencesRenderer()?.catch(onUnexpectedError);
     this._register(
       this.editor.onDidChangeModel((e) => this._createPreferencesRenderer()),
     );

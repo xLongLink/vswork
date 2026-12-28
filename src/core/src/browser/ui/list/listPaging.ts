@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { range } from "../../../common/arrays.js";
 import { CancellationTokenSource } from "../../../common/cancellation.js";
 import { Event } from "../../../common/event.js";
@@ -90,9 +91,11 @@ class PagedRenderer<TElement, TTemplateData> implements IListRenderer<
     data.disposable = { dispose: () => cts.cancel() };
 
     this.renderer.renderPlaceholder(index, data.data);
-    promise.then((entry) =>
-      this.renderer.renderElement(entry, index, data.data!, details),
-    );
+    promise
+      .then((entry) =>
+        this.renderer.renderElement(entry, index, data.data!, details),
+      )
+      .catch(onUnexpectedError);
   }
 
   disposeTemplate(data: ITemplateData<TTemplateData>): void {

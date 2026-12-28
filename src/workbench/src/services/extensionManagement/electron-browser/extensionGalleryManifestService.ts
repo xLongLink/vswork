@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -265,7 +266,7 @@ export class WorkbenchExtensionGalleryManifestService
               "{0} is now configured to a different Marketplace. Please restart to apply the changes.",
               this.productService.nameLong,
             ),
-          );
+          )?.catch(onUnexpectedError);
         } else if (
           e.affectsConfiguration(ExtensionGalleryAuthProviderConfigKey)
         ) {
@@ -274,7 +275,7 @@ export class WorkbenchExtensionGalleryManifestService
               "extensionGalleryManifestService.configurationChange",
               "The Extensions Marketplace configuration has changed. Please restart to apply the changes.",
             ),
-          );
+          )?.catch(onUnexpectedError);
         }
       }),
     );

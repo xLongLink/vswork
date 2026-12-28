@@ -39,6 +39,7 @@ import {
   InputBoxValidationSeverity,
 } from "./extHostTypes.js";
 import {
+  onUnexpectedError,
   BugIndicatingError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -223,7 +224,7 @@ export function createExtHostQuickOpen(
             }
 
             // show items
-            proxy.$setItems(instance, pickItems);
+            proxy.$setItems(instance, pickItems)?.catch(onUnexpectedError);
 
             return quickPickWidget.then((handle) => {
               if (typeof handle === "number") {
@@ -240,7 +241,7 @@ export function createExtHostQuickOpen(
             return undefined;
           }
 
-          proxy.$setError(instance, err);
+          proxy.$setError(instance, err)?.catch(onUnexpectedError);
 
           return Promise.reject(err);
         });
@@ -631,7 +632,7 @@ export function createExtHostQuickOpen(
       } finally {
         this._onDidDisposeEmitter.dispose();
       }
-      proxy.$dispose(this._id);
+      proxy.$dispose(this._id)?.catch(onUnexpectedError);
     }
 
     protected update(properties: Record<string, unknown>): void {
@@ -659,7 +660,7 @@ export function createExtHostQuickOpen(
     }
 
     private dispatchUpdate() {
-      proxy.$createOrUpdate(this._pendingUpdate);
+      proxy.$createOrUpdate(this._pendingUpdate)?.catch(onUnexpectedError);
       this._pendingUpdate = { id: this._id };
     }
   }

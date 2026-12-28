@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getDomNodePagePosition } from "@vswork/core/browser/dom.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -114,17 +115,21 @@ class ToggleBreakpointAction extends Action2 {
         const bps = debugService.getModel().getInstructionBreakpoints();
         const toRemove = bps.find((bp) => bp.address === location.address);
         if (toRemove) {
-          debugService.removeInstructionBreakpoints(
-            toRemove.instructionReference,
-            toRemove.offset,
-          );
+          debugService
+            .removeInstructionBreakpoints(
+              toRemove.instructionReference,
+              toRemove.offset,
+            )
+            ?.catch(onUnexpectedError);
         } else {
-          debugService.addInstructionBreakpoint({
-            instructionReference: location.reference,
-            offset: location.offset,
-            address: location.address,
-            canPersist: false,
-          });
+          debugService
+            .addInstructionBreakpoint({
+              instructionReference: location.reference,
+              offset: location.offset,
+              address: location.address,
+              canPersist: false,
+            })
+            ?.catch(onUnexpectedError);
         }
       }
       return;
@@ -418,10 +423,12 @@ class OpenDisassemblyViewAction extends Action2 {
 
   run(accessor: ServicesAccessor): void {
     const editorService = accessor.get(IEditorService);
-    editorService.openEditor(DisassemblyViewInput.instance, {
-      pinned: true,
-      revealIfOpened: true,
-    });
+    editorService
+      .openEditor(DisassemblyViewInput.instance, {
+        pinned: true,
+        revealIfOpened: true,
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -463,10 +470,9 @@ class ToggleDisassemblyViewSourceCodeAction extends Action2 {
       const value =
         configService.getValue<IDebugConfiguration>("debug").disassemblyView
           .showSourceCode;
-      configService.updateValue(
-        ToggleDisassemblyViewSourceCodeAction.configID,
-        !value,
-      );
+      configService
+        .updateValue(ToggleDisassemblyViewSourceCodeAction.configID, !value)
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -781,7 +787,9 @@ class StepIntoTargetsAction extends EditorAction {
           (t) => t.end === undefined && t.start.isBeforeOrEqual(needle),
         );
       if (best) {
-        session.stepIn(frame.thread.threadId, best.target.id);
+        session
+          .stepIn(frame.thread.threadId, best.target.id)
+          ?.catch(onUnexpectedError);
         return;
       }
     }

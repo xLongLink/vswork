@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatPullRequestContent.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -69,10 +70,12 @@ export class ChatPullRequestContentPart
     const element = this.context.element;
     const isStale = isResponseVM(element) && element.isStale;
     if (!isStale) {
-      this.commandService.executeCommand(
-        this.pullRequestContent.command.id,
-        ...(this.pullRequestContent.command.arguments ?? []),
-      );
+      this.commandService
+        .executeCommand(
+          this.pullRequestContent.command.id,
+          ...(this.pullRequestContent.command.arguments ?? []),
+        )
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -82,7 +85,9 @@ export class ChatPullRequestContentPart
       URI.isUri(uri) &&
       (uri.scheme === Schemas.https || uri.scheme === Schemas.http)
     ) {
-      this.openerService.open(uri, { allowCommands: false });
+      this.openerService
+        .open(uri, { allowCommands: false })
+        ?.catch(onUnexpectedError);
     }
   }
 

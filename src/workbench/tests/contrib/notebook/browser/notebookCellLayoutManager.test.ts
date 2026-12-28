@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ICellViewModel } from "../../../../src/contrib/notebook/browser/notebookBrowser.js";
@@ -96,8 +97,10 @@ suite("NotebookCellLayoutManager", () => {
         new MockLoggingService(),
       ),
     );
-    mgr.layoutNotebookCell(cell, 200);
-    mgr.layoutNotebookCell(cell2, 200);
+    Promise.resolve(mgr.layoutNotebookCell(cell, 200)).catch(onUnexpectedError);
+    Promise.resolve(mgr.layoutNotebookCell(cell2, 200)).catch(
+      onUnexpectedError,
+    );
     assert.strictEqual(list.elementHeight(cell), 200);
     assert.strictEqual(list.elementHeight(cell2), 200);
   });
@@ -119,7 +122,9 @@ suite("NotebookCellLayoutManager", () => {
     );
 
     const promise = mgr.layoutNotebookCell(cell, 200);
-    mgr.layoutNotebookCell(cell2, 200);
+    Promise.resolve(mgr.layoutNotebookCell(cell2, 200)).catch(
+      onUnexpectedError,
+    );
     assert.strictEqual(list.elementHeight(cell), 100);
     assert.strictEqual(list.elementHeight(cell2), 100);
     list.inRenderingTransaction = false;

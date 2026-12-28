@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Dimension } from "@vswork/core/browser/dom.js";
 import { DisposableStore, IReference } from "@vswork/core/common/lifecycle.js";
 import * as marked from "@vswork/core/common/marked/marked.js";
@@ -167,7 +168,7 @@ export class WalkThroughInput extends EditorInput {
 
   override dispose(): void {
     if (this.promise) {
-      this.promise.then((model) => model.dispose());
+      this.promise.then((model) => model.dispose()).catch(onUnexpectedError);
       this.promise = null;
     }
 

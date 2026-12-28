@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -628,9 +629,11 @@ export class ChatWorkPresentationPart
         store.add(
           dom.addDisposableListener(link, dom.EventType.CLICK, (event) => {
             dom.EventHelper.stop(event, true);
-            this.openerService.open(URI.parse(issue.url!), {
-              fromUserGesture: true,
-            });
+            this.openerService
+              .open(URI.parse(issue.url!), {
+                fromUserGesture: true,
+              })
+              ?.catch(onUnexpectedError);
           }),
         );
       } else {
@@ -1560,7 +1563,7 @@ export class ChatWorkPresentationPart
       return;
     }
     status(localize("chat.workPresentation.sent", "Sent: {0}", action.label));
-    widget.acceptInput(action.prompt);
+    widget.acceptInput(action.prompt)?.catch(onUnexpectedError);
   }
 
   /** Sends the user's choices on the open items as one message. */
@@ -1583,9 +1586,9 @@ export class ChatWorkPresentationPart
         presentation.openItems.length,
       ),
     );
-    widget.acceptInput(
-      toWorkPresentationDecisionsMessage(presentation, choices),
-    );
+    widget
+      .acceptInput(toWorkPresentationDecisionsMessage(presentation, choices))
+      ?.catch(onUnexpectedError);
   }
 
   /** Adds a comment on a recording's timeline to the chat input, with the frame it refers to. */

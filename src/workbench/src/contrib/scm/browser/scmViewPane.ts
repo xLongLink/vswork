@@ -2645,55 +2645,57 @@ export class SCMViewPane extends ViewPane {
       async (visible) => {
         this.structuralDiff.setVisible(visible);
         if (visible) {
-          this.treeOperationSequencer.queue(async () => {
-            await this.tree.setInput(this.scmViewService, viewState);
+          this.treeOperationSequencer
+            .queue(async () => {
+              await this.tree.setInput(this.scmViewService, viewState);
 
-            Event.filter(
-              this.configurationService.onDidChangeConfiguration,
-              (e) => e.affectsConfiguration("scm.alwaysShowRepositories"),
-              this.visibilityDisposables,
-            )(
-              () => {
-                this.updateActions();
-                this.updateChildren();
-              },
-              this,
-              this.visibilityDisposables,
-            );
+              Event.filter(
+                this.configurationService.onDidChangeConfiguration,
+                (e) => e.affectsConfiguration("scm.alwaysShowRepositories"),
+                this.visibilityDisposables,
+              )(
+                () => {
+                  this.updateActions();
+                  this.updateChildren();
+                },
+                this,
+                this.visibilityDisposables,
+              );
 
-            Event.filter(
-              this.configurationService.onDidChangeConfiguration,
-              (e) =>
-                e.affectsConfiguration("scm.inputMinLineCount") ||
-                e.affectsConfiguration("scm.inputMaxLineCount") ||
-                e.affectsConfiguration("scm.showActionButton"),
-              this.visibilityDisposables,
-            )(() => this.updateChildren(), this, this.visibilityDisposables);
+              Event.filter(
+                this.configurationService.onDidChangeConfiguration,
+                (e) =>
+                  e.affectsConfiguration("scm.inputMinLineCount") ||
+                  e.affectsConfiguration("scm.inputMaxLineCount") ||
+                  e.affectsConfiguration("scm.showActionButton"),
+                this.visibilityDisposables,
+              )(() => this.updateChildren(), this, this.visibilityDisposables);
 
-            // Add visible repositories
-            this.editorService.onDidActiveEditorChange(
-              this.onDidActiveEditorChange,
-              this,
-              this.visibilityDisposables,
-            );
-            this.scmViewService.onDidChangeVisibleRepositories(
-              this.onDidChangeVisibleRepositories,
-              this,
-              this.visibilityDisposables,
-            );
-            this.onDidChangeVisibleRepositories({
-              added: this.scmViewService.visibleRepositories,
-              removed: Iterable.empty(),
-            });
+              // Add visible repositories
+              this.editorService.onDidActiveEditorChange(
+                this.onDidActiveEditorChange,
+                this,
+                this.visibilityDisposables,
+              );
+              this.scmViewService.onDidChangeVisibleRepositories(
+                this.onDidChangeVisibleRepositories,
+                this,
+                this.visibilityDisposables,
+              );
+              this.onDidChangeVisibleRepositories({
+                added: this.scmViewService.visibleRepositories,
+                removed: Iterable.empty(),
+              });
 
-            // Restore scroll position
-            if (typeof this.treeScrollTop === "number") {
-              this.tree.scrollTop = this.treeScrollTop;
-              this.treeScrollTop = undefined;
-            }
+              // Restore scroll position
+              if (typeof this.treeScrollTop === "number") {
+                this.tree.scrollTop = this.treeScrollTop;
+                this.treeScrollTop = undefined;
+              }
 
-            this.updateRepositoryCollapseAllContextKeys();
-          });
+              this.updateRepositoryCollapseAllContextKeys();
+            })
+            ?.catch(onUnexpectedError);
         } else {
           this.visibilityDisposables.clear();
           this.onDidChangeVisibleRepositories({
@@ -3065,7 +3067,7 @@ export class SCMViewPane extends ViewPane {
       return;
     }
 
-    this.revealQueue.queue(uri, expandCollapsed);
+    this.revealQueue.queue(uri, expandCollapsed)?.catch(onUnexpectedError);
   }
 
   /**
@@ -3434,26 +3436,28 @@ export class SCMViewPane extends ViewPane {
   }
 
   private updateChildren(element?: ISCMRepository) {
-    this.updateChildrenThrottler.queue(() =>
-      this.treeOperationSequencer.queue(async () => {
-        const focusedInput = this.inputRenderer.getFocusedInput();
+    this.updateChildrenThrottler
+      .queue(() =>
+        this.treeOperationSequencer.queue(async () => {
+          const focusedInput = this.inputRenderer.getFocusedInput();
 
-        if (element && this.tree.hasNode(element)) {
-          // Refresh specific repository
-          await this.tree.updateChildren(element);
-        } else {
-          // Refresh the entire tree
-          await this.tree.updateChildren(undefined);
-        }
+          if (element && this.tree.hasNode(element)) {
+            // Refresh specific repository
+            await this.tree.updateChildren(element);
+          } else {
+            // Refresh the entire tree
+            await this.tree.updateChildren(undefined);
+          }
 
-        if (focusedInput) {
-          this.inputRenderer.getRenderedInputWidget(focusedInput)?.focus();
-        }
+          if (focusedInput) {
+            this.inputRenderer.getRenderedInputWidget(focusedInput)?.focus();
+          }
 
-        this.updateScmProviderContextKeys();
-        this.updateRepositoryCollapseAllContextKeys();
-      }),
-    );
+          this.updateScmProviderContextKeys();
+          this.updateRepositoryCollapseAllContextKeys();
+        }),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private updateIndentStyles(theme: IFileIconTheme): void {
@@ -3526,7 +3530,7 @@ export class SCMViewPane extends ViewPane {
   expandAllRepositories(): void {
     for (const repository of this.scmViewService.visibleRepositories) {
       if (this.tree.isCollapsible(repository)) {
-        this.tree.expand(repository);
+        this.tree.expand(repository)?.catch(onUnexpectedError);
       }
     }
   }
@@ -3540,11 +3544,15 @@ export class SCMViewPane extends ViewPane {
   }
 
   focusPreviousInput(): void {
-    this.treeOperationSequencer.queue(() => this.focusInput(-1));
+    this.treeOperationSequencer
+      .queue(() => this.focusInput(-1))
+      ?.catch(onUnexpectedError);
   }
 
   focusNextInput(): void {
-    this.treeOperationSequencer.queue(() => this.focusInput(1));
+    this.treeOperationSequencer
+      .queue(() => this.focusInput(1))
+      ?.catch(onUnexpectedError);
   }
 
   private async focusInput(delta: number): Promise<void> {
@@ -3588,11 +3596,15 @@ export class SCMViewPane extends ViewPane {
   }
 
   focusPreviousResourceGroup(): void {
-    this.treeOperationSequencer.queue(() => this.focusResourceGroup(-1));
+    this.treeOperationSequencer
+      .queue(() => this.focusResourceGroup(-1))
+      ?.catch(onUnexpectedError);
   }
 
   focusNextResourceGroup(): void {
-    this.treeOperationSequencer.queue(() => this.focusResourceGroup(1));
+    this.treeOperationSequencer
+      .queue(() => this.focusResourceGroup(1))
+      ?.catch(onUnexpectedError);
   }
 
   private async focusResourceGroup(delta: number): Promise<void> {
@@ -3659,28 +3671,31 @@ export class SCMViewPane extends ViewPane {
   override focus(): void {
     super.focus();
 
-    this.treeOperationSequencer.queue(() => {
-      return new Promise<void>((resolve) => {
-        if (this.isExpanded()) {
-          if (this.tree.getFocus().length === 0) {
-            for (const repository of this.scmViewService.visibleRepositories) {
-              const widget = this.inputRenderer.getRenderedInputWidget(
-                repository.input,
-              );
+    this.treeOperationSequencer
+      .queue(() => {
+        return new Promise<void>((resolve) => {
+          if (this.isExpanded()) {
+            if (this.tree.getFocus().length === 0) {
+              for (const repository of this.scmViewService
+                .visibleRepositories) {
+                const widget = this.inputRenderer.getRenderedInputWidget(
+                  repository.input,
+                );
 
-              if (widget) {
-                widget.focus();
-                resolve();
-                return;
+                if (widget) {
+                  widget.focus();
+                  resolve();
+                  return;
+                }
               }
             }
-          }
 
-          this.tree.domFocus();
-          resolve();
-        }
-      });
-    });
+            this.tree.domFocus();
+            resolve();
+          }
+        });
+      })
+      ?.catch(onUnexpectedError);
   }
 
   override dispose(): void {

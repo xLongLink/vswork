@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { reset } from "../../dom.js";
 import type { IManagedHover } from "../hover/hover.js";
 import { getBaseLayerHoverDelegate } from "../hover/hoverDelegate2.js";
@@ -27,7 +28,7 @@ export class SimpleIconLabel implements IDisposable {
         title,
       );
     } else if (this.hover) {
-      this.hover.update(title);
+      Promise.resolve(this.hover.update(title)).catch(onUnexpectedError);
     }
   }
 

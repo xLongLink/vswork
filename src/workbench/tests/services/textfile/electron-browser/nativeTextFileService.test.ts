@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { ITextFileService } from "../../../../src/services/textfile/common/textfiles.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
@@ -88,7 +89,10 @@ suite("Files - NativeTextFileService", function () {
     await model.resolve();
 
     let pendingSaveAwaited = false;
-    model.save().then(() => (pendingSaveAwaited = true));
+    model
+      .save()
+      .then(() => (pendingSaveAwaited = true))
+      .catch(onUnexpectedError);
 
     const accessor = instantiationService.createInstance(TestServiceAccessor);
     accessor.lifecycleService.fireShutdown();

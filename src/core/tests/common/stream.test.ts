@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../src/common/errors.js";
 import assert from "assert";
 import { timeout } from "../../src/common/async.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
@@ -62,7 +63,7 @@ suite("Stream", () => {
       end = true;
     });
 
-    stream.write("Hello");
+    void stream.write("Hello");
 
     const chunks: string[] = [];
     stream.on("data", (data) => {
@@ -71,16 +72,16 @@ suite("Stream", () => {
 
     assert.strictEqual(chunks[0], "Hello");
 
-    stream.write("World");
+    void stream.write("World");
     assert.strictEqual(chunks[1], "World");
 
     assert.strictEqual(error, false);
     assert.strictEqual(end, false);
 
     stream.pause();
-    stream.write("1");
-    stream.write("2");
-    stream.write("3");
+    void stream.write("1");
+    void stream.write("2");
+    void stream.write("3");
 
     assert.strictEqual(chunks.length, 2);
 
@@ -103,7 +104,7 @@ suite("Stream", () => {
 
     stream.destroy();
 
-    stream.write("Unexpected");
+    void stream.write("Unexpected");
     assert.strictEqual(chunks.length, 4);
   });
 
@@ -127,7 +128,7 @@ suite("Stream", () => {
       end = true;
     });
 
-    stream.write(new TestMessage("Hello"));
+    void stream.write(new TestMessage("Hello"));
 
     const chunks: TestMessage[] = [];
     stream.on("data", (data) => {
@@ -140,7 +141,7 @@ suite("Stream", () => {
     );
     assert.strictEqual(chunks[0].value, "Hello");
 
-    stream.write(new TestMessage("World"));
+    void stream.write(new TestMessage("World"));
 
     assert(
       chunks[1] instanceof TestMessage,
@@ -152,9 +153,9 @@ suite("Stream", () => {
     assert.strictEqual(end, false);
 
     stream.pause();
-    stream.write(new TestMessage("1"));
-    stream.write(new TestMessage("2"));
-    stream.write(new TestMessage("3"));
+    void stream.write(new TestMessage("1"));
+    void stream.write(new TestMessage("2"));
+    void stream.write(new TestMessage("3"));
 
     assert.strictEqual(chunks.length, 2);
 
@@ -200,7 +201,7 @@ suite("Stream", () => {
 
     stream.destroy();
 
-    stream.write(new TestMessage("Unexpected"));
+    void stream.write(new TestMessage("Unexpected"));
     assert.strictEqual(chunks.length, 6);
   });
 
@@ -238,13 +239,13 @@ suite("Stream", () => {
     };
     stream.on("data", dataListener);
 
-    stream.write("Hello");
+    void stream.write("Hello");
     assert.strictEqual(data, true);
 
     data = false;
     stream.removeListener("data", dataListener);
 
-    stream.write("World");
+    void stream.write("World");
     assert.strictEqual(data, false);
 
     stream.error(new Error());
@@ -283,13 +284,13 @@ suite("Stream", () => {
     (async () => {
       await promise1;
       drained1 = true;
-    })();
+    })().catch(onUnexpectedError);
 
     let drained2 = false;
     (async () => {
       await promise2;
       drained2 = true;
-    })();
+    })().catch(onUnexpectedError);
 
     let data: string | undefined = undefined;
     stream.on("data", (chunk) => {
@@ -370,7 +371,7 @@ suite("Stream", () => {
       }
     })();
 
-    stream.write("foo");
+    void stream.write("foo");
     stream.error(new Error());
     await promise;
 
@@ -388,8 +389,8 @@ suite("Stream", () => {
       }
     })();
 
-    stream.write("foo");
-    stream.write("bar");
+    void stream.write("foo");
+    void stream.write("bar");
     stream.error(new Error());
     await promise;
 
@@ -415,7 +416,7 @@ suite("Stream", () => {
     setTimeout(() => {
       let chunk: string | null = null;
       while ((chunk = readable.read()) !== null) {
-        stream.write(chunk);
+        void stream.write(chunk);
       }
 
       stream.end();
@@ -463,11 +464,11 @@ suite("Stream", () => {
       },
     });
 
-    stream.write("Hello");
+    void stream.write("Hello");
 
     assert.strictEqual(data, "Hello");
 
-    stream.write("World");
+    void stream.write("World");
     assert.strictEqual(data, "World");
 
     assert.strictEqual(error, false);
@@ -507,10 +508,10 @@ suite("Stream", () => {
 
     cts.cancel();
 
-    stream.write("Hello");
+    void stream.write("Hello");
     assert.strictEqual(data, "");
 
-    stream.write("World");
+    void stream.write("World");
     assert.strictEqual(data, "");
 
     stream.error(new Error());
@@ -583,10 +584,10 @@ suite("Stream", () => {
 
     // Simulate async behavior
     setTimeout(() => {
-      source.write("1");
-      source.write("2");
-      source.write("3");
-      source.write("4");
+      void source.write("1");
+      void source.write("2");
+      void source.write("3");
+      void source.write("4");
       source.end("5");
     }, 0);
 
@@ -641,9 +642,9 @@ suite("Stream", () => {
   test("prefixedStream", async () => {
     // Basic
     let stream = newWriteableStream<string>((strings) => strings.join());
-    stream.write("3");
-    stream.write("4");
-    stream.write("5");
+    void stream.write("3");
+    void stream.write("4");
+    void stream.write("5");
     stream.end();
 
     let prefixStream = prefixedStream<string>("1,2", stream, (val) =>

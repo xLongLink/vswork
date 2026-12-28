@@ -84,7 +84,10 @@ import { IExtensionService } from "../../../../services/extensions/common/extens
 import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
 import { raceTimeout } from "@vswork/core/common/async.js";
 import { IChatMicrosoftSignInProbeService } from "./chatSetupMicrosoftProbe.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 
 type ChatSetupDialogShownEvent = {
   source: ChatSetupSource;
@@ -599,7 +602,7 @@ export class ChatSetup {
   private async doRun(
     options?: IChatSetupRunOptions,
   ): Promise<IChatSetupResult> {
-    this.context.update({ later: false });
+    this.context.update({ later: false })?.catch(onUnexpectedError);
 
     const dialogSkipped = this.skipDialogOnce;
     this.skipDialogOnce = false;
@@ -617,7 +620,7 @@ export class ChatSetup {
         ),
       });
     if (!trusted) {
-      this.context.update({ later: true });
+      this.context.update({ later: true })?.catch(onUnexpectedError);
       this.telemetryService.publicLog2<
         InstallChatEvent,
         InstallChatClassification
@@ -676,7 +679,7 @@ export class ChatSetup {
       ) {
         // Show the chat view now to better indicate progress
         // while installing the extension or returning from sign in
-        this.widgetService.revealWidget();
+        this.widgetService.revealWidget()?.catch(onUnexpectedError);
       }
 
       success = await this.runSetupStrategy(setupStrategy, {
@@ -709,7 +712,7 @@ export class ChatSetup {
     }
 
     if (success) {
-      this.context.update({ completed: true });
+      this.context.update({ completed: true })?.catch(onUnexpectedError);
     }
 
     return { success, dialogSkipped, error: setupError, errorAlreadyHandled };
@@ -774,7 +777,7 @@ export class ChatSetup {
       case ChatSetupStrategy.DefaultSetup:
         return this.controller.value.setup(options);
       case ChatSetupStrategy.Canceled:
-        this.context.update({ later: true });
+        this.context.update({ later: true })?.catch(onUnexpectedError);
         this.telemetryService.publicLog2<
           InstallChatEvent,
           InstallChatClassification
@@ -822,7 +825,10 @@ export class ChatSetup {
             }
           };
           store.add(this.extensionService.onDidChangeExtensionsStatus(check));
-          this.extensionService.whenInstalledExtensionsRegistered().then(check);
+          this.extensionService
+            .whenInstalledExtensionsRegistered()
+            .then(check)
+            .catch(onUnexpectedError);
         }),
         timeoutMs,
       );
@@ -936,5 +942,7 @@ export class ChatSetup {
 
 export function refreshTokens(commandService: ICommandService): void {
   // ugly, but we need to signal to the extension that entitlements changed
-  commandService.executeCommand(defaultChat.chatRefreshTokenCommand);
+  commandService
+    .executeCommand(defaultChat.chatRefreshTokenCommand)
+    ?.catch(onUnexpectedError);
 }

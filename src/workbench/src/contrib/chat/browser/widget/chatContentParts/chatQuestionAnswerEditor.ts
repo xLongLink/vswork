@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatQuestionAnswerEditor.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { DEFAULT_FONT_FAMILY } from "@vswork/core/browser/fonts.js";
@@ -134,7 +135,7 @@ export class ChatQuestionAnswerEditor extends Disposable {
     const trigger = () =>
       InlineCompletionsController.get(this._editor)?.model.get()?.trigger();
     this._register(this._editor.onDidFocusEditorText(trigger));
-    trigger();
+    trigger()?.catch(onUnexpectedError);
   }
 
   /** Current height of the editor area in pixels. */

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -187,19 +188,22 @@ export class ExtensionEnablementService
     this.extensionsManager = this._register(
       instantiationService.createInstance(ExtensionsManager),
     );
-    this.extensionsManager.whenInitialized().then(() => {
-      if (!isDisposed) {
-        uninstallDisposable.dispose();
-        this._onDidChangeExtensions([], [], false);
-        this._register(
-          this.extensionsManager.onDidChangeExtensions(
-            ({ added, removed, isProfileSwitch }) =>
-              this._onDidChangeExtensions(added, removed, isProfileSwitch),
-          ),
-        );
-        this.loopCheckForMaliciousExtensions();
-      }
-    });
+    this.extensionsManager
+      .whenInitialized()
+      .then(() => {
+        if (!isDisposed) {
+          uninstallDisposable.dispose();
+          this._onDidChangeExtensions([], [], false);
+          this._register(
+            this.extensionsManager.onDidChangeExtensions(
+              ({ added, removed, isProfileSwitch }) =>
+                this._onDidChangeExtensions(added, removed, isProfileSwitch),
+            ),
+          );
+          this.loopCheckForMaliciousExtensions();
+        }
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this.globalExtensionEnablementService.onDidChangeEnablement(
@@ -289,27 +293,30 @@ export class ExtensionEnablementService
 
     // delay notification for extensions disabled until workbench restored
     if (this.allUserExtensionsDisabled) {
-      this.lifecycleService.when(LifecyclePhase.Eventually).then(() => {
-        this.notificationService.prompt(
-          Severity.Info,
-          localize(
-            "extensionsDisabled",
-            "All installed extensions are temporarily disabled.",
-          ),
-          [
+      this.lifecycleService
+        .when(LifecyclePhase.Eventually)
+        .then(() => {
+          this.notificationService.prompt(
+            Severity.Info,
+            localize(
+              "extensionsDisabled",
+              "All installed extensions are temporarily disabled.",
+            ),
+            [
+              {
+                telemetryId: NotificationActionTelemetryId.Reload,
+                label: localize("Reload", "Reload and Enable Extensions"),
+                run: () => hostService.reload({ disableExtensions: false }),
+              },
+            ],
             {
-              telemetryId: NotificationActionTelemetryId.Reload,
-              label: localize("Reload", "Reload and Enable Extensions"),
-              run: () => hostService.reload({ disableExtensions: false }),
+              telemetry: NotificationTelemetryId.ExtensionsDisabled,
+              sticky: true,
+              priority: NotificationPriority.URGENT,
             },
-          ],
-          {
-            telemetry: NotificationTelemetryId.ExtensionsDisabled,
-            sticky: true,
-            priority: NotificationPriority.URGENT,
-          },
-        );
-      });
+          );
+        })
+        .catch(onUnexpectedError);
     }
 
     this.ensureChatExtensionInitialDisabledState();
@@ -376,7 +383,9 @@ export class ExtensionEnablementService
           this.logService.debug(
             "Disabling builtin chat extension as chat set up is not completed",
           );
-          this._disableExtension({ id: this._chatExtensionId });
+          this._disableExtension({ id: this._chatExtensionId })?.catch(
+            onUnexpectedError,
+          );
         } catch (error) {
           this.logService.error(
             "Failed to disable builtin chat extension during enablement migration",
@@ -792,10 +801,10 @@ export class ExtensionEnablementService
 
     switch (newState) {
       case EnablementState.EnabledGlobally:
-        this._enableExtension(extension.identifier);
+        this._enableExtension(extension.identifier)?.catch(onUnexpectedError);
         break;
       case EnablementState.DisabledGlobally:
-        this._disableExtension(extension.identifier);
+        this._disableExtension(extension.identifier)?.catch(onUnexpectedError);
         break;
       case EnablementState.EnabledWorkspace:
         this._enableExtensionInWorkspace(extension.identifier);
@@ -1224,7 +1233,9 @@ export class ExtensionEnablementService
   }
 
   private _enableExtension(identifier: IExtensionIdentifier): Promise<boolean> {
-    this._removeFromWorkspaceDisabledExtensions(identifier);
+    this._removeFromWorkspaceDisabledExtensions(identifier)?.catch(
+      onUnexpectedError,
+    );
     this._removeFromWorkspaceEnabledExtensions(identifier);
     return this.globalExtensionEnablementService.enableExtension(
       identifier,
@@ -1235,7 +1246,9 @@ export class ExtensionEnablementService
   private _disableExtension(
     identifier: IExtensionIdentifier,
   ): Promise<boolean> {
-    this._removeFromWorkspaceDisabledExtensions(identifier);
+    this._removeFromWorkspaceDisabledExtensions(identifier)?.catch(
+      onUnexpectedError,
+    );
     this._removeFromWorkspaceEnabledExtensions(identifier);
     return this.globalExtensionEnablementService.disableExtension(
       identifier,
@@ -1244,12 +1257,16 @@ export class ExtensionEnablementService
   }
 
   private _enableExtensionInWorkspace(identifier: IExtensionIdentifier): void {
-    this._removeFromWorkspaceDisabledExtensions(identifier);
+    this._removeFromWorkspaceDisabledExtensions(identifier)?.catch(
+      onUnexpectedError,
+    );
     this._addToWorkspaceEnabledExtensions(identifier);
   }
 
   private _disableExtensionInWorkspace(identifier: IExtensionIdentifier): void {
-    this._addToWorkspaceDisabledExtensions(identifier);
+    this._addToWorkspaceDisabledExtensions(identifier)?.catch(
+      onUnexpectedError,
+    );
     this._removeFromWorkspaceEnabledExtensions(identifier);
   }
 
@@ -1462,15 +1479,20 @@ export class ExtensionEnablementService
   }
 
   private _reset(extension: IExtensionIdentifier) {
-    this._removeFromWorkspaceDisabledExtensions(extension);
+    this._removeFromWorkspaceDisabledExtensions(extension)?.catch(
+      onUnexpectedError,
+    );
     this._removeFromWorkspaceEnabledExtensions(extension);
-    this.globalExtensionEnablementService.enableExtension(extension);
+    this.globalExtensionEnablementService
+      .enableExtension(extension)
+      ?.catch(onUnexpectedError);
   }
 
   private loopCheckForMaliciousExtensions(): void {
     this.checkForMaliciousExtensions()
       .then(() => this.delayer.trigger(() => {}, 1000 * 60 * 5)) // every five minutes
-      .then(() => this.loopCheckForMaliciousExtensions());
+      .then(() => this.loopCheckForMaliciousExtensions())
+      .catch(onUnexpectedError);
   }
 
   private async checkForMaliciousExtensions(): Promise<void> {

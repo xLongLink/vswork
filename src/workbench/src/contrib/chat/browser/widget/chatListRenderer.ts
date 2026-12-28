@@ -36,7 +36,7 @@ import {
   renderScheduledRequestTime,
 } from "./chatScheduledRequestTime.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { canceledName } from "@vswork/core/common/errors.js";
+import { onUnexpectedError, canceledName } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { FuzzyScore } from "@vswork/core/common/filters.js";
 import {
@@ -3697,7 +3697,9 @@ export class ChatListItemRenderer
       if (!tokenStats) {
         tokenStatsHover.clear();
       } else if (tokenStatsHover.value) {
-        tokenStatsHover.value.update(tokenStats);
+        Promise.resolve(tokenStatsHover.value.update(tokenStats)).catch(
+          onUnexpectedError,
+        );
       } else {
         tokenStatsHover.value = this.hoverService.setupManagedHover(
           getDefaultHoverDelegate("element"),
@@ -10814,13 +10816,12 @@ export class ChatListItemRenderer
             "Chat needs your input ({0} questions).",
             questionCount,
           );
-    this.accessibilitySignalService.playSignal(
-      AccessibilitySignal.chatUserActionRequired,
-      {
+    this.accessibilitySignalService
+      .playSignal(AccessibilitySignal.chatUserActionRequired, {
         allowManyInParallel: true,
         customAlertMessage: signalMessage,
-      },
-    );
+      })
+      ?.catch(onUnexpectedError);
 
     // OS toast notification is handled by ChatWindowNotifier
   }

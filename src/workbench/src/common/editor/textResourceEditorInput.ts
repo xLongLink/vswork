@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DEFAULT_EDITOR_ASSOCIATION,
   GroupIdentifier,
@@ -275,7 +276,7 @@ export class TextResourceEditorInput
 
   override dispose(): void {
     if (this.modelReference) {
-      this.modelReference.then((ref) => ref.dispose());
+      this.modelReference.then((ref) => ref.dispose()).catch(onUnexpectedError);
       this.modelReference = undefined;
     }
 

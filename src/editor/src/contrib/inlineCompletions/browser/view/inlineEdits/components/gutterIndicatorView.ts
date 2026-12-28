@@ -6,7 +6,10 @@
 import { n } from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -207,7 +210,7 @@ export class InlineEditsGutterIndicator extends Disposable {
     this._register(
       runOnChange(this._isHoveredOverInlineEditDebounced, (isHovering) => {
         if (isHovering) {
-          this.triggerAnimation();
+          this.triggerAnimation()?.catch(onUnexpectedError);
         }
       }),
     );

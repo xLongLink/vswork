@@ -5,7 +5,7 @@
 
 import { DeferredPromise } from "./async.js";
 import { CancellationToken, CancellationTokenSource } from "./cancellation.js";
-import { CancellationError } from "./errors.js";
+import { onUnexpectedError, CancellationError } from "./errors.js";
 import { Disposable, toDisposable } from "./lifecycle.js";
 import { hasKey } from "./types.js";
 
@@ -108,7 +108,7 @@ export class JsonRpcProtocol extends Disposable {
         this._pendingRequests.delete(id);
         cts.cancel();
         onCancel?.(id);
-        promise.cancel();
+        promise.cancel()?.catch(onUnexpectedError);
       }
       cancelListener.dispose();
     });
@@ -160,7 +160,7 @@ export class JsonRpcProtocol extends Disposable {
     if (request) {
       this._pendingRequests.delete(id);
       request.cts.cancel();
-      request.promise.cancel();
+      request.promise.cancel()?.catch(onUnexpectedError);
       request.cts.dispose(true);
     }
   }
@@ -169,7 +169,7 @@ export class JsonRpcProtocol extends Disposable {
     for (const [id, pending] of this._pendingRequests) {
       this._pendingRequests.delete(id);
       pending.cts.cancel();
-      pending.promise.cancel();
+      pending.promise.cancel()?.catch(onUnexpectedError);
       pending.cts.dispose(true);
     }
   }

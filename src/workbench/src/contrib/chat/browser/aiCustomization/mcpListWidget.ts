@@ -194,6 +194,7 @@ import {
 } from "../agentPluginActions.js";
 import { INotificationService } from "@vswork/platform/notification/common/notification.js";
 import {
+  onUnexpectedError,
   getErrorMessage,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -824,7 +825,9 @@ export class McpServerItemRenderer
       templateData.secondaryLine.classList.add("has-source");
       templateData.sourcePathLabel.set(source.label);
       templateData.sourcePath.style.display = "";
-      templateData.sourcePathHover.update(source.hover);
+      Promise.resolve(templateData.sourcePathHover.update(source.hover)).catch(
+        onUnexpectedError,
+      );
       templateData.sourcePath.classList.toggle(
         "source-link",
         source.open !== undefined,
@@ -869,7 +872,9 @@ export class McpServerItemRenderer
       templateData.secondaryLine.classList.remove("has-source");
       templateData.sourcePathLabel.set("");
       templateData.sourcePath.style.display = "none";
-      templateData.sourcePathHover.update("");
+      Promise.resolve(templateData.sourcePathHover.update("")).catch(
+        onUnexpectedError,
+      );
       templateData.sourcePath.classList.remove("source-link");
       templateData.sourcePath.removeAttribute("href");
       templateData.sourcePath.removeAttribute("aria-label");
@@ -1143,7 +1148,9 @@ export class McpServerItemRenderer
     this.updateActionsTabbability(templateData);
     templateData.issue.textContent = "";
     templateData.issue.style.display = "none";
-    templateData.issueHover.update("");
+    Promise.resolve(templateData.issueHover.update("")).catch(
+      onUnexpectedError,
+    );
     templateData.description.style.display =
       templateData.compatibilityMessage.style.display !== "none"
         ? "none"
@@ -1264,7 +1271,9 @@ export class McpServerItemRenderer
           : (element.server.description?.trim() ?? "");
     template.description.textContent = truncateToFirstLine(description);
     template.description.style.display = description ? "" : "none";
-    template.descriptionHover.update(description);
+    Promise.resolve(template.descriptionHover.update(description)).catch(
+      onUnexpectedError,
+    );
   }
 
   disposeElement(
@@ -1274,12 +1283,18 @@ export class McpServerItemRenderer
   ): void {
     templateData.elementDisposables.clear();
     templateData.sourcePathHover.hide();
-    templateData.sourcePathHover.update("");
+    Promise.resolve(templateData.sourcePathHover.update("")).catch(
+      onUnexpectedError,
+    );
     templateData.sourcePathLabel.set("");
     templateData.descriptionHover.hide();
-    templateData.descriptionHover.update("");
+    Promise.resolve(templateData.descriptionHover.update("")).catch(
+      onUnexpectedError,
+    );
     templateData.issueHover.hide();
-    templateData.issueHover.update("");
+    Promise.resolve(templateData.issueHover.update("")).catch(
+      onUnexpectedError,
+    );
     templateData.description.textContent = "";
     templateData.currentElement = undefined;
   }
@@ -3751,7 +3766,7 @@ export class McpListWidget extends Disposable {
         e.preventDefault();
         const href = this.sectionLink.href;
         if (href) {
-          this.openerService.open(URI.parse(href));
+          this.openerService.open(URI.parse(href))?.catch(onUnexpectedError);
         }
       }),
     );
@@ -3826,7 +3841,9 @@ export class McpListWidget extends Disposable {
               this.matchesGalleryServerQuery(server, query),
             )
           : [...this.gallerySnapshotServers];
-        this.delayedFilter.trigger(() => this.filterServers());
+        this.delayedFilter
+          .trigger(() => this.filterServers())
+          ?.catch(onUnexpectedError);
         if (!this.mcpAccessEnabled || !this.shouldShowLegacyGallery()) {
           this.gallerySearchLoading = false;
           this.delayedGallerySearch.cancel();
@@ -3834,14 +3851,16 @@ export class McpListWidget extends Disposable {
         }
         if (query) {
           this.gallerySearchLoading = true;
-          this.delayedGallerySearch.trigger(() => this.queryMcpSearch());
+          this.delayedGallerySearch
+            .trigger(() => this.queryMcpSearch())
+            ?.catch(onUnexpectedError);
         } else {
           this.gallerySearchLoading = false;
           this.delayedGallerySearch.cancel();
           if (this.visible && this.gallerySnapshotServers.length === 0) {
-            this.delayedGallerySearch.trigger(() =>
-              this.queryGallerySnapshot(),
-            );
+            this.delayedGallerySearch
+              .trigger(() => this.queryGallerySnapshot())
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -4030,7 +4049,7 @@ export class McpListWidget extends Disposable {
     // Listen to MCP service changes
     this._register(
       this.mcpWorkbenchService.onChange(() => {
-        this.refresh();
+        this.refresh()?.catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -4039,7 +4058,7 @@ export class McpListWidget extends Disposable {
         for (const server of servers) {
           server.enablement.read(reader);
         }
-        this.refresh();
+        this.refresh()?.catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -4047,7 +4066,7 @@ export class McpListWidget extends Disposable {
         this.customizationHarnessService.activeSessionResource.read(reader);
         this.customizationHarnessService.availableHarnesses.read(reader);
         this.updateMcpServerCompatibilityScope();
-        this.refresh();
+        this.refresh()?.catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -4344,10 +4363,12 @@ export class McpListWidget extends Disposable {
             "click",
             (e) => {
               e.preventDefault();
-              this.commandService.executeCommand(
-                "workbench.action.openSettings",
-                `@id:${mcpAccessConfig}`,
-              );
+              this.commandService
+                .executeCommand(
+                  "workbench.action.openSettings",
+                  `@id:${mcpAccessConfig}`,
+                )
+                ?.catch(onUnexpectedError);
             },
           );
           link = settingsLink;

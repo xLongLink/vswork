@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { PixelRatio } from "@vswork/core/browser/pixelRatio.js";
@@ -831,9 +832,11 @@ export class BreadcrumbsControl {
         ? editorTypeDisplayLabel(current, available.isDiffEditor)
         : available.currentId;
       editorTypeLabel.textContent = label;
-      editorTypeHover.update(
-        localize("editorType.hover", "Editor: {0}", label),
-      );
+      Promise.resolve(
+        editorTypeHover.update(
+          localize("editorType.hover", "Editor: {0}", label),
+        ),
+      ).catch(onUnexpectedError);
     }
 
     // The dropdown width may have changed (different editor label or visibility toggled). Since the
@@ -965,7 +968,7 @@ export class BreadcrumbsControl {
       // reveal the item
       this._widget.setFocused(undefined);
       this._widget.setSelection(undefined);
-      this._revealInEditor(event, element, group);
+      this._revealInEditor(event, element, group)?.catch(onUnexpectedError);
       return;
     }
 
@@ -1074,13 +1077,15 @@ export class BreadcrumbsControl {
           } else {
             pickerArrowOffset = data.left + data.width * 0.3 - x;
           }
-          picker.show(
-            element,
-            maxHeight,
-            pickerWidth,
-            pickerArrowSize,
-            Math.max(0, pickerArrowOffset),
-          );
+          picker
+            .show(
+              element,
+              maxHeight,
+              pickerWidth,
+              pickerArrowSize,
+              Math.max(0, pickerArrowOffset),
+            )
+            ?.catch(onUnexpectedError);
           pickerAnchor = { x, y };
         }
         return pickerAnchor;
@@ -1131,12 +1136,14 @@ export class BreadcrumbsControl {
     } else {
       this._editorGroup.focus();
       if (element.element !== element.outline) {
-        element.outline.reveal(
-          element.element,
-          { pinned },
-          group === SIDE_GROUP,
-          false,
-        );
+        Promise.resolve(
+          element.outline.reveal(
+            element.element,
+            { pinned },
+            group === SIDE_GROUP,
+            false,
+          ),
+        ).catch(onUnexpectedError);
       }
     }
   }
@@ -1313,7 +1320,7 @@ registerAction2(
       const config = accessor.get(IConfigurationService);
       const breadCrumbsConfig = BreadcrumbsConfig.IsEnabled.bindTo(config);
       const value = breadCrumbsConfig.getValue();
-      breadCrumbsConfig.updateValue(!value);
+      breadCrumbsConfig.updateValue(!value)?.catch(onUnexpectedError);
       breadCrumbsConfig.dispose();
     }
   },

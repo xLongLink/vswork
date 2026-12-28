@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -71,7 +72,7 @@ export class DebugMemoryFileSystemProvider
       debugService.onDidEndSession(({ session }) => {
         for (const [fd, memory] of this.fdMemory) {
           if (memory.session === session) {
-            this.close(fd);
+            this.close(fd)?.catch(onUnexpectedError);
           }
         }
       }),
@@ -197,7 +198,7 @@ export class DebugMemoryFileSystemProvider
     try {
       await this.write(fd, offset.fromOffset, content, 0, content.length);
     } finally {
-      this.close(fd);
+      this.close(fd)?.catch(onUnexpectedError);
     }
   }
 
@@ -218,7 +219,7 @@ export class DebugMemoryFileSystemProvider
       await this.read(fd, offset.fromOffset, data, 0, data.length);
       return data;
     } finally {
-      this.close(fd);
+      this.close(fd)?.catch(onUnexpectedError);
     }
   }
 

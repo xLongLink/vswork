@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../common/contributions.js";
 import {
   IRemoteAgentService,
@@ -54,7 +55,7 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
     @IProductService private readonly productService: IProductService,
   ) {
     if (this._environmentService.remoteAuthority) {
-      this._checkInitialRemoteConnectionHealth();
+      this._checkInitialRemoteConnectionHealth()?.catch(onUnexpectedError);
     }
   }
 
@@ -153,10 +154,12 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
             ],
           );
         } else {
-          this.hostService.openWindow({
-            forceReuseWindow: true,
-            remoteAuthority: null,
-          });
+          this.hostService
+            .openWindow({
+              forceReuseWindow: true,
+              remoteAuthority: null,
+            })
+            ?.catch(onUnexpectedError);
           return;
         }
       }

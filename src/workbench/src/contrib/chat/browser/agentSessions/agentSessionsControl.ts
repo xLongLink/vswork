@@ -936,7 +936,7 @@ export class AgentSessionsControl
 
     this._register(
       sessionDataSource.onDidExpandRepositoryGroup(() => {
-        this.update();
+        this.update()?.catch(onUnexpectedError);
       }),
     );
 
@@ -946,7 +946,7 @@ export class AgentSessionsControl
       this.options.filter.onDidChange(async () => {
         if (this.visible) {
           this.updateSectionCollapseStates();
-          this.update();
+          this.update()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -954,13 +954,13 @@ export class AgentSessionsControl
     this._register(
       model.onDidChangeSessions(() => {
         if (this.visible) {
-          this.update();
+          this.update()?.catch(onUnexpectedError);
         }
       }),
     );
 
     this.computeRecentRepositoryLabels();
-    list.setInput(model);
+    list.setInput(model)?.catch(onUnexpectedError);
 
     this._register(list.onDidOpen((e) => this.openAgentSession(e)));
     this._register(list.onContextMenu((e) => this.showContextMenu(e)));
@@ -1153,9 +1153,13 @@ export class AgentSessionsControl
     EventHelper.stop(browserEvent, true);
 
     if (isAgentSessionSection(element)) {
-      this.showAgentSessionSectionContextMenu(element, anchor);
+      this.showAgentSessionSectionContextMenu(element, anchor)?.catch(
+        onUnexpectedError,
+      );
     } else {
-      this.showAgentSessionContextMenu(element, anchor);
+      this.showAgentSessionContextMenu(element, anchor)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -1192,9 +1196,9 @@ export class AgentSessionsControl
     session: IAgentSession,
     anchor: HTMLElement | IMouseEvent,
   ): Promise<void> {
-    this.chatSessionsService.activateChatSessionItemProvider(
-      session.providerType,
-    );
+    this.chatSessionsService
+      .activateChatSessionItemProvider(session.providerType)
+      ?.catch(onUnexpectedError);
 
     const contextOverlay: Array<[string, boolean | string]> = [];
     contextOverlay.push([
@@ -1301,13 +1305,13 @@ export class AgentSessionsControl
           if (shouldCollapseArchived && !child.collapsed) {
             this.sessionsList.collapse(child.element);
           } else if (!shouldCollapseArchived && child.collapsed) {
-            this.sessionsList.expand(child.element);
+            this.sessionsList.expand(child.element)?.catch(onUnexpectedError);
           }
           break;
         }
         case AgentSessionSection.More: {
           if (child.collapsed && this.sessionsListFindIsOpen) {
-            this.sessionsList.expand(child.element); // always expand when find is open
+            this.sessionsList.expand(child.element)?.catch(onUnexpectedError); // always expand when find is open
           }
           break;
         }
@@ -1372,7 +1376,7 @@ export class AgentSessionsControl
       }
       this.updatePauseOwner = undefined;
       if (this.hasPendingUpdate && this.visible) {
-        this.update();
+        this.update()?.catch(onUnexpectedError);
       }
     });
   }
@@ -1386,7 +1390,7 @@ export class AgentSessionsControl
     this.updateArchiveDemand();
 
     if (this.visible) {
-      this.update();
+      this.update()?.catch(onUnexpectedError);
     }
   }
 

@@ -18,7 +18,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { isEqual } from "@vswork/core/common/resources.js";
@@ -654,11 +657,11 @@ suite("File Service", () => {
   });
 
   test("error from readFile bubbles through (https://github.com/microsoft/vscode/issues/118060) - async", async () => {
-    testReadErrorBubbles(true);
+    await testReadErrorBubbles(true);
   });
 
   test("error from readFile bubbles through (https://github.com/microsoft/vscode/issues/118060)", async () => {
-    testReadErrorBubbles(false);
+    await testReadErrorBubbles(false);
   });
 
   async function testReadErrorBubbles(async: boolean) {
@@ -701,9 +704,9 @@ suite("File Service", () => {
       ): ReadableStreamEvents<Uint8Array> {
         if (async) {
           const stream = newWriteableStream<Uint8Array>((chunk) => chunk[0]);
-          timeout(5, CancellationToken.None).then(() =>
-            stream.error(new Error("failed")),
-          );
+          timeout(5, CancellationToken.None)
+            .then(() => stream.error(new Error("failed")))
+            .catch(onUnexpectedError);
 
           return stream;
         }
@@ -1319,7 +1322,7 @@ suite("File Service", () => {
         VSBuffer.concat(chunks),
       );
       disposables.add(toDisposable(() => stream.destroy()));
-      stream.write(VSBuffer.fromString("content"));
+      void stream.write(VSBuffer.fromString("content"));
       if (streamFails) {
         stream.error(new Error("stream failed"));
       }
@@ -1388,8 +1391,8 @@ suite("File Service", () => {
 
     const stream = newWriteableStream<VSBuffer>(null);
     disposables.add(toDisposable(() => stream.destroy()));
-    stream.write(VSBuffer.fromString("abc"));
-    stream.write(VSBuffer.fromString("defg"));
+    void stream.write(VSBuffer.fromString("abc"));
+    void stream.write(VSBuffer.fromString("defg"));
     stream.end();
 
     const resource = URI.parse("test:///file");
@@ -1582,7 +1585,7 @@ suite("File Service", () => {
         VSBuffer.concat(chunks),
       );
       disposables.add(toDisposable(() => stream.destroy()));
-      stream.write(VSBuffer.fromString("first"));
+      void stream.write(VSBuffer.fromString("first"));
       if (failure === "stream") {
         stream.error(new Error("stream failed"));
       }

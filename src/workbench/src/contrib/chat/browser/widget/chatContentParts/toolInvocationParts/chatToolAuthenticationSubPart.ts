@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { localize } from "@vswork/core/nls.js";
@@ -83,7 +84,7 @@ export class ChatToolAuthenticationSubPart extends BaseChatToolInvocationSubPart
                       "Disable for This Session",
                     ),
                     data: async () => {
-                      mcpServer.setEnabled(false);
+                      mcpServer.setEnabled(false)?.catch(onUnexpectedError);
                       state.cancel();
                     },
                     isSecondary: true,

@@ -151,6 +151,7 @@ import {
 import { UpdateAgentPluginsCommandId } from "../chat.js";
 import { INotificationService } from "@vswork/platform/notification/common/notification.js";
 import {
+  onUnexpectedError,
   getErrorMessage,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1554,7 +1555,7 @@ export class PluginListWidget extends Disposable {
         e.preventDefault();
         const href = this.sectionLink.href;
         if (href) {
-          this.openerService.open(URI.parse(href));
+          this.openerService.open(URI.parse(href))?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1642,14 +1643,20 @@ export class PluginListWidget extends Disposable {
         this.marketplaceCts?.dispose(true);
         this.marketplaceCts = undefined;
         if (this.browseMode) {
-          this.delayedMarketplaceSearch.trigger(() => this.queryMarketplace());
+          this.delayedMarketplaceSearch
+            .trigger(() => this.queryMarketplace())
+            ?.catch(onUnexpectedError);
         } else if (this.searchQuery.trim()) {
-          this.delayedMarketplaceSearch.trigger(() => this.queryPluginSearch());
+          this.delayedMarketplaceSearch
+            .trigger(() => this.queryPluginSearch())
+            ?.catch(onUnexpectedError);
         } else {
           this.delayedMarketplaceSearch.cancel();
           this.marketplaceItems = [];
           this.searchInput.hideMessage();
-          this.delayedFilter.trigger(() => this.filterPlugins());
+          this.delayedFilter
+            .trigger(() => this.filterPlugins())
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1875,7 +1882,7 @@ export class PluginListWidget extends Disposable {
     } else if (this.searchQuery.trim()) {
       await this.queryPluginSearch();
     } else {
-      this.filterPlugins();
+      this.filterPlugins()?.catch(onUnexpectedError);
     }
   }
 
@@ -1967,10 +1974,12 @@ export class PluginListWidget extends Disposable {
             "click",
             (e) => {
               e.preventDefault();
-              this.commandService.executeCommand(
-                "workbench.action.openSettings",
-                `@id:${ChatConfiguration.PluginsEnabled}`,
-              );
+              this.commandService
+                .executeCommand(
+                  "workbench.action.openSettings",
+                  `@id:${ChatConfiguration.PluginsEnabled}`,
+                )
+                ?.catch(onUnexpectedError);
             },
           );
           link = settingsLink;

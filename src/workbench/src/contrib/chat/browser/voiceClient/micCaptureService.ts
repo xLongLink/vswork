@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { addDisposableListener } from "@vswork/core/browser/dom.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -707,7 +708,7 @@ export class MicCaptureService
       this._workletNode = undefined;
     }
     this._analyserNode = undefined;
-    this._micCtx?.close();
+    this._micCtx?.close()?.catch(onUnexpectedError);
     this._micCtx = undefined;
     if (this._micStream) {
       this._micStream.getTracks().forEach((t) => t.stop());

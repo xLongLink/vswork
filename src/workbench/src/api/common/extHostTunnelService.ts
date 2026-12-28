@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -193,10 +194,14 @@ export class ExtHostTunnelService
       provider,
     });
 
-    this._proxy.$registerPortsAttributesProvider(portSelector, providerHandle);
+    this._proxy
+      .$registerPortsAttributesProvider(portSelector, providerHandle)
+      ?.catch(onUnexpectedError);
     return new types.Disposable(() => {
       this._portAttributesProviders.delete(providerHandle);
-      this._proxy.$unregisterPortsAttributesProvider(providerHandle);
+      this._proxy
+        .$unregisterPortsAttributesProvider(providerHandle)
+        ?.catch(onUnexpectedError);
     });
   }
 
@@ -293,11 +298,15 @@ export class ExtHostTunnelService
         }
       : undefined;
 
-    this._proxy.$setTunnelProvider(tunnelFeatures, true);
+    this._proxy
+      .$setTunnelProvider(tunnelFeatures, true)
+      ?.catch(onUnexpectedError);
     return Promise.resolve(
       toDisposable(() => {
         this._forwardPortProvider = undefined;
-        this._proxy.$setTunnelProvider(undefined, false);
+        this._proxy
+          .$setTunnelProvider(undefined, false)
+          ?.catch(onUnexpectedError);
       }),
     );
   }
@@ -322,11 +331,13 @@ export class ExtHostTunnelService
     // It will delay startup and there is nothing that needs to be waited for.
     if (provider) {
       if (provider.candidatePortSource !== undefined) {
-        this._proxy.$setCandidatePortSource(provider.candidatePortSource);
+        this._proxy
+          .$setCandidatePortSource(provider.candidatePortSource)
+          ?.catch(onUnexpectedError);
       }
       if (provider.showCandidatePort) {
         this._showCandidatePort = provider.showCandidatePort;
-        this._proxy.$setCandidateFilter();
+        this._proxy.$setCandidateFilter()?.catch(onUnexpectedError);
       }
       const tunnelFactory =
         provider.tunnelFactory ??
@@ -360,10 +371,9 @@ export class ExtHostTunnelService
             }
           : undefined;
 
-        this._proxy.$setTunnelProvider(
-          tunnelFeatures,
-          !!provider.tunnelFactory,
-        );
+        this._proxy
+          .$setTunnelProvider(tunnelFeatures, !!provider.tunnelFactory)
+          ?.catch(onUnexpectedError);
       }
     } else {
       this._forwardPortProvider = undefined;

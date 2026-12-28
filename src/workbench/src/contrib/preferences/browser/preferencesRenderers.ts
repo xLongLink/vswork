@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   EventHelper,
   getDomNodePagePosition,
@@ -206,7 +207,8 @@ export class UserSettingsRenderer
           ? { layoutSettingsResource: resource }
           : undefined,
       )
-      .then(() => this.onSettingUpdated(source));
+      .then(() => this.onSettingUpdated(source))
+      .catch(onUnexpectedError);
   }
 
   private onModelChanged(): void {
@@ -440,9 +442,11 @@ class EditSettingRenderer extends Disposable {
       return;
     }
     this.settingHighlighter.clear();
-    this.toggleEditPreferencesForMouseMoveDelayer.trigger(() =>
-      this.toggleEditPreferenceWidgetForMouseMove(mouseMoveEvent),
-    );
+    this.toggleEditPreferencesForMouseMoveDelayer
+      .trigger(() =>
+        this.toggleEditPreferenceWidgetForMouseMove(mouseMoveEvent),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private getEditPreferenceWidgetUnderMouse(
@@ -851,7 +855,9 @@ class UnsupportedSettingsRenderer
   }
 
   private delayedRender(): void {
-    this.renderingDelayer.trigger(() => this.render());
+    this.renderingDelayer
+      .trigger(() => this.render())
+      ?.catch(onUnexpectedError);
   }
 
   public render(): void {
@@ -1370,7 +1376,9 @@ class McpSettingsRenderer
   }
 
   private delayedRender(): void {
-    this.renderingDelayer.trigger(() => this.render());
+    this.renderingDelayer
+      .trigger(() => this.render())
+      ?.catch(onUnexpectedError);
   }
 
   public render(): void {

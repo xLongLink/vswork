@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -515,7 +516,7 @@ export class TerminalSandboxService
       // Safety timeout — 5 minutes should be enough for package or system-policy remediation.
       const safetyTimeout = timeout(5 * 60 * 1000);
       store.add({ dispose: () => safetyTimeout.cancel() });
-      safetyTimeout.then(() => resolveOnce(undefined));
+      safetyTimeout.then(() => resolveOnce(undefined)).catch(onUnexpectedError);
 
       const passwordPrompt = this._createMissingDependencyPasswordPrompt(
         sessionResource,

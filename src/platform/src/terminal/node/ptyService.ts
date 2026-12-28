@@ -68,7 +68,10 @@ import { sanitizeEnvForLogging } from "./terminalEnvironment.js";
 import { TerminalProcess } from "./terminalProcess.js";
 import { localize } from "@vswork/core/nls.js";
 import { ignoreProcessNames } from "./childProcessMonitor.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 import { ShellIntegrationAddon } from "../common/xterm/shellIntegrationAddon.js";
 import { formatMessageForTerminal } from "../common/terminalStrings.js";
 import { IPtyHostProcessReplayEvent } from "../common/capabilities/capabilities.js";
@@ -630,7 +633,7 @@ export class PtyService extends Disposable implements IPtyService {
 
   @traceRpc
   async clearBuffer(id: number): Promise<void> {
-    this._throwIfNoPty(id).clearBuffer();
+    this._throwIfNoPty(id).clearBuffer()?.catch(onUnexpectedError);
   }
 
   @traceRpc
@@ -1341,7 +1344,7 @@ class PersistentTerminalProcess extends Disposable {
       // causes conhost to hang when no response is received from the terminal (which wouldn't
       // be attached yet). https://github.com/microsoft/terminal/issues/11213
       if (this._wasRevived) {
-        this.triggerReplay();
+        this.triggerReplay()?.catch(onUnexpectedError);
       } else {
         this._onPersistentProcessReady.fire();
       }
@@ -1361,7 +1364,7 @@ class PersistentTerminalProcess extends Disposable {
       type: ProcessPropertyType.ShellType,
       value: this._terminalProcess.shellType,
     });
-    this.triggerReplay();
+    this.triggerReplay()?.catch(onUnexpectedError);
     return undefined;
   }
   shutdown(immediate: boolean): void {
@@ -1561,7 +1564,7 @@ export class XtermSerializer implements ITerminalSerializer {
     if (reviveBufferWithRestoreMessage) {
       this._xterm.writeln(reviveBufferWithRestoreMessage);
     }
-    this.setUnicodeVersion(unicodeVersion);
+    this.setUnicodeVersion(unicodeVersion)?.catch(onUnexpectedError);
     this._shellIntegrationAddon = new ShellIntegrationAddon(
       shellIntegrationNonce,
       true,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { $, EventHelper } from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { HoverStyle } from "@vswork/core/browser/ui/hover/hover.js";
@@ -93,17 +94,19 @@ export class ChatEditStatsButton extends Button {
     this._register(
       this.onDidClick((event) => {
         EventHelper.stop(event, true);
-        editorService.openEditor({
-          multiDiffSource: URI.parse(
-            `multi-diff-editor:${Date.now().toString()}-${Math.random().toString(36).slice(2)}`,
-          ),
-          label: title,
-          resources: this.diff.resources.map((resource) => ({
-            original: { resource: resource.originalURI },
-            modified: { resource: resource.modifiedURI },
-            goToFileResource: resource.resource,
-          })),
-        });
+        editorService
+          .openEditor({
+            multiDiffSource: URI.parse(
+              `multi-diff-editor:${Date.now().toString()}-${Math.random().toString(36).slice(2)}`,
+            ),
+            label: title,
+            resources: this.diff.resources.map((resource) => ({
+              original: { resource: resource.originalURI },
+              modified: { resource: resource.modifiedURI },
+              goToFileResource: resource.resource,
+            })),
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
     this._register(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { language } from "@vswork/core/common/platform.js";
 import {
@@ -132,11 +133,13 @@ class NPSContribution implements IWorkbenchContribution {
         {
           label: nls.localize("takeSurvey", "Take Survey"),
           run: () => {
-            openerService.open(
-              URI.parse(
-                `${productService.npsSurveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`,
-              ),
-            );
+            openerService
+              .open(
+                URI.parse(
+                  `${productService.npsSurveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`,
+                ),
+              )
+              ?.catch(onUnexpectedError);
             storageService.store(
               IS_CANDIDATE_KEY,
               false,

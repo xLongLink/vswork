@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize2 } from "@vswork/core/nls.js";
 import {
   MenuId,
@@ -70,7 +71,10 @@ registerAction2(
       context: INotebookActionContext,
     ) {
       const variableViewId = "workbench.notebook.variables";
-      accessor.get(IViewsService).openView(variableViewId, true);
+      accessor
+        .get(IViewsService)
+        .openView(variableViewId, true)
+        ?.catch(onUnexpectedError);
     }
   },
 );

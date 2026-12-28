@@ -63,7 +63,10 @@ import {
 } from "./list.js";
 import { IRangeMap, RangeMap, shift } from "./rangeMap.js";
 import { IRow, RowCache } from "./rowCache.js";
-import { BugIndicatingError } from "../../../common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "../../../common/errors.js";
 import { AriaRole } from "../aria/aria.js";
 import { ScrollableElementChangeOptions } from "../scrollbar/scrollableElementOptions.js";
 import { clamp } from "../../../common/numbers.js";
@@ -1062,7 +1065,9 @@ export class ListView<T> implements IListView<T> {
       return;
     }
 
-    this.scrollableElementWidthDelayer.trigger(() => this.updateScrollWidth());
+    this.scrollableElementWidthDelayer
+      .trigger(() => this.updateScrollWidth())
+      ?.catch(onUnexpectedError);
   }
 
   private updateScrollWidth(): void {

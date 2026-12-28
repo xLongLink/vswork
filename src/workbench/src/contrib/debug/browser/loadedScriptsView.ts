@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IListVirtualDelegate } from "@vswork/core/browser/ui/list/list.js";
 import { IListAccessibilityProvider } from "@vswork/core/browser/ui/list/listWidget.js";
 import { TreeFindMode } from "@vswork/core/browser/ui/tree/abstractTree.js";
@@ -631,13 +632,15 @@ export class LoadedScriptsView extends ViewPane {
               endLineNumber: 0,
               endColumn: 0,
             };
-            source.openInEditor(
-              this.editorService,
-              nullRange,
-              e.editorOptions.preserveFocus,
-              e.sideBySide,
-              e.editorOptions.pinned,
-            );
+            source
+              .openInEditor(
+                this.editorService,
+                nullRange,
+                e.editorOptions.preserveFocus,
+                e.sideBySide,
+                e.editorOptions.pinned,
+              )
+              ?.catch(onUnexpectedError);
           }
         }
       }),

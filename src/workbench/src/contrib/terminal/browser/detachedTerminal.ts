@@ -95,11 +95,13 @@ export class DetachedTerminal
 
     // xterm is already by the time DetachedTerminal is created, so trigger everything
     // on the next microtask, allowing the caller to do any extra initialization
-    this._register(new Delayer(MicrotaskDelay)).trigger(() => {
-      for (const contr of this._contributions.values()) {
-        contr.xtermReady?.(this._xterm);
-      }
-    });
+    this._register(new Delayer(MicrotaskDelay))
+      .trigger(() => {
+        for (const contr of this._contributions.values()) {
+          contr.xtermReady?.(this._xterm);
+        }
+      })
+      ?.catch(onUnexpectedError);
   }
 
   get selection(): string | undefined {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { $, EventType, isHTMLElement } from "@vswork/core/browser/dom.js";
@@ -1161,11 +1162,15 @@ suite("ChatThinkingContentPart", () => {
       )!;
       const getAnimations = sinon.stub(container, "getAnimations").returns([]);
 
-      part.getPendingCollapseAnimation();
+      Promise.resolve(part.getPendingCollapseAnimation()).catch(
+        onUnexpectedError,
+      );
       const beforeExpanding = getAnimations.callCount;
       part.expandContent();
       part.collapseContentWhenUnfocused();
-      part.getPendingCollapseAnimation();
+      Promise.resolve(part.getPendingCollapseAnimation()).catch(
+        onUnexpectedError,
+      );
 
       assert.deepStrictEqual(
         { beforeExpanding, afterCollapsing: getAnimations.callCount },

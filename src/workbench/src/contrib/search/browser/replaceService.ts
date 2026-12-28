@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import * as network from "@vswork/core/common/network.js";
@@ -158,7 +159,9 @@ class ReplacePreviewModel extends Disposable {
     override: boolean = false,
   ): void {
     if (!sourceModel.isDisposed() && !replacePreviewModel.isDisposed()) {
-      this.replaceService.updateReplacePreview(fileMatch, override);
+      this.replaceService
+        .updateReplacePreview(fileMatch, override)
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -289,7 +292,7 @@ export class ReplaceService implements IReplaceService {
         if (override) {
           replaceModel.setValue(sourceModel.getValue());
         } else {
-          replaceModel.undo();
+          Promise.resolve(replaceModel.undo()).catch(onUnexpectedError);
         }
         this.applyEditsToPreview(fileMatch, replaceModel);
       }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/extensionsWidgets.css";
 import * as semver from "@vswork/core/common/semver/semver.js";
 import {
@@ -438,9 +439,11 @@ export class RatingsWidget extends ExtensionWidget {
           "",
         ),
       );
-      this.containerHover.update(
-        localize("ratedLabel", "Average rating: {0} out of 5", rating),
-      );
+      Promise.resolve(
+        this.containerHover.update(
+          localize("ratedLabel", "Average rating: {0} out of 5", rating),
+        ),
+      ).catch(onUnexpectedError);
       element.setAttribute("role", "link");
       if (this.extension.ratingUrl) {
         this.disposables.add(
@@ -533,13 +536,15 @@ export class PublisherWidget extends ExtensionWidget {
         );
         verifiedPublisher.tabIndex = 0;
         verifiedPublisher.setAttribute("role", "button");
-        this.containerHover.update(
-          localize(
-            "verified publisher",
-            "This publisher has verified ownership of {0}",
-            this.extension.publisherDomain.link,
+        Promise.resolve(
+          this.containerHover.update(
+            localize(
+              "verified publisher",
+              "This publisher has verified ownership of {0}",
+              this.extension.publisherDomain.link,
+            ),
           ),
-        );
+        ).catch(onUnexpectedError);
         verifiedPublisher.setAttribute("role", "link");
 
         append(
@@ -608,7 +613,9 @@ export class SponsorWidget extends ExtensionWidget {
     append(sponsor, sponsorIconElement, label);
     this.disposables.add(
       onClick(sponsor, () => {
-        this.openerService.open(this.extension!.publisherSponsorLink!);
+        this.openerService
+          .open(this.extension!.publisherSponsorLink!)
+          ?.catch(onUnexpectedError);
       }),
     );
   }
@@ -797,7 +804,9 @@ export class ExtensionIconBadge extends Disposable {
     if (this.tooltip) {
       const updateTitle = () => {
         if (this.element) {
-          this.elementHover.update(this.tooltip);
+          Promise.resolve(this.elementHover.update(this.tooltip)).catch(
+            onUnexpectedError,
+          );
         }
       };
       this._register(
@@ -874,7 +883,8 @@ export class ExtensionKindIndicatorWidget extends ExtensionWidget {
         }
         this.extensionGalleryManifest = manifest;
         this.render();
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private clear(): void {
@@ -952,7 +962,8 @@ export class ExtensionKindIndicatorWidget extends ExtensionWidget {
         onClick(this.element, () => {
           this.viewsService
             .openView(EXPLORER_VIEW_ID, true)
-            .then(() => this.explorerService.select(location, true));
+            .then(() => this.explorerService.select(location, true))
+            .catch(onUnexpectedError);
         }),
       );
     } else {

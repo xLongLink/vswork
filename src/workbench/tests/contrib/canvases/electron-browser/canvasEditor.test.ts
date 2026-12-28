@@ -284,7 +284,9 @@ suite("CanvasEditor", () => {
         parent.querySelector(".session-canvas-message")?.textContent,
       reconnecting: () =>
         !!parent.querySelector(".session-canvas-editor.provider-reconnecting"),
-      setView: (value: Promise<IBrowserViewModel>) => (view = value),
+      setView: (value: Promise<IBrowserViewModel>) => {
+        view = value;
+      },
       setLoad: (value: DeferredPromise<void>) => (initialLoad = value),
       open: () =>
         editor.setInput(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { ActionsOrientation } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IActivityService } from "../../services/activity/common/activity.js";
@@ -412,7 +413,9 @@ export class PaneCompositeBar extends Disposable {
               undefined,
               "resetLocationAction",
             );
-            this.viewService.openViewContainer(viewContainer.id, true);
+            this.viewService
+              .openViewContainer(viewContainer.id, true)
+              ?.catch(onUnexpectedError);
           },
         }),
       );
@@ -435,7 +438,9 @@ export class PaneCompositeBar extends Disposable {
                   undefined,
                   "resetLocationAction",
                 );
-                this.viewService.openViewContainer(viewContainer.id, true);
+                this.viewService
+                  .openViewContainer(viewContainer.id, true)
+                  ?.catch(onUnexpectedError);
               },
             }),
           );
@@ -474,7 +479,9 @@ export class PaneCompositeBar extends Disposable {
           newLocation,
           index,
         );
-        this.viewService.openViewContainer(viewContainer.id, true);
+        this.viewService
+          .openViewContainer(viewContainer.id, true)
+          ?.catch(onUnexpectedError);
       },
     });
   }
@@ -523,18 +530,21 @@ export class PaneCompositeBar extends Disposable {
     );
 
     // Extension registration
-    this.extensionService.whenInstalledExtensionsRegistered().then(() => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      this.onDidRegisterExtensions();
-      this._register(
-        this.compositeBar.onDidChange(() => {
-          this.updateCompositeBarItemsFromStorage(true);
-          this.saveCachedViewContainers();
-        }),
-      );
-    });
+    this.extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        this.onDidRegisterExtensions();
+        this._register(
+          this.compositeBar.onDidChange(() => {
+            this.updateCompositeBarItemsFromStorage(true);
+            this.saveCachedViewContainers();
+          }),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private onDidChangeWindowPinnedViewContainers(): void {
@@ -724,7 +734,7 @@ export class PaneCompositeBar extends Disposable {
         ({ id }) => id === viewContainer.id,
       )[0];
       if (!cachedViewContainer) {
-        this.compositeBar.pin(viewContainer.id);
+        this.compositeBar.pin(viewContainer.id)?.catch(onUnexpectedError);
       }
 
       // Active
@@ -1461,10 +1471,9 @@ class ViewContainerActivityAction extends CompositeBarAction {
       ) {
         switch (focusBehavior) {
           case "focus":
-            this.paneCompositePart.openPaneComposite(
-              this.compositeBarActionItem.id,
-              focus,
-            );
+            this.paneCompositePart
+              .openPaneComposite(this.compositeBarActionItem.id, focus)
+              ?.catch(onUnexpectedError);
             break;
           case "toggle":
           default:

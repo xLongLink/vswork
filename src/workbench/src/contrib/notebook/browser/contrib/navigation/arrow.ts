@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
@@ -534,10 +535,12 @@ registerAction2(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
     ): Promise<void> {
-      EditorExtensionsRegistry.getEditorCommand("cursorPageUp").runCommand(
-        accessor,
-        { pageSize: getPageSize(context) },
-      );
+      Promise.resolve(
+        EditorExtensionsRegistry.getEditorCommand("cursorPageUp").runCommand(
+          accessor,
+          { pageSize: getPageSize(context) },
+        ),
+      ).catch(onUnexpectedError);
     }
   },
 );
@@ -567,9 +570,11 @@ registerAction2(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
     ): Promise<void> {
-      EditorExtensionsRegistry.getEditorCommand(
-        "cursorPageUpSelect",
-      ).runCommand(accessor, { pageSize: getPageSize(context) });
+      Promise.resolve(
+        EditorExtensionsRegistry.getEditorCommand(
+          "cursorPageUpSelect",
+        ).runCommand(accessor, { pageSize: getPageSize(context) }),
+      ).catch(onUnexpectedError);
     }
   },
 );
@@ -598,10 +603,12 @@ registerAction2(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
     ): Promise<void> {
-      EditorExtensionsRegistry.getEditorCommand("cursorPageDown").runCommand(
-        accessor,
-        { pageSize: getPageSize(context) },
-      );
+      Promise.resolve(
+        EditorExtensionsRegistry.getEditorCommand("cursorPageDown").runCommand(
+          accessor,
+          { pageSize: getPageSize(context) },
+        ),
+      ).catch(onUnexpectedError);
     }
   },
 );
@@ -631,9 +638,11 @@ registerAction2(
       accessor: ServicesAccessor,
       context: INotebookCellActionContext,
     ): Promise<void> {
-      EditorExtensionsRegistry.getEditorCommand(
-        "cursorPageDownSelect",
-      ).runCommand(accessor, { pageSize: getPageSize(context) });
+      Promise.resolve(
+        EditorExtensionsRegistry.getEditorCommand(
+          "cursorPageDownSelect",
+        ).runCommand(accessor, { pageSize: getPageSize(context) }),
+      ).catch(onUnexpectedError);
     }
   },
 );

@@ -8,6 +8,7 @@ import {
   CancellationTokenPool,
 } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -2627,7 +2628,9 @@ class CachedPromise<T> extends Disposable {
     this._register(
       this.getEvent()(() => {
         this.cachedPromise = undefined;
-        delayer.trigger(() => this.onDidUpdatePromiseEmitter.fire());
+        delayer
+          .trigger(() => this.onDidUpdatePromiseEmitter.fire())
+          ?.catch(onUnexpectedError);
       }),
     );
   }

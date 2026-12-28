@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
@@ -135,16 +136,18 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
       }
     })();
 
-    this._proxy.$createEditorInset(
-      handle,
-      apiEditor.id,
-      apiEditor.value.document.uri,
-      line + 1,
-      height,
-      options || {},
-      extension.identifier,
-      extension.extensionLocation,
-    );
+    this._proxy
+      .$createEditorInset(
+        handle,
+        apiEditor.id,
+        apiEditor.value.document.uri,
+        line + 1,
+        height,
+        options || {},
+        extension.identifier,
+        extension.extensionLocation,
+      )
+      ?.catch(onUnexpectedError);
     this._insets.set(handle, { editor, inset, onDidReceiveMessage });
 
     return inset;

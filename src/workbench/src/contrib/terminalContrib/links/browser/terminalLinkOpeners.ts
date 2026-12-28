@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { isWindows, OperatingSystem } from "@vswork/core/common/platform.js";
 import { toLocalResource } from "@vswork/core/common/resources.js";
@@ -155,9 +156,11 @@ export class TerminalLocalFolderOutsideWorkspaceLinkOpener implements ITerminalL
         "Tried to open folder in workspace link without a resolved URI",
       );
     }
-    this._hostService.openWindow([{ folderUri: link.uri }], {
-      forceNewWindow: true,
-    });
+    this._hostService
+      .openWindow([{ folderUri: link.uri }], {
+        forceNewWindow: true,
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 

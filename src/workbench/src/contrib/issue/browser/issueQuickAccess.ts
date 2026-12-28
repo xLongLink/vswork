@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   PickerQuickAccessProvider,
   IPickerQuickAccessItem,
@@ -159,30 +160,30 @@ export class IssueQuickAccess extends PickerQuickAccessProvider<IPickerQuickAcce
       label = action.item.source?.title;
       trigger = () => {
         if ("source" in action.item && action.item.source) {
-          this.commandService.executeCommand(
-            "extension.open",
-            action.item.source.id,
-          );
+          this.commandService
+            .executeCommand("extension.open", action.item.source.id)
+            ?.catch(onUnexpectedError);
         }
         return TriggerAction.CLOSE_PICKER;
       };
       accept = () => {
-        action.run();
+        action.run()?.catch(onUnexpectedError);
       };
     } else if (extension) {
       label = extension.displayName ?? extension.name;
       trigger = () => {
-        this.commandService.executeCommand(
-          "extension.open",
-          extension.identifier.value,
-        );
+        this.commandService
+          .executeCommand("extension.open", extension.identifier.value)
+          ?.catch(onUnexpectedError);
         return TriggerAction.CLOSE_PICKER;
       };
       accept = () => {
-        this.commandService.executeCommand(
-          "workbench.action.openIssueReporter",
-          extension.identifier.value,
-        );
+        this.commandService
+          .executeCommand(
+            "workbench.action.openIssueReporter",
+            extension.identifier.value,
+          )
+          ?.catch(onUnexpectedError);
       };
     } else {
       return undefined;

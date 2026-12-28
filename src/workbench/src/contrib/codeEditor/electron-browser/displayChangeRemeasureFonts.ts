@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { FontMeasurements } from "@vswork/editor/browser/config/fontMeasurements.js";
@@ -26,10 +27,12 @@ class DisplayChangeRemeasureFonts
 
     this._register(
       nativeHostService.onDidChangeDisplay(() => {
-        this._delayer.trigger(() => {
-          FontMeasurements.clearAllFontInfos();
-          return Promise.resolve();
-        });
+        this._delayer
+          .trigger(() => {
+            FontMeasurements.clearAllFontInfos();
+            return Promise.resolve();
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -88,7 +89,8 @@ registerAction2(
           "workbench.action.openWalkthrough",
           { category: "notebooks", step: "notebookProfile" },
           true,
-        );
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -117,7 +119,8 @@ registerAction2(
     run(accessor: ServicesAccessor): void {
       accessor
         .get(IPreferencesService)
-        .openSettings({ jsonEditor: false, query: "@tag:notebookLayout" });
+        .openSettings({ jsonEditor: false, query: "@tag:notebookLayout" })
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -146,7 +149,8 @@ registerAction2(
     run(accessor: ServicesAccessor): void {
       accessor
         .get(IPreferencesService)
-        .openSettings({ jsonEditor: false, query: "@tag:notebookLayout" });
+        .openSettings({ jsonEditor: false, query: "@tag:notebookLayout" })
+        ?.catch(onUnexpectedError);
     }
   },
 );

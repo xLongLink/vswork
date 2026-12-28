@@ -1846,7 +1846,7 @@ suite("Workbench editor utils", () => {
       (accessor) => whenEditorClosed(accessor, resources),
     );
 
-    accessor.editorGroupService.activeGroup.closeAllEditors();
+    await accessor.editorGroupService.activeGroup.closeAllEditors();
 
     await closedPromise;
   }

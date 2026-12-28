@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { hash } from "@vswork/core/common/hash.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -155,7 +156,7 @@ export class SessionWorkspacesExperimentTriggerContribution
     private readonly _assignmentService: IWorkbenchAssignmentService,
   ) {
     super();
-    this._logTriggerOnceAssigned();
+    this._logTriggerOnceAssigned()?.catch(onUnexpectedError);
   }
 
   /** Logs the trigger if the window has its assignments, or else checks again when they are next fetched. */

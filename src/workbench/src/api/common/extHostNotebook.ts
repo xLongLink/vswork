@@ -18,7 +18,10 @@ import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
 import { isFalsyOrWhitespace } from "@vswork/core/common/strings.js";
 import { assertReturnsDefined } from "@vswork/core/common/types.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import * as files from "@vswork/platform/files/common/files.js";
 import { Cache } from "./cache.js";
@@ -257,11 +260,13 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
         : undefined;
 
     this._notebookStatusBarItemProviders.set(handle, provider);
-    this._notebookProxy.$registerNotebookCellStatusBarItemProvider(
-      handle,
-      eventHandle,
-      notebookType,
-    );
+    this._notebookProxy
+      .$registerNotebookCellStatusBarItemProvider(
+        handle,
+        eventHandle,
+        notebookType,
+      )
+      ?.catch(onUnexpectedError);
 
     let subscription: vscode.Disposable | undefined;
     if (eventHandle !== undefined) {
@@ -272,10 +277,9 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
 
     return new extHostTypes.Disposable(() => {
       this._notebookStatusBarItemProviders.delete(handle);
-      this._notebookProxy.$unregisterNotebookCellStatusBarItemProvider(
-        handle,
-        eventHandle,
-      );
+      this._notebookProxy
+        .$unregisterNotebookCellStatusBarItemProvider(handle, eventHandle)
+        ?.catch(onUnexpectedError);
       subscription?.dispose();
     });
   }

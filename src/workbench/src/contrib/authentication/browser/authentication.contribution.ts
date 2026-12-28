@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
 import { registerAction2 } from "@vswork/platform/actions/common/actions.js";
@@ -131,7 +132,7 @@ class AuthenticationUsageContribution implements IWorkbenchContribution {
     @IAuthenticationUsageService
     private readonly _authenticationUsageService: IAuthenticationUsageService,
   ) {
-    this._initializeExtensionUsageCache();
+    this._initializeExtensionUsageCache()?.catch(onUnexpectedError);
   }
 
   private async _initializeExtensionUsageCache() {

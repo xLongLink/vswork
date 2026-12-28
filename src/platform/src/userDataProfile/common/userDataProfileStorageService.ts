@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -300,7 +301,7 @@ class StorageService extends AbstractStorageService {
     );
     this._register(
       toDisposable(() => {
-        profileStorage.close();
+        profileStorage.close()?.catch(onUnexpectedError);
         profileStorage.dispose();
         if (isDisposable(profileStorageDatabase)) {
           profileStorageDatabase.dispose();

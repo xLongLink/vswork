@@ -263,7 +263,7 @@ registerAction2(
         return;
       }
 
-      paneCompositeService
+      await paneCompositeService
         .openPaneComposite(
           VIEWLET_ID_FILES,
           ViewContainerLocation.Sidebar,
@@ -355,7 +355,7 @@ registerAction2(
       accessor: ServicesAccessor,
       args: IFindInFilesArgs = {},
     ): Promise<any> {
-      findInFilesCommand(accessor, args);
+      await findInFilesCommand(accessor, args);
     }
   },
 );

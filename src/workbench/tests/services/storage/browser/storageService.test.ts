@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { deepStrictEqual, rejects, strictEqual } from "assert";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -269,11 +270,13 @@ flakySuite("IndexDBStorageDatabase (browser)", () => {
     await storage.init();
 
     // Insert initial data
-    storage.set("bar", "foo");
-    storage.set("barNumber", 55);
-    storage.set("barBoolean", true);
-    storage.set("barUndefined", undefined);
-    storage.set("barNull", null);
+    Promise.resolve(storage.set("bar", "foo")).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barNumber", 55)).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barBoolean", true)).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barUndefined", undefined)).catch(
+      onUnexpectedError,
+    );
+    Promise.resolve(storage.set("barNull", null)).catch(onUnexpectedError);
 
     strictEqual(storage.get("bar"), "foo");
     strictEqual(storage.get("barNumber"), "55");
@@ -307,8 +310,8 @@ flakySuite("IndexDBStorageDatabase (browser)", () => {
     strictEqual(storage.items.size, 3);
 
     // Update data
-    storage.set("bar", "foo2");
-    storage.set("barNumber", 552);
+    Promise.resolve(storage.set("bar", "foo2")).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barNumber", 552)).catch(onUnexpectedError);
 
     strictEqual(storage.get("bar"), "foo2");
     strictEqual(storage.get("barNumber"), "552");
@@ -336,9 +339,9 @@ flakySuite("IndexDBStorageDatabase (browser)", () => {
     strictEqual(storage.items.size, 3);
 
     // Delete data
-    storage.delete("bar");
-    storage.delete("barNumber");
-    storage.delete("barBoolean");
+    Promise.resolve(storage.delete("bar")).catch(onUnexpectedError);
+    Promise.resolve(storage.delete("barNumber")).catch(onUnexpectedError);
+    Promise.resolve(storage.delete("barBoolean")).catch(onUnexpectedError);
 
     strictEqual(storage.get("bar", "undefined"), "undefined");
     strictEqual(storage.get("barNumber", "undefinedNumber"), "undefinedNumber");
@@ -479,9 +482,9 @@ flakySuite("IndexDBStorageDatabase (browser)", () => {
 
     await storage.init();
 
-    storage.set("bar", "foo");
-    storage.set("barNumber", 55);
-    storage.set("barBoolean", true);
+    Promise.resolve(storage.set("bar", "foo")).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barNumber", 55)).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barBoolean", true)).catch(onUnexpectedError);
 
     await storage.close();
 
@@ -522,9 +525,9 @@ flakySuite("IndexDBStorageDatabase (browser)", () => {
 
     await storage.init();
 
-    storage.set("bar", "foo");
-    storage.set("barNumber", 55);
-    storage.set("barBoolean", true);
+    Promise.resolve(storage.set("bar", "foo")).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barNumber", 55)).catch(onUnexpectedError);
+    Promise.resolve(storage.set("barBoolean", true)).catch(onUnexpectedError);
 
     await storage.close();
 
@@ -538,11 +541,13 @@ flakySuite("IndexDBStorageDatabase (browser)", () => {
 
     await storage.init();
 
-    storage.set("bar", "foobar");
+    Promise.resolve(storage.set("bar", "foobar")).catch(onUnexpectedError);
     const largeItem = JSON.stringify({ largeItem: "Hello World".repeat(1000) });
-    storage.set("largeItem", largeItem);
-    storage.delete("barNumber");
-    storage.delete("barBoolean");
+    Promise.resolve(storage.set("largeItem", largeItem)).catch(
+      onUnexpectedError,
+    );
+    Promise.resolve(storage.delete("barNumber")).catch(onUnexpectedError);
+    Promise.resolve(storage.delete("barBoolean")).catch(onUnexpectedError);
 
     await storage.close();
 
@@ -577,26 +582,30 @@ flakySuite("IndexDBStorageDatabase (browser)", () => {
 
     await storage.init();
 
-    storage.set("notExternal", 42);
+    Promise.resolve(storage.set("notExternal", 42)).catch(onUnexpectedError);
     let storageValueChangeEvent = storageChangeEvents.find(
       (e) => e.key === "notExternal",
     );
     strictEqual(storageValueChangeEvent?.external, false);
     storageChangeEvents = [];
 
-    storage.set("isExternal", 42, true);
+    Promise.resolve(storage.set("isExternal", 42, true)).catch(
+      onUnexpectedError,
+    );
     storageValueChangeEvent = storageChangeEvents.find(
       (e) => e.key === "isExternal",
     );
     strictEqual(storageValueChangeEvent?.external, true);
 
-    storage.delete("notExternal");
+    Promise.resolve(storage.delete("notExternal")).catch(onUnexpectedError);
     storageValueChangeEvent = storageChangeEvents.find(
       (e) => e.key === "notExternal",
     );
     strictEqual(storageValueChangeEvent?.external, false);
 
-    storage.delete("isExternal", true);
+    Promise.resolve(storage.delete("isExternal", true)).catch(
+      onUnexpectedError,
+    );
     storageValueChangeEvent = storageChangeEvents.find(
       (e) => e.key === "isExternal",
     );

@@ -143,7 +143,7 @@ suite("UserDataProfileMainService", () => {
     };
     const profile = await testObject.createNamedProfile("profile1");
 
-    testObject.setProfileForWorkspace(workspace, profile);
+    await testObject.setProfileForWorkspace(workspace, profile);
 
     assert.strictEqual(
       testObject.getProfileForWorkspace(workspace)?.id,
@@ -155,7 +155,7 @@ suite("UserDataProfileMainService", () => {
     const workspace = { id: "id", uri: environmentService.userRoamingDataHome };
     const profile = await testObject.createNamedProfile("profile1");
 
-    testObject.setProfileForWorkspace(workspace, profile);
+    await testObject.setProfileForWorkspace(workspace, profile);
 
     assert.strictEqual(
       testObject.getProfileForWorkspace(workspace)?.id,
@@ -167,7 +167,7 @@ suite("UserDataProfileMainService", () => {
     const workspace = { id: "id" };
     const profile = await testObject.createNamedProfile("profile1");
 
-    testObject.setProfileForWorkspace(workspace, profile);
+    await testObject.setProfileForWorkspace(workspace, profile);
 
     assert.strictEqual(
       testObject.getProfileForWorkspace(workspace)?.id,

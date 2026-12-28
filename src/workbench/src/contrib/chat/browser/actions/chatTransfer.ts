@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../../common/contributions.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IChatTransferService } from "../../common/model/chatTransferService.js";
@@ -15,6 +16,8 @@ export class ChatTransferContribution
 
   constructor(@IChatTransferService chatTransferService: IChatTransferService) {
     super();
-    chatTransferService.checkAndSetTransferredWorkspaceTrust();
+    chatTransferService
+      .checkAndSetTransferredWorkspaceTrust()
+      ?.catch(onUnexpectedError);
   }
 }

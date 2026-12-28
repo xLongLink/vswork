@@ -14,7 +14,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -297,7 +300,8 @@ export abstract class AbstractUpdateService
 
     lifecycleMainService
       .when(LifecycleMainPhase.AfterWindowOpen)
-      .finally(() => this.initialize());
+      .finally(() => this.initialize())
+      .catch(onUnexpectedError);
 
     this._register(
       this.meteredConnectionService.onDidChangeIsConnectionMetered(
@@ -783,23 +787,26 @@ export abstract class AbstractUpdateService
     this.setState(State.Restarting(this.state.update));
     this.logService.trace("update#quitAndInstall(): before lifecycle quit()");
 
-    this.lifecycleMainService.quit(true /* will restart */).then((vetod) => {
-      this.logService.trace(
-        `update#quitAndInstall(): after lifecycle quit() with veto: ${vetod}`,
-      );
-      if (vetod) {
-        this.logService.info(
-          "update#quitAndInstall(): quit was vetoed, restoring Ready state",
+    this.lifecycleMainService
+      .quit(true /* will restart */)
+      .then((vetod) => {
+        this.logService.trace(
+          `update#quitAndInstall(): after lifecycle quit() with veto: ${vetod}`,
         );
-        this.setState(readyState);
-        return;
-      }
+        if (vetod) {
+          this.logService.info(
+            "update#quitAndInstall(): quit was vetoed, restoring Ready state",
+          );
+          this.setState(readyState);
+          return;
+        }
 
-      this.logService.trace(
-        "update#quitAndInstall(): running raw#quitAndInstall()",
-      );
-      this.doQuitAndInstall(options);
-    });
+        this.logService.trace(
+          "update#quitAndInstall(): running raw#quitAndInstall()",
+        );
+        this.doQuitAndInstall(options);
+      })
+      .catch(onUnexpectedError);
 
     return Promise.resolve(undefined);
   }

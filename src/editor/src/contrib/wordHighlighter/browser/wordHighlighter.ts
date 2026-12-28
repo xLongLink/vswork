@@ -524,7 +524,7 @@ class WordHighlighter {
         if (!this.workerRequest) {
           this.runDelayer
             .trigger(() => {
-              this._run();
+              this._run()?.catch(onUnexpectedError);
             })
             .catch(onUnexpectedError);
         }
@@ -542,7 +542,7 @@ class WordHighlighter {
         if (!e.newModelUrl && e.oldModelUrl) {
           this._stopSingular();
         } else if (WordHighlighter.query) {
-          this._run();
+          this._run()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -562,7 +562,7 @@ class WordHighlighter {
               break;
             case "multiFile":
               if (WordHighlighter.query) {
-                this._run(true);
+                this._run(true)?.catch(onUnexpectedError);
               }
               break;
             default:
@@ -580,7 +580,7 @@ class WordHighlighter {
             );
           this._stopAll();
           if (this.occurrencesHighlightEnablement !== "off") {
-            this._run();
+            this._run()?.catch(onUnexpectedError);
           }
         }
       }),
@@ -628,7 +628,7 @@ class WordHighlighter {
 
     // if there is a query already, highlight off that query
     if (WordHighlighter.query) {
-      this._run();
+      this._run()?.catch(onUnexpectedError);
     }
   }
 
@@ -644,14 +644,14 @@ class WordHighlighter {
     this.runDelayer.cancel();
     this.runDelayer
       .trigger(() => {
-        this._run(false, delay);
+        this._run(false, delay)?.catch(onUnexpectedError);
       })
       .catch(onUnexpectedError);
   }
 
   public trigger() {
     this.runDelayer.cancel();
-    this._run(false, 0); // immediate rendering (delay = 0)
+    this._run(false, 0)?.catch(onUnexpectedError); // immediate rendering (delay = 0)
   }
 
   public stop(): void {
@@ -798,7 +798,7 @@ class WordHighlighter {
       ) {
         // clear query if focused non-nb editor
         WordHighlighter.query = null;
-        this._run(); // TODO: @Yoyokrazy -- investigate why we need a full rerun here. likely addressed a case/patch in the first iteration of this feature
+        this._run()?.catch(onUnexpectedError); // TODO: @Yoyokrazy -- investigate why we need a full rerun here. likely addressed a case/patch in the first iteration of this feature
       } else {
         // remove modelInfo to account for nb cell being disposed
         if (WordHighlighter.query?.modelInfo) {
@@ -865,7 +865,7 @@ class WordHighlighter {
       return;
     }
 
-    this._run();
+    this._run()?.catch(onUnexpectedError);
   }
 
   private _getWord(): IWordAtPosition | null {

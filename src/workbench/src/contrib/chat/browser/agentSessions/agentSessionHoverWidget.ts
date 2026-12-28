@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
@@ -213,7 +214,7 @@ export class AgentSessionHoverWidget extends Disposable {
           model.sessionResource,
         );
         if (widget) {
-          widget.acceptInput(followup.message);
+          widget.acceptInput(followup.message)?.catch(onUnexpectedError);
         }
       }),
     );

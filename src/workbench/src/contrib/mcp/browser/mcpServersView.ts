@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IListContextMenuEvent } from "@vswork/core/browser/ui/list/list.js";
@@ -273,23 +274,25 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
         75,
         true,
       )((options) => {
-        this.mcpWorkbenchService.open(options.element!, {
-          ...options.editorOptions,
-          modal: options.sideBySide
-            ? undefined
-            : buildModalNavigationForPagedList(
-                options.element!,
-                () => this.list?.model,
-                (serverA, serverB) => serverA.id === serverB.id,
-                (server, modal) =>
-                  this.mcpWorkbenchService.open(server, {
-                    pinned: false,
-                    modal,
-                  }),
-                this.modalNavigationDisposable,
-                this.logService,
-              ),
-        });
+        this.mcpWorkbenchService
+          .open(options.element!, {
+            ...options.editorOptions,
+            modal: options.sideBySide
+              ? undefined
+              : buildModalNavigationForPagedList(
+                  options.element!,
+                  () => this.list?.model,
+                  (serverA, serverB) => serverA.id === serverB.id,
+                  (server, modal) =>
+                    this.mcpWorkbenchService.open(server, {
+                      pinned: false,
+                      modal,
+                    }),
+                  this.modalNavigationDisposable,
+                  this.logService,
+                ),
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
     this._register(this.list.onContextMenu((e) => this.onContextMenu(e), this));

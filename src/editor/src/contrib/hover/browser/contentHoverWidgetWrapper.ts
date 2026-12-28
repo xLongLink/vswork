@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import {
@@ -489,11 +490,9 @@ export class ContentHoverWidgetWrapper
     index: number,
     focus?: boolean,
   ): Promise<void> {
-    this._renderedContentHover.value?.updateHoverVerbosityLevel(
-      action,
-      index,
-      focus,
-    );
+    this._renderedContentHover.value
+      ?.updateHoverVerbosityLevel(action, index, focus)
+      ?.catch(onUnexpectedError);
   }
 
   public doesHoverAtIndexSupportVerbosityAction(

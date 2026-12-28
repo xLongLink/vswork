@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hash } from "@vswork/core/common/hash.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -755,7 +756,7 @@ export class UserDataProfilesService
           workspaces: currentlyAssociatedProfile.workspaces?.filter(
             (w) => !this.uriIdentityService.extUri.isEqual(w, workspace),
           ),
-        });
+        })?.catch(onUnexpectedError);
       }
     } else {
       this.updateEmptyWindowAssociation(workspace, undefined, transient);

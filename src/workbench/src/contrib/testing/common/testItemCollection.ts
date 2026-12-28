@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Barrier,
   isThenable,
@@ -496,7 +497,9 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
       queueMicrotask(() => {
         if (internal.expand === TestItemExpandState.Expandable) {
           internal.expandLevels = undefined;
-          this.expand(fullId.toString(), expandLevels);
+          Promise.resolve(this.expand(fullId.toString(), expandLevels)).catch(
+            onUnexpectedError,
+          );
         }
       });
     }
@@ -701,7 +704,7 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
     }
 
     if (isThenable(r)) {
-      r.catch(applyError).then(finish);
+      r.catch(applyError).then(finish).catch(onUnexpectedError);
     } else {
       finish();
     }

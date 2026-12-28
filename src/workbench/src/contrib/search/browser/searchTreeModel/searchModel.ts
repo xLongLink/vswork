@@ -353,7 +353,7 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
       event = Event.once(progressEmitter.event)(resolve);
     });
 
-    Promise.race([asyncResults, progressEmitterPromise]).finally(() => {
+    const reportFirstRender = () => {
       /* __GDPR__
 				"searchResultsFirstRender" : {
 					"owner": "roblourens",
@@ -365,7 +365,10 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
       this.telemetryService.publicLog("searchResultsFirstRender", {
         duration: Date.now() - start,
       });
-    });
+    };
+    Promise.race([asyncResults, progressEmitterPromise])
+      .then(reportFirstRender, reportFirstRender)
+      .catch(errors.onUnexpectedError);
 
     try {
       return {
@@ -506,12 +509,14 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
           targetQueue.length = 0;
         }
       } else {
-        this._startStreamDelay.then(() => {
-          if (targetQueue.length) {
-            this._searchResult.add(targetQueue, searchInstanceID, ai, !ai);
-            targetQueue.length = 0;
-          }
-        });
+        this._startStreamDelay
+          .then(() => {
+            if (targetQueue.length) {
+              this._searchResult.add(targetQueue, searchInstanceID, ai, !ai);
+              targetQueue.length = 0;
+            }
+          })
+          .catch(errors.onUnexpectedError);
       }
     }
   }

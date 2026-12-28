@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
 import {
@@ -59,12 +60,12 @@ export class MobileDialogHandlerContribution
     this._register(
       this.model.onWillShowDialog(() => {
         if (!this.currentDialog) {
-          this.processDialogs();
+          this.processDialogs()?.catch(onUnexpectedError);
         }
       }),
     );
 
-    this.processDialogs();
+    this.processDialogs()?.catch(onUnexpectedError);
   }
 
   private async processDialogs(): Promise<void> {

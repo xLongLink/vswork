@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -60,7 +61,7 @@ suite("UndoRedoService", () => {
     assert.strictEqual(service.hasElements(resource), true);
     assert.ok(service.getLastElement(resource) === element1);
 
-    service.undo(resource);
+    Promise.resolve(service.undo(resource)).catch(onUnexpectedError);
     assert.strictEqual(undoCall1, 1);
     assert.strictEqual(redoCall1, 0);
     assert.strictEqual(service.canUndo(resource), false);
@@ -68,7 +69,7 @@ suite("UndoRedoService", () => {
     assert.strictEqual(service.hasElements(resource), true);
     assert.ok(service.getLastElement(resource) === null);
 
-    service.redo(resource);
+    Promise.resolve(service.redo(resource)).catch(onUnexpectedError);
     assert.strictEqual(undoCall1, 1);
     assert.strictEqual(redoCall1, 1);
     assert.strictEqual(service.canUndo(resource), true);
@@ -101,7 +102,7 @@ suite("UndoRedoService", () => {
     assert.strictEqual(service.hasElements(resource), true);
     assert.ok(service.getLastElement(resource) === element2);
 
-    service.undo(resource);
+    Promise.resolve(service.undo(resource)).catch(onUnexpectedError);
 
     assert.strictEqual(undoCall1, 1);
     assert.strictEqual(redoCall1, 1);
@@ -139,7 +140,7 @@ suite("UndoRedoService", () => {
     assert.strictEqual(service.hasElements(resource), true);
     assert.ok(service.getLastElement(resource) === element3);
 
-    service.undo(resource);
+    Promise.resolve(service.undo(resource)).catch(onUnexpectedError);
 
     assert.strictEqual(undoCall1, 1);
     assert.strictEqual(redoCall1, 1);

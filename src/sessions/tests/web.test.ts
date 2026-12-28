@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IBrowserMainWorkbench } from "@vswork/workbench/browser/web.main.js";
@@ -140,7 +141,9 @@ function registerMockFileSystemProvider(
       authority: "mock-repo",
       path: filePath,
     });
-    fileService.writeFile(uri, VSBuffer.fromString(content));
+    Promise.resolve(
+      fileService.writeFile(uri, VSBuffer.fromString(content)),
+    ).catch(onUnexpectedError);
   }
   console.log(
     "[Sessions Web Test] Registered mock-fs:// provider with pre-seeded files",

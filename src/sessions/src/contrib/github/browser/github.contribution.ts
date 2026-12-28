@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -343,7 +344,7 @@ export class GitHubPullRequestPollingContribution
 
     // Fetch once so we learn the PR state and can render the title and icon —
     // even for a merged PR that won't keep polling.
-    model.refresh({ priority: "background" });
+    model.refresh({ priority: "background" })?.catch(onUnexpectedError);
 
     // Gate the repeating poll loop on a stable boolean so poll results (which
     // update `pullRequest`) don't toggle the loop on every refresh.
@@ -392,7 +393,9 @@ export class GitHubPullRequestPollingContribution
             prDetails.headSha,
           ),
         );
-        ciModelRef.object.refresh(false, { priority: "background" });
+        ciModelRef.object
+          .refresh(false, { priority: "background" })
+          ?.catch(onUnexpectedError);
 
         if (prDetails.isDraft) {
           const shouldPollDraftCiObs = derived(this, (pollReader) =>
@@ -406,7 +409,9 @@ export class GitHubPullRequestPollingContribution
               this._logService.trace(
                 `${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} shown; refreshing and polling draft CI for ${owner}/${repo}#${prNumber}@${prDetails.headSha}`,
               );
-              ciModelRef.object.refresh(false, { priority: "visible" });
+              ciModelRef.object
+                .refresh(false, { priority: "visible" })
+                ?.catch(onUnexpectedError);
               pollReader.store.add(ciModelRef.object.startPolling());
             }),
           );
@@ -428,7 +433,9 @@ export class GitHubPullRequestPollingContribution
             prNumber,
           ),
         );
-        reviewThreadsModelRef.object.refresh(false, { priority: "background" });
+        reviewThreadsModelRef.object
+          .refresh(false, { priority: "background" })
+          ?.catch(onUnexpectedError);
         statusReader.store.add(reviewThreadsModelRef.object.startPolling());
       }),
     );

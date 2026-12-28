@@ -141,17 +141,19 @@ export class RawDebugSession implements IDisposable {
 
     this.toDispose.add(
       this.debugAdapter.onError((err) => {
-        this.shutdown(err);
+        this.shutdown(err)?.catch(errors.onUnexpectedError);
       }),
     );
 
     this.toDispose.add(
       this.debugAdapter.onExit((code) => {
         if (code !== 0) {
-          this.shutdown(new Error(`exit code: ${code}`));
+          this.shutdown(new Error(`exit code: ${code}`))?.catch(
+            errors.onUnexpectedError,
+          );
         } else {
           // normal exit
-          this.shutdown();
+          this.shutdown()?.catch(errors.onUnexpectedError);
         }
       }),
     );
@@ -1043,7 +1045,7 @@ export class RawDebugSession implements IDisposable {
           cancelationListener = token.onCancellationRequested(() => {
             cancelationListener.dispose();
             if (this.capabilities.supportsCancelRequest) {
-              this.cancel({ requestId });
+              this.cancel({ requestId })?.catch(errors.onUnexpectedError);
             }
           });
         }

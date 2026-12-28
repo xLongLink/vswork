@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -127,7 +128,7 @@ export class FolderLocationPersistenceContribution
           )(() => this.restore(persisted, cts.token)),
         );
       } else {
-        this.restore(persisted, cts.token);
+        this.restore(persisted, cts.token)?.catch(onUnexpectedError);
       }
     } else if (!this.agentsModeService.isActive) {
       // A switch may have been confirmed before this contribution was instantiated
@@ -152,7 +153,9 @@ export class FolderLocationPersistenceContribution
           providerId: location.providerId,
         }
       : undefined;
-    this.nativeHostService.setWindowFolderLocation(value);
+    this.nativeHostService
+      .setWindowFolderLocation(value)
+      ?.catch(onUnexpectedError);
   }
 
   private isAtAlternate(location: URI): boolean {
@@ -177,7 +180,9 @@ export class FolderLocationPersistenceContribution
       !folder ||
       !isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(current))
     ) {
-      this.nativeHostService.setWindowFolderLocation(undefined); // stale: no longer a single-folder window
+      this.nativeHostService
+        .setWindowFolderLocation(undefined)
+        ?.catch(onUnexpectedError); // stale: no longer a single-folder window
       return;
     }
 
@@ -189,7 +194,9 @@ export class FolderLocationPersistenceContribution
 
     if (!this.isAtAlternate(location)) {
       if (this.folderLocationService.isAtAlternateLocation(folder)) {
-        this.nativeHostService.setWindowFolderLocation(undefined); // moved to another location in the meantime
+        this.nativeHostService
+          .setWindowFolderLocation(undefined)
+          ?.catch(onUnexpectedError); // moved to another location in the meantime
       } else {
         // The window could not start at the persisted location, for example because it is gone
         this.discard(persisted);
@@ -384,18 +391,20 @@ export class FolderLocationPersistenceContribution
 
     const cts = new CancellationTokenSource();
     store.add(toDisposable(() => cts.dispose(true)));
-    this.resolve(primary, location, cts.token).then((resolved) => {
-      if (
-        resolved &&
-        !cts.token.isCancellationRequested &&
-        this.isStillAt(primary, location)
-      ) {
-        this.folderLocationService.setLocation(
-          this.contextService.getWorkspace().folders[0],
-          resolved,
-        );
-      }
-    });
+    this.resolve(primary, location, cts.token)
+      .then((resolved) => {
+        if (
+          resolved &&
+          !cts.token.isCancellationRequested &&
+          this.isStillAt(primary, location)
+        ) {
+          this.folderLocationService.setLocation(
+            this.contextService.getWorkspace().folders[0],
+            resolved,
+          );
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   private isStillAt(primary: URI, location: URI): boolean {
@@ -415,7 +424,9 @@ export class FolderLocationPersistenceContribution
   }
 
   private discard(persisted: IWindowFolderLocation): void {
-    this.nativeHostService.setWindowFolderLocation(undefined);
+    this.nativeHostService
+      .setWindowFolderLocation(undefined)
+      ?.catch(onUnexpectedError);
     this.notificationService.notify({
       id: "workbench.folderLocationRestoreFailed",
       severity: Severity.Warning,

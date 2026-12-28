@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -454,11 +455,11 @@ export class MainThreadCommentController
     this._threads.set(commentThreadHandle, threadWithDisposable);
     threadWithDisposable.disposableStore.add(
       thread.onDidChangeCollapsibleState(() => {
-        this.proxy.$updateCommentThread(
-          this.handle,
-          thread.commentThreadHandle,
-          { collapseState: thread.collapsibleState },
-        );
+        this.proxy
+          .$updateCommentThread(this.handle, thread.commentThreadHandle, {
+            collapseState: thread.collapsibleState,
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 

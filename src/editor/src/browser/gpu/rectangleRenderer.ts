@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getActiveWindow } from "@vswork/core/browser/dom.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -83,7 +84,7 @@ export class RectangleRenderer extends ViewEventHandler {
 
     this._context.addEventHandler(this);
 
-    this._initWebgpu(device);
+    this._initWebgpu(device)?.catch(onUnexpectedError);
   }
 
   private async _initWebgpu(device: Promise<GPUDevice>) {

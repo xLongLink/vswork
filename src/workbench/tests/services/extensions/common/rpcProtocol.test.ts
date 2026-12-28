@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -32,9 +33,11 @@ suite("RPCProtocol", () => {
     }
 
     public send(buffer: VSBuffer): void {
-      Promise.resolve().then(() => {
-        this._pair!._onMessage.fire(buffer);
-      });
+      Promise.resolve()
+        .then(() => {
+          this._pair!._onMessage.fire(buffer);
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -294,7 +297,7 @@ suite("RPCProtocol", () => {
     (<any>badObject).loop = badObject;
 
     assert.throws(() => {
-      bProxy.$m(badObject, "2");
+      Promise.resolve(bProxy.$m(badObject, "2")).catch(onUnexpectedError);
     });
   });
 

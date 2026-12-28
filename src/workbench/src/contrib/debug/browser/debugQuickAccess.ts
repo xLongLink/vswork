@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IQuickPickSeparator } from "@vswork/platform/quickinput/common/quickInput.js";
 import {
   PickerQuickAccessProvider,
@@ -76,7 +77,9 @@ export class StartDebugQuickAccessProvider extends PickerQuickAccessProvider<IPi
             },
           ],
           trigger: () => {
-            config.launch.openConfigFile({ preserveFocus: false });
+            config.launch
+              .openConfigFile({ preserveFocus: false })
+              ?.catch(onUnexpectedError);
 
             return TriggerAction.CLOSE_PICKER;
           },
@@ -197,9 +200,11 @@ export class StartDebugQuickAccessProvider extends PickerQuickAccessProvider<IPi
               pick.config,
               { type: provider.type },
             );
-            this.debugService.startDebugging(pick.launch, pick.config, {
-              startedByUser: true,
-            });
+            this.debugService
+              .startDebugging(pick.launch, pick.config, {
+                startedByUser: true,
+              })
+              ?.catch(onUnexpectedError);
           }
         },
       });

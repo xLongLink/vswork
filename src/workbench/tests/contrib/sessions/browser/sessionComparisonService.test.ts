@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -4378,7 +4379,9 @@ class TestSessionsManagementService
       if (this.hideCreatedSessionUntilCreateReturns) {
         this._hiddenCreatedSessions.add(result.resource.toString());
       }
-      createOptions?.onSessionCreated?.(result);
+      Promise.resolve(createOptions?.onSessionCreated?.(result)).catch(
+        onUnexpectedError,
+      );
       const beforeCreateAndSendReturn = this.beforeCreateAndSendReturn;
       this.beforeCreateAndSendReturn = undefined;
       beforeCreateAndSendReturn?.();

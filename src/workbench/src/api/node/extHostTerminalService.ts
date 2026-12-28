@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { IExtHostRpcService } from "../common/extHostRpcService.js";
 import {
@@ -40,10 +41,9 @@ export class ExtHostTerminalService extends BaseExtHostTerminalService {
       options.name,
     );
     this._terminals.push(terminal);
-    terminal.create(
-      options,
-      this._serializeParentTerminal(options, internalOptions),
-    );
+    terminal
+      .create(options, this._serializeParentTerminal(options, internalOptions))
+      ?.catch(onUnexpectedError);
     return terminal.value;
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 
 import * as Objects from "@vswork/core/common/objects.js";
@@ -2399,7 +2400,7 @@ class ProblemMatcherRegistryImpl implements IProblemMatcherRegistry {
   }
 
   public onReady(): Promise<void> {
-    ProblemPatternRegistry.onReady();
+    ProblemPatternRegistry.onReady()?.catch(onUnexpectedError);
     return this.readyPromise;
   }
 

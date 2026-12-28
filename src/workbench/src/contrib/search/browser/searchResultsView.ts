@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { CountBadge } from "@vswork/core/browser/ui/countBadge/countBadge.js";
 import { IListVirtualDelegate } from "@vswork/core/browser/ui/list/list.js";
@@ -751,7 +752,9 @@ export class MatchRenderer
     )
       .trim()
       .substr(0, 999);
-    templateData.parentHover.update(title);
+    Promise.resolve(templateData.parentHover.update(title)).catch(
+      onUnexpectedError,
+    );
 
     SearchContext.IsEditableItemKey.bindTo(templateData.contextKeyService).set(
       !match.isReadonly,
@@ -774,9 +777,11 @@ export class MatchRenderer
     );
 
     templateData.lineNumber.textContent = lineNumberStr + extraLinesStr;
-    templateData.lineNumberHover.update(
-      this.getMatchTitle(match, showLineNumbers),
-    );
+    Promise.resolve(
+      templateData.lineNumberHover.update(
+        this.getMatchTitle(match, showLineNumbers),
+      ),
+    ).catch(onUnexpectedError);
 
     templateData.actions.context = {
       viewer: this.searchView.getControl(),

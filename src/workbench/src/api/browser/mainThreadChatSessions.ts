@@ -5,7 +5,10 @@
 
 import { raceCancellationError } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   IMarkdownString,
@@ -261,17 +264,21 @@ export class ObservableChatSession extends Disposable implements IChatSession {
         this.interruptActiveResponseCallback = async () => {
           const confirmInterrupt = () => {
             if (this._disposalPending) {
-              this._proxy.$disposeChatSessionContent(
-                this._providerHandle,
-                this.sessionResource,
-              );
+              this._proxy
+                .$disposeChatSessionContent(
+                  this._providerHandle,
+                  this.sessionResource,
+                )
+                ?.catch(onUnexpectedError);
               this._disposalPending = false;
             }
-            this._proxy.$interruptChatSessionActiveResponse(
-              this._providerHandle,
-              this.sessionResource,
-              "ongoing",
-            );
+            this._proxy
+              .$interruptChatSessionActiveResponse(
+                this._providerHandle,
+                this.sessionResource,
+                "ongoing",
+              )
+              ?.catch(onUnexpectedError);
             return true;
           };
 
@@ -388,10 +395,12 @@ export class ObservableChatSession extends Disposable implements IChatSession {
               !this.interruptActiveResponseCallback
             ) {
               this._disposalPending = false;
-              this._proxy.$disposeChatSessionContent(
-                this._providerHandle,
-                this.sessionResource,
-              );
+              this._proxy
+                .$disposeChatSessionContent(
+                  this._providerHandle,
+                  this.sessionResource,
+                )
+                ?.catch(onUnexpectedError);
             }
           }
         };
@@ -522,10 +531,9 @@ export class ObservableChatSession extends Disposable implements IChatSession {
       this._disposalPending = true;
     } else {
       // No active response callback or user already canceled interruption - dispose immediately
-      this._proxy.$disposeChatSessionContent(
-        this._providerHandle,
-        this.sessionResource,
-      );
+      this._proxy
+        .$disposeChatSessionContent(this._providerHandle, this.sessionResource)
+        ?.catch(onUnexpectedError);
     }
     super.dispose();
   }
@@ -580,7 +588,7 @@ class MainThreadChatSessionItemController
         return;
       }
 
-      this.tryUpdateItemForModel(model);
+      this.tryUpdateItemForModel(model)?.catch(onUnexpectedError);
 
       const requestChangeListener = model.lastRequestObs.map(
         (last) =>
@@ -600,7 +608,7 @@ class MainThreadChatSessionItemController
           requestChangeListener.read(reader)?.read(reader);
           modelChangeListener.read(reader);
 
-          this.tryUpdateItemForModel(model);
+          this.tryUpdateItemForModel(model)?.catch(onUnexpectedError);
         }),
       );
     };
@@ -609,7 +617,7 @@ class MainThreadChatSessionItemController
       _chatService.onDidCreateModel((model) => addModelListeners(model)),
     );
     for (const model of _chatService.chatModels.get()) {
-      addModelListeners(model);
+      addModelListeners(model)?.catch(onUnexpectedError);
     }
 
     this._register(
@@ -722,7 +730,7 @@ class MainThreadChatSessionItemController
     const resource = model.sessionResource;
     const existing = this._items.get(resource);
     if (existing) {
-      this.addOrUpdateItem(existing);
+      this.addOrUpdateItem(existing)?.catch(onUnexpectedError);
     }
   }
 
@@ -945,7 +953,9 @@ export class MainThreadChatSessions
             `[MainThreadChatSessions] onRequestNotifyExtension received: sessionType '${sessionType}', handle ${handle}, ${updates.size} update(s)`,
           );
           if (handle !== undefined) {
-            this.notifyOptionsChange(handle, sessionResource, updates);
+            this.notifyOptionsChange(handle, sessionResource, updates)?.catch(
+              onUnexpectedError,
+            );
           } else {
             this._logService.warn(
               `[MainThreadChatSessions] Cannot notify option change for sessionType '${sessionType}': no provider registered. Registered types: [${Array.from(this._sessionTypeToHandle.keys()).join(", ")}]`,
@@ -1087,10 +1097,12 @@ export class MainThreadChatSessions
     change: IChatSessionItemsChange,
   ): Promise<void> {
     const controller = this.getController(controllerHandle);
-    controller.acceptChange({
-      addedOrUpdated: change.addedOrUpdated,
-      removed: change.removed.map((uri) => URI.revive(uri)),
-    });
+    controller
+      .acceptChange({
+        addedOrUpdated: change.addedOrUpdated,
+        removed: change.removed.map((uri) => URI.revive(uri)),
+      })
+      ?.catch(onUnexpectedError);
   }
 
   async $addOrUpdateChatSessionItem(
@@ -1098,10 +1110,12 @@ export class MainThreadChatSessions
     item: Dto<IChatSessionItem>,
   ): Promise<void> {
     const controller = this.getController(controllerHandle);
-    controller.acceptChange({
-      addedOrUpdated: [item],
-      removed: [],
-    });
+    controller
+      .acceptChange({
+        addedOrUpdated: [item],
+        removed: [],
+      })
+      ?.catch(onUnexpectedError);
   }
 
   $onDidChangeChatSessionOptions(

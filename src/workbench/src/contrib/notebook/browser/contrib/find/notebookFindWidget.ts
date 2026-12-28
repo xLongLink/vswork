@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { alert as alertFn } from "@vswork/core/browser/ui/aria/aria.js";
@@ -307,9 +308,12 @@ class NotebookFindWidget
       );
 
       const viewModel = this._notebookEditor.getViewModel();
-      viewModel.replaceOne(cell, match.range, replaceString).then(() => {
-        this._progressBar.stop();
-      });
+      viewModel
+        .replaceOne(cell, match.range, replaceString)
+        .then(() => {
+          this._progressBar.stop();
+        })
+        .catch(onUnexpectedError);
     } else {
       // this should not work
       console.error("Replace does not work for output match");
@@ -341,7 +345,8 @@ class NotebookFindWidget
       .replaceAll(this._findModel.findMatches, replaceStrings)
       .then(() => {
         this._progressBar.stop();
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   protected findFirst(): void {}

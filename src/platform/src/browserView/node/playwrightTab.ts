@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as playwright from "playwright-core";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -104,7 +105,8 @@ export class PlaywrightTab {
           this._dialog = undefined;
           this._onDialogStateChanged.fire();
         }
-      });
+      })
+      .catch(onUnexpectedError);
     this._onDialogStateChanged.fire();
   }
 

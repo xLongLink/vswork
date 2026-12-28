@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/notificationsCenter.css";
 import "./media/notificationsActions.css";
 import {
@@ -810,7 +811,9 @@ export class NotificationsCenter
         );
         notification.close();
       }
-      this.accessibilitySignalService.playSignal(AccessibilitySignal.clear);
+      this.accessibilitySignalService
+        .playSignal(AccessibilitySignal.clear)
+        ?.catch(onUnexpectedError);
     }
   }
 }

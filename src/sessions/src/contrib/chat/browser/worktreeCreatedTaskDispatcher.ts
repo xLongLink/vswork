@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -122,7 +123,9 @@ export class WorktreeCreatedTaskDispatcher
         return;
       }
       reader.dispose();
-      this._dispatchWorktreeCreatedTasks(session, taskHandles);
+      this._dispatchWorktreeCreatedTasks(session, taskHandles)?.catch(
+        onUnexpectedError,
+      );
     });
 
     store.add(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { encodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import { AuthenticateTargetKind } from "@vswork/platform/agentHost/common/state/sessionProtocol.js";
@@ -8600,7 +8601,9 @@ suite("stateToProgressAdapter", () => {
         undefined,
         undefined,
       );
-      streaming.didExecuteTool(undefined);
+      Promise.resolve(streaming.didExecuteTool(undefined)).catch(
+        onUnexpectedError,
+      );
       assert.strictEqual(IChatToolInvocation.isComplete(streaming), true);
 
       const pending: AnyToolCallState = {

@@ -2980,7 +2980,9 @@ suite("PromptFilesLocator", () => {
           },
         ]);
 
-        workspaceTrustService.setTrustedUris([URI.file("/repos/monorepo")]);
+        await workspaceTrustService.setTrustedUris([
+          URI.file("/repos/monorepo"),
+        ]);
 
         const roots = await locator.getWorkspaceFolderRoots(true);
         assert.deepStrictEqual(
@@ -3012,7 +3014,7 @@ suite("PromptFilesLocator", () => {
         },
       ]);
 
-      workspaceTrustService.setTrustedUris([
+      await workspaceTrustService.setTrustedUris([
         URI.file("/repos/superproject/submodule"),
       ]);
 
@@ -3036,7 +3038,7 @@ suite("PromptFilesLocator", () => {
         },
       ]);
 
-      workspaceTrustService.setTrustedUris([
+      await workspaceTrustService.setTrustedUris([
         URI.file("/repos/repo.worktrees/feature"),
       ]);
 
@@ -3064,7 +3066,7 @@ suite("PromptFilesLocator", () => {
         },
       ]);
 
-      workspaceTrustService.setTrustedUris([URI.file("/repos/monorepo")]);
+      await workspaceTrustService.setTrustedUris([URI.file("/repos/monorepo")]);
 
       const roots = await locator.getWorkspaceFolderRoots(false);
       assert.deepStrictEqual(

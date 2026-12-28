@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   IQuickInputService,
@@ -75,19 +76,22 @@ export class ConfigureDisplayLanguageAction extends Action2 {
     const installedSet = new Set<string>(
       installedLanguages?.map((language) => language.id!) ?? [],
     );
-    languagePackService.getAvailableLanguages().then((availableLanguages) => {
-      const newLanguages = availableLanguages.filter(
-        (l) => l.id && !installedSet.has(l.id),
-      );
-      if (newLanguages.length) {
-        qp.items = [
-          ...qp.items,
-          { type: "separator", label: localize("available", "Available") },
-          ...this.withMoreInfoButton(newLanguages),
-        ];
-      }
-      qp.busy = false;
-    });
+    languagePackService
+      .getAvailableLanguages()
+      .then((availableLanguages) => {
+        const newLanguages = availableLanguages.filter(
+          (l) => l.id && !installedSet.has(l.id),
+        );
+        if (newLanguages.length) {
+          qp.items = [
+            ...qp.items,
+            { type: "separator", label: localize("available", "Available") },
+            ...this.withMoreInfoButton(newLanguages),
+          ];
+        }
+        qp.busy = false;
+      })
+      .catch(onUnexpectedError);
 
     disposables.add(
       qp.onDidAccept(async () => {

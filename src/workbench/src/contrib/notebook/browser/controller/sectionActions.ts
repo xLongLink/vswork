@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   Action2,
@@ -72,7 +73,9 @@ export class NotebookRunSingleCellInSection extends Action2 {
       return;
     }
 
-    context.notebookEditor.executeNotebookCells([context.outlineEntry.cell]);
+    context.notebookEditor
+      .executeNotebookCells([context.outlineEntry.cell])
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -157,7 +160,9 @@ export class NotebookRunCellsInSection extends Action2 {
       start: sectionIdx,
       end: sectionIdx + length + 1,
     });
-    context.notebookEditor.executeNotebookCells(cells);
+    context.notebookEditor
+      .executeNotebookCells(cells)
+      ?.catch(onUnexpectedError);
   }
 }
 

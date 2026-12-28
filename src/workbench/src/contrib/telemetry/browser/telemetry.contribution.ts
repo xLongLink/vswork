@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
   IWorkbenchContribution,
@@ -318,7 +319,7 @@ export class TelemetryContribution
     this._register(lifecycleService.onDidShutdown(() => this.dispose()));
 
     if (supportsTelemetry(productService, environmentService)) {
-      this.handleTelemetryOutputVisibility();
+      this.handleTelemetryOutputVisibility()?.catch(onUnexpectedError);
     }
   }
 
@@ -449,7 +450,7 @@ export class TelemetryContribution
                 that.loggerService.setVisibility(logger.resource, true);
               }
             }
-            that.outputService.showChannel(TelemetryLogGroup.id);
+            await that.outputService.showChannel(TelemetryLogGroup.id);
           }
         },
       ),

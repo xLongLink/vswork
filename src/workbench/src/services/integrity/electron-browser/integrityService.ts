@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import Severity from "@vswork/core/common/severity.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -102,7 +103,7 @@ export class IntegrityService implements IIntegrityService {
     this.storage = new IntegrityStorage(storageService);
     this.isPurePromise = this._isPure();
 
-    this._compute();
+    this._compute()?.catch(onUnexpectedError);
   }
 
   private async _compute(): Promise<void> {

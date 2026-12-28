@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   StatusbarAlignment,
@@ -245,7 +246,9 @@ registerAction2(
 
       if (pick === autoDetectMode) {
         // set keymap service to auto mode
-        configurationService.updateValue("keyboard.layout", "autodetect");
+        configurationService
+          .updateValue("keyboard.layout", "autodetect")
+          ?.catch(onUnexpectedError);
         return;
       }
 
@@ -286,7 +289,7 @@ registerAction2(
         return Promise.resolve();
       }
 
-      configurationService.updateValue(
+      await configurationService.updateValue(
         "keyboard.layout",
         getKeyboardLayoutId((<LayoutQuickPickItem>pick).layout),
       );

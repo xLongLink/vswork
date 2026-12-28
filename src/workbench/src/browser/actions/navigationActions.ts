@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize2 } from "@vswork/core/nls.js";
 import {
   IEditorGroupsService,
@@ -163,11 +164,17 @@ abstract class BaseNavigationAction extends Action2 {
         );
       }
     } else if (neighborPart === Parts.SIDEBAR_PART) {
-      this.navigateToSidebar(layoutService, paneCompositeService);
+      this.navigateToSidebar(layoutService, paneCompositeService)?.catch(
+        onUnexpectedError,
+      );
     } else if (neighborPart === Parts.PANEL_PART) {
-      this.navigateToPanel(layoutService, paneCompositeService);
+      this.navigateToPanel(layoutService, paneCompositeService)?.catch(
+        onUnexpectedError,
+      );
     } else if (neighborPart === Parts.AUXILIARYBAR_PART) {
-      this.navigateToAuxiliaryBar(layoutService, paneCompositeService);
+      this.navigateToAuxiliaryBar(layoutService, paneCompositeService)?.catch(
+        onUnexpectedError,
+      );
     } else if (neighborPart === Parts.CHAT_PART) {
       layoutService.focusPart(Parts.CHAT_PART);
     }

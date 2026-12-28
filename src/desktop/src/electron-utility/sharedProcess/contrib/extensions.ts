@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   IExtensionGalleryService,
@@ -47,7 +48,7 @@ export class ExtensionsContributions extends Disposable {
     ExtensionStorageService.removeOutdatedExtensionVersions(
       extensionManagementService,
       storageService,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   private async migrateUnsupportedExtensions(): Promise<void> {

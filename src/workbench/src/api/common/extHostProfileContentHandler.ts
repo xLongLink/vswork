@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { isString } from "@vswork/core/common/types.js";
@@ -40,16 +41,18 @@ export class ExtHostProfileContentHandlers implements ExtHostProfileContentHandl
     }
 
     this.handlers.set(id, handler);
-    this.proxy.$registerProfileContentHandler(
-      id,
-      handler.name,
-      handler.description,
-      extension.identifier.value,
-    );
+    this.proxy
+      .$registerProfileContentHandler(
+        id,
+        handler.name,
+        handler.description,
+        extension.identifier.value,
+      )
+      ?.catch(onUnexpectedError);
 
     return toDisposable(() => {
       this.handlers.delete(id);
-      this.proxy.$unregisterProfileContentHandler(id);
+      this.proxy.$unregisterProfileContentHandler(id)?.catch(onUnexpectedError);
     });
   }
 

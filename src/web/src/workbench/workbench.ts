@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isStandalone } from "@vswork/core/browser/browser.js";
 import { addDisposableListener } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -310,14 +311,14 @@ export class LocalStorageSecretStorageProvider implements ISecretStorageProvider
     const secrets = await this.secretsPromise;
     secrets[key] = value;
     this.secretsPromise = Promise.resolve(secrets);
-    this.save();
+    this.save()?.catch(onUnexpectedError);
   }
 
   async delete(key: string): Promise<void> {
     const secrets = await this.secretsPromise;
     delete secrets[key];
     this.secretsPromise = Promise.resolve(secrets);
-    this.save();
+    this.save()?.catch(onUnexpectedError);
   }
 
   async keys(): Promise<string[]> {

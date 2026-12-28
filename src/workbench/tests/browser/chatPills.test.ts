@@ -876,7 +876,7 @@ suite("ChatPills", () => {
     disposables.dispose();
   });
 
-  test("single resource pills retain hover-only actions and concise footer labels", () => {
+  test("single resource pills retain hover-only actions and concise footer labels", async () => {
     const instantiationService = workbenchInstantiationService(
       undefined,
       store,
@@ -939,7 +939,7 @@ suite("ChatPills", () => {
     );
     const options = getResourcePillHoverOptions.call(viewItem);
     for (const action of options?.actions ?? []) {
-      action.run(mainWindow.document.body);
+      await action.run(mainWindow.document.body);
     }
 
     assert.deepStrictEqual(

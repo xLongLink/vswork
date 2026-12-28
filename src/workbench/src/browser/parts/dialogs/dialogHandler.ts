@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -142,7 +143,7 @@ export class BrowserDialogHandler extends AbstractDialogHandler {
     );
 
     if (button === 0) {
-      this.clipboardService.writeText(detailsToCopy);
+      this.clipboardService.writeText(detailsToCopy)?.catch(onUnexpectedError);
     }
   }
 

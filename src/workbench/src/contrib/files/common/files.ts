@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IEditorOptions } from "@vswork/editor/common/config/editorOptions.js";
 import {
@@ -414,7 +415,7 @@ export class TextFileContentProvider
             this.resolveEditorModel(
               resource,
               false /* do not create if missing */,
-            ); // update model when resource changes
+            )?.catch(onUnexpectedError); // update model when resource changes
           }
         }),
       );

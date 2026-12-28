@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { fromNow } from "@vswork/core/common/date.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -199,12 +200,14 @@ class ManageTrustedExtensionsForAccountActionImpl {
       });
 
     if (!filteredExtensions.length) {
-      this._dialogService.info(
-        localize(
-          "noTrustedExtensions",
-          "This account has not been used by any extensions.",
-        ),
-      );
+      this._dialogService
+        .info(
+          localize(
+            "noTrustedExtensions",
+            "This account has not been used by any extensions.",
+          ),
+        )
+        ?.catch(onUnexpectedError);
       return [];
     }
 
@@ -313,13 +316,17 @@ class ManageTrustedExtensionsForAccountActionImpl {
     disposableStore.add(
       quickPick.onDidTriggerItemButton((e) => {
         if (e.button === this._managePreferencesButton) {
-          this._commandService.executeCommand(
-            "_manageAccountPreferencesForExtension",
-            e.item.extension.id,
-            accountQuery.providerId,
-          );
+          this._commandService
+            .executeCommand(
+              "_manageAccountPreferencesForExtension",
+              e.item.extension.id,
+              accountQuery.providerId,
+            )
+            ?.catch(onUnexpectedError);
         } else if (e.button === this._viewDetailsButton) {
-          this._extensionsWorkbenchService.open(e.item.extension.id);
+          this._extensionsWorkbenchService
+            .open(e.item.extension.id)
+            ?.catch(onUnexpectedError);
         }
       }),
     );

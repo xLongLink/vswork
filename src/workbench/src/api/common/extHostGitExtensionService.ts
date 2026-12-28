@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable, DisposableMap } from "@vswork/core/common/lifecycle.js";
@@ -355,7 +356,7 @@ export class ExtHostGitExtensionService
     this._repositoryStateChangeListeners.set(
       handle,
       repository.state.onDidChange(() => {
-        this._proxy.$onDidChangeRepository(handle);
+        this._proxy.$onDidChangeRepository(handle)?.catch(onUnexpectedError);
       }),
     );
   }

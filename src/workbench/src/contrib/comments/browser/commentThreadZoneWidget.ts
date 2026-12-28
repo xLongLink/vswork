@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Color } from "@vswork/core/common/color.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -236,10 +237,12 @@ export class ReviewZoneWidget
       this._commentThread.comments?.find(
         (comment) => comment.uniqueIdInThread === commentUniqueId,
       ) ?? this._commentThread.comments?.[0];
-    this.commentService.setActiveCommentAndThread(this.uniqueOwner, {
-      thread: this._commentThread,
-      comment,
-    });
+    this.commentService
+      .setActiveCommentAndThread(this.uniqueOwner, {
+        thread: this._commentThread,
+        comment,
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private _expandAndShowZoneWidget() {
@@ -406,9 +409,11 @@ export class ReviewZoneWidget
     this._commentThread.collapsibleState =
       languages.CommentThreadCollapsibleState.Expanded;
     if (setActive) {
-      this.commentService.setActiveCommentAndThread(this.uniqueOwner, {
-        thread: this._commentThread,
-      });
+      this.commentService
+        .setActiveCommentAndThread(this.uniqueOwner, {
+          thread: this._commentThread,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

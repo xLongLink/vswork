@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/review.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { GlobalPointerMoveMonitor } from "@vswork/core/browser/globalPointerMoveMonitor.js";
@@ -515,19 +516,23 @@ export class ReviewFloatingWidget
       this._commentThread.comments?.find(
         (comment) => comment.uniqueIdInThread === commentUniqueId,
       ) ?? this._commentThread.comments?.[0];
-    this._commentService.setActiveCommentAndThread(this.uniqueOwner, {
-      thread: this._commentThread,
-      comment,
-    });
+    this._commentService
+      .setActiveCommentAndThread(this.uniqueOwner, {
+        thread: this._commentThread,
+        comment,
+      })
+      ?.catch(onUnexpectedError);
   }
 
   expand(setActive?: boolean): void {
     this._commentThread.collapsibleState =
       languages.CommentThreadCollapsibleState.Expanded;
     if (setActive) {
-      this._commentService.setActiveCommentAndThread(this.uniqueOwner, {
-        thread: this._commentThread,
-      });
+      this._commentService
+        .setActiveCommentAndThread(this.uniqueOwner, {
+          thread: this._commentThread,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

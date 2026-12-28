@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { autorun } from "@vswork/core/common/observable.js";
@@ -125,7 +126,7 @@ export class NotebookInlineDiffDecorationContribution
       undefined,
     );
 
-    this._update();
+    this._update()?.catch(onUnexpectedError);
     const onVisibleChange = Event.debounce(
       this.notebookEditor.onDidChangeVisibleRanges,
       (e) => e,

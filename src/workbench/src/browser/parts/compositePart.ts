@@ -13,7 +13,10 @@ import {
   MutableDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { Emitter } from "@vswork/core/common/event.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   ActionsOrientation,
   IActionViewItem,
@@ -578,11 +581,13 @@ export abstract class CompositePart<
         // The title label is shared for all composites in the base CompositePart
         if (!this.activeComposite || this.activeComposite.getId() === id) {
           titleLabel.textContent = title;
-          hover.update(
-            keybinding
-              ? localize("titleTooltip", "{0} ({1})", title, keybinding)
-              : title,
-          );
+          Promise.resolve(
+            hover.update(
+              keybinding
+                ? localize("titleTooltip", "{0} ({1})", title, keybinding)
+                : title,
+            ),
+          ).catch(onUnexpectedError);
         }
       },
 

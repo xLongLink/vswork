@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
@@ -195,7 +196,7 @@ class RemoteTelemetryEnablementUpdater
   ) {
     super();
 
-    this.updateRemoteTelemetryEnablement();
+    this.updateRemoteTelemetryEnablement()?.catch(onUnexpectedError);
 
     this._register(
       configurationService.onDidChangeConfiguration((e) => {
@@ -204,7 +205,7 @@ class RemoteTelemetryEnablementUpdater
           e.affectsConfiguration(TELEMETRY_OLD_SETTING_ID) ||
           e.affectsConfiguration(TELEMETRY_CRASH_REPORTER_SETTING_ID)
         ) {
-          this.updateRemoteTelemetryEnablement();
+          this.updateRemoteTelemetryEnablement()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -270,14 +271,17 @@ class RemoteEmptyWorkbenchPresentation
         .resolveAuthority(remoteAuthority)
         .then(() => {
           if (shouldShowExplorer()) {
-            commandService.executeCommand("workbench.view.explorer");
+            commandService
+              .executeCommand("workbench.view.explorer")
+              ?.catch(onUnexpectedError);
           }
           if (shouldShowTerminal()) {
-            commandService.executeCommand(
-              "workbench.action.terminal.toggleTerminal",
-            );
+            commandService
+              .executeCommand("workbench.action.terminal.toggleTerminal")
+              ?.catch(onUnexpectedError);
           }
-        });
+        })
+        .catch(onUnexpectedError);
     }
   }
 }
@@ -319,20 +323,26 @@ class WSLContextKeyInitializer
     const contextKey = hasWSLFeatureContext.bindTo(contextKeyService);
 
     if (defaultValue === undefined) {
-      lifecycleService.when(LifecyclePhase.Eventually).then(async () => {
-        nativeHostService.hasWSLFeatureInstalled().then((res) => {
-          if (res) {
-            contextKey.set(true);
-            // once detected, set to true
-            storageService.store(
-              storageKey,
-              true,
-              StorageScope.APPLICATION,
-              StorageTarget.MACHINE,
-            );
-          }
-        });
-      });
+      lifecycleService
+        .when(LifecyclePhase.Eventually)
+        .then(async () => {
+          nativeHostService
+            .hasWSLFeatureInstalled()
+            .then((res) => {
+              if (res) {
+                contextKey.set(true);
+                // once detected, set to true
+                storageService.store(
+                  storageKey,
+                  true,
+                  StorageScope.APPLICATION,
+                  StorageTarget.MACHINE,
+                );
+              }
+            })
+            .catch(onUnexpectedError);
+        })
+        .catch(onUnexpectedError);
     }
   }
 }

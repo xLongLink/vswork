@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { localize2 } from "@vswork/core/nls.js";
 import { Categories } from "@vswork/platform/action/common/actionCommonCategories.js";
@@ -81,11 +82,13 @@ export class NotebookGettingStarted
         storedValue[hasOpenedNotebookKey] = true;
 
         if (needToShowGettingStarted) {
-          _commandService.executeCommand(
-            "workbench.action.openWalkthrough",
-            { category: "notebooks", step: "notebookProfile" },
-            true,
-          );
+          _commandService
+            .executeCommand(
+              "workbench.action.openWalkthrough",
+              { category: "notebooks", step: "notebookProfile" },
+              true,
+            )
+            ?.catch(onUnexpectedError);
           storedValue[hasShownGettingStartedKey] = true;
         }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
   Extensions,
@@ -153,7 +154,9 @@ export class MainThreadOutputService
       return;
     }
 
-    this._outputService.showChannel(channel.id, preserveFocus);
+    this._outputService
+      .showChannel(channel.id, preserveFocus)
+      ?.catch(onUnexpectedError);
   }
 
   // Show status bar indicator

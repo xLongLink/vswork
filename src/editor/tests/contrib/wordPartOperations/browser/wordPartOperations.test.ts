@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { ICodeEditor } from "../../../../src/browser/editorBrowser.js";
@@ -41,7 +42,9 @@ suite("WordPartOperations", () => {
   );
 
   function runEditorCommand(editor: ICodeEditor, command: EditorCommand): void {
-    command.runEditorCommand(serviceAccessor, editor, null);
+    Promise.resolve(
+      command.runEditorCommand(serviceAccessor, editor, null),
+    ).catch(onUnexpectedError);
   }
   function cursorWordPartLeft(
     editor: ICodeEditor,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Throttler } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -151,7 +152,9 @@ class CellStatusBarHelper extends Disposable {
     // Wait a tick to make sure that the event is fired to the EH before triggering status bar providers
     setTimeout(() => {
       if (!this._isDisposed) {
-        this._updateThrottler.queue(() => this._update());
+        this._updateThrottler
+          .queue(() => this._update())
+          ?.catch(onUnexpectedError);
       }
     }, 0);
   }

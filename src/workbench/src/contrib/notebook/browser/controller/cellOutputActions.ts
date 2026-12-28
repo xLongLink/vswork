@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -131,9 +132,16 @@ registerAction2(
           "output",
           focusOptions,
         );
-        notebookEditor.copyOutputImage(outputViewModel);
+        notebookEditor
+          .copyOutputImage(outputViewModel)
+          ?.catch(onUnexpectedError);
       } else {
-        copyCellOutput(mimeType, outputViewModel, clipboardService, logService);
+        copyCellOutput(
+          mimeType,
+          outputViewModel,
+          clipboardService,
+          logService,
+        )?.catch(onUnexpectedError);
       }
     }
   },
@@ -482,7 +490,7 @@ registerAction2(
         outputIndex,
       );
 
-      openerService.open(outputURI, { openToSide: true });
+      await openerService.open(outputURI, { openToSide: true });
     }
   },
 );

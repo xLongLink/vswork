@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
@@ -48,13 +49,14 @@ export class MainThreadConfiguration implements MainThreadConfigurationShape {
   ) {
     const proxy = extHostContext.getProxy(ExtHostContext.ExtHostConfiguration);
 
-    proxy.$initializeConfiguration(this._getConfigurationData());
+    proxy
+      .$initializeConfiguration(this._getConfigurationData())
+      ?.catch(onUnexpectedError);
     this._configurationListener = configurationService.onDidChangeConfiguration(
       (e) => {
-        proxy.$acceptConfigurationChanged(
-          this._getConfigurationData(),
-          e.change,
-        );
+        proxy
+          .$acceptConfigurationChanged(this._getConfigurationData(), e.change)
+          ?.catch(onUnexpectedError);
       },
     );
   }

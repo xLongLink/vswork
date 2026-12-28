@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DeferredPromise,
   disposableTimeout,
@@ -252,7 +253,9 @@ export class McpResourcePickHelper extends Disposable {
     const noop = "noop";
     if (this._isDirectoryResource(resource)) {
       //Check if directory
-      this.checkIfDirectoryAndPopulate(resource, server);
+      this.checkIfDirectoryAndPopulate(resource, server)?.catch(
+        onUnexpectedError,
+      );
       return noop;
     }
     if (isMcpResourceTemplate(resource)) {
@@ -592,14 +595,17 @@ export class McpResourcePickHelper extends Disposable {
 
           if (cap === undefined) {
             cap = await new Promise((resolve) => {
-              server.start().then((state) => {
-                if (
-                  state.state === McpConnectionState.Kind.Error ||
-                  state.state === McpConnectionState.Kind.Stopped
-                ) {
-                  resolve(undefined);
-                }
-              });
+              server
+                .start()
+                .then((state) => {
+                  if (
+                    state.state === McpConnectionState.Kind.Error ||
+                    state.state === McpConnectionState.Kind.Stopped
+                  ) {
+                    resolve(undefined);
+                  }
+                })
+                .catch(onUnexpectedError);
               this._register(
                 cts.token.onCancellationRequested(() => resolve(undefined)),
               );
@@ -634,10 +640,12 @@ export class McpResourcePickHelper extends Disposable {
           }
         },
       ),
-    ).finally(() => {
-      isBusyLoadingPicks = false;
-      publish();
-    });
+    )
+      .finally(() => {
+        isBusyLoadingPicks = false;
+        publish();
+      })
+      .catch(onUnexpectedError);
 
     // Use derived to compute the appropriate resource map based on directory navigation state
     return derived(this, (reader) => {
@@ -735,15 +743,17 @@ export abstract class AbstractMcpResourceAccessPick {
             resourceItem.server,
           );
           if (attachment instanceof Promise) {
-            attachment.then(async (a) => {
-              if (a !== "noop") {
-                const widget = await openPanelChatAndGetWidget(
-                  this._chatViewHostService,
-                );
-                widget?.attachmentModel.addContext(...asArray(a));
-              }
-              picker.hide();
-            });
+            attachment
+              .then(async (a) => {
+                if (a !== "noop") {
+                  const widget = await openPanelChatAndGetWidget(
+                    this._chatViewHostService,
+                  );
+                  widget?.attachmentModel.addContext(...asArray(a));
+                }
+                picker.hide();
+              })
+              .catch(onUnexpectedError);
           }
         }
       }),
@@ -776,10 +786,12 @@ export abstract class AbstractMcpResourceAccessPick {
             const uri = await helper.toURI(resource);
             if (uri) {
               picker.hide();
-              this._editorService.openEditor({
-                resource: uri,
-                options: { preserveFocus: event.inBackground },
-              });
+              this._editorService
+                .openEditor({
+                  resource: uri,
+                  options: { preserveFocus: event.inBackground },
+                })
+                ?.catch(onUnexpectedError);
             }
           }
         } finally {

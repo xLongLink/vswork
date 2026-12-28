@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DECREASE_HOVER_VERBOSITY_ACTION_ID,
   DECREASE_HOVER_VERBOSITY_ACTION_LABEL,
@@ -211,14 +212,16 @@ export class ShowDefinitionPreviewHoverAction extends EditorAction {
     }
 
     const promise = goto.startFindDefinitionFromCursor(position);
-    promise.then(() => {
-      controller.showContentHover(
-        range,
-        HoverStartMode.Immediate,
-        HoverStartSource.Keyboard,
-        true,
-      );
-    });
+    promise
+      .then(() => {
+        controller.showContentHover(
+          range,
+          HoverStartMode.Immediate,
+          HoverStartSource.Keyboard,
+          true,
+        );
+      })
+      .catch(onUnexpectedError);
   }
 }
 

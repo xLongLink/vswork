@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isActiveDocument, reset } from "@vswork/core/browser/dom.js";
 import {
   BaseActionViewItem,
@@ -167,7 +168,9 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
     // update label & tooltip when window title changes
     this._store.add(
       this._windowTitle.onDidChange(() => {
-        hover.update(this.getTooltip());
+        Promise.resolve(hover.update(this.getTooltip())).catch(
+          onUnexpectedError,
+        );
       }),
     );
 
@@ -238,7 +241,9 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
                   // update label & tooltip when window title changes
                   this._store.add(
                     that._windowTitle.onDidChange(() => {
-                      hover.update(this.getTooltip());
+                      Promise.resolve(hover.update(this.getTooltip())).catch(
+                        onUnexpectedError,
+                      );
                       this._renderLabel(labelElement);
                     }),
                   );
@@ -250,7 +255,9 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
                         if (
                           newPartOptions.showTabs !== oldPartOptions.showTabs
                         ) {
-                          hover.update(this.getTooltip());
+                          Promise.resolve(
+                            hover.update(this.getTooltip()),
+                          ).catch(onUnexpectedError);
                           this._renderLabel(labelElement);
                         }
                       },

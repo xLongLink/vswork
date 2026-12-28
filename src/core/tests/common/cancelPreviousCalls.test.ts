@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../src/common/errors.js";
 import assert from "assert";
 import { Disposable } from "../../src/common/lifecycle.js";
 import { CancellationToken } from "../../src/common/cancellation.js";
@@ -125,11 +126,15 @@ suite("cancelPreviousCalls decorator", () => {
   test("cancel token of the previous call when method is called again", async () => {
     const instance = disposables.add(new MockDisposable());
 
-    instance.doSomethingAsync(1, "foo");
+    Promise.resolve(instance.doSomethingAsync(1, "foo")).catch(
+      onUnexpectedError,
+    );
     await new Promise((resolve) => {
       setTimeout(resolve, 10);
     });
-    instance.doSomethingAsync(2, "bar");
+    Promise.resolve(instance.doSomethingAsync(2, "bar")).catch(
+      onUnexpectedError,
+    );
 
     const callArguments = instance.callArguments1;
     assert.strictEqual(
@@ -203,11 +208,15 @@ suite("cancelPreviousCalls decorator", () => {
   test("different method calls must not interfere with each other", async () => {
     const instance = disposables.add(new MockDisposable());
 
-    instance.doSomethingAsync(10, "baz");
+    Promise.resolve(instance.doSomethingAsync(10, "baz")).catch(
+      onUnexpectedError,
+    );
     await new Promise((resolve) => {
       setTimeout(resolve, 10);
     });
-    instance.doSomethingElseAsync(25, "qux");
+    Promise.resolve(instance.doSomethingElseAsync(25, "qux")).catch(
+      onUnexpectedError,
+    );
 
     assert.strictEqual(
       instance.callArguments1.length,
@@ -277,7 +286,9 @@ suite("cancelPreviousCalls decorator", () => {
       `The 'CancellationToken' of the second call must be cancelled.`,
     );
 
-    instance.doSomethingElseAsync(105, "uxi");
+    Promise.resolve(instance.doSomethingElseAsync(105, "uxi")).catch(
+      onUnexpectedError,
+    );
 
     assert.strictEqual(
       instance.callArguments1.length,

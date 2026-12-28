@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getActiveWindow } from "@vswork/core/browser/dom.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -79,120 +80,129 @@ class DebugEditorGpuRendererAction extends EditorAction {
         });
         break;
       case "saveTextureAtlas":
-        instantiationService.invokeFunction(async (accessor) => {
-          const workspaceContextService = accessor.get(
-            IWorkspaceContextService,
-          );
-          const fileService = accessor.get(IFileService);
-          const folders = workspaceContextService.getWorkspace().folders;
-          if (folders.length > 0) {
-            const atlas = ViewGpuContext.atlas;
-            const promises = [];
-            for (const [layerIndex, page] of atlas.pages.entries()) {
-              promises.push(
-                ...[
-                  fileService.writeFile(
-                    URI.joinPath(
-                      folders[0].uri,
-                      `textureAtlasPage${layerIndex}_actual.png`,
-                    ),
-                    VSBuffer.wrap(
-                      new Uint8Array(
-                        await (await page.source.convertToBlob()).arrayBuffer(),
+        instantiationService
+          .invokeFunction(async (accessor) => {
+            const workspaceContextService = accessor.get(
+              IWorkspaceContextService,
+            );
+            const fileService = accessor.get(IFileService);
+            const folders = workspaceContextService.getWorkspace().folders;
+            if (folders.length > 0) {
+              const atlas = ViewGpuContext.atlas;
+              const promises = [];
+              for (const [layerIndex, page] of atlas.pages.entries()) {
+                promises.push(
+                  ...[
+                    fileService.writeFile(
+                      URI.joinPath(
+                        folders[0].uri,
+                        `textureAtlasPage${layerIndex}_actual.png`,
+                      ),
+                      VSBuffer.wrap(
+                        new Uint8Array(
+                          await (
+                            await page.source.convertToBlob()
+                          ).arrayBuffer(),
+                        ),
                       ),
                     ),
-                  ),
-                  fileService.writeFile(
-                    URI.joinPath(
-                      folders[0].uri,
-                      `textureAtlasPage${layerIndex}_usage.png`,
-                    ),
-                    VSBuffer.wrap(
-                      new Uint8Array(
-                        await (await page.getUsagePreview()).arrayBuffer(),
+                    fileService.writeFile(
+                      URI.joinPath(
+                        folders[0].uri,
+                        `textureAtlasPage${layerIndex}_usage.png`,
+                      ),
+                      VSBuffer.wrap(
+                        new Uint8Array(
+                          await (await page.getUsagePreview()).arrayBuffer(),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              );
+                  ],
+                );
+              }
+              await Promise.all(promises);
             }
-            await Promise.all(promises);
-          }
-        });
+          })
+          ?.catch(onUnexpectedError);
         break;
       case "drawGlyph":
-        instantiationService.invokeFunction(async (accessor) => {
-          const configurationService = accessor.get(IConfigurationService);
-          const fileService = accessor.get(IFileService);
-          const quickInputService = accessor.get(IQuickInputService);
-          const workspaceContextService = accessor.get(
-            IWorkspaceContextService,
-          );
-
-          const folders = workspaceContextService.getWorkspace().folders;
-          if (folders.length === 0) {
-            return;
-          }
-
-          const atlas = ViewGpuContext.atlas;
-          const fontFamily =
-            configurationService.getValue<string>("editor.fontFamily");
-          const fontSize =
-            configurationService.getValue<number>("editor.fontSize");
-          const rasterizer = new GlyphRasterizer(
-            fontSize,
-            fontFamily,
-            getActiveWindow().devicePixelRatio,
-            ViewGpuContext.decorationStyleCache,
-          );
-          let chars = await quickInputService.input({
-            prompt:
-              "Enter a character to draw (prefix with 0x for code point))",
-          });
-          if (!chars) {
-            return;
-          }
-          const codePoint = chars.match(/0x(?<codePoint>[0-9a-f]+)/i)?.groups
-            ?.codePoint;
-          if (codePoint !== undefined) {
-            chars = String.fromCodePoint(parseInt(codePoint, 16));
-          }
-          const tokenMetadata = 0;
-          const charMetadata = 0;
-          const rasterizedGlyph = atlas.getGlyph(
-            rasterizer,
-            chars,
-            tokenMetadata,
-            charMetadata,
-            0,
-          );
-          if (!rasterizedGlyph) {
-            return;
-          }
-          const imageData = atlas.pages[rasterizedGlyph.pageIndex].source
-            .getContext("2d")
-            ?.getImageData(
-              rasterizedGlyph.x,
-              rasterizedGlyph.y,
-              rasterizedGlyph.w,
-              rasterizedGlyph.h,
+        instantiationService
+          .invokeFunction(async (accessor) => {
+            const configurationService = accessor.get(IConfigurationService);
+            const fileService = accessor.get(IFileService);
+            const quickInputService = accessor.get(IQuickInputService);
+            const workspaceContextService = accessor.get(
+              IWorkspaceContextService,
             );
-          if (!imageData) {
-            return;
-          }
-          const canvas = new OffscreenCanvas(imageData.width, imageData.height);
-          const ctx = ensureNonNullable(canvas.getContext("2d"));
-          ctx.putImageData(imageData, 0, 0);
-          const blob = await canvas.convertToBlob({ type: "image/png" });
-          const resource = URI.joinPath(
-            folders[0].uri,
-            `glyph_${chars}_${tokenMetadata}_${fontSize}px_${fontFamily.replaceAll(/[,\\\/\.'\s]/g, "_")}.png`,
-          );
-          await fileService.writeFile(
-            resource,
-            VSBuffer.wrap(new Uint8Array(await blob.arrayBuffer())),
-          );
-        });
+
+            const folders = workspaceContextService.getWorkspace().folders;
+            if (folders.length === 0) {
+              return;
+            }
+
+            const atlas = ViewGpuContext.atlas;
+            const fontFamily =
+              configurationService.getValue<string>("editor.fontFamily");
+            const fontSize =
+              configurationService.getValue<number>("editor.fontSize");
+            const rasterizer = new GlyphRasterizer(
+              fontSize,
+              fontFamily,
+              getActiveWindow().devicePixelRatio,
+              ViewGpuContext.decorationStyleCache,
+            );
+            let chars = await quickInputService.input({
+              prompt:
+                "Enter a character to draw (prefix with 0x for code point))",
+            });
+            if (!chars) {
+              return;
+            }
+            const codePoint = chars.match(/0x(?<codePoint>[0-9a-f]+)/i)?.groups
+              ?.codePoint;
+            if (codePoint !== undefined) {
+              chars = String.fromCodePoint(parseInt(codePoint, 16));
+            }
+            const tokenMetadata = 0;
+            const charMetadata = 0;
+            const rasterizedGlyph = atlas.getGlyph(
+              rasterizer,
+              chars,
+              tokenMetadata,
+              charMetadata,
+              0,
+            );
+            if (!rasterizedGlyph) {
+              return;
+            }
+            const imageData = atlas.pages[rasterizedGlyph.pageIndex].source
+              .getContext("2d")
+              ?.getImageData(
+                rasterizedGlyph.x,
+                rasterizedGlyph.y,
+                rasterizedGlyph.w,
+                rasterizedGlyph.h,
+              );
+            if (!imageData) {
+              return;
+            }
+            const canvas = new OffscreenCanvas(
+              imageData.width,
+              imageData.height,
+            );
+            const ctx = ensureNonNullable(canvas.getContext("2d"));
+            ctx.putImageData(imageData, 0, 0);
+            const blob = await canvas.convertToBlob({ type: "image/png" });
+            const resource = URI.joinPath(
+              folders[0].uri,
+              `glyph_${chars}_${tokenMetadata}_${fontSize}px_${fontFamily.replaceAll(/[,\\\/\.'\s]/g, "_")}.png`,
+            );
+            await fileService.writeFile(
+              resource,
+              VSBuffer.wrap(new Uint8Array(await blob.arrayBuffer())),
+            );
+          })
+          ?.catch(onUnexpectedError);
         break;
     }
   }

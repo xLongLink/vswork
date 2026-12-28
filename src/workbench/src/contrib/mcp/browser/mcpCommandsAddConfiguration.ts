@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { parse as parseJsonc } from "@vswork/core/common/jsonc.js";
@@ -371,15 +372,16 @@ export class McpAddConfigurationCommand {
     });
 
     if (result?.kind === "browse") {
-      this._commandService.executeCommand(McpCommandIds.Browse);
+      this._commandService
+        .executeCommand(McpCommandIds.Browse)
+        ?.catch(onUnexpectedError);
       return undefined;
     }
 
     if (result?.kind === "discovery") {
-      this._commandService.executeCommand(
-        "workbench.action.openSettings",
-        mcpDiscoverySection,
-      );
+      this._commandService
+        .executeCommand("workbench.action.openSettings", mcpDiscoverySection)
+        ?.catch(onUnexpectedError);
       return undefined;
     }
 
@@ -797,7 +799,9 @@ export class McpAddConfigurationCommand {
         return this.getAssistedConfig(type, format);
       case LoadAction.OpenUri:
         if (loadingAction.helpUri) {
-          this._openerService.open(loadingAction.helpUri);
+          this._openerService
+            .open(loadingAction.helpUri)
+            ?.catch(onUnexpectedError);
         }
         return undefined;
       case LoadAction.Allow:
@@ -832,19 +836,24 @@ export class McpAddConfigurationCommand {
         const definition = collection?.serverDefinitions
           .read(reader)
           .find((definition) => definition.id === installed.id);
-        this._editorService.openEditor({
-          resource: installed.mcpResource,
-          options: {
-            selection: definition?.presentation?.origin?.range,
-            preserveFocus: true,
-          },
-        });
+        this._editorService
+          .openEditor({
+            resource: installed.mcpResource,
+            options: {
+              selection: definition?.presentation?.origin?.range,
+              preserveFocus: true,
+            },
+          })
+          ?.catch(onUnexpectedError);
 
-        server.start({ promptType: "all-untrusted" }).then((state) => {
-          if (state.state === McpConnectionState.Kind.Error) {
-            server.showOutput();
-          }
-        });
+        server
+          .start({ promptType: "all-untrusted" })
+          .then((state) => {
+            if (state.state === McpConnectionState.Kind.Error) {
+              server.showOutput()?.catch(onUnexpectedError);
+            }
+          })
+          .catch(onUnexpectedError);
 
         reader.dispose();
         store.dispose();
@@ -1146,7 +1155,9 @@ export class McpAddConfigurationCommand {
             config,
             inputs,
           });
-          this._editorService.closeEditors(getEditors());
+          this._editorService
+            .closeEditors(getEditors())
+            ?.catch(onUnexpectedError);
           this.showOnceDiscovered(installed);
         } catch (e) {
           this._notificationService.error(

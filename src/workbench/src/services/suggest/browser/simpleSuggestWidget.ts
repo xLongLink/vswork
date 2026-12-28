@@ -1238,7 +1238,7 @@ export class SimpleSuggestWidget<
 
   selectNextPage(): boolean {
     this._clearPartialSelectionState();
-    this._list.focusNextPage();
+    this._list.focusNextPage()?.catch(onUnexpectedError);
     const focus = this._list.getFocus();
     if (focus.length > 0) {
       this._list.reveal(focus[0]);
@@ -1258,7 +1258,7 @@ export class SimpleSuggestWidget<
 
   selectPreviousPage(): boolean {
     this._clearPartialSelectionState();
-    this._list.focusPreviousPage();
+    this._list.focusPreviousPage()?.catch(onUnexpectedError);
     const focus = this._list.getFocus();
     if (focus.length > 0) {
       this._list.reveal(focus[0]);

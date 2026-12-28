@@ -14,6 +14,7 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  onUnexpectedError,
   CancellationError,
   SerializedError,
   transformErrorFromSerialization,
@@ -400,10 +401,9 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
           extension.value,
           requestId,
         );
-        this._proxy.$acceptResponseDone(
-          requestId,
-          serializeLanguageModelError(err),
-        );
+        this._proxy
+          .$acceptResponseDone(requestId, serializeLanguageModelError(err))
+          ?.catch(onUnexpectedError);
       }
     })();
 
@@ -416,7 +416,9 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
           requestId,
         );
         this._pendingCancelCTS.deleteAndDispose(requestId);
-        this._proxy.$acceptResponseDone(requestId, undefined);
+        this._proxy
+          .$acceptResponseDone(requestId, undefined)
+          ?.catch(onUnexpectedError);
       },
       (err) => {
         this._logService.error(
@@ -426,10 +428,9 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
           requestId,
         );
         this._pendingCancelCTS.deleteAndDispose(requestId);
-        this._proxy.$acceptResponseDone(
-          requestId,
-          serializeLanguageModelError(err),
-        );
+        this._proxy
+          .$acceptResponseDone(requestId, serializeLanguageModelError(err))
+          ?.catch(onUnexpectedError);
       },
     );
   }

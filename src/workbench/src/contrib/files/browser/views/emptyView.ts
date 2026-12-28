@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { IViewletViewOptions } from "../../../../browser/parts/views/viewsViewlet.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -90,7 +91,9 @@ export class EmptyView extends ViewPane {
                 isTemporaryWorkspace(this.contextService.getWorkspace()),
             },
           );
-          dropHandler.handleDrop(e, getWindow(container));
+          dropHandler
+            .handleDrop(e, getWindow(container))
+            ?.catch(onUnexpectedError);
         },
         onDragEnter: () => {
           const color = this.themeService

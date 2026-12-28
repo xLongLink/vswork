@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatExtensionsContent.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -73,17 +74,16 @@ export class ChatExtensionsContentPart
         { onFocus: Event.None, onBlur: Event.None, filters: {} },
       ),
     );
-    getExtensions(
-      extensionsContent.extensions,
-      extensionsWorkbenchService,
-    ).then((extensions) => {
-      loadingElement.remove();
-      if (this._store.isDisposed) {
-        return;
-      }
-      list.setModel(new PagedModel(extensions));
-      list.layout();
-    });
+    getExtensions(extensionsContent.extensions, extensionsWorkbenchService)
+      .then((extensions) => {
+        loadingElement.remove();
+        if (this._store.isDisposed) {
+          return;
+        }
+        list.setModel(new PagedModel(extensions));
+        list.layout();
+      })
+      .catch(onUnexpectedError);
   }
 
   hasSameContent(

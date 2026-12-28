@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { isWindows } from "@vswork/core/common/platform.js";
 import { insert } from "@vswork/core/common/arrays.js";
@@ -539,12 +540,17 @@ suite("WorkingCopyBackupService", () => {
     test("joining", async () => {
       let backupJoined = false;
       const joinBackupsPromise = service.joinBackups();
-      joinBackupsPromise.then(() => (backupJoined = true));
+      joinBackupsPromise
+        .then(() => (backupJoined = true))
+        .catch(onUnexpectedError);
       await joinBackupsPromise;
       assert.strictEqual(backupJoined, true);
 
       backupJoined = false;
-      service.joinBackups().then(() => (backupJoined = true));
+      service
+        .joinBackups()
+        .then(() => (backupJoined = true))
+        .catch(onUnexpectedError);
 
       const identifier = toUntypedWorkingCopyId(fooFile);
       const backupPath = joinPath(
@@ -996,7 +1002,10 @@ suite("WorkingCopyBackupService", () => {
       assert.ok(service.hasBackupSync(identifier));
 
       let backupJoined = false;
-      service.joinBackups().then(() => (backupJoined = true));
+      service
+        .joinBackups()
+        .then(() => (backupJoined = true))
+        .catch(onUnexpectedError);
 
       const discardBackupPromise = service.discardBackup(identifier);
       assert.strictEqual(backupJoined, false);

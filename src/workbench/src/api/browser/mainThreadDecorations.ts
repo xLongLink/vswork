@@ -24,7 +24,10 @@ import {
 } from "../../services/decorations/common/decorations.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 
 class DecorationRequestsQueue {
   private _idPool = 0;
@@ -75,7 +78,8 @@ class DecorationRequestsQueue {
           for (const [id, defer] of resolver) {
             void defer.complete(data[id]);
           }
-        });
+        })
+        .catch(onUnexpectedError);
 
       // reset
       this._requests = new Map();

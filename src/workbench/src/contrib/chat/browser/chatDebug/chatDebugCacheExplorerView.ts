@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import {
   Orientation,
@@ -334,7 +335,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 
   show(): void {
     DOM.show(this.container);
-    this.render();
+    this.render()?.catch(onUnexpectedError);
   }
 
   hide(): void {
@@ -981,7 +982,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
     // list is refiltered (if it survives the new filter).
     this.pendingSelectTurn = this.modelTurns[this.selectedIndex];
     this.selectedAgents = agents;
-    this.render();
+    this.render()?.catch(onUnexpectedError);
   }
 
   /**

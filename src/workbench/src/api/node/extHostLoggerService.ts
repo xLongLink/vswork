@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ILogger,
   ILoggerOptions,
@@ -36,11 +37,11 @@ export class ExtHostLoggerService extends BaseExtHostLoggerService {
 
   override registerLogger(resource: ILoggerResource): void {
     super.registerLogger(resource);
-    this._proxy.$registerLogger(resource);
+    this._proxy.$registerLogger(resource)?.catch(onUnexpectedError);
   }
 
   override deregisterLogger(resource: URI): void {
     super.deregisterLogger(resource);
-    this._proxy.$deregisterLogger(resource);
+    this._proxy.$deregisterLogger(resource)?.catch(onUnexpectedError);
   }
 }

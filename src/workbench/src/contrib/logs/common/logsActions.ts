@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Action } from "@vswork/core/common/actions.js";
 import {
@@ -142,9 +143,9 @@ export class SetLogLevelAction extends Action {
       disposables.add(
         quickPick.onDidTriggerItemButton((e) => {
           quickPick.hide();
-          this.defaultLogLevelsService.setDefaultLogLevel(
-            (<LogLevelQuickPickItem>e.item).level,
-          );
+          this.defaultLogLevelsService
+            .setDefaultLogLevel((<LogLevelQuickPickItem>e.item).level)
+            ?.catch(onUnexpectedError);
         }),
       );
       disposables.add(
@@ -201,10 +202,12 @@ export class SetLogLevelAction extends Action {
       disposables.add(
         quickPick.onDidTriggerItemButton((e) => {
           quickPick.hide();
-          this.defaultLogLevelsService.setDefaultLogLevel(
-            (<LogLevelQuickPickItem>e.item).level,
-            logChannel.channel.extensionId,
-          );
+          this.defaultLogLevelsService
+            .setDefaultLogLevel(
+              (<LogLevelQuickPickItem>e.item).level,
+              logChannel.channel.extensionId,
+            )
+            ?.catch(onUnexpectedError);
         }),
       );
       disposables.add(

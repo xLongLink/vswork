@@ -157,7 +157,10 @@ import {
 import { IEditorService } from "../../../services/editor/common/editorService.js";
 import { ILocalizedString } from "@vswork/platform/action/common/action.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { IRemoteAgentService } from "../../../services/remote/common/remoteAgentService.js";
 import { IExtensionsWorkbenchService } from "../../extensions/common/extensions.js";
 import { WorkspaceStateSynchroniser } from "../common/workspaceStateSync.js";
@@ -339,7 +342,7 @@ export class EditSessionsContribution
       this.editSessionsStorageService,
     );
 
-    this.autoResumeEditSession();
+    this.autoResumeEditSession()?.catch(onUnexpectedError);
 
     this.registerActions();
     this.registerViews();

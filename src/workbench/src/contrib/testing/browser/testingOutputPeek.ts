@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import { IAction } from "@vswork/core/common/actions.js";
@@ -293,7 +294,7 @@ export class TestingPeekOpener
           TextEditorSelectionRevealType.NearTopIfOutsideViewport,
         ...options,
       },
-    );
+    )?.catch(onUnexpectedError);
     return true;
   }
 
@@ -327,7 +328,7 @@ export class TestingPeekOpener
       },
       options.inEditor,
       { selection: message.location.range, ...options.options },
-    );
+    )?.catch(onUnexpectedError);
     return true;
   }
 
@@ -349,24 +350,32 @@ export class TestingPeekOpener
       current instanceof TaskSubject ||
       current instanceof TestOutputSubject
     ) {
-      this.editorService.openEditor({ resource: current.outputUri, options });
+      this.editorService
+        .openEditor({ resource: current.outputUri, options })
+        ?.catch(onUnexpectedError);
       return;
     }
 
     if (current instanceof TestOutputSubject) {
-      this.editorService.openEditor({ resource: current.outputUri, options });
+      this.editorService
+        .openEditor({ resource: current.outputUri, options })
+        ?.catch(onUnexpectedError);
       return;
     }
 
     const message = current.message;
     if (current.isDiffable) {
-      this.editorService.openEditor({
-        original: { resource: current.expectedUri },
-        modified: { resource: current.actualUri },
-        options,
-      });
+      this.editorService
+        .openEditor({
+          original: { resource: current.expectedUri },
+          modified: { resource: current.actualUri },
+          options,
+        })
+        ?.catch(onUnexpectedError);
     } else if (typeof message.message === "string") {
-      this.editorService.openEditor({ resource: current.messageUri, options });
+      this.editorService
+        .openEditor({ resource: current.messageUri, options })
+        ?.catch(onUnexpectedError);
     } else {
       this.commandService
         .executeCommand("markdown.showPreview", current.messageUri)
@@ -401,7 +410,9 @@ export class TestingPeekOpener
   ) {
     if (isCodeEditor(editor)) {
       this.lastUri = uri;
-      TestingOutputPeekController.get(editor)?.show(buildTestUri(this.lastUri));
+      TestingOutputPeekController.get(editor)
+        ?.show(buildTestUri(this.lastUri))
+        ?.catch(onUnexpectedError);
       return true;
     }
 
@@ -416,7 +427,9 @@ export class TestingPeekOpener
     }
 
     this.lastUri = uri;
-    TestingOutputPeekController.get(control)?.show(buildTestUri(this.lastUri));
+    TestingOutputPeekController.get(control)
+      ?.show(buildTestUri(this.lastUri))
+      ?.catch(onUnexpectedError);
     return true;
   }
 
@@ -672,7 +685,7 @@ export class TestingOutputPeekController
   public async show(uri: URI) {
     const subject = this.retrieveTest(uri);
     if (subject) {
-      this.showSubject(subject);
+      this.showSubject(subject)?.catch(onUnexpectedError);
     }
   }
 
@@ -699,7 +712,7 @@ export class TestingOutputPeekController
       alert(renderTestMessageAsText(subject.message.message));
     }
 
-    this.peek.get()!.setModel(subject);
+    this.peek.get()!.setModel(subject)?.catch(onUnexpectedError);
   }
 
   public async openAndShow(uri: URI) {
@@ -763,7 +776,7 @@ export class TestingOutputPeekController
       }
 
       if (found) {
-        this.openAndShow(messageItReferenceToUri(m));
+        this.openAndShow(messageItReferenceToUri(m))?.catch(onUnexpectedError);
         return;
       }
 
@@ -788,7 +801,9 @@ export class TestingOutputPeekController
     }
 
     if (first) {
-      this.openAndShow(messageItReferenceToUri(first));
+      this.openAndShow(messageItReferenceToUri(first))?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -842,7 +857,9 @@ export class TestingOutputPeekController
 
     const target = previous || last;
     if (target) {
-      this.openAndShow(messageItReferenceToUri(target));
+      this.openAndShow(messageItReferenceToUri(target))?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -1110,9 +1127,9 @@ class TestResultsPeek extends PeekViewWidget {
 
     this._disposables.add(
       this.content.onDidRequestReveal((sub) => {
-        TestingOutputPeekController.get(this.editor)?.show(
-          sub instanceof MessageSubject ? sub.messageUri : sub.outputUri,
-        );
+        TestingOutputPeekController.get(this.editor)
+          ?.show(sub instanceof MessageSubject ? sub.messageUri : sub.outputUri)
+          ?.catch(onUnexpectedError);
       }),
     );
   }
@@ -1253,10 +1270,12 @@ export class TestResultsView extends ViewPane {
       return;
     }
 
-    this.content.rawValue?.reveal({
-      preserveFocus,
-      subject: new TaskSubject(result, 0),
-    });
+    this.content.rawValue
+      ?.reveal({
+        preserveFocus,
+        subject: new TaskSubject(result, 0),
+      })
+      ?.catch(onUnexpectedError);
   }
 
   protected override renderBody(container: HTMLElement): void {
@@ -1290,10 +1309,12 @@ export class TestResultsView extends ViewPane {
 
     const [lastResult] = this.resultService.results;
     if (lastResult && lastResult.tasks.length) {
-      content.reveal({
-        preserveFocus: true,
-        subject: new TaskSubject(lastResult, 0),
-      });
+      content
+        .reveal({
+          preserveFocus: true,
+          subject: new TaskSubject(lastResult, 0),
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   $,
   addDisposableListener,
@@ -329,10 +330,9 @@ export class EmptyTextEditorHintContribution
         {
           close: () => this.hideForModel(),
           dontShowAgain: () => {
-            this.configurationService.updateValue(
-              emptyTextEditorHintSetting,
-              "hidden",
-            );
+            this.configurationService
+              .updateValue(emptyTextEditorHintSetting, "hidden")
+              ?.catch(onUnexpectedError);
             this.disposeHint();
           },
           doesNotFit: () => {
@@ -475,10 +475,9 @@ export class EmptyTextEditorHintContentWidget
   private disableHint(e?: MouseEvent) {
     const disableHint = () => {
       this.logHintEvent("action", "dontShowAgain");
-      this.configurationService.updateValue(
-        emptyTextEditorHintSetting,
-        "hidden",
-      );
+      this.configurationService
+        .updateValue(emptyTextEditorHintSetting, "hidden")
+        ?.catch(onUnexpectedError);
       this.dispose();
       this.editor.focus();
     };

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/agentsessionprojection.css";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -207,7 +208,7 @@ export class AgentSessionProjectionService
       this.logService.trace(
         "[AgentSessionProjection] All editors closed, exiting projection mode",
       );
-      this.exitProjection();
+      this.exitProjection()?.catch(onUnexpectedError);
     }
   }
 
@@ -230,7 +231,7 @@ export class AgentSessionProjectionService
       this.logService.trace(
         "[AgentSessionProjection] Active session transitioned to in-progress, exiting projection mode",
       );
-      this.exitProjection({ startNewChat: false });
+      this.exitProjection({ startNewChat: false })?.catch(onUnexpectedError);
     }
   }
 

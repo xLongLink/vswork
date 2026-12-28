@@ -372,7 +372,7 @@ suite("Notebook Find", () => {
           true,
         );
         // cell content updates, recompute
-        model.research();
+        await model.research();
         await found2;
         assert.strictEqual(model.currentMatch, 1);
       },

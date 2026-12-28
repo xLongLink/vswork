@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "@vswork/platform/update/common/update.config.contribution.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -305,7 +306,9 @@ class DownloadAction extends Action2 {
     const openerService = accessor.get(IOpenerService);
 
     if (productService.downloadUrl) {
-      openerService.open(URI.parse(productService.downloadUrl));
+      openerService
+        .open(URI.parse(productService.downloadUrl))
+        ?.catch(onUnexpectedError);
     }
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import sinon from "sinon";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
@@ -1570,7 +1571,7 @@ suite("Sessions list context menus", () => {
       commandService,
       setAppearanceEnabled,
     } = createList(true, false);
-    setAppearanceEnabled(false);
+    Promise.resolve(setAppearanceEnabled(false)).catch(onUnexpectedError);
     for (const key of [
       SessionWorkspaceEditorAvailableContext,
       ChatContextKeys.enabled,
@@ -1627,7 +1628,7 @@ suite("Sessions list context menus", () => {
     );
     const header = container.querySelector<HTMLElement>(".session-group")!;
     const menu = (enabled: boolean) => {
-      setAppearanceEnabled(enabled);
+      Promise.resolve(setAppearanceEnabled(enabled)).catch(onUnexpectedError);
       dispatchContextMenu(header);
       const delegate = contextMenuService.delegate!;
       const ids = delegate
@@ -1669,7 +1670,7 @@ suite("Sessions list context menus", () => {
         createList(grouped, false, SessionsGrouping.Workspace, [
           createTestSession("Session", { workspaceLabel: "Workspace" }).session,
         ]);
-      setAppearanceEnabled(false);
+      Promise.resolve(setAppearanceEnabled(false)).catch(onUnexpectedError);
       const header = [
         ...container.querySelectorAll<HTMLElement>(".session-section"),
       ].find(
@@ -2705,7 +2706,7 @@ suite("Sessions list context menus", () => {
         [createSession("Attempt").session],
         true,
       );
-      setAppearanceEnabled(enabled);
+      Promise.resolve(setAppearanceEnabled(enabled)).catch(onUnexpectedError);
       for (const key of [
         SessionWorkspaceEditorAvailableContext,
         ChatContextKeys.enabled,

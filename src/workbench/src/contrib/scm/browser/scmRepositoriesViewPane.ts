@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/scm.css";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -742,85 +743,90 @@ export class SCMRepositoriesViewPane extends ViewPane {
           return;
         }
 
-        this.treeOperationSequencer.queue(async () => {
-          // Initial rendering
-          await this.tree.setInput(this.scmViewService, viewState);
+        this.treeOperationSequencer
+          .queue(async () => {
+            // Initial rendering
+            await this.tree.setInput(this.scmViewService, viewState);
 
-          // scm.repositories.visible setting
-          this.visibilityDisposables.add(
-            autorun((reader) => {
-              const visibleCount = this.visibleCountObs.read(reader);
-              this.updateBodySize(this.tree.contentHeight, visibleCount);
-            }),
-          );
-
-          // scm.repositories.explorer setting
-          this.visibilityDisposables.add(
-            runOnChange(this.scmViewService.explorerEnabledConfig, async () => {
-              await this.updateChildren();
-              this.updateBodySize(this.tree.contentHeight);
-
-              // If we only have one repository, expand it
-              if (this.scmViewService.repositories.length === 1) {
-                await this.treeOperationSequencer.queue(() =>
-                  this.tree.expand(this.scmViewService.repositories[0]),
-                );
-              }
-            }),
-          );
-
-          // Update tree selection
-          const onDidChangeVisibleRepositoriesSignal =
-            observableSignalFromEvent(
-              this,
-              this.scmViewService.onDidChangeVisibleRepositories,
+            // scm.repositories.visible setting
+            this.visibilityDisposables.add(
+              autorun((reader) => {
+                const visibleCount = this.visibleCountObs.read(reader);
+                this.updateBodySize(this.tree.contentHeight, visibleCount);
+              }),
             );
 
-          this.visibilityDisposables.add(
-            autorun(async (reader) => {
-              onDidChangeVisibleRepositoriesSignal.read(reader);
-              await this.treeOperationSequencer.queue(() =>
-                this.updateTreeSelection(),
+            // scm.repositories.explorer setting
+            this.visibilityDisposables.add(
+              runOnChange(
+                this.scmViewService.explorerEnabledConfig,
+                async () => {
+                  await this.updateChildren();
+                  this.updateBodySize(this.tree.contentHeight);
+
+                  // If we only have one repository, expand it
+                  if (this.scmViewService.repositories.length === 1) {
+                    await this.treeOperationSequencer.queue(() =>
+                      this.tree.expand(this.scmViewService.repositories[0]),
+                    );
+                  }
+                },
+              ),
+            );
+
+            // Update tree selection
+            const onDidChangeVisibleRepositoriesSignal =
+              observableSignalFromEvent(
+                this,
+                this.scmViewService.onDidChangeVisibleRepositories,
               );
-            }),
-          );
 
-          // Add/Remove event handlers
-          this.scmService.onDidAddRepository(
-            this.onDidAddRepository,
-            this,
-            this.visibilityDisposables,
-          );
-          this.scmService.onDidRemoveRepository(
-            this.onDidRemoveRepository,
-            this,
-            this.visibilityDisposables,
-          );
-          for (const repository of this.scmService.repositories) {
-            this.onDidAddRepository(repository);
-          }
-
-          // Expand repository if there is only one
-          this.visibilityDisposables.add(
-            autorun(async (reader) => {
-              const explorerEnabledConfig =
-                this.scmViewService.explorerEnabledConfig.read(reader);
-              const didFinishLoadingRepositories =
-                this.scmViewService.didFinishLoadingRepositories.read(reader);
-
-              if (
-                viewState === undefined &&
-                explorerEnabledConfig &&
-                didFinishLoadingRepositories &&
-                this.scmViewService.repositories.length === 1
-              ) {
+            this.visibilityDisposables.add(
+              autorun(async (reader) => {
+                onDidChangeVisibleRepositoriesSignal.read(reader);
                 await this.treeOperationSequencer.queue(() =>
-                  this.tree.expand(this.scmViewService.repositories[0]),
+                  this.updateTreeSelection(),
                 );
-              }
-            }),
-          );
-        });
+              }),
+            );
+
+            // Add/Remove event handlers
+            this.scmService.onDidAddRepository(
+              this.onDidAddRepository,
+              this,
+              this.visibilityDisposables,
+            );
+            this.scmService.onDidRemoveRepository(
+              this.onDidRemoveRepository,
+              this,
+              this.visibilityDisposables,
+            );
+            for (const repository of this.scmService.repositories) {
+              this.onDidAddRepository(repository)?.catch(onUnexpectedError);
+            }
+
+            // Expand repository if there is only one
+            this.visibilityDisposables.add(
+              autorun(async (reader) => {
+                const explorerEnabledConfig =
+                  this.scmViewService.explorerEnabledConfig.read(reader);
+                const didFinishLoadingRepositories =
+                  this.scmViewService.didFinishLoadingRepositories.read(reader);
+
+                if (
+                  viewState === undefined &&
+                  explorerEnabledConfig &&
+                  didFinishLoadingRepositories &&
+                  this.scmViewService.repositories.length === 1
+                ) {
+                  await this.treeOperationSequencer.queue(() =>
+                    this.tree.expand(this.scmViewService.repositories[0]),
+                  );
+                }
+              }),
+            );
+          })
+          ?.catch(onUnexpectedError);
       },
       this,
       this._store,
@@ -1009,11 +1015,13 @@ export class SCMRepositoriesViewPane extends ViewPane {
       return;
     }
 
-    this.commandService.executeCommand(
-      e.element.artifact.command.id,
-      e.element.repository.provider,
-      e.element.artifact,
-    );
+    this.commandService
+      .executeCommand(
+        e.element.artifact.command.id,
+        e.element.repository.provider,
+        e.element.artifact,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private onTreeContextMenu(e: ITreeContextMenuEvent<TreeElement>): void {
@@ -1106,7 +1114,9 @@ export class SCMRepositoriesViewPane extends ViewPane {
     this.updateBodySize(height);
 
     // Refresh the selection
-    this.treeOperationSequencer.queue(() => this.updateTreeSelection());
+    this.treeOperationSequencer
+      .queue(() => this.updateTreeSelection())
+      ?.catch(onUnexpectedError);
   }
 
   private async updateChildren(element?: TreeElement): Promise<void> {

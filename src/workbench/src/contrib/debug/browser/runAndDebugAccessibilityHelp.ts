@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
 import {
   AccessibleViewProviderId,
@@ -71,27 +72,29 @@ class RunAndDebugAccessibilityHelpProvider
   public onClose(): void {
     switch (this._focusedView) {
       case "Watch":
-        this._commandService.executeCommand(
-          "workbench.debug.action.focusWatchView",
-        );
+        this._commandService
+          .executeCommand("workbench.debug.action.focusWatchView")
+          ?.catch(onUnexpectedError);
         break;
       case "Variables":
-        this._commandService.executeCommand(
-          "workbench.debug.action.focusVariablesView",
-        );
+        this._commandService
+          .executeCommand("workbench.debug.action.focusVariablesView")
+          ?.catch(onUnexpectedError);
         break;
       case "Call Stack":
-        this._commandService.executeCommand(
-          "workbench.debug.action.focusCallStackView",
-        );
+        this._commandService
+          .executeCommand("workbench.debug.action.focusCallStackView")
+          ?.catch(onUnexpectedError);
         break;
       case "Breakpoints":
-        this._commandService.executeCommand(
-          "workbench.debug.action.focusBreakpointsView",
-        );
+        this._commandService
+          .executeCommand("workbench.debug.action.focusBreakpointsView")
+          ?.catch(onUnexpectedError);
         break;
       default:
-        this._commandService.executeCommand("workbench.view.debug");
+        this._commandService
+          .executeCommand("workbench.view.debug")
+          ?.catch(onUnexpectedError);
     }
   }
 

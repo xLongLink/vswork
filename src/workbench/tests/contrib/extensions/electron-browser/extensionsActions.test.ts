@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import {
@@ -1644,9 +1645,11 @@ suite("ExtensionsActions", () => {
             }
           }),
         );
-        instantiationService
-          .get(IExtensionsWorkbenchService)
-          .queryGallery(CancellationToken.None);
+        Promise.resolve(
+          instantiationService
+            .get(IExtensionsWorkbenchService)
+            .queryGallery(CancellationToken.None),
+        ).catch(onUnexpectedError);
       });
     });
   });
@@ -1699,9 +1702,11 @@ suite("ExtensionsActions", () => {
           }
         }),
       );
-      instantiationService
-        .get(IExtensionsWorkbenchService)
-        .queryGallery(CancellationToken.None);
+      Promise.resolve(
+        instantiationService
+          .get(IExtensionsWorkbenchService)
+          .queryGallery(CancellationToken.None),
+      ).catch(onUnexpectedError);
     });
     await new Promise<void>((c) => {
       disposables.add(

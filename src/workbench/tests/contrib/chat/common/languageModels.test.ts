@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
   AsyncIterableObject,
@@ -423,7 +424,7 @@ suite("LanguageModels", function () {
               await timeout(10);
             }
             void defer.complete(undefined);
-          })();
+          })().catch(onUnexpectedError);
 
           return {
             stream: stream.asyncIterable,

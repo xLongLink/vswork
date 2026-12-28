@@ -296,13 +296,15 @@ export class TerminalChatWidget extends Disposable {
           Promise.all([
             this._inlineChatWidget.getCodeBlockInfo(0),
             this._inlineChatWidget.getCodeBlockInfo(1),
-          ]).then(([firstCodeBlock, secondCodeBlock]) => {
-            this._responseContainsCodeBlockContextKey.set(!!firstCodeBlock);
-            this._responseContainsMulitpleCodeBlocksContextKey.set(
-              !!secondCodeBlock,
-            );
-            this._inlineChatWidget.updateToolbar(true);
-          });
+          ])
+            .then(([firstCodeBlock, secondCodeBlock]) => {
+              this._responseContainsCodeBlockContextKey.set(!!firstCodeBlock);
+              this._responseContainsMulitpleCodeBlocksContextKey.set(
+                !!secondCodeBlock,
+              );
+              this._inlineChatWidget.updateToolbar(true);
+            })
+            .catch(onUnexpectedError);
         }
       }),
     );
@@ -462,7 +464,7 @@ export class TerminalChatWidget extends Disposable {
       return;
     }
     const value = code.getValue();
-    this._instance.runCommand(value, shouldExecute);
+    this._instance.runCommand(value, shouldExecute)?.catch(onUnexpectedError);
     this.clear();
   }
 

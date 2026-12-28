@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   $,
   addDisposableListener,
@@ -425,7 +426,7 @@ export class ImageCarouselEditor
       addDisposableListener(this._elements.prevBtn, "click", () => {
         if (this._currentIndex > 0) {
           this._currentIndex--;
-          this.updateCurrentImage();
+          this.updateCurrentImage()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -433,7 +434,7 @@ export class ImageCarouselEditor
       addDisposableListener(this._elements.nextBtn, "click", () => {
         if (this._currentIndex < this._flatImages.length - 1) {
           this._currentIndex++;
-          this.updateCurrentImage();
+          this.updateCurrentImage()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -564,7 +565,7 @@ export class ImageCarouselEditor
         this._contentDisposables.add(
           addDisposableListener(btn, "click", () => {
             this._currentIndex = currentFlatIndex;
-            this.updateCurrentImage();
+            this.updateCurrentImage()?.catch(onUnexpectedError);
           }),
         );
 
@@ -578,7 +579,7 @@ export class ImageCarouselEditor
     this._container.appendChild(elements.root);
 
     // Set initial image
-    this.updateCurrentImage();
+    this.updateCurrentImage()?.catch(onUnexpectedError);
   }
 
   /**
@@ -655,10 +656,12 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 
       // Send the video data to the webview via postMessage
       const buffer = (rawData as Uint8Array<ArrayBuffer>).buffer;
-      webview.postMessage(
-        { type: "loadVideo", data: buffer, mimeType: currentImage.mimeType },
-        [buffer],
-      );
+      webview
+        .postMessage(
+          { type: "loadVideo", data: buffer, mimeType: currentImage.mimeType },
+          [buffer],
+        )
+        ?.catch(onUnexpectedError);
     } else {
       // Show image, hide video container
       this._elements.videoContainer.style.display = "none";
@@ -1050,15 +1053,17 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
             /* ignore */
           });
         } else {
-          this._loadBlobUrl(adjacentImage).then((url) => {
-            // Pre-decode via decode() so the compositor doesn't block
-            // the main thread decoding this image during commit.
-            const img = new Image();
-            img.src = url;
-            img.decode().catch(() => {
-              /* invalid image */
-            });
-          });
+          this._loadBlobUrl(adjacentImage)
+            .then((url) => {
+              // Pre-decode via decode() so the compositor doesn't block
+              // the main thread decoding this image during commit.
+              const img = new Image();
+              img.src = url;
+              img.decode().catch(() => {
+                /* invalid image */
+              });
+            })
+            .catch(onUnexpectedError);
         }
       }
     }
@@ -1067,14 +1072,14 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
   previous(): void {
     if (this._currentIndex > 0) {
       this._currentIndex--;
-      this.updateCurrentImage();
+      this.updateCurrentImage()?.catch(onUnexpectedError);
     }
   }
 
   next(): void {
     if (this._currentIndex < this._flatImages.length - 1) {
       this._currentIndex++;
-      this.updateCurrentImage();
+      this.updateCurrentImage()?.catch(onUnexpectedError);
     }
   }
 

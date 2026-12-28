@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/timelinePane.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import * as DOM from "@vswork/core/browser/dom.js";
@@ -553,7 +554,9 @@ export class TimelinePane extends ViewPane {
   }
 
   reset() {
-    this.loadTimeline(true, undefined, TimelineTriggerKind.Invoke);
+    this.loadTimeline(true, undefined, TimelineTriggerKind.Invoke)?.catch(
+      onUnexpectedError,
+    );
   }
 
   /**
@@ -584,7 +587,7 @@ export class TimelinePane extends ViewPane {
     // Title menu commands are run with the uri
     this.updateActions();
 
-    this.loadTimeline(true);
+    this.loadTimeline(true)?.catch(onUnexpectedError);
   }
 
   private get hasTarget(): boolean {
@@ -623,7 +626,7 @@ export class TimelinePane extends ViewPane {
       this.loadTimeline(
         true,
         missing.map(({ id }) => id),
-      );
+      )?.catch(onUnexpectedError);
     } else {
       this.refresh();
     }
@@ -716,7 +719,7 @@ export class TimelinePane extends ViewPane {
     }
 
     if (e.added) {
-      this.loadTimeline(true, e.added);
+      this.loadTimeline(true, e.added)?.catch(onUnexpectedError);
     }
 
     // When following an editor without a resource, the workspace timeline is shown once there is a provider for it
@@ -1039,7 +1042,7 @@ export class TimelinePane extends ViewPane {
       }),
     );
 
-    this.handleRequest(newRequest);
+    this.handleRequest(newRequest)?.catch(onUnexpectedError);
 
     return true;
   }
@@ -1352,7 +1355,9 @@ export class TimelinePane extends ViewPane {
 
   override setVisible(visible: boolean): void {
     if (visible) {
-      this.extensionService.activateByEvent("onView:timeline");
+      this.extensionService
+        .activateByEvent("onView:timeline")
+        ?.catch(onUnexpectedError);
       this.visibilityDisposables?.dispose();
       this.visibilityDisposables = new DisposableStore();
 
@@ -1520,7 +1525,9 @@ export class TimelinePane extends ViewPane {
               args = [...args, e];
             }
 
-            this.commandService.executeCommand(item.command.id, ...args);
+            this.commandService
+              .executeCommand(item.command.id, ...args)
+              ?.catch(onUnexpectedError);
           }
         } else if (isLoadMoreCommand(item)) {
           this.loadMore(item);
@@ -1542,7 +1549,7 @@ export class TimelinePane extends ViewPane {
     }
 
     this._maxItemCount = this._visibleItemCount + this.pageSize;
-    this.loadTimeline(false);
+    this.loadTimeline(false)?.catch(onUnexpectedError);
   }
 
   ensureValidItems() {

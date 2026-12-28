@@ -98,7 +98,7 @@ suite("Buffer", () => {
     });
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.end(VSBuffer.fromString("World"));
 
@@ -128,7 +128,7 @@ suite("Buffer", () => {
     });
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.error(new Error());
     stream.end();
@@ -143,7 +143,7 @@ suite("Buffer", () => {
     const stream = newWriteableBufferStream();
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.end(VSBuffer.fromString("World"));
 
@@ -172,7 +172,7 @@ suite("Buffer", () => {
     const stream = newWriteableBufferStream();
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.error(new Error());
 
@@ -203,7 +203,7 @@ suite("Buffer", () => {
     const stream = newWriteableBufferStream();
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.end(VSBuffer.fromString("World"));
 
@@ -237,7 +237,7 @@ suite("Buffer", () => {
     });
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.end(VSBuffer.fromString("World"));
 
@@ -257,7 +257,7 @@ suite("Buffer", () => {
     });
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.error(new Error());
     await timeout(0);
@@ -293,7 +293,7 @@ suite("Buffer", () => {
     stream.pause();
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.end(VSBuffer.fromString("World"));
 
@@ -328,7 +328,7 @@ suite("Buffer", () => {
     });
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
 
     stream.pause();
 
@@ -370,7 +370,7 @@ suite("Buffer", () => {
     stream.pause();
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.error(new Error());
     stream.end();
@@ -408,7 +408,7 @@ suite("Buffer", () => {
     stream.destroy();
 
     await timeout(0);
-    stream.write(VSBuffer.fromString("Hello"));
+    void stream.write(VSBuffer.fromString("Hello"));
     await timeout(0);
     stream.end(VSBuffer.fromString("World"));
 

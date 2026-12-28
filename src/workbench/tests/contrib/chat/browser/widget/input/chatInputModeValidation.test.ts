@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { useFakeTimers } from "sinon";
 import { DeferredPromise } from "@vswork/core/common/async.js";
@@ -761,7 +762,7 @@ suite("ChatInputPart mode validation", () => {
         freshness: refresh.provider.managedSettingsFreshness.state,
         gate: refresh.gateService.gateInfo.state,
       };
-      refresh.finishRefresh();
+      Promise.resolve(refresh.finishRefresh()).catch(onUnexpectedError);
       await refresh.gateService.whenInitialized();
 
       assert.deepStrictEqual(
@@ -810,7 +811,7 @@ suite("ChatInputPart mode validation", () => {
     test(`preserves selection during background fetch and enforces the result (${name})`, async () => {
       const refresh = await createAccountStartup(false);
       const harness = createInput(ChatMode.Agent, inactiveGate, true, refresh);
-      refresh.finishRefresh();
+      Promise.resolve(refresh.finishRefresh()).catch(onUnexpectedError);
       await refresh.gateService.whenInitialized();
       if (hourly) {
         const clock = useFakeTimers({ now: Date.now(), toFake: ["Date"] });
@@ -826,7 +827,7 @@ suite("ChatInputPart mode validation", () => {
       harness.input.validateAgentMode();
       harness.input.flushInputStateToModel();
       const duringRefresh = harness.snapshot();
-      refresh.finishRefresh();
+      Promise.resolve(refresh.finishRefresh()).catch(onUnexpectedError);
       await pending.completed;
 
       assert.deepStrictEqual(
@@ -858,13 +859,13 @@ suite("ChatInputPart mode validation", () => {
       const harness = createInput(ChatMode.Agent, inactiveGate, true, refresh);
       let pending = refresh.gateService.whenInitialized();
       if (background) {
-        refresh.finishRefresh();
+        Promise.resolve(refresh.finishRefresh()).catch(onUnexpectedError);
         await pending;
         const next = refresh.beginRefresh({ forceRefresh: true });
         pending = next.completed.then(() => undefined);
         await next.requested;
       }
-      refresh.failRefresh();
+      Promise.resolve(refresh.failRefresh()).catch(onUnexpectedError);
       await pending;
       harness.input.flushInputStateToModel();
       const failed = {
@@ -891,7 +892,7 @@ suite("ChatInputPart mode validation", () => {
           (info) => info.state === AccountPolicyGateState.Inactive,
         ),
       );
-      refresh.finishRefresh();
+      Promise.resolve(refresh.finishRefresh()).catch(onUnexpectedError);
       await retry.completed;
       await settled;
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Sequencer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
@@ -468,7 +469,9 @@ export class ChatSessionStore extends Disposable {
         this.logService.info(
           "ChatSessionStore: Transferred session has expired",
         );
-        this.cleanupTransferredSession(revivedTransferData.sessionResource);
+        this.cleanupTransferredSession(
+          revivedTransferData.sessionResource,
+        )?.catch(onUnexpectedError);
         return undefined;
       }
       return (
@@ -577,27 +580,29 @@ export class ChatSessionStore extends Disposable {
             // todo@connor4312: remove after a little bit
             if (!this._didReportIssue) {
               this._didReportIssue = true;
-              this.dialogService.prompt({
-                custom: true, // so text is copyable
-                title: localize(
-                  "chatSessionStore.serializationError",
-                  "Error saving chat session",
-                ),
-                message: localize(
-                  "chatSessionStore.writeError",
-                  "Error serializing chat session for storage. The session will be lost if the window is closed. Please report this issue to the VS Code team:\n\n{0}",
-                  e.stack || toErrorMessage(e),
-                ),
-                buttons: [
-                  {
-                    label: localize("reportIssue", "Report Issue"),
-                    run: () =>
-                      this.openerService.open(
-                        "https://github.com/microsoft/vscode/issues/new?template=bug_report.md",
-                      ),
-                  },
-                ],
-              });
+              this.dialogService
+                .prompt({
+                  custom: true, // so text is copyable
+                  title: localize(
+                    "chatSessionStore.serializationError",
+                    "Error saving chat session",
+                  ),
+                  message: localize(
+                    "chatSessionStore.writeError",
+                    "Error serializing chat session for storage. The session will be lost if the window is closed. Please report this issue to the VS Code team:\n\n{0}",
+                    e.stack || toErrorMessage(e),
+                  ),
+                  buttons: [
+                    {
+                      label: localize("reportIssue", "Report Issue"),
+                      run: () =>
+                        this.openerService.open(
+                          "https://github.com/microsoft/vscode/issues/new?template=bug_report.md",
+                        ),
+                    },
+                  ],
+                })
+                ?.catch(onUnexpectedError);
             }
 
             throw e;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { runWhenWindowIdle } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -239,16 +240,19 @@ export class NativeExtensionService
     // some editors require the extension host to restore
     // and this would result in a deadlock
     // see https://github.com/microsoft/vscode/issues/41322
-    lifecycleService.when(LifecyclePhase.Ready).then(() => {
-      // reschedule to ensure this runs after restoring viewlets, panels, and editors
-      runWhenWindowIdle(
-        mainWindow,
-        () => {
-          this._initializeIfNeeded();
-        },
-        50 /*max delay*/,
-      );
-    });
+    lifecycleService
+      .when(LifecyclePhase.Ready)
+      .then(() => {
+        // reschedule to ensure this runs after restoring viewlets, panels, and editors
+        runWhenWindowIdle(
+          mainWindow,
+          () => {
+            this._initializeIfNeeded()?.catch(onUnexpectedError);
+          },
+          50 /*max delay*/,
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private async _scanAllLocalExtensions(): Promise<IExtensionDescription[]> {
@@ -289,7 +293,7 @@ export class NativeExtensionService
               run: () => {
                 this._instantiationService.invokeFunction((accessor) => {
                   const hostService = accessor.get(IHostService);
-                  hostService.restart();
+                  hostService.restart()?.catch(onUnexpectedError);
                 });
               },
             },
@@ -315,7 +319,7 @@ export class NativeExtensionService
             hideAfter: 5000,
           },
         );
-        this.startExtensionHosts();
+        this.startExtensionHosts()?.catch(onUnexpectedError);
       } else {
         const choices: IPromptChoice[] = [];
         if (this._environmentService.isBuilt) {
@@ -324,7 +328,9 @@ export class NativeExtensionService
             run: () => {
               this._instantiationService.invokeFunction((accessor) => {
                 const commandService = accessor.get(ICommandService);
-                commandService.executeCommand("extension.bisect.start");
+                commandService
+                  .executeCommand("extension.bisect.start")
+                  ?.catch(onUnexpectedError);
               });
             },
           });
@@ -347,7 +353,9 @@ export class NativeExtensionService
             run: () => {
               this._instantiationService.invokeFunction((accessor) => {
                 const openerService = accessor.get(IOpenerService);
-                openerService.open("https://aka.ms/vscode-extension-bisect");
+                openerService
+                  .open("https://aka.ms/vscode-extension-bisect")
+                  ?.catch(onUnexpectedError);
               });
             },
           });
@@ -558,7 +566,7 @@ export class NativeExtensionService
   private async _doResolveExtensions(
     emitter: AsyncIterableEmitter<ResolvedExtensions>,
   ): Promise<void> {
-    this._extensionScanner.startScanningExtensions();
+    this._extensionScanner.startScanningExtensions()?.catch(onUnexpectedError);
 
     const remoteAuthority = this._environmentService.remoteAuthority;
 
@@ -748,10 +756,10 @@ export class NativeExtensionService
           `Asking native host service to exit with code ${code}.`,
         );
       }
-      this._nativeHostService.exit(code);
+      this._nativeHostService.exit(code)?.catch(onUnexpectedError);
     } else {
       // Expected development extension termination: When the extension host goes down we also shutdown the window
-      this._nativeHostService.closeWindow();
+      this._nativeHostService.closeWindow()?.catch(onUnexpectedError);
     }
   }
 
@@ -1221,7 +1229,7 @@ class RestartExtensionHostAction extends Action2 {
       nls.localize("restartExtensionHost.reason", "An explicit request"),
     );
     if (stopped) {
-      extensionService.startExtensionHosts();
+      extensionService.startExtensionHosts()?.catch(onUnexpectedError);
     }
   }
 }

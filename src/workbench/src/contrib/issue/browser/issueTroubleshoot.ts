@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { IExtensionManagementService } from "@vswork/platform/extensionManagement/common/extensionManagement.js";
 import { ExtensionType } from "@vswork/platform/extensions/common/extensions.js";
@@ -471,7 +472,7 @@ class IssueTroubleshootUi extends Disposable {
     super();
     this.updateContext();
     if (troubleshootIssueService.isActive()) {
-      troubleshootIssueService.resume();
+      troubleshootIssueService.resume()?.catch(onUnexpectedError);
     }
     this._register(
       storageService.onDidChangeValue(

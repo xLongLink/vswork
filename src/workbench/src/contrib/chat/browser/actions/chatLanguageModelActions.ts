@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Action2,
   MenuId,
@@ -139,17 +140,19 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
     }
 
     if (extensionAuth.size === 0) {
-      dialogService.prompt({
-        type: "info",
-        message: localize(
-          "noLanguageModels",
-          "No language models requiring authentication found.",
-        ),
-        detail: localize(
-          "noLanguageModelsDetail",
-          "There are currently no language models that require authentication.",
-        ),
-      });
+      dialogService
+        .prompt({
+          type: "info",
+          message: localize(
+            "noLanguageModels",
+            "No language models requiring authentication found.",
+          ),
+          detail: localize(
+            "noLanguageModelsDetail",
+            "There are currently no language models that require authentication.",
+          ),
+        })
+        ?.catch(onUnexpectedError);
       return;
     }
 

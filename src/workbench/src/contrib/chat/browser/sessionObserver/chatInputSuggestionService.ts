@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -344,7 +345,9 @@ export class ChatInputSuggestionService
     w.inputEditor.updateOptions({
       inlineSuggest: { enabled: true, keepOnBlur: true },
     });
-    InlineCompletionsController.get(w.inputEditor)?.model.get()?.trigger();
+    Promise.resolve(
+      InlineCompletionsController.get(w.inputEditor)?.model.get()?.trigger(),
+    ).catch(onUnexpectedError);
   }
 
   private syncWidget(w: IChatWidget): void {

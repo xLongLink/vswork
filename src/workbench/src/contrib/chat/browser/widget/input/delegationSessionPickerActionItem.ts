@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
@@ -261,10 +262,9 @@ export class DelegationSessionPickerActionItem extends SessionTypePickerActionIt
             .lookupKeybinding(ACTION_ID_NEW_CHAT)
             ?.getLabel() || undefined,
         run: async () => {
-          this.commandService.executeCommand(
-            ACTION_ID_NEW_CHAT,
-            this.chatSessionPosition,
-          );
+          this.commandService
+            .executeCommand(ACTION_ID_NEW_CHAT, this.chatSessionPosition)
+            ?.catch(onUnexpectedError);
         },
       },
     ];

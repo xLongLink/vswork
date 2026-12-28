@@ -10,6 +10,7 @@ import {
 } from "@vswork/core/common/arrays.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   illegalArgument,
   isCancellationError,
   onUnexpectedExternalError,
@@ -400,9 +401,9 @@ export async function applyCodeAction(
     codeActionIsPreferred: !!item.action.isPreferred,
     reason: codeActionReason,
   });
-  accessibilitySignalService.playSignal(
-    AccessibilitySignal.codeActionTriggered,
-  );
+  accessibilitySignalService
+    .playSignal(AccessibilitySignal.codeActionTriggered)
+    ?.catch(onUnexpectedError);
   await item.resolve(token);
   if (token.isCancellationRequested) {
     return;

@@ -150,7 +150,9 @@ export class ConfigurationMigrationWorkbenchContribution
         }
       }),
     );
-    this.migrateConfigurations(configurationMigrationRegistry.migrations);
+    this.migrateConfigurations(
+      configurationMigrationRegistry.migrations,
+    )?.catch(onUnexpectedError);
     this._register(
       configurationMigrationRegistry.onDidRegisterConfigurationMigration(
         (migration) => this.migrateConfigurations(migration),
@@ -328,7 +330,7 @@ export class DynamicWorkbenchSecurityConfiguration
   ) {
     super();
 
-    this.create();
+    this.create()?.catch(onUnexpectedError);
   }
 
   private async create(): Promise<void> {
@@ -495,9 +497,8 @@ export class DynamicWindowConfiguration
     if (newWindowProfileName === profile?.name) {
       return;
     }
-    this.configurationService.updateValue(
-      CONFIG_NEW_WINDOW_PROFILE,
-      profile?.name,
-    );
+    this.configurationService
+      .updateValue(CONFIG_NEW_WINDOW_PROFILE, profile?.name)
+      ?.catch(onUnexpectedError);
   }
 }

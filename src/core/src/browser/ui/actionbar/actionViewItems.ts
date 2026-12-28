@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { isFirefox } from "../../browser.js";
 import { DataTransfers } from "../../dnd.js";
 import {
@@ -308,7 +309,9 @@ export class BaseActionViewItem extends Disposable implements IActionViewItem {
         ),
       );
     } else if (this.customHover) {
-      this.customHover.update(title, this.getHoverOptions());
+      Promise.resolve(
+        this.customHover.update(title, this.getHoverOptions()),
+      ).catch(onUnexpectedError);
     }
   }
 

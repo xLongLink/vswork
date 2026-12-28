@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -541,9 +542,11 @@ export class ImplicitContextAttachmentWidget extends Disposable {
         file.scheme === Schemas.vscodeNotebookCell &&
         isLocation(attachment.value)
       ) {
-        this.attachmentModel.addFile(file, attachment.value.range);
+        this.attachmentModel
+          .addFile(file, attachment.value.range)
+          ?.catch(onUnexpectedError);
       } else {
-        this.attachmentModel.addFile(file);
+        this.attachmentModel.addFile(file)?.catch(onUnexpectedError);
       }
     }
     this.widgetRef()?.focusInput();
@@ -560,7 +563,9 @@ export class ImplicitContextAttachmentWidget extends Disposable {
         !isStringImplicitContextValue(attachment.value)
       ) {
         const location = attachment.value;
-        this.attachmentModel.addFile(location.uri, location.range);
+        this.attachmentModel
+          .addFile(location.uri, location.range)
+          ?.catch(onUnexpectedError);
       }
     }
     this.widgetRef()?.focusInput();

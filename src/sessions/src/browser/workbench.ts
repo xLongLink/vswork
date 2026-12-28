@@ -1137,7 +1137,7 @@ export abstract class Workbench
     this._register(
       hostService.onDidChangeFocus((focus) => {
         if (!focus) {
-          storageService.flush();
+          storageService.flush()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1559,7 +1559,7 @@ export abstract class Workbench
     // only invoked in phone layout, so closing the drawer here is safe.
     this.mobileTopBarDisposables.add(
       mobileTitlebar.onDidClickNewSession(() => {
-        this.sessionsService.openNewSession();
+        this.sessionsService.openNewSession()?.catch(onUnexpectedError);
         this.closeMobileSidebarDrawer();
         this.sessionsService.focusActiveSession();
       }),
@@ -1928,10 +1928,9 @@ export abstract class Workbench
         const defaultViewContainer =
           this.viewDescriptorService.getDefaultViewContainer(location);
         if (defaultViewContainer) {
-          this.paneCompositeService.openPaneComposite(
-            defaultViewContainer.id,
-            location,
-          );
+          this.paneCompositeService
+            .openPaneComposite(defaultViewContainer.id, location)
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -3711,10 +3710,9 @@ export abstract class Workbench
           ViewContainerLocation.Sidebar,
         )?.id;
       if (viewletToOpen) {
-        this.paneCompositeService.openPaneComposite(
-          viewletToOpen,
-          ViewContainerLocation.Sidebar,
-        );
+        this.paneCompositeService
+          .openPaneComposite(viewletToOpen, ViewContainerLocation.Sidebar)
+          ?.catch(onUnexpectedError);
       }
     }
 
@@ -3788,10 +3786,12 @@ export abstract class Workbench
         paneCompositeToOpen &&
         this._shouldOpenAuxiliaryPaneComposite(paneCompositeToOpen)
       ) {
-        this.paneCompositeService.openPaneComposite(
-          paneCompositeToOpen,
-          ViewContainerLocation.AuxiliaryBar,
-        );
+        this.paneCompositeService
+          .openPaneComposite(
+            paneCompositeToOpen,
+            ViewContainerLocation.AuxiliaryBar,
+          )
+          ?.catch(onUnexpectedError);
       }
     }
 
@@ -3977,10 +3977,9 @@ export abstract class Workbench
             ViewContainerLocation.Panel,
           )?.id;
         if (panelToOpen) {
-          this.paneCompositeService.openPaneComposite(
-            panelToOpen,
-            ViewContainerLocation.Panel,
-          );
+          this.paneCompositeService
+            .openPaneComposite(panelToOpen, ViewContainerLocation.Panel)
+            ?.catch(onUnexpectedError);
         }
       }
 

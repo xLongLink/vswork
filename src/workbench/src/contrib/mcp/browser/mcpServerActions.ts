@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ActionViewItem,
   IActionViewItemOptions,
@@ -363,7 +364,7 @@ export class InstallAction extends McpServerAction {
     }
 
     if (this.open) {
-      this.mcpWorkbenchService.open(this.mcpServer);
+      this.mcpWorkbenchService.open(this.mcpServer)?.catch(onUnexpectedError);
       alert(
         localize(
           "mcpServerInstallation",
@@ -448,7 +449,9 @@ export class InstallInWorkspaceAction extends McpServerAction {
     }
 
     if (this.open) {
-      this.mcpWorkbenchService.open(this.mcpServer, { preserveFocus: true });
+      this.mcpWorkbenchService
+        .open(this.mcpServer, { preserveFocus: true })
+        ?.catch(onUnexpectedError);
       alert(
         localize(
           "mcpServerInstallation",
@@ -619,7 +622,7 @@ export class InstallInRemoteAction extends McpServerAction {
     }
 
     if (this.open) {
-      this.mcpWorkbenchService.open(this.mcpServer);
+      this.mcpWorkbenchService.open(this.mcpServer)?.catch(onUnexpectedError);
       alert(
         localize(
           "mcpServerInstallation",
@@ -1094,7 +1097,7 @@ export class StartServerAction extends McpServerAction {
       return;
     }
     await server.start({ promptType: "all-untrusted" });
-    server.showOutput();
+    await server.showOutput();
   }
 
   private getServer(): IMcpServer | undefined {
@@ -1198,7 +1201,7 @@ export class RestartServerAction extends McpServerAction {
     }
     await server.stop();
     await server.start({ promptType: "all-untrusted" });
-    server.showOutput();
+    await server.showOutput();
   }
 
   private getServer(): IMcpServer | undefined {
@@ -1369,7 +1372,7 @@ export class ShowServerOutputAction extends McpServerAction {
     if (!server) {
       return;
     }
-    server.showOutput();
+    await server.showOutput();
   }
 
   private getServer(): IMcpServer | undefined {
@@ -1416,7 +1419,7 @@ export class ShowServerConfigurationAction extends McpServerAction {
     if (!this.mcpServer?.local) {
       return;
     }
-    this.mcpWorkbenchService.open(this.mcpServer, {
+    await this.mcpWorkbenchService.open(this.mcpServer, {
       tab: McpServerEditorTab.Configuration,
     });
   }
@@ -1456,7 +1459,7 @@ export class ShowServerJsonConfigurationAction extends McpServerAction {
     if (!configurationTarget) {
       return;
     }
-    this.editorService.openEditor({
+    await this.editorService.openEditor({
       resource: URI.isUri(configurationTarget)
         ? configurationTarget
         : configurationTarget!.uri,
@@ -1527,7 +1530,7 @@ export class ConfigureModelAccessAction extends McpServerAction {
     if (!server) {
       return;
     }
-    this.commandService.executeCommand(
+    await this.commandService.executeCommand(
       McpCommandIds.ConfigureSamplingModels,
       server,
     );
@@ -1586,7 +1589,7 @@ export class ShowSamplingRequestsAction extends McpServerAction {
     if (!this.samplingService.hasLogs(server)) {
       return;
     }
-    this.editorService.openEditor({
+    await this.editorService.openEditor({
       resource: undefined,
       contents: this.samplingService.getLogText(server),
       label: localize(

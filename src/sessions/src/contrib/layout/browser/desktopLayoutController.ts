@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { derived, IReader } from "@vswork/core/common/observable.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -245,48 +246,51 @@ export class DesktopLayoutController extends BaseLayoutController {
   // --- Managed tabs + editor-area collapse (deferred to Restored so they reconcile on top of the restored group) ---
 
   protected override _registerAuxiliaryControllers(): void {
-    this._lifecycleService.when(LifecyclePhase.Restored).then(() => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      const onDidChangeChangesEditorTransition =
-        (this._onDidChangeChangesEditorTransition = this._register(
-          new Emitter<void>(),
-        ));
-      this._register(
-        this.onDidEndSessionLayoutRestore(() => {
-          if (this._changesEditorTransitionPhase === "restoringWorkingSet") {
-            this._setChangesEditorTransitionPhase("reconciling");
-          }
-        }),
-      );
-      this._register(
-        this._editorGroupsService.registerContextKeyProvider({
-          contextKey: DesktopChangesEditorTransitionContext,
-          getGroupContextKeyValue: (group) =>
-            this._changesEditorTransitionPhase !== "idle" &&
-            group.id === this._editorGroupsService.mainPart.activeGroup.id &&
-            (group.activeEditor === null ||
-              (!!group.activeEditor.resource &&
-                this._sessionChangesService.getSessionResource(
-                  group.activeEditor.resource,
-                ) !== undefined)),
-          onDidChange: onDidChangeChangesEditorTransition.event,
-        }),
-      );
-      this._register(
-        this._editorGroupsService.mainPart.onDidAddGroup(() =>
-          onDidChangeChangesEditorTransition.fire(),
-        ),
-      );
-      this._managedTabs = this._register(
-        this._instantiationService.createInstance(
-          DesktopDockedTabsCoordinator,
-          this._ctx,
-        ),
-      );
-      this._existingSession?.registerManagedTabs(this._managedTabs);
-    });
+    this._lifecycleService
+      .when(LifecyclePhase.Restored)
+      .then(() => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        const onDidChangeChangesEditorTransition =
+          (this._onDidChangeChangesEditorTransition = this._register(
+            new Emitter<void>(),
+          ));
+        this._register(
+          this.onDidEndSessionLayoutRestore(() => {
+            if (this._changesEditorTransitionPhase === "restoringWorkingSet") {
+              this._setChangesEditorTransitionPhase("reconciling");
+            }
+          }),
+        );
+        this._register(
+          this._editorGroupsService.registerContextKeyProvider({
+            contextKey: DesktopChangesEditorTransitionContext,
+            getGroupContextKeyValue: (group) =>
+              this._changesEditorTransitionPhase !== "idle" &&
+              group.id === this._editorGroupsService.mainPart.activeGroup.id &&
+              (group.activeEditor === null ||
+                (!!group.activeEditor.resource &&
+                  this._sessionChangesService.getSessionResource(
+                    group.activeEditor.resource,
+                  ) !== undefined)),
+            onDidChange: onDidChangeChangesEditorTransition.event,
+          }),
+        );
+        this._register(
+          this._editorGroupsService.mainPart.onDidAddGroup(() =>
+            onDidChangeChangesEditorTransition.fire(),
+          ),
+        );
+        this._managedTabs = this._register(
+          this._instantiationService.createInstance(
+            DesktopDockedTabsCoordinator,
+            this._ctx,
+          ),
+        );
+        this._existingSession?.registerManagedTabs(this._managedTabs);
+      })
+      .catch(onUnexpectedError);
   }
 
   /** Toggle the detail panel and return whether it is now visible. */

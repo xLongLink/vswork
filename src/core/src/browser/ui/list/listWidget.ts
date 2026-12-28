@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { IDragAndDropData } from "../../dnd.js";
 import {
   Dimension,
@@ -470,7 +471,7 @@ class KeyboardController<T> implements IDisposable {
   private onPageUpArrow(e: StandardKeyboardEvent): void {
     e.preventDefault();
     e.stopPropagation();
-    this.list.focusPreviousPage(e.browserEvent);
+    this.list.focusPreviousPage(e.browserEvent)?.catch(onUnexpectedError);
     const el = this.list.getFocus()[0];
     this.list.setAnchor(el);
     this.list.reveal(el);
@@ -480,7 +481,7 @@ class KeyboardController<T> implements IDisposable {
   private onPageDownArrow(e: StandardKeyboardEvent): void {
     e.preventDefault();
     e.stopPropagation();
-    this.list.focusNextPage(e.browserEvent);
+    this.list.focusNextPage(e.browserEvent)?.catch(onUnexpectedError);
     const el = this.list.getFocus()[0];
     this.list.setAnchor(el);
     this.list.reveal(el);

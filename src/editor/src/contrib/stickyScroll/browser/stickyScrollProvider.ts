@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -129,7 +130,7 @@ export class StickyLineCandidateProvider
         this._model = null;
         this.updateStickyModelProvider();
         this._onDidChangeStickyScroll.fire();
-        this.update();
+        this.update()?.catch(onUnexpectedError);
       }),
     );
     this._sessionStore.add(
@@ -150,7 +151,7 @@ export class StickyLineCandidateProvider
       }),
     );
     this.updateStickyModelProvider();
-    this.update();
+    this.update()?.catch(onUnexpectedError);
   }
 
   /**

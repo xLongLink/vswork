@@ -12,10 +12,10 @@ export function setup(logger: Logger) {
     // Shared before/after handling
     installAllHandlers(logger);
 
-    after(function () {
+    after(async function () {
       const app = this.app as Application;
 
-      retry(
+      await retry(
         async () =>
           cp.execSync("git checkout . --quiet", {
             cwd: app.workspacePathOrFolder,
@@ -23,7 +23,7 @@ export function setup(logger: Logger) {
         0,
         5,
       );
-      retry(
+      await retry(
         async () =>
           cp.execSync("git reset --hard HEAD --quiet", {
             cwd: app.workspacePathOrFolder,

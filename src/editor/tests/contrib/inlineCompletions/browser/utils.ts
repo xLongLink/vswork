@@ -284,27 +284,27 @@ export class GhostTextContext extends Disposable {
   }
 
   public cursorUp(): void {
-    this.editor.runCommand(CoreNavigationCommands.CursorUp, null);
+    this.editor.runCommandSync(CoreNavigationCommands.CursorUp, null);
   }
 
   public cursorRight(): void {
-    this.editor.runCommand(CoreNavigationCommands.CursorRight, null);
+    this.editor.runCommandSync(CoreNavigationCommands.CursorRight, null);
   }
 
   public cursorLeft(): void {
-    this.editor.runCommand(CoreNavigationCommands.CursorLeft, null);
+    this.editor.runCommandSync(CoreNavigationCommands.CursorLeft, null);
   }
 
   public cursorDown(): void {
-    this.editor.runCommand(CoreNavigationCommands.CursorDown, null);
+    this.editor.runCommandSync(CoreNavigationCommands.CursorDown, null);
   }
 
   public cursorLineEnd(): void {
-    this.editor.runCommand(CoreNavigationCommands.CursorLineEnd, null);
+    this.editor.runCommandSync(CoreNavigationCommands.CursorLineEnd, null);
   }
 
   public leftDelete(): void {
-    this.editor.runCommand(CoreEditingCommands.DeleteLeft, null);
+    this.editor.runCommandSync(CoreEditingCommands.DeleteLeft, null);
   }
 }
 

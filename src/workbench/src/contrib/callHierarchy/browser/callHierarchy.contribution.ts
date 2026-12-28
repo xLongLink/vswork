@@ -48,7 +48,10 @@ import {
 } from "@vswork/platform/actions/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { registerIcon } from "@vswork/platform/theme/common/iconRegistry.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 
 const _ctxHasCallHierarchyProvider = new RawContextKey<boolean>(
   "editorHasCallHierarchyProvider",
@@ -239,7 +242,7 @@ class CallHierarchyController implements IEditorContribution {
         }
         if (model) {
           this._sessionDisposables.add(model);
-          this._widget!.showModel(model);
+          this._widget!.showModel(model)?.catch(onUnexpectedError);
         } else {
           this._widget!.showMessage(localize("no.item", "No results"));
         }
@@ -256,12 +259,16 @@ class CallHierarchyController implements IEditorContribution {
   }
 
   showOutgoingCalls(): void {
-    this._widget?.updateDirection(CallHierarchyDirection.CallsFrom);
+    this._widget
+      ?.updateDirection(CallHierarchyDirection.CallsFrom)
+      ?.catch(onUnexpectedError);
     this._ctxDirection.set(CallHierarchyDirection.CallsFrom);
   }
 
   showIncomingCalls(): void {
-    this._widget?.updateDirection(CallHierarchyDirection.CallsTo);
+    this._widget
+      ?.updateDirection(CallHierarchyDirection.CallsTo)
+      ?.catch(onUnexpectedError);
     this._ctxDirection.set(CallHierarchyDirection.CallsTo);
   }
 

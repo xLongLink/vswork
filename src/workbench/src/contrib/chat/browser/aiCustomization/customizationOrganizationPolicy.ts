@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -168,7 +169,7 @@ export class OrganizationManagedTag extends Disposable {
     const tooltip = control ? getOrganizationManagedTooltip(control) : "";
     this.element.style.display = control ? "" : "none";
     this.element.setAttribute("aria-label", tooltip);
-    this.hover.update(tooltip);
+    Promise.resolve(this.hover.update(tooltip)).catch(onUnexpectedError);
   }
 }
 

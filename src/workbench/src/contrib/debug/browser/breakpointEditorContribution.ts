@@ -602,7 +602,9 @@ export class BreakpointEditorContribution implements IBreakpointEditorContributi
                 this.showBreakpointWidget(lineNumber, undefined, context);
               }
             } else {
-              this.debugService.addBreakpoints(uri, [{ lineNumber }]);
+              this.debugService
+                .addBreakpoints(uri, [{ lineNumber }])
+                ?.catch(onUnexpectedError);
             }
           }
         }
@@ -1052,11 +1054,13 @@ export class BreakpointEditorContribution implements IBreakpointEditorContributi
     ]);
     if (desiredCandidatePositionsRaced === undefined) {
       // the timeout resolved first
-      desiredCandidatePositions.then((v) =>
-        activeCodeEditor.changeDecorations((d) =>
-          setCandidateDecorations(d, v),
-        ),
-      );
+      desiredCandidatePositions
+        .then((v) =>
+          activeCodeEditor.changeDecorations((d) =>
+            setCandidateDecorations(d, v),
+          ),
+        )
+        .catch(onUnexpectedError);
     }
 
     try {
@@ -1315,10 +1319,9 @@ class InlineBreakpointWidget implements IContentWidget, IDisposable {
               );
               break;
             case false:
-              this.debugService.enableOrDisableBreakpoints(
-                true,
-                this.breakpoint,
-              );
+              this.debugService
+                .enableOrDisableBreakpoints(true, this.breakpoint)
+                ?.catch(onUnexpectedError);
               break;
           }
         },

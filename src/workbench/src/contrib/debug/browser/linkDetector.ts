@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   addDisposableListener,
   getWindow,
@@ -426,11 +427,13 @@ export class LinkDetector implements ILinkDetector {
         return;
       }
 
-      this.openerService.open(url, {
-        allowTunneling:
-          !!this.environmentService.remoteAuthority &&
-          this.configurationService.getValue("remote.forwardOnOpen"),
-      });
+      this.openerService
+        .open(url, {
+          allowTunneling:
+            !!this.environmentService.remoteAuthority &&
+            this.configurationService.getValue("remote.forwardOnOpen"),
+        })
+        ?.catch(onUnexpectedError);
     });
 
     return link;

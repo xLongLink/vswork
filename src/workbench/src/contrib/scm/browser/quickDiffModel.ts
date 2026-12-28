@@ -656,10 +656,9 @@ export class QuickDiffModel extends Disposable {
                   const encoding = this._model.getEncoding();
 
                   if (encoding) {
-                    (ref.object as ITextFileEditorModel).setEncoding(
-                      encoding,
-                      EncodingMode.Decode,
-                    );
+                    (ref.object as ITextFileEditorModel)
+                      .setEncoding(encoding, EncodingMode.Decode)
+                      ?.catch(onUnexpectedError);
                   }
                 }
 

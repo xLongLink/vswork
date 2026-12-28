@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -321,14 +322,16 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 
       if (stat.size > 30 * 1024 * 1024) {
         // 30 MB
-        this.dialogService.error(
-          localize("imageTooLarge", "Image is too large"),
-          localize(
-            "imageTooLargeMessage",
-            "The image {0} is too large to be attached.",
-            fileName,
-          ),
-        );
+        this.dialogService
+          .error(
+            localize("imageTooLarge", "Image is too large"),
+            localize(
+              "imageTooLargeMessage",
+              "The image {0} is too large to be attached.",
+              fileName,
+            ),
+          )
+          ?.catch(onUnexpectedError);
         throw new Error("Image is too large");
       }
 

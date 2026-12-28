@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { IContextMenuProvider } from "../../contextmenu.js";
 import {
   $,
@@ -150,7 +151,7 @@ export class BaseDropdown extends ActionRunner {
           ),
         );
       } else if (this.hover) {
-        this.hover.update(tooltip);
+        Promise.resolve(this.hover.update(tooltip)).catch(onUnexpectedError);
       }
     }
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatEditorController.css";
 
 import { getTotalWidth } from "@vswork/core/browser/dom.js";
@@ -341,9 +342,11 @@ export class ChatEditingCodeEditorIntegration implements IModifiedFileEntryEdito
           } else {
             signal = AccessibilitySignal.diffLineModified;
           }
-          this._accessibilitySignalsService.playSignal(signal, {
-            source: "chatEditingEditor.cursorPositionChanged",
-          });
+          this._accessibilitySignalsService
+            .playSignal(signal, {
+              source: "chatEditingEditor.cursorPositionChanged",
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -967,7 +970,9 @@ export class ChatEditingCodeEditorIntegration implements IModifiedFileEntryEdito
               }
             }
 
-            this._editorService.closeEditors(editorIdents);
+            this._editorService
+              .closeEditors(editorIdents)
+              ?.catch(onUnexpectedError);
           }
         });
       }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -138,17 +139,21 @@ class NotebookBreakpoints extends Disposable implements IWorkbenchContribution {
         return;
       }
 
-      this._debugService.removeBreakpoints(bp.getId());
-      this._debugService.addBreakpoints(newUri, [
-        {
-          column: bp.column,
-          condition: bp.condition,
-          enabled: bp.enabled,
-          hitCondition: bp.hitCondition,
-          logMessage: bp.logMessage,
-          lineNumber: bp.lineNumber,
-        },
-      ]);
+      this._debugService
+        .removeBreakpoints(bp.getId())
+        ?.catch(onUnexpectedError);
+      this._debugService
+        .addBreakpoints(newUri, [
+          {
+            column: bp.column,
+            condition: bp.condition,
+            enabled: bp.enabled,
+            hitCondition: bp.hitCondition,
+            logMessage: bp.logMessage,
+            lineNumber: bp.lineNumber,
+          },
+        ])
+        ?.catch(onUnexpectedError);
     });
   }
 }

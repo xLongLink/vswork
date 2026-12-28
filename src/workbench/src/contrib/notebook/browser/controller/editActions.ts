@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Mimes } from "@vswork/core/common/mime.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -867,7 +868,7 @@ registerAction2(
         providerLanguages,
       );
       if (detection) {
-        setCellToLanguage(detection, context);
+        setCellToLanguage(detection, context)?.catch(onUnexpectedError);
       } else {
         notificationService.warn(
           localize("noDetection", "Unable to detect cell language"),

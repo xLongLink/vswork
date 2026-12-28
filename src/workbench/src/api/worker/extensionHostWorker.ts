@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IMessagePassingProtocol } from "@vswork/core/parts/ipc/common/ipc.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -81,7 +82,7 @@ function patchFetching(asBrowserUri: (uri: URI) => Promise<URI>) {
           url = (await asBrowserUri(URI.parse(url.toString()))).toString(true);
         }
         super.open(method, url, async ?? true, username, password);
-      })();
+      })().catch(onUnexpectedError);
     }
   };
 }
@@ -282,20 +283,22 @@ export function create(): { onmessage: (message: any) => void } {
         return; // silently ignore foreign messages
       }
 
-      connectToRenderer(res.protocol).then((data) => {
-        performance.mark(`code/extHost/didWaitForInitData`);
-        const extHostMain = new ExtensionHostMain(
-          data.protocol,
-          data.initData,
-          hostUtil,
-          null,
-          message.data,
-        );
+      connectToRenderer(res.protocol)
+        .then((data) => {
+          performance.mark(`code/extHost/didWaitForInitData`);
+          const extHostMain = new ExtensionHostMain(
+            data.protocol,
+            data.initData,
+            hostUtil,
+            null,
+            message.data,
+          );
 
-        patchFetching((uri) => extHostMain.asBrowserUri(uri));
+          patchFetching((uri) => extHostMain.asBrowserUri(uri));
 
-        onTerminate = (reason: string) => extHostMain.terminate(reason);
-      });
+          onTerminate = (reason: string) => extHostMain.terminate(reason);
+        })
+        .catch(onUnexpectedError);
     },
   };
 }

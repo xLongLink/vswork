@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -263,7 +264,7 @@ suite("PromptFileRewriter", () => {
             },
           },
         );
-        model.undo();
+        Promise.resolve(model.undo()).catch(onUnexpectedError);
         assert.strictEqual(model.getValue(), original);
       });
     }

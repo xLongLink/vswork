@@ -89,7 +89,10 @@ import { ICommandService } from "@vswork/platform/commands/common/commands.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { CONFIG_NEW_WINDOW_PROFILE } from "../../../common/configuration.js";
 import { ResourceMap, ResourceSet } from "@vswork/core/common/map.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { isWeb } from "@vswork/core/common/platform.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
 import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
@@ -544,13 +547,17 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
     if (
       this.uriIdentityService.extUri.extname(workspace) === WORKSPACE_SUFFIX
     ) {
-      this.hostService.openWindow([{ workspaceUri: workspace }], {
-        forceNewWindow: true,
-      });
+      this.hostService
+        .openWindow([{ workspaceUri: workspace }], {
+          forceNewWindow: true,
+        })
+        ?.catch(onUnexpectedError);
     } else {
-      this.hostService.openWindow([{ folderUri: workspace }], {
-        forceNewWindow: true,
-      });
+      this.hostService
+        .openWindow([{ folderUri: workspace }], {
+          forceNewWindow: true,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -857,7 +864,7 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
     this.name = this.defaultName = this.getNewProfileName();
     this._copyFrom = copyFrom;
     this._copyFlags = this.getCopyFlagsFrom(copyFrom);
-    this.initialize();
+    this.initialize()?.catch(onUnexpectedError);
     this._register(
       this.fileService.registerProvider(
         USER_DATA_PROFILE_TEMPLATE_PREVIEW_SCHEME,
@@ -867,7 +874,9 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
     this._register(
       toDisposable(() => {
         if (this.previewProfile) {
-          this.userDataProfilesService.removeProfile(this.previewProfile);
+          this.userDataProfilesService
+            .removeProfile(this.previewProfile)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -887,7 +896,7 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
         this.templatePromise?.cancel();
         this.templatePromise = undefined;
       }
-      this.initialize();
+      this.initialize()?.catch(onUnexpectedError);
     }
   }
 
@@ -1450,7 +1459,9 @@ export class UserDataProfilesEditorModel extends EditorModel {
           copyFrom,
         );
       } catch (error) {
-        this.dialogService.error(getErrorMessage(error));
+        this.dialogService
+          .error(getErrorMessage(error))
+          ?.catch(onUnexpectedError);
         return;
       }
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import * as path from "@vswork/core/common/path.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -66,7 +67,7 @@ export class ExtensionStoragePaths extends CommonExtensionStoragePaths {
 
   override onWillDeactivateAll(): void {
     // the lock will be released soon
-    this._workspaceStorageLock?.setWillRelease(6000);
+    this._workspaceStorageLock?.setWillRelease(6000)?.catch(onUnexpectedError);
   }
 }
 

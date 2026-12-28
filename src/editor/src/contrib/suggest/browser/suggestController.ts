@@ -676,7 +676,7 @@ export class SuggestController implements IEditorContribution {
         // which we were before inserting the previous suggestion...
         while (model.canUndo()) {
           if (modelVersionNow !== model.getAlternativeVersionId()) {
-            model.undo();
+            Promise.resolve(model.undo()).catch(onUnexpectedError);
           }
           this._insertSuggestion(
             next,
@@ -694,20 +694,22 @@ export class SuggestController implements IEditorContribution {
     this._alertCompletionItem(item);
 
     // clear only now - after all tasks are done
-    Promise.all(tasks).finally(() => {
-      this._reportSuggestionAcceptedTelemetry(
-        item,
-        model,
-        isResolved,
-        _commandExectionDuration,
-        _additionalEditsAppliedAsync,
-        event.index,
-        event.model.items,
-      );
+    Promise.all(tasks)
+      .finally(() => {
+        this._reportSuggestionAcceptedTelemetry(
+          item,
+          model,
+          isResolved,
+          _commandExectionDuration,
+          _additionalEditsAppliedAsync,
+          event.index,
+          event.model.items,
+        );
 
-      this.model.clear();
-      cts.dispose();
-    });
+        this.model.clear();
+        cts.dispose();
+      })
+      .catch(onUnexpectedError);
   }
 
   private _reportSuggestionAcceptedTelemetry(
@@ -906,7 +908,9 @@ export class SuggestController implements IEditorContribution {
 
     const fallback = () => {
       if (positionNow.equals(this.editor.getPosition()!)) {
-        this._commandService.executeCommand(arg.fallback);
+        this._commandService
+          .executeCommand(arg.fallback)
+          ?.catch(onUnexpectedError);
       }
     };
 

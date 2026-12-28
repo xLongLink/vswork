@@ -183,7 +183,7 @@ export class ViewportSemanticTokensContribution
   private _removeOutstandingRequest(req: CancelablePromise<unknown>): void {
     for (let i = 0, len = this._outstandingRequests.length; i < len; i++) {
       if (this._outstandingRequests[i] === req) {
-        this._outstandingRequests.splice(i, 1);
+        void this._outstandingRequests.splice(i, 1);
         return;
       }
     }
