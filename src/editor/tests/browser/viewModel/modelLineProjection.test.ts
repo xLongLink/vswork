@@ -620,7 +620,7 @@ suite("SplitLinesCollection", () => {
           const needed: boolean[] = [];
           const expected: Array<ITestMinimapLineRenderingData | null> = [];
           for (let i = 0; i < count; i++) {
-            needed[i] = desired & (1 << i) ? true : false;
+            needed[i] = !!(desired & (1 << i));
             expected[i] = needed[i] ? all[start - 1 + i] : null;
           }
           const actual = splitLinesCollection.getViewLinesData(

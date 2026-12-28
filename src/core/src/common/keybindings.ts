@@ -58,12 +58,12 @@ export function createSimpleKeybinding(
   keybinding: number,
   OS: OperatingSystem,
 ): KeyCodeChord {
-  const ctrlCmd = keybinding & BinaryKeybindingsMask.CtrlCmd ? true : false;
-  const winCtrl = keybinding & BinaryKeybindingsMask.WinCtrl ? true : false;
+  const ctrlCmd = !!(keybinding & BinaryKeybindingsMask.CtrlCmd);
+  const winCtrl = !!(keybinding & BinaryKeybindingsMask.WinCtrl);
 
   const ctrlKey = OS === OperatingSystem.Macintosh ? winCtrl : ctrlCmd;
-  const shiftKey = keybinding & BinaryKeybindingsMask.Shift ? true : false;
-  const altKey = keybinding & BinaryKeybindingsMask.Alt ? true : false;
+  const shiftKey = !!(keybinding & BinaryKeybindingsMask.Shift);
+  const altKey = !!(keybinding & BinaryKeybindingsMask.Alt);
   const metaKey = OS === OperatingSystem.Macintosh ? ctrlCmd : winCtrl;
   const keyCode = keybinding & BinaryKeybindingsMask.KeyCode;
 

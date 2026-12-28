@@ -176,9 +176,7 @@ export interface INamedMultiLineProblemPattern {
 export function isNamedProblemMatcher(
   value: ProblemMatcher | undefined,
 ): value is INamedProblemMatcher {
-  return value && Types.isString((<INamedProblemMatcher>value).name)
-    ? true
-    : false;
+  return !!(value && Types.isString((<INamedProblemMatcher>value).name));
 }
 
 interface ILocation {

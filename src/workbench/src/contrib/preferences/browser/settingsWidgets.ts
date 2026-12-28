@@ -1507,7 +1507,7 @@ export class ObjectSettingDropdownWidget extends AbstractListSettingWidget<IObje
       selectBox.onDidSelect(({ selected }) =>
         update(
           changedKeyOrValue.type === "boolean"
-            ? { ...changedKeyOrValue, data: selected === "true" ? true : false }
+            ? { ...changedKeyOrValue, data: selected === "true" }
             : { ...changedKeyOrValue, data: selected },
         ),
       ),

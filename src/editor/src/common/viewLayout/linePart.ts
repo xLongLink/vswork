@@ -27,10 +27,10 @@ export class LinePart {
   ) {}
 
   public isWhitespace(): boolean {
-    return this.metadata & LinePartMetadata.IS_WHITESPACE_MASK ? true : false;
+    return !!(this.metadata & LinePartMetadata.IS_WHITESPACE_MASK);
   }
 
   public isPseudoAfter(): boolean {
-    return this.metadata & LinePartMetadata.PSEUDO_AFTER_MASK ? true : false;
+    return !!(this.metadata & LinePartMetadata.PSEUDO_AFTER_MASK);
   }
 }

@@ -768,7 +768,7 @@ export class FindWidget
     this._closeBtn.setEnabled(this._isVisible);
 
     const findInputIsNonEmpty = this._state.searchString.length > 0;
-    const matchesCount = this._state.matchesCount ? true : false;
+    const matchesCount = !!this._state.matchesCount;
     this._prevBtn.setEnabled(
       this._isVisible &&
         findInputIsNonEmpty &&

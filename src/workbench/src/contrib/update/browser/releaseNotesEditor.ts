@@ -361,7 +361,7 @@ export class ReleaseNotesManager extends Disposable {
           options: {
             tryRestoreScrollPosition: true,
             enableFindWidget: true,
-            disableServiceWorker: useCurrentFile ? false : true,
+            disableServiceWorker: !useCurrentFile,
             allowFullscreen: true,
           },
           contentOptions: {

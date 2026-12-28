@@ -77,19 +77,19 @@ export class NotebookDiffViewModel
           return true;
         }
         if (item instanceof NotebookMultiDiffEditorCellItem) {
-          return item.type === "unchanged" && item.containerType === "unchanged"
-            ? false
-            : true;
+          return !(
+            item.type === "unchanged" && item.containerType === "unchanged"
+          );
         }
         if (item instanceof NotebookMultiDiffEditorMetadataItem) {
-          return item.type === "unchanged" && item.containerType === "unchanged"
-            ? false
-            : true;
+          return !(
+            item.type === "unchanged" && item.containerType === "unchanged"
+          );
         }
         if (item instanceof NotebookMultiDiffEditorOutputItem) {
-          return item.type === "unchanged" && item.containerType === "unchanged"
-            ? false
-            : true;
+          return !(
+            item.type === "unchanged" && item.containerType === "unchanged"
+          );
         }
         return true;
       })

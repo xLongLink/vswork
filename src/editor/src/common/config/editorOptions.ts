@@ -5245,7 +5245,7 @@ export function filterValidationDecorations(
   if (renderValidationDecorations === "editable") {
     return options.get(EditorOption.readOnly);
   }
-  return renderValidationDecorations === "on" ? false : true;
+  return renderValidationDecorations !== "on";
 }
 
 //#endregion

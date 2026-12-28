@@ -411,9 +411,9 @@ export class WindowsKeyboardMapper implements IKeyboardMapper {
 
       const mods = [0b000, 0b010, 0b101, 0b111];
       for (const mod of mods) {
-        const ctrlKey = mod & 0b001 ? true : false;
-        const shiftKey = mod & 0b010 ? true : false;
-        const altKey = mod & 0b100 ? true : false;
+        const ctrlKey = !!(mod & 0b001);
+        const shiftKey = !!(mod & 0b010);
+        const altKey = !!(mod & 0b100);
         const scanCodeChord = new ScanCodeChord(
           ctrlKey,
           shiftKey,
