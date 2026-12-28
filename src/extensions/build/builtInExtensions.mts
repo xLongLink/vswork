@@ -7,7 +7,9 @@ import fs from "fs";
 import path from "path";
 import os from "os";
 import { createHash } from "node:crypto";
-import { fromBuffer } from "yauzl";
+import { type Entry, fromBuffer } from "yauzl";
+import product from "../../../product.json" with { type: "json" };
+import { isJsonObject } from "./json.mts";
 import { fetchGithub, fetchUrl } from "../../../build/lib/fetch.ts";
 import {
   getCurrentExtensionTarget,
@@ -41,13 +43,14 @@ export interface IExtensionDefinition {
 }
 
 const root = path.resolve(import.meta.dirname, "../../..");
-const productjson = JSON.parse(
-  fs.readFileSync(path.join(root, "product.json"), "utf8"),
-);
-const builtInExtensions =
-  (productjson.builtInExtensions as IExtensionDefinition[]) || [];
-const webBuiltInExtensions =
-  (productjson.webBuiltInExtensions as IExtensionDefinition[]) || [];
+const productExtensions: {
+  builtInExtensions?: IExtensionDefinition[];
+  webBuiltInExtensions?: IExtensionDefinition[];
+  extensionsGallery?: { serviceUrl?: string };
+} = product;
+export const builtInExtensions = productExtensions.builtInExtensions || [];
+export const webBuiltInExtensions =
+  productExtensions.webBuiltInExtensions || [];
 const controlFilePath = path.join(
   os.homedir(),
   ".vscode-oss-dev",
@@ -73,8 +76,8 @@ function isUpToDate(destination: string, version: string): boolean {
   const packageContents = fs.readFileSync(packagePath, { encoding: "utf8" });
 
   try {
-    const diskVersion = JSON.parse(packageContents).version;
-    return diskVersion === version;
+    const manifest: unknown = JSON.parse(packageContents);
+    return isJsonObject(manifest) && manifest.version === version;
   } catch {
     return false;
   }
@@ -97,7 +100,7 @@ async function downloadExtension(extension: IExtensionDefinition) {
     }
     return contents;
   }
-  const serviceUrl = productjson.extensionsGallery?.serviceUrl;
+  const serviceUrl = productExtensions.extensionsGallery?.serviceUrl;
   if (!extension.platformSpecific && serviceUrl) {
     const [publisher, id] = name.split(".");
     return fetchUrl(
@@ -140,7 +143,7 @@ function resolvePlatformSpecificAsset(
     // The extension declares platform-specific assets but is missing one for this known target.
     // This is a configuration error, so fail loudly.
     throw new Error(
-      `Built-in extension '${extension.name}' is platform-specific but has no asset for target '${target}'. Available targets: [${Object.keys(extension.platformSpecific!)}]`,
+      `Built-in extension '${extension.name}' is platform-specific but has no asset for target '${target}'. Available targets: [${Object.keys(extension.platformSpecific!).join(",")}]`,
     );
   }
 
@@ -160,7 +163,7 @@ function validateVsix(contents: Buffer, name: string): Promise<void> {
       }
       zip.on("error", reject);
       zip.on("end", resolve);
-      zip.on("entry", (entry) => {
+      zip.on("entry", (entry: Entry) => {
         if (
           ((entry.externalFileAttributes >>> 16) & fs.constants.S_IFMT) ===
           fs.constants.S_IFLNK
@@ -199,10 +202,15 @@ export async function ensureBuiltInExtension(
     await new Bun.Archive(contents).extract(temp, { glob: "extension/**" });
     const source = path.join(temp, "extension");
     const manifest = path.join(source, "package.json");
-    const data = JSON.parse(await fs.promises.readFile(manifest, "utf8"));
+    const data: unknown = JSON.parse(
+      await fs.promises.readFile(manifest, "utf8"),
+    );
+    if (!isJsonObject(data)) {
+      throw new Error(`Invalid extension manifest: ${manifest}`);
+    }
     if (data.version !== extension.version) {
       throw new Error(
-        `Unexpected version for ${extension.name}: ${data.version}`,
+        `Unexpected version for ${extension.name}: ${String(data.version)}`,
       );
     }
     data.__metadata = extension.metadata;
@@ -221,7 +229,7 @@ export async function ensureBuiltInExtension(
 
 async function syncExtension(
   extension: IExtensionDefinition,
-  controlState: "disabled" | "marketplace",
+  controlState: string,
 ): Promise<void> {
   if (extension.platforms) {
     const platforms = new Set(extension.platforms);
@@ -229,7 +237,7 @@ async function syncExtension(
     if (!platforms.has(process.platform)) {
       log(
         style("gray", "[skip]"),
-        `${extension.name}@${extension.version}: Platform '${process.platform}' not supported: [${extension.platforms}]`,
+        `${extension.name}@${extension.version}: Platform '${process.platform}' not supported: [${extension.platforms.join(",")}]`,
         style("green", "✔︎"),
       );
       return;
@@ -273,13 +281,14 @@ async function syncExtension(
   }
 }
 
-interface IControlFile {
-  [name: string]: "disabled" | "marketplace";
-}
+type IControlFile = Record<string, unknown>;
 
 function readControlFile(): IControlFile {
   try {
-    return JSON.parse(fs.readFileSync(controlFilePath, "utf8"));
+    const control: unknown = JSON.parse(
+      fs.readFileSync(controlFilePath, "utf8"),
+    );
+    return isJsonObject(control) ? control : {};
   } catch {
     return {};
   }
@@ -298,6 +307,9 @@ export async function getBuiltInExtensions(): Promise<void> {
 
   for (const extension of [...builtInExtensions, ...webBuiltInExtensions]) {
     const controlState = control[extension.name] || "marketplace";
+    if (typeof controlState !== "string") {
+      throw new Error(`Invalid control state for ${extension.name}`);
+    }
     control[extension.name] = controlState;
 
     tasks.push(syncExtension(extension, controlState));

@@ -20,7 +20,7 @@ export function isAlpineLinux(): boolean {
     }
   }
   return (
-    !!content && (content.match(/^ID=([^\u001b\r\n]*)/m) || [])[1] === "alpine"
+    content?.match(/^ID=([^\r\n]*)/m)?.[1].split("\u001b", 1)[0] === "alpine"
   );
 }
 
@@ -127,7 +127,7 @@ export function getPlatformSpecificAssetName(
 ): string {
   if (!supportedTargets.has(target)) {
     throw new Error(
-      `Invalid target platform '${target}': expected one of [${[...supportedTargets]}]`,
+      `Invalid target platform '${target}': expected one of [${[...supportedTargets].join(",")}]`,
     );
   }
   return `${name}-${target}.vsix`;
