@@ -21,34 +21,6 @@ use crate::graph::{Entry, Graph, Snapshot, Store};
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
 
-// Avoid staging large modules or common unsupported constructs.
-// The plugin makes the final decision from the syntax tree.
-fn declaration_source<'a>(path: &str, bytes: &'a [u8]) -> Option<&'a str> {
-	if !(path.ends_with(".ts") || path.ends_with(".tsx"))
-		|| path.ends_with(".d.ts")
-		|| bytes.len() > 65536
-	{
-		return None;
-	}
-	let text = std::str::from_utf8(bytes).ok()?;
-	let body = text
-		.trim_start()
-		.strip_prefix("/*")
-		.and_then(|s| s.split_once("*/"))
-		.map_or(text, |(_, s)| s);
-	if !body.contains('(')
-		|| (body.len() <= 8192 && !body.contains("namespace "))
-		|| ((body.contains("interface ") || body.contains("type "))
-			&& !["class ", "function ", "const ", "let ", "var "]
-				.iter()
-				.any(|word| body.contains(word)))
-	{
-		Some(text)
-	} else {
-		None
-	}
-}
-
 enum AnalysisJob {
 	Source(usize, Vec<u8>),
 	Modules(Vec<(usize, String)>),
@@ -73,9 +45,12 @@ fn analyze_modules(
 					return Some(Err(error));
 				}
 			};
-			match declaration_source(&modules[i].path, &bytes) {
-				Some(text) => pending.push((i, text.to_owned())),
-				None => return Some(Ok(AnalysisJob::Source(i, bytes))),
+			if bytes.len() > 65536 {
+				return Some(Ok(AnalysisJob::Source(i, bytes)));
+			}
+			match String::from_utf8(bytes) {
+				Ok(text) => pending.push((i, text)),
+				Err(error) => return Some(Ok(AnalysisJob::Source(i, error.into_bytes()))),
 			}
 			if pending.len() == 256 {
 				break;
@@ -96,7 +71,7 @@ fn analyze_modules(
 				AnalysisJob::Modules(group) => {
 					let inputs: Vec<_> = group
 						.iter()
-						.map(|(i, text)| (text.as_str(), modules[*i].path.ends_with(".tsx")))
+						.map(|(i, text)| (text.as_str(), modules[*i].path.as_ref()))
 						.collect();
 					let parsed = parse_modules(config, &inputs)?;
 					anyhow::ensure!(parsed.len() == group.len(), "incomplete module analysis");
