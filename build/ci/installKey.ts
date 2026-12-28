@@ -36,7 +36,7 @@ const manifests = new Set(
 for (const entry of inputs.split("\0").filter(Boolean)) {
   const file = entry.slice(entry.indexOf("\t") + 1);
   if (
-    file.startsWith("build/artcraft/patches/") ||
+    file.startsWith("src/artcraft/") ||
     /^build\/npm\/(update-all-grammars|update-distro|update-localization-extension|mixin-telemetry-docs)\.ts$/.test(
       file,
     )

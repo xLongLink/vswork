@@ -1,2 +1,0 @@
-templates/* binary
-patches/**/*.patch -text whitespace=-blank-at-eol,-space-before-tab

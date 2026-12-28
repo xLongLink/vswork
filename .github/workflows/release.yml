@@ -39,14 +39,14 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .build/artcraft.tar.gz
-          key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
+          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
           GITHUB_TOKEN="${{ github.token }}" VSCODE_SKIP_REMOTE_INSTALL=1 bun run setup
           VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
           mkdir dist
-          bash build/artcraft/install.sh ../VSCode-linux-x64/resources/app
+          bash src/artcraft/build/install.sh ../VSCode-linux-x64/resources/app
           VSWORK_VERSION="${RELEASE_TAG#v}" bash build/scripts/vswork-deb.sh
         env:
           RELEASE_TAG: ${{ inputs.publish_tag || (github.ref_type == 'tag' && github.ref_name) || '0' }}
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .build/artcraft.tar.gz
-          key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
+          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev pigz
@@ -84,7 +84,7 @@ jobs:
           GITHUB_TOKEN="${{ github.token }}" VSWORK_SKIP_DESKTOP_NATIVE=1 bun run setup
           target="vscode-reh-web-linux-$(bun -p process.arch)"
           VSCODE_NO_SOURCEMAP=1 bun run task "$target-min"
-          bash build/artcraft/install.sh "../$target"
+          bash src/artcraft/build/install.sh "../$target"
           GITHUB_REF_NAME="$RELEASE_TAG" bash build/scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
           work-server --version
