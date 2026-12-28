@@ -184,24 +184,26 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 fn analyze_history(mut engine: Engine<'_>, options: serde_json::Value) -> Result<ExitCode> {
 	use git::Action;
 	use serde_json::json;
-	let parent = engine.snapshots.start_history(options)?;
-	let mut base = engine.snapshot(&parent)?;
+	let tree = engine.snapshots.start_history(options)?;
+	let mut base = engine.analyze_tree(tree)?;
 	let mut bg = Graph::build(&base, engine.config)?;
 	let mut result = json!(engine.analyzed);
 	loop {
 		let action = engine.snapshots.resume(result)?;
-		let (changes, test, hubs) = match action {
+		let (update, test, hubs) = match action {
 			Action::Exit(status) => return Ok(ExitCode::from(status)),
 			Action::Print(line) => {
 				println!("{line}");
 				result = serde_json::Value::Null;
 				continue;
 			}
-			Action::Blame(changes, test) => (changes, Some(test), false),
-			Action::Replay(changes, hubs) => (changes, None, hubs),
+			Action::Blame(update, test) => (update, Some(test), false),
+			Action::Replay(update, hubs) => (update, None, hubs),
 		};
 		let t = Instant::now();
-		let head = engine.apply(&base, &changes)?;
+		let changes = update.changes;
+		let fresh = engine.analyze_tree(update.fresh)?;
+		let head = base.ordered(&fresh, update.order)?;
 		let hg = Graph::build(&head, engine.config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
 		result = if let Some(test) = test {

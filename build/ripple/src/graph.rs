@@ -35,6 +35,19 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+	pub fn ordered(&self, fresh: &Snapshot, order: Vec<(bool, usize, usize)>) -> Result<Self> {
+		let mut entries = Vec::with_capacity(self.entries.len() + fresh.entries.len());
+		for (is_fresh, start, end) in order {
+			let source = if is_fresh { fresh } else { self };
+			let slice = source
+				.entries
+				.get(start..end)
+				.ok_or_else(|| anyhow::anyhow!("invalid snapshot range {start}..{end}"))?;
+			entries.extend_from_slice(slice);
+		}
+		Ok(Self { entries })
+	}
+
 	pub fn find(&self, path: &str) -> Option<u32> {
 		self.entries
 			.binary_search_by(|e| (*e.path).cmp(path))

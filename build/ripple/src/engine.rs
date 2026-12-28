@@ -222,10 +222,15 @@ impl<'c> Engine<'c> {
 		}
 	}
 
-	fn entries(&self, tree: Vec<(String, String)>) -> Result<Vec<Entry>> {
+	pub fn snapshot(&mut self, rev: &str) -> Result<Snapshot> {
+		let tree = self.snapshots.tree(rev)?;
+		self.analyze_tree(tree)
+	}
+
+	pub fn analyze_tree(&mut self, tree: Vec<(String, String)>) -> Result<Snapshot> {
 		let paths: Vec<_> = tree.iter().map(|(p, _)| p.as_str()).collect();
 		let classes = self.config.classify(&paths)?;
-		Ok(tree
+		let entries = tree
 			.into_iter()
 			.zip(classes)
 			.map(|((path, oid), class)| Entry {
@@ -234,13 +239,7 @@ impl<'c> Engine<'c> {
 				class,
 				facts: None,
 			})
-			.collect())
-	}
-
-	pub fn snapshot(&mut self, rev: &str) -> Result<Snapshot> {
-		let tree = self.snapshots.tree(rev)?;
-		let mut entries = self.entries(tree)?;
-		entries.sort_by(|a, b| a.path.cmp(&b.path));
+			.collect();
 		let mut snap = Snapshot { entries };
 		self.fill(&mut snap)?;
 		Ok(snap)
@@ -263,34 +262,6 @@ impl<'c> Engine<'c> {
 			changes,
 			explain,
 		)
-	}
-
-	/// The snapshot after applying a commit's changes.
-	pub fn apply(&mut self, snap: &Snapshot, changes: &[Change]) -> Result<Snapshot> {
-		let mut entries = snap.entries.clone();
-		let mut removed = HashSet::new();
-		let mut added = Vec::new();
-		for c in changes {
-			match (snap.find(&c.path), &c.new) {
-				(Some(i), Some(new)) => entries[i as usize].oid = new.as_str().into(),
-				(Some(i), None) => {
-					removed.insert(i as usize);
-				}
-				(None, Some(new)) => added.push((c.path.clone(), new.clone())),
-				(None, None) => {}
-			}
-		}
-		let mut entries: Vec<Entry> = entries
-			.into_iter()
-			.enumerate()
-			.filter(|(i, _)| !removed.contains(i))
-			.map(|(_, e)| e)
-			.collect();
-		entries.extend(self.entries(added)?);
-		entries.sort_by(|a, b| a.path.cmp(&b.path));
-		let mut snap = Snapshot { entries };
-		self.fill(&mut snap)?;
-		Ok(snap)
 	}
 
 	/// Analyze uncached modules in parallel as Bun streams their contents in request order.

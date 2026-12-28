@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { parseConfig } from '../ripple/classify.ts';
 import { dispatch } from '../ripple/cli.ts';
-import { blobs, changes, firstParentCommits, repoRoot, runHistory, tree } from '../ripple/git.ts';
+import { applyChanges, blobs, changes, firstParentCommits, repoRoot, runHistory, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { affectedReport, preparePlan, type PlanInput } from '../ripple/planOutput.ts';
@@ -68,11 +68,11 @@ test('Ripple follows the first parent across a merge from a nested repository pa
 
 	const lines: string[] = [];
 	const history = runHistory(repo, { after: base, until: merge, test: 'a.int.ts' }, replayReporter, {
-		async snapshot(parent) {
-			assert.equal(parent, base);
+		async snapshot(entries) {
+			assert.deepEqual(entries, await tree(repo, base));
 			return 0;
 		},
-		async blame(diff) {
+		async blame({ changes: diff }) {
 			assert.equal(diff[0].path, 'runner.ts');
 			if (diff[0].new === null) {
 				throw new Error('missing blob');
@@ -101,17 +101,29 @@ test('Ripple reads historical binary blobs in order and reports a rename as dele
 	const bytes = Buffer.from([0, 10, 255, 13, 128, 0]);
 	writeFileSync(join(cwd, 'old name'), bytes);
 	writeFileSync(join(cwd, 'empty'), '');
+	writeFileSync(join(cwd, 'changed'), 'before');
+	writeFileSync(join(cwd, '\uE000'), 'retained');
 	git('add', '.');
 	const base = git('write-tree');
-	git('mv', 'old name', 'new name');
+	git('mv', 'old name', '🚀');
+	writeFileSync(join(cwd, 'changed'), 'after');
+	git('add', 'changed');
 	const head = git('write-tree');
-	writeFileSync(join(cwd, 'new name'), 'working tree');
-	const entries = new Map(await tree(cwd, base));
+	writeFileSync(join(cwd, '🚀'), 'working tree');
+	const original = await tree(cwd, base);
+	const entries = new Map(original);
 	const id = entries.get('old name')!;
-	assert.deepEqual(await changes(cwd, base, head), [
-		{ path: 'new name', old: null, new: id },
-		{ path: 'old name', old: id, new: null }
-	]);
+	const diff = await changes(cwd, base, head);
+	assert.deepEqual(
+		diff.filter(change => change.path !== 'changed'),
+		[
+			{ path: 'old name', old: id, new: null },
+			{ path: '🚀', old: null, new: id }
+		]
+	);
+	const next = applyChanges(original, diff.reverse());
+	assert.deepEqual(next.entries, await tree(cwd, head));
+	assert.deepEqual(applyChanges(next.entries, await changes(cwd, head, base)).entries, original);
 	const contents = [];
 	for await (const group of blobs(cwd, [id, entries.get('empty')!, id])) {
 		contents.push(...group);
