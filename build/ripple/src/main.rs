@@ -14,7 +14,7 @@ mod graph;
 
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -100,12 +100,12 @@ fn main() -> Result<()> {
 		.get("config")
 		.context("--config is required: the repository configuration (see README.md)")?;
 	let config = Config::load(Path::new(config))?;
-	let repo = git::repo_root(&PathBuf::from(args.get("repo").unwrap_or(".")))?;
+	let (snapshots, repo) = git::Snapshots::open(args.get("repo").unwrap_or("."))?;
+	let engine = Engine::new(snapshots, &config);
 	match command {
-		"stats" => stats(&config, repo, args.get("rev").unwrap_or("HEAD")),
+		"stats" => stats(engine, args.get("rev").unwrap_or("HEAD")),
 		"affected" => affected(
-			&config,
-			repo,
+			engine,
 			args.get("base").context("--base is required")?,
 			args.get("head").unwrap_or("HEAD"),
 		),
@@ -123,29 +123,25 @@ fn main() -> Result<()> {
 			Ok(())
 		}
 		"plan" => plan(
-			&config,
-			repo,
+			engine,
 			args.get("base").context("--base is required")?,
 			args.get("head").unwrap_or("HEAD"),
 			args.get("out-dir"),
 		),
 		"blame" => blame(
-			&config,
-			repo,
+			engine,
 			args.get("test").context("--test is required")?,
 			args.get("since").context("--since is required")?,
 			args.get("until").unwrap_or("HEAD"),
 		),
 		"why" => why(
-			&config,
-			repo,
+			engine,
 			args.get("test").context("--test is required")?,
 			args.get("base").context("--base is required")?,
 			args.get("head").unwrap_or("HEAD"),
 		),
 		"replay" => replay(
-			&config,
-			repo,
+			engine,
 			args.get("since").context("--since is required")?,
 			args.get("until").unwrap_or("HEAD"),
 			args.get("out"),
@@ -155,13 +151,12 @@ fn main() -> Result<()> {
 	}
 }
 
-fn stats(config: &Config, repo: PathBuf, rev: &str) -> Result<()> {
-	let mut engine = Engine::new(&repo, config)?;
+fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 	let t = Instant::now();
 	let snap = engine.snapshot(rev)?;
 	let analyze_ms = t.elapsed().as_millis();
 	let t = Instant::now();
-	let graph = Graph::build(&snap, config);
+	let graph = Graph::build(&snap, engine.config);
 	let link_ms = t.elapsed().as_millis();
 	let code = snap.entries.iter().filter(|e| e.facts.is_some()).count();
 	let errors = snap
@@ -248,8 +243,8 @@ fn stats(config: &Config, repo: PathBuf, rev: &str) -> Result<()> {
 	Ok(())
 }
 
-fn affected(config: &Config, repo: PathBuf, base: &str, head: &str) -> Result<()> {
-	let mut engine = Engine::new(&repo, config)?;
+fn affected(mut engine: Engine<'_>, base: &str, head: &str) -> Result<()> {
+	let config = engine.config;
 	let t = Instant::now();
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
@@ -344,14 +339,8 @@ fn affected(config: &Config, repo: PathBuf, base: &str, head: &str) -> Result<()
 /// one per line. Each test runner runs the listed files it would run by default. On GitHub Actions
 /// it writes the output `select` (whether to run only the listed unit test files; the integration
 /// tests can only be selected when it is true) and a job summary.
-fn plan(
-	config: &Config,
-	repo: PathBuf,
-	base: &str,
-	head: &str,
-	out_dir: Option<&str>,
-) -> Result<()> {
-	let mut engine = Engine::new(&repo, config)?;
+fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -> Result<()> {
+	let config = engine.config;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
@@ -491,36 +480,15 @@ fn write_selected_files(
 	Ok(())
 }
 
-/// A first-parent commit: (sha, first parent, subject).
-type Commit = (String, String, String);
-
-/// The first-parent commits selected by `git log` arguments, oldest first.
-fn first_parent_commits(repo: &Path, range: &[&str]) -> Result<Vec<Commit>> {
-	let mut args = vec!["log", "--first-parent", "--reverse", "--format=%H %P%x09%s"];
-	args.extend_from_slice(range);
-	Ok(git::git(repo, &args)?
-		.lines()
-		.filter_map(|l| {
-			let (shas, subject) = l.split_once('\t')?;
-			let mut s = shas.split(' ');
-			Some((
-				s.next()?.to_owned(),
-				s.next()?.to_owned(),
-				subject.to_owned(),
-			))
-		})
-		.collect())
-}
-
 /// Lists the first-parent commits in `since..until` whose changes can affect a test: the
 /// candidates when that test starts failing, without bisecting builds.
-fn blame(config: &Config, repo: PathBuf, test: &str, since: &str, until: &str) -> Result<()> {
-	let commits = first_parent_commits(&repo, &[&format!("{since}..{until}")])?;
+fn blame(mut engine: Engine<'_>, test: &str, since: &str, until: &str) -> Result<()> {
+	let config = engine.config;
+	let commits = engine.snapshots.commits_after(since, until)?;
 	let Some(first) = commits.first() else {
 		bail!("no commits in range")
 	};
 	let t = Instant::now();
-	let mut engine = Engine::new(&repo, config)?;
 	let mut base = engine.snapshot(&first.1)?;
 	let mut bg = Graph::build(&base, config);
 	let mut hits = 0;
@@ -563,8 +531,8 @@ fn blame(config: &Config, repo: PathBuf, test: &str, since: &str, until: &str) -
 
 /// Explains why a change selects a test: a path from the test's code to what the change changed,
 /// through the declarations, whole modules, packages and globals in between.
-fn why(config: &Config, repo: PathBuf, test: &str, base: &str, head: &str) -> Result<()> {
-	let mut engine = Engine::new(&repo, config)?;
+fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()> {
+	let config = engine.config;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
@@ -622,14 +590,14 @@ fn why(config: &Config, repo: PathBuf, test: &str, base: &str, head: &str) -> Re
 /// Replays first-parent history and compares the share of unit test work that file-level and
 /// declaration-level selection pick for each commit.
 fn replay(
-	config: &Config,
-	repo: PathBuf,
+	mut engine: Engine<'_>,
 	since: &str,
 	until: &str,
 	out: Option<&str>,
 	hubs: bool,
 ) -> Result<()> {
-	let commits = first_parent_commits(&repo, &[&format!("--since={since}"), until])?;
+	let config = engine.config;
+	let commits = engine.snapshots.commits_since(since, until)?;
 	let Some(first) = commits.first() else {
 		bail!("no commits")
 	};
@@ -638,7 +606,6 @@ fn replay(
 		None => None,
 	};
 
-	let mut engine = Engine::new(&repo, config)?;
 	let t = Instant::now();
 	let mut base = engine.snapshot(&first.1)?;
 	let mut bg = Graph::build(&base, config);

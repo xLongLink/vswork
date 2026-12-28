@@ -14,6 +14,30 @@ async function git(repo: string, args: string[], stdin?: Buffer) {
 
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
+export async function repoRoot(path: string) {
+	return utf8.decode(await git(path, ['rev-parse', '--show-toplevel'])).trim();
+}
+
+type History = { since: string; after?: never; until: string } | { after: string; since?: never; until: string };
+
+export async function firstParentCommits(repo: string, range: History) {
+	const revisions = range.after !== undefined ? [`${range.after}..${range.until}`] : [`--since=${range.since}`, range.until];
+	const revision = range.after ?? range.until;
+	if (revision.startsWith('-')) {
+		throw new Error(`invalid revision: ${revision}`);
+	}
+	const data = await git(repo, ['log', '--first-parent', '--reverse', '--format=%H %P%x09%s', ...revisions]);
+	const commits: [string, string, string][] = [];
+	for (const line of utf8.decode(data).split(/\r?\n/)) {
+		const tab = line.indexOf('\t');
+		if (tab >= 0) {
+			const [sha, parent] = line.slice(0, tab).split(' ', 2);
+			commits.push([sha, parent, line.slice(tab + 1)]);
+		}
+	}
+	return commits;
+}
+
 export async function tree(repo: string, revision: string) {
 	if (revision.startsWith('-')) {
 		throw new Error(`invalid revision: ${revision}`);
@@ -84,14 +108,16 @@ export async function* blobs(repo: string, ids: string[]) {
 	}
 }
 
-if (import.meta.main) {
-	const repo = process.argv[1];
+async function serve(path: string) {
 	const out = Bun.stdout.writer();
-	for await (const line of console) {
-		if (!line) {
-			break;
-		}
-		try {
+	try {
+		const repo = await repoRoot(path);
+		out.write(JSON.stringify(repo) + '\n');
+		await out.flush();
+		for await (const line of console) {
+			if (!line) {
+				break;
+			}
 			const request = JSON.parse(line);
 			if (request.blobs) {
 				for await (const group of blobs(repo, request.blobs)) {
@@ -102,13 +128,21 @@ if (import.meta.main) {
 					await out.flush();
 				}
 			} else {
-				const result = request.tree !== undefined ? await tree(repo, request.tree) : await changes(repo, request.base, request.head);
+				const result = request.history
+					? await firstParentCommits(repo, request.history)
+					: request.tree !== undefined
+						? await tree(repo, request.tree)
+						: await changes(repo, request.base, request.head);
 				out.write(JSON.stringify(result) + '\n');
 				await out.flush();
 			}
-		} catch (error) {
-			out.write(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }) + '\n');
-			await out.flush();
 		}
+	} catch (error) {
+		out.write(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }) + '\n');
+		await out.flush();
 	}
+}
+
+if (import.meta.main) {
+	await serve(process.argv[1]);
 }

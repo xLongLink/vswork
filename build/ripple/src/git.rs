@@ -3,32 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-//! Repository discovery, history and the Bun snapshot reader.
+//! Client for the Bun repository and snapshot reader.
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{Child, ChildStdout, Command, Stdio};
 
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 use serde_json::json;
 
-pub fn git(repo: &Path, args: &[&str]) -> Result<String> {
-	let out = Command::new("git")
-		.arg("-C")
-		.arg(repo)
-		.args(args)
-		.output()
-		.context("failed to run git")?;
-	if !out.status.success() {
-		bail!(
-			"git {} failed: {}",
-			args.join(" "),
-			String::from_utf8_lossy(&out.stderr)
-		);
-	}
-	Ok(String::from_utf8(out.stdout)?)
-}
+/// A first-parent commit: (sha, first parent, subject).
+type Commit = (String, String, String);
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Change {
@@ -45,7 +31,7 @@ pub struct Snapshots {
 }
 
 impl Snapshots {
-	pub fn new(repo: &Path) -> Result<Self> {
+	pub fn open(path: &str) -> Result<(Self, PathBuf)> {
 		let mut child = Command::new("bun")
 			.arg("--no-env-file")
 			.arg(if cfg!(windows) {
@@ -54,14 +40,16 @@ impl Snapshots {
 				"--config=/dev/null"
 			})
 			.args(["-e", include_str!("../git.ts"), "--"])
-			.arg(repo)
+			.arg(path)
 			.stdin(Stdio::piped())
 			.stdout(Stdio::piped())
 			.spawn()
 			.context("failed to start Bun snapshot reader")?;
 		let stdout =
 			BufReader::with_capacity(1 << 20, child.stdout.take().context("missing Bun stdout")?);
-		Ok(Self { child, stdout })
+		let mut snapshots = Self { child, stdout };
+		let root = snapshots.reply()?;
+		Ok((snapshots, root))
 	}
 
 	fn send(&mut self, request: serde_json::Value) -> Result<()> {
@@ -93,6 +81,16 @@ impl Snapshots {
 		self.reply()
 	}
 
+	pub fn commits_after(&mut self, after: &str, until: &str) -> Result<Vec<Commit>> {
+		self.send(json!({"history": {"after": after, "until": until}}))?;
+		self.reply()
+	}
+
+	pub fn commits_since(&mut self, since: &str, until: &str) -> Result<Vec<Commit>> {
+		self.send(json!({"history": {"since": since, "until": until}}))?;
+		self.reply()
+	}
+
 	pub fn changes(&mut self, base: &str, head: &str) -> Result<Vec<Change>> {
 		self.send(json!({"base": base, "head": head}))?;
 		self.reply()
@@ -119,11 +117,4 @@ impl Drop for Snapshots {
 		let _ = self.child.kill();
 		let _ = self.child.wait();
 	}
-}
-
-/// Resolves the repository root containing `path`.
-pub fn repo_root(path: &Path) -> Result<PathBuf> {
-	Ok(PathBuf::from(
-		git(path, &["rev-parse", "--show-toplevel"])?.trim(),
-	))
 }

@@ -2,17 +2,44 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { blobs, changes, tree } from '../ripple/git.ts';
+import { blobs, changes, firstParentCommits, repoRoot, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
+
+test('Ripple follows the first parent across a merge from a nested repository path', async t => {
+	const cwd = mkdtempSync(join(tmpdir(), 'ripple history-'));
+	t.after(() => rmSync(cwd, { recursive: true, force: true }));
+	const env = { ...process.env, GIT_COMMITTER_DATE: '2001-01-01T00:00:00Z' };
+	const git = (...args: string[]) =>
+		execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.org', ...args], { cwd, env })
+			.toString()
+			.trim();
+	git('init', '-q');
+	const nested = join(cwd, 'nested');
+	mkdirSync(nested);
+	const repo = await repoRoot(nested);
+	assert.equal(realpathSync(repo), realpathSync(cwd));
+	const empty = git('write-tree');
+	const base = git('commit-tree', empty, '-m', 'base');
+	const left = git('commit-tree', empty, '-p', base, '-m', 'left');
+	const right = git('commit-tree', empty, '-p', base, '-m', 'right');
+	env.GIT_COMMITTER_DATE = '2003-01-01T00:00:00Z';
+	const merge = git('commit-tree', empty, '-p', left, '-p', right, '-m', 'merge\tΔ');
+	assert.deepEqual(await firstParentCommits(repo, { after: base, until: merge }), [
+		[left, base, 'left'],
+		[merge, left, 'merge\tΔ']
+	]);
+	assert.deepEqual(await firstParentCommits(repo, { since: '2002-01-01T00:00:00Z', until: merge }), [[merge, left, 'merge\tΔ']]);
+	await assert.rejects(firstParentCommits(repo, { after: 'missing-revision', until: merge }), /git log/);
+});
 
 test('Ripple reads historical binary blobs in order and reports a rename as deletion and addition', async t => {
 	const cwd = mkdtempSync(join(tmpdir(), 'ripple snapshot-'));

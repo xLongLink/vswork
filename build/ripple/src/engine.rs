@@ -6,7 +6,6 @@
 //! Snapshots at arbitrary commits, change detection between two snapshots, and test selection.
 
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
 use std::sync::Arc;
 
 use anyhow::Result;
@@ -220,13 +219,13 @@ pub struct Engine<'c> {
 }
 
 impl<'c> Engine<'c> {
-	pub fn new(repo: &Path, config: &'c Config) -> Result<Self> {
-		Ok(Self {
-			snapshots: Snapshots::new(repo)?,
+	pub fn new(snapshots: Snapshots, config: &'c Config) -> Self {
+		Self {
+			snapshots,
 			config,
 			cache: HashMap::new(),
 			analyzed: 0,
-		})
+		}
 	}
 
 	fn entry(&self, path: &str, oid: &str) -> Entry {
