@@ -82,8 +82,8 @@ suite("Editor Core - Editor State", () => {
   });
 
   function validate(source: IStubEditorState, target: IStubEditorState) {
-    const sourceEditor = createEditor(source),
-      targetEditor = createEditor(target);
+    const sourceEditor = createEditor(source);
+    const targetEditor = createEditor(target);
 
     const result = new EditorState(sourceEditor, allFlags).validate(
       targetEditor,

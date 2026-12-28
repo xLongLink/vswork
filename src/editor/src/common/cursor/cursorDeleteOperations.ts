@@ -337,10 +337,10 @@ export class DeleteOperations {
 
           const position = selection.getPosition();
 
-          let startLineNumber: number,
-            startColumn: number,
-            endLineNumber: number,
-            endColumn: number;
+          let startLineNumber: number;
+          let startColumn: number;
+          let endLineNumber: number;
+          let endColumn: number;
 
           if (position.lineNumber < model.getLineCount()) {
             // Cutting a line in the middle of the model

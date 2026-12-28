@@ -2247,8 +2247,8 @@ export function windowOpenNoOpener(url: string): void {
  *
  * In otherwords, you should almost always use {@link windowOpenNoOpener} instead of this function.
  */
-const popupWidth = 780,
-  popupHeight = 640;
+const popupWidth = 780;
+const popupHeight = 640;
 export function windowOpenPopup(url: string): void {
   const left = Math.floor(
     mainWindow.screenLeft + mainWindow.innerWidth / 2 - popupWidth / 2,

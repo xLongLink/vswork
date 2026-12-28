@@ -106,7 +106,8 @@ export class MoveOperations {
     inSelectionMode: boolean,
     noOfColumns: number,
   ): SingleCursorState {
-    let lineNumber: number, column: number;
+    let lineNumber: number;
+    let column: number;
 
     if (cursor.hasSelection() && !inSelectionMode) {
       // If the user has a selection and does not want to extend it,
@@ -228,7 +229,8 @@ export class MoveOperations {
     inSelectionMode: boolean,
     noOfColumns: number,
   ): SingleCursorState {
-    let lineNumber: number, column: number;
+    let lineNumber: number;
+    let column: number;
 
     if (cursor.hasSelection() && !inSelectionMode) {
       // If we are in selection mode, move right without selection cancels selection and puts cursor at the end of the selection
@@ -348,7 +350,8 @@ export class MoveOperations {
     inSelectionMode: boolean,
     linesCount: number,
   ): SingleCursorState {
-    let lineNumber: number, column: number;
+    let lineNumber: number;
+    let column: number;
 
     if (cursor.hasSelection() && !inSelectionMode) {
       // If we are in selection mode, move down acts relative to the end of selection
@@ -456,7 +459,8 @@ export class MoveOperations {
     inSelectionMode: boolean,
     linesCount: number,
   ): SingleCursorState {
-    let lineNumber: number, column: number;
+    let lineNumber: number;
+    let column: number;
 
     if (cursor.hasSelection() && !inSelectionMode) {
       // If we are in selection mode, move up acts relative to the beginning of selection

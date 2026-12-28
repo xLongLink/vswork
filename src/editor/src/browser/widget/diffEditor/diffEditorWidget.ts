@@ -275,11 +275,11 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
       const overviewRulerPartWidth =
         this._overviewRulerPart.read(reader)?.width ?? 0;
 
-      let originalLeft: number,
-        originalWidth: number,
-        modifiedLeft: number,
-        modifiedWidth: number,
-        gutterLeft: number;
+      let originalLeft: number;
+      let originalWidth: number;
+      let modifiedLeft: number;
+      let modifiedWidth: number;
+      let gutterLeft: number;
 
       const sideBySide = !!sash;
       if (sideBySide) {

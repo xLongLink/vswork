@@ -101,8 +101,8 @@ export function binarySearch2(
   length: number,
   compareToKey: (index: number) => number,
 ): number {
-  let low = 0,
-    high = length - 1;
+  let low = 0;
+  let high = length - 1;
 
   while (low <= high) {
     const mid = ((low + high) / 2) | 0;

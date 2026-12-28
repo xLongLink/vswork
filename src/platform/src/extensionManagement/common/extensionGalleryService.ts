@@ -1189,12 +1189,12 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
     extensionGalleryManifest: IExtensionGalleryManifest,
     token: CancellationToken,
   ): Promise<IGalleryExtension[]> {
-    const names: string[] = [],
-      ids: string[] = [],
-      includePreRelease: (IExtensionIdentifier & {
-        includePreRelease: boolean;
-      })[] = [],
-      versions: (IExtensionIdentifier & { version: string })[] = [];
+    const names: string[] = [];
+    const ids: string[] = [];
+    const includePreRelease: (IExtensionIdentifier & {
+      includePreRelease: boolean;
+    })[] = [];
+    const versions: (IExtensionIdentifier & { version: string })[] = [];
     let isQueryForReleaseVersionFromPreReleaseVersion = true;
 
     for (const extensionInfo of extensionInfos) {
@@ -2471,9 +2471,9 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
     };
 
     const stopWatch = new StopWatch();
-    let context: IRequestContext | undefined,
-      errorCode: ExtensionGalleryErrorCode | undefined,
-      total: number = 0;
+    let context: IRequestContext | undefined;
+    let errorCode: ExtensionGalleryErrorCode | undefined;
+    let total: number = 0;
 
     try {
       context = await this.requestService.request(

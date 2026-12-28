@@ -471,8 +471,8 @@ function getTopInPage(
   [, mode, ...args]: unknown[],
 ): number {
   // Like pdf.js, the size of the page as it shows, in page units
-  const width = viewport.width / viewport.scale,
-    height = viewport.height / viewport.scale;
+  const width = viewport.width / viewport.scale;
+  const height = viewport.height / viewport.scale;
   const [a, b, c, d] = args.map((arg) =>
     typeof arg === "number" ? arg : undefined,
   );

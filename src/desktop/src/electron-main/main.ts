@@ -910,8 +910,8 @@ class CodeMain {
       onActive();
 
       // Wait briefly for setup teardown to release the mutex; Inno's `nowait postinstall` runcode can race the setup process exit.
-      const pollIntervalMs = 250,
-        retries = 120; // 30s total
+      const pollIntervalMs = 250;
+      const retries = 120; // 30s total
       logService.info(
         `checkInnoSetupMutex: ${updatingMutexName} is held, waiting up to ${(pollIntervalMs * retries) / 1000}s for setup to finish...`,
       );

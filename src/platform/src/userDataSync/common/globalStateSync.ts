@@ -527,8 +527,8 @@ export class GlobalStateSynchroniser
       await this.userDataProfileStorageService.readStorageData(
         this.syncResource.profile,
       );
-    const user: string[] = [],
-      machine: string[] = [];
+    const user: string[] = [];
+    const machine: string[] = [];
     for (const [key, value] of storageData) {
       if (value.target === StorageTarget.USER) {
         user.push(key);

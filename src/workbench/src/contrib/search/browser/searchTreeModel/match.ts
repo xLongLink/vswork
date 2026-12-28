@@ -104,15 +104,15 @@ export class MatchImpl implements ISearchTreeMatch {
     after: string;
   } {
     const fullBefore = this._oneLinePreviewText.substring(
-        0,
-        this._rangeInPreviewText.startColumn - 1,
-      ),
-      before = lcut(fullBefore, 26, "…");
+      0,
+      this._rangeInPreviewText.startColumn - 1,
+    );
+    const before = lcut(fullBefore, 26, "…");
 
-    let inside = this.getMatchString(),
-      after = this._oneLinePreviewText.substring(
-        this._rangeInPreviewText.endColumn - 1,
-      );
+    let inside = this.getMatchString();
+    let after = this._oneLinePreviewText.substring(
+      this._rangeInPreviewText.endColumn - 1,
+    );
 
     let charsRemaining = MatchImpl.MAX_PREVIEW_CHARS - before.length;
     inside = inside.substr(0, charsRemaining);

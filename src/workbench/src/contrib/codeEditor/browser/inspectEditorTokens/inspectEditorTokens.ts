@@ -718,8 +718,8 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
     const foreground = render("foreground");
     const background = render("background");
     if (foreground && background) {
-      const backgroundColor = Color.fromHex(background),
-        foregroundColor = Color.fromHex(foreground);
+      const backgroundColor = Color.fromHex(background);
+      const foregroundColor = Color.fromHex(foreground);
       if (backgroundColor.isOpaque()) {
         elements.push(
           $(
@@ -940,14 +940,14 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
     const defaultLanguage = this._model.getLanguageId();
     let lastLine = 0;
     let lastCharacter = 0;
-    const posLine = pos.lineNumber - 1,
-      posCharacter = pos.column - 1; // to 0-based position
+    const posLine = pos.lineNumber - 1;
+    const posCharacter = pos.column - 1; // to 0-based position
     for (let i = 0; i < tokenData.length; i += 5) {
-      const lineDelta = tokenData[i],
-        charDelta = tokenData[i + 1],
-        len = tokenData[i + 2],
-        typeIdx = tokenData[i + 3],
-        modSet = tokenData[i + 4];
+      const lineDelta = tokenData[i];
+      const charDelta = tokenData[i + 1];
+      const len = tokenData[i + 2];
+      const typeIdx = tokenData[i + 3];
+      const modSet = tokenData[i + 4];
       const line = lastLine + lineDelta; // 0-based
       const character = lineDelta === 0 ? lastCharacter + charDelta : charDelta; // 0-based
       if (

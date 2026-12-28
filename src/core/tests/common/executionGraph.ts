@@ -609,7 +609,8 @@ export function renderLaneGraph(history: ExecutionHistory): string {
       const isOpen = c === opensCol && !isConnect;
       const inHoriz = connectCol >= 0 && c > connectCol && c < horizEnd;
 
-      let g: string, s: string;
+      let g: string;
+      let s: string;
       if (isConnect) {
         g = last ? "└" : "├";
         s = "─";

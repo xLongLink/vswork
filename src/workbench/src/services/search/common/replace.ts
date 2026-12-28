@@ -202,8 +202,8 @@ export class ReplacePattern {
       return;
     }
 
-    let substrFrom = 0,
-      result = "";
+    let substrFrom = 0;
+    let result = "";
     for (let i = 0, len = replaceString.length; i < len; i++) {
       const chCode = replaceString.charCodeAt(i);
 

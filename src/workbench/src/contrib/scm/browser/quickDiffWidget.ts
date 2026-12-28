@@ -647,7 +647,8 @@ class QuickDiffWidget extends PeekViewWidget {
   }
 
   private revealChange(change: IChange): void {
-    let start: number, end: number;
+    let start: number;
+    let end: number;
 
     if (change.modifiedEndLineNumber === 0) {
       // deletion

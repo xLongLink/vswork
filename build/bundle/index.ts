@@ -336,10 +336,10 @@ async function bundleToOutput(
 
   // Log mangle-privates stats
   if (mangleStats.length > 0) {
-    let totalClasses = 0,
-      totalFields = 0,
-      totalEdits = 0,
-      totalElapsed = 0;
+    let totalClasses = 0;
+    let totalFields = 0;
+    let totalEdits = 0;
+    let totalElapsed = 0;
     for (const { file, result } of mangleStats) {
       console.log(
         `[mangle-privates] ${file}: ${result.classCount} classes, ${result.fieldCount} fields, ${result.editCount} edits, ${result.elapsed}ms`,

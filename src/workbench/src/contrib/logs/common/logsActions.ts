@@ -70,8 +70,8 @@ export class SetLogLevelAction extends Action {
     LogChannelQuickPickItem | LogLevel | null
   > {
     const defaultLogLevels = this.defaultLogLevelsService.defaultLogLevels;
-    const extensionLogs: LogChannelQuickPickItem[] = [],
-      logs: LogChannelQuickPickItem[] = [];
+    const extensionLogs: LogChannelQuickPickItem[] = [];
+    const logs: LogChannelQuickPickItem[] = [];
     const logLevel = this.loggerService.getLogLevel();
     for (const channel of this.outputService.getChannelDescriptors()) {
       if (!this.outputService.canSetLogLevel(channel)) {

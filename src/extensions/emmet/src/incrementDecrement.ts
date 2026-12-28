@@ -81,8 +81,8 @@ export function locate(
   const line = document.lineAt(pos.line).text;
   let start = pos.character;
   let end = pos.character;
-  let hadDot = false,
-    hadMinus = false;
+  let hadDot = false;
+  let hadMinus = false;
   let ch;
 
   while (start > 0) {

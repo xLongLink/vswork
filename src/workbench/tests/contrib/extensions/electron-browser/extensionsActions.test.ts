@@ -168,10 +168,10 @@ import { Renderer as ExtensionListRenderer } from "../../../../src/contrib/exten
 
 let instantiationService: TestInstantiationService;
 let editors: ExtensionsInput[];
-let installEvent: Emitter<InstallExtensionEvent>,
-  didInstallEvent: Emitter<readonly InstallExtensionResult[]>,
-  uninstallEvent: Emitter<UninstallExtensionEvent>,
-  didUninstallEvent: Emitter<DidUninstallExtensionEvent>;
+let installEvent: Emitter<InstallExtensionEvent>;
+let didInstallEvent: Emitter<readonly InstallExtensionResult[]>;
+let uninstallEvent: Emitter<UninstallExtensionEvent>;
+let didUninstallEvent: Emitter<DidUninstallExtensionEvent>;
 
 function setupTest(disposables: Pick<DisposableStore, "add">) {
   installEvent = disposables.add(new Emitter<InstallExtensionEvent>());

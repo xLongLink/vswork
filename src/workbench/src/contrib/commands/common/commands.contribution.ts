@@ -153,7 +153,8 @@ class RunCommands extends Action2 {
   }
 
   private _runCommand(commandService: ICommandService, cmd: RunnableCommand) {
-    let commandID: string, commandArgs;
+    let commandID: string;
+    let commandArgs;
 
     if (typeof cmd === "string") {
       commandID = cmd;

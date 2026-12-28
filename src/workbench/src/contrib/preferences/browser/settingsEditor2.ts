@@ -2292,8 +2292,8 @@ export class SettingsEditor2 extends EditorPane {
     }
 
     const groups = this.defaultSettingsEditorModel.settingsGroups.slice(1); // Without commonlyUsed
-    const coreSettingsGroups = [],
-      extensionSettingsGroups = [];
+    const coreSettingsGroups = [];
+    const extensionSettingsGroups = [];
     for (const group of groups) {
       if (group.extensionInfo) {
         extensionSettingsGroups.push(group);

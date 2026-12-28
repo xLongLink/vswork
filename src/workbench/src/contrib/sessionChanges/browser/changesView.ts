@@ -2047,8 +2047,8 @@ export class ChangesViewPane extends ViewPane {
 
       const entries = changesObs.read(reader);
 
-      let added = 0,
-        removed = 0;
+      let added = 0;
+      let removed = 0;
 
       for (const entry of entries) {
         added += entry.linesAdded;

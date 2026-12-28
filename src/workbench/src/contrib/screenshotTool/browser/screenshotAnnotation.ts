@@ -2898,10 +2898,10 @@ export class ScreenshotAnnotationEditor {
     switch (action.type) {
       case AnnotationTool.Freehand:
         if (action.points && action.points.length > 0) {
-          let minX = Infinity,
-            minY = Infinity,
-            maxX = -Infinity,
-            maxY = -Infinity;
+          let minX = Infinity;
+          let minY = Infinity;
+          let maxX = -Infinity;
+          let maxY = -Infinity;
           for (const pt of action.points) {
             minX = Math.min(minX, pt.x);
             minY = Math.min(minY, pt.y);

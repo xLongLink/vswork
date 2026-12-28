@@ -734,7 +734,8 @@ export class UserDataProfileImportExportService
     }
 
     if (isProfileURL(resource)) {
-      let handlerId: string, idOrUri: string | URI;
+      let handlerId: string;
+      let idOrUri: string | URI;
       if (resource.authority === PROFILE_URL_AUTHORITY) {
         idOrUri = this.uriIdentityService.extUri.basename(resource);
         handlerId = this.uriIdentityService.extUri.basename(

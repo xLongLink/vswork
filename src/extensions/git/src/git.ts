@@ -1431,15 +1431,15 @@ const stashRegex = new RegExp(
 function parseGitStashes(raw: string): Stash[] {
   const result: Stash[] = [];
 
-  let match,
-    hash,
-    parents,
-    index,
-    wip,
-    branchName,
-    description,
-    authorDate,
-    commitDate;
+  let match;
+  let hash;
+  let parents;
+  let index;
+  let wip;
+  let branchName;
+  let description;
+  let authorDate;
+  let commitDate;
 
   while (true) {
     match = stashRegex.exec(raw);

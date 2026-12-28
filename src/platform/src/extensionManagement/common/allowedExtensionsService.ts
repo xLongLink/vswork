@@ -116,12 +116,12 @@ export class AllowedExtensionsService
       return true;
     }
 
-    let id: string,
-      version: string,
-      targetPlatform: TargetPlatform,
-      prerelease: boolean,
-      publisher: string,
-      publisherDisplayName: string | undefined;
+    let id: string;
+    let version: string;
+    let targetPlatform: TargetPlatform;
+    let prerelease: boolean;
+    let publisher: string;
+    let publisherDisplayName: string | undefined;
 
     if (isGalleryExtension(extension)) {
       id = extension.identifier.id.toLowerCase();

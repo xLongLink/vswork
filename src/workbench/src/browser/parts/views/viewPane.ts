@@ -1283,11 +1283,11 @@ export interface IViewPaneLocationColors {
 export function getLocationBasedViewColors(
   location: ViewContainerLocation | null,
 ): IViewPaneLocationColors {
-  let background,
-    overlayBackground,
-    stickyScrollBackground,
-    stickyScrollBorder,
-    stickyScrollShadow;
+  let background;
+  let overlayBackground;
+  let stickyScrollBackground;
+  let stickyScrollBorder;
+  let stickyScrollShadow;
 
   switch (location) {
     case ViewContainerLocation.Panel:

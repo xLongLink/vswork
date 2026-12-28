@@ -123,8 +123,8 @@ export class SessionsWindowChatsContribution
     // A draft that becomes a committed session stays the window's under its new resource
     this._register(
       sessionsManagementService.onDidReplaceSession(({ from, to }) => {
-        const fromKey = from.resource.toString(),
-          toKey = to.resource.toString();
+        const fromKey = from.resource.toString();
+        const toKey = to.resource.toString();
         this.updateStarted((keys) =>
           keys.includes(fromKey)
             ? [...keys.filter((k) => k !== fromKey && k !== toKey), toKey]

@@ -1490,8 +1490,8 @@ function getContiguousRangeContaining(
  */
 function disjunction(one: number[], other: number[]): number[] {
   const result: number[] = [];
-  let i = 0,
-    j = 0;
+  let i = 0;
+  let j = 0;
 
   while (i < one.length || j < other.length) {
     if (i >= one.length) {
@@ -1519,8 +1519,8 @@ function disjunction(one: number[], other: number[]): number[] {
  */
 function relativeComplement(one: number[], other: number[]): number[] {
   const result: number[] = [];
-  let i = 0,
-    j = 0;
+  let i = 0;
+  let j = 0;
 
   while (i < one.length || j < other.length) {
     if (i >= one.length) {

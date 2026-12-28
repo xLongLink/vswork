@@ -57,9 +57,9 @@ function readPngPixels(buf: Buffer): RawImage {
     throw new Error("Not a PNG file");
   }
   let offset = 8;
-  let width = 0,
-    height = 0,
-    colorType = 0;
+  let width = 0;
+  let height = 0;
+  let colorType = 0;
   const idatChunks: Buffer[] = [];
   while (offset < buf.length) {
     const length = buf.readUInt32BE(offset);
@@ -110,9 +110,9 @@ function readPngPixels(buf: Buffer): RawImage {
           break;
         case 4: {
           const p = a + b - c;
-          const pa = Math.abs(p - a),
-            pb = Math.abs(p - b),
-            pc = Math.abs(p - c);
+          const pa = Math.abs(p - a);
+          const pb = Math.abs(p - b);
+          const pc = Math.abs(p - c);
           val = (val + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 0xff;
           break;
         }

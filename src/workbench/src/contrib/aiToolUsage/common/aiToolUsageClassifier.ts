@@ -413,15 +413,15 @@ export function toAiToolUsageTelemetryEvent(
       external7d: cap(activity?.external7d ?? 0),
     };
   };
-  const claudeCode = tool(AiTool.ClaudeCode),
-    codex = tool(AiTool.Codex),
-    copilot = tool(AiTool.Copilot),
-    gemini = tool(AiTool.Gemini),
-    cursor = tool(AiTool.Cursor),
-    aider = tool(AiTool.Aider);
-  const claudeCodeSessions = sessions(AiTool.ClaudeCode),
-    codexSessions = sessions(AiTool.Codex),
-    copilotSessions = sessions(AiTool.Copilot);
+  const claudeCode = tool(AiTool.ClaudeCode);
+  const codex = tool(AiTool.Codex);
+  const copilot = tool(AiTool.Copilot);
+  const gemini = tool(AiTool.Gemini);
+  const cursor = tool(AiTool.Cursor);
+  const aider = tool(AiTool.Aider);
+  const claudeCodeSessions = sessions(AiTool.ClaudeCode);
+  const codexSessions = sessions(AiTool.Codex);
+  const copilotSessions = sessions(AiTool.Copilot);
   return {
     schemaVersion: AI_TOOL_USAGE_SCHEMA_VERSION,
     periodHours: profile.periodHours,

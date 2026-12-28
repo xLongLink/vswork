@@ -42,12 +42,12 @@ const inlineMathRe = /\\\(|\$[^\s$](?:[^$]*[^\s$])?\$(?!\d)/;
  * skips fenced code but not, for example, indented code blocks.
  */
 export function scanMarkdownFeatures(text: string): MarkdownDocumentFeatures {
-  let hasMermaid = false,
-    hasMath = false,
-    hasHtmlBlock = false,
-    hasTable = false,
-    hasFootnote = false,
-    hasTaskList = false;
+  let hasMermaid = false;
+  let hasMath = false;
+  let hasHtmlBlock = false;
+  let hasTable = false;
+  let hasFootnote = false;
+  let hasTaskList = false;
   let headingCount = 0;
   let fence: string | undefined;
   let afterParagraphText = false;

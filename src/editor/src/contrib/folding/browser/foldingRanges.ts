@@ -232,8 +232,8 @@ export class FoldingRegions {
   }
 
   private findIndex(line: number) {
-    let low = 0,
-      high = this._startIndexes.length;
+    let low = 0;
+    let high = this._startIndexes.length;
     if (high === 0) {
       return -1; // no children
     }

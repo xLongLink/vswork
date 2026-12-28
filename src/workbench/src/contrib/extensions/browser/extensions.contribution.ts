@@ -1611,9 +1611,9 @@ class ExtensionsContributions
               }),
           ),
         );
-        let error: Error | undefined,
-          requireReload = false,
-          requireRestart = false;
+        let error: Error | undefined;
+        let requireReload = false;
+        let requireRestart = false;
         for (const r of result) {
           if (r.status === "rejected") {
             error = new Error(r.reason);

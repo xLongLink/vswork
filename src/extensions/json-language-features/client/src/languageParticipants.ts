@@ -34,8 +34,8 @@ export function getLanguageParticipants(): LanguageParticipants {
   let comments = new Set<string>();
 
   function update() {
-    const oldLanguages = languages,
-      oldComments = comments;
+    const oldLanguages = languages;
+    const oldComments = comments;
 
     languages = new Set();
     languages.add("json");

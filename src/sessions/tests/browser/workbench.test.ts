@@ -3207,11 +3207,11 @@ suite("Sessions - Workbench", () => {
     // throws "View not found" for the aux view to prove `_savePartSizes` never
     // reads it — otherwise the save would abort and the editor width would be lost.
     const stored: Record<string, string> = {};
-    const editorView = {},
-      sessionsView = {},
-      sideBarView = {},
-      auxView = {},
-      panelView = {};
+    const editorView = {};
+    const sessionsView = {};
+    const sideBarView = {};
+    const auxView = {};
+    const panelView = {};
     const viewSizes = new Map<object, IViewSize>([
       [editorView, { width: 1164, height: 700 }],
       [sessionsView, { width: 618, height: 700 }],
@@ -3346,11 +3346,11 @@ suite("Sessions - Workbench", () => {
   test("_savePartSizes preserves the last valid editor width after the detail-only node closes (desktop)", () => {
     // The cached detail-only node width must not replace the last valid Editor-content width.
     const stored: Record<string, string> = {};
-    const editorView = {},
-      sessionsView = {},
-      sideBarView = {},
-      auxView = {},
-      panelView = {};
+    const editorView = {};
+    const sessionsView = {};
+    const sideBarView = {};
+    const auxView = {};
+    const panelView = {};
     const viewSizes = new Map<object, IViewSize>([
       [editorView, { width: 300, height: 700 }],
       [sessionsView, { width: 1182, height: 700 }],
@@ -3405,11 +3405,11 @@ suite("Sessions - Workbench", () => {
 
   test("_savePartSizes uses the cached hidden Editor width in the base layout", () => {
     const stored: Record<string, string> = {};
-    const editorView = {},
-      sessionsView = {},
-      sideBarView = {},
-      auxView = {},
-      panelView = {};
+    const editorView = {};
+    const sessionsView = {};
+    const sideBarView = {};
+    const auxView = {};
+    const panelView = {};
     const viewSizes = new Map<object, IViewSize>([
       [editorView, { width: 850, height: 700 }],
       [sessionsView, { width: 632, height: 700 }],

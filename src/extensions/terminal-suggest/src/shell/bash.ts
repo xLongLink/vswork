@@ -87,8 +87,8 @@ export function generateDetailAndDocs(
   description?: string,
   args?: string,
 ): { detail?: string; documentation?: string; description?: string } {
-  let detail,
-    documentation = "";
+  let detail;
+  let documentation = "";
   const firstSentence = (text: string): string => text.split(". ")[0] + ".";
   if (description) {
     description = firstSentence(description);

@@ -907,9 +907,9 @@ export class BaseIssueReporterService extends Disposable {
         );
       }
 
-      let fileOnExtension,
-        fileOnMarketplace,
-        fileOnProduct = false;
+      let fileOnExtension;
+      let fileOnMarketplace;
+      let fileOnProduct = false;
       if (value === IssueSource.Extension) {
         fileOnExtension = true;
       } else if (value === IssueSource.Marketplace) {

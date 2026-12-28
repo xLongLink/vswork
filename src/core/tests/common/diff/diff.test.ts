@@ -40,7 +40,9 @@ function assertAnswer(
   const originalMask = createArray(originalStr.length, true);
   const modifiedMask = createArray(modifiedStr.length, true);
 
-  let i, j, change;
+  let i;
+  let j;
+  let change;
   for (i = 0; i < changes.length; i++) {
     change = changes[i];
 

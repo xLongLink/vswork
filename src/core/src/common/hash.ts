@@ -376,7 +376,8 @@ export class StringSHA1 {
     let d = this._h3;
     let e = this._h4;
 
-    let f: number, k: number;
+    let f: number;
+    let k: number;
     let temp: number;
 
     for (let j = 0; j < 80; j++) {

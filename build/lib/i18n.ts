@@ -473,12 +473,12 @@ export function processNlsFiles(opts: NLSBundleOptions): ThroughStream {
   });
 }
 
-const editorProject: string = "vscode-editor",
-  workbenchProject: string = "vscode-workbench",
-  extensionsProject: string = "vscode-extensions",
-  setupProject: string = "vscode-setup",
-  serverProject: string = "vscode-server",
-  sessionsProject: string = "vscode-sessions";
+const editorProject: string = "vscode-editor";
+const workbenchProject: string = "vscode-workbench";
+const extensionsProject: string = "vscode-extensions";
+const setupProject: string = "vscode-setup";
+const serverProject: string = "vscode-server";
+const sessionsProject: string = "vscode-sessions";
 
 export function getResource(sourceFile: string): Resource {
   let resource: string;
@@ -789,7 +789,8 @@ export function createXlfFilesForExtensions(): ThroughStream {
 
 export function createXlfFilesForIsl(): ThroughStream {
   return through(function (this: ThroughStream, file: File) {
-    let projectName: string, resourceFile: string;
+    let projectName: string;
+    let resourceFile: string;
     if (path.basename(file.path) === "messages.en.isl") {
       projectName = setupProject;
       resourceFile = "messages.xlf";
@@ -797,9 +798,9 @@ export function createXlfFilesForIsl(): ThroughStream {
       throw new Error(`Unknown input file ${file.path}`);
     }
 
-    const xlf = new XLF(projectName),
-      keys: string[] = [],
-      messages: string[] = [];
+    const xlf = new XLF(projectName);
+    const keys: string[] = [];
+    const messages: string[] = [];
 
     const model = new TextModel(file.contents.toString());
     let inMessageSection = false;

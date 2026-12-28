@@ -39,7 +39,8 @@ function randomStr(len: number) {
     len = 10;
   }
   return (function () {
-    let j, ref;
+    let j;
+    let ref;
     const results = [];
     for (j = 1, ref = len; 1 <= ref ? j < ref : j > ref; 1 <= ref ? j++ : j--) {
       results.push(randomChar());

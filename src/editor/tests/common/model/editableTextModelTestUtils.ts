@@ -70,9 +70,9 @@ function assertOneDirectionLineMapping(
 ): void {
   const allText = model.getValue();
 
-  let line = 1,
-    column = 1,
-    previousIsCarriageReturn = false;
+  let line = 1;
+  let column = 1;
+  let previousIsCarriageReturn = false;
   for (let offset = 0; offset <= allText.length; offset++) {
     // The position coordinate system cannot express the position between \r and \n
     const position: Position = new Position(

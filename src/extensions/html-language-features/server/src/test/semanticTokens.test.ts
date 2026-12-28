@@ -57,11 +57,11 @@ async function assertTokens(
     let lastLine = 0;
     let lastCharacter = 0;
     for (let i = 0; i < actual.length; i += 5) {
-      const lineDelta = actual[i],
-        charDelta = actual[i + 1],
-        len = actual[i + 2],
-        typeIdx = actual[i + 3],
-        modSet = actual[i + 4];
+      const lineDelta = actual[i];
+      const charDelta = actual[i + 1];
+      const len = actual[i + 2];
+      const typeIdx = actual[i + 3];
+      const modSet = actual[i + 4];
       const line = lastLine + lineDelta;
       const character = lineDelta === 0 ? lastCharacter + charDelta : charDelta;
       const tokenClassifiction = [

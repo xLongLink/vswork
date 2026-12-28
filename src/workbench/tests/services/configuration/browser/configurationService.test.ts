@@ -3085,7 +3085,8 @@ suite("WorkspaceContextService - Workspace", () => {
 });
 
 suite("WorkspaceContextService - Workspace Editing", () => {
-  let testObject: WorkspaceService, fileService: IFileService;
+  let testObject: WorkspaceService;
+  let fileService: IFileService;
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   setup(async () => {
@@ -3506,11 +3507,11 @@ suite("WorkspaceContextService - Workspace Editing", () => {
 });
 
 suite("WorkspaceService - Initialization", () => {
-  let configResource: URI,
-    testObject: WorkspaceService,
-    fileService: IFileService,
-    environmentService: BrowserWorkbenchEnvironmentService,
-    userDataProfileService: IUserDataProfileService;
+  let configResource: URI;
+  let testObject: WorkspaceService;
+  let fileService: IFileService;
+  let environmentService: BrowserWorkbenchEnvironmentService;
+  let userDataProfileService: IUserDataProfileService;
   const configurationRegistry = Registry.as<IConfigurationRegistry>(
     ConfigurationExtensions.Configuration,
   );
@@ -4034,12 +4035,12 @@ suite("WorkspaceService - Initialization", () => {
 });
 
 suite("WorkspaceConfigurationService - Folder", () => {
-  let testObject: WorkspaceService,
-    workspaceService: WorkspaceService,
-    fileService: IFileService,
-    environmentService: IBrowserWorkbenchEnvironmentService,
-    userDataProfileService: IUserDataProfileService,
-    instantiationService: TestInstantiationService;
+  let testObject: WorkspaceService;
+  let workspaceService: WorkspaceService;
+  let fileService: IFileService;
+  let environmentService: IBrowserWorkbenchEnvironmentService;
+  let userDataProfileService: IUserDataProfileService;
+  let instantiationService: TestInstantiationService;
   const configurationRegistry = Registry.as<IConfigurationRegistry>(
     ConfigurationExtensions.Configuration,
   );
@@ -6481,12 +6482,12 @@ suite("WorkspaceConfigurationService - Folder", () => {
 });
 
 suite("WorkspaceConfigurationService - Profiles", () => {
-  let testObject: WorkspaceService,
-    workspaceService: WorkspaceService,
-    fileService: IFileService,
-    environmentService: IBrowserWorkbenchEnvironmentService,
-    userDataProfileService: IUserDataProfileService,
-    instantiationService: TestInstantiationService;
+  let testObject: WorkspaceService;
+  let workspaceService: WorkspaceService;
+  let fileService: IFileService;
+  let environmentService: IBrowserWorkbenchEnvironmentService;
+  let userDataProfileService: IUserDataProfileService;
+  let instantiationService: TestInstantiationService;
   const configurationRegistry = Registry.as<IConfigurationRegistry>(
     ConfigurationExtensions.Configuration,
   );
@@ -7328,12 +7329,12 @@ suite("WorkspaceConfigurationService - Profiles", () => {
 });
 
 suite("WorkspaceConfigurationService-Multiroot", () => {
-  let workspaceContextService: IWorkspaceContextService,
-    jsonEditingServce: IJSONEditingService,
-    testObject: WorkspaceService,
-    fileService: IFileService,
-    environmentService: BrowserWorkbenchEnvironmentService,
-    userDataProfileService: IUserDataProfileService;
+  let workspaceContextService: IWorkspaceContextService;
+  let jsonEditingServce: IJSONEditingService;
+  let testObject: WorkspaceService;
+  let fileService: IFileService;
+  let environmentService: BrowserWorkbenchEnvironmentService;
+  let userDataProfileService: IUserDataProfileService;
   const configurationRegistry = Registry.as<IConfigurationRegistry>(
     ConfigurationExtensions.Configuration,
   );
@@ -9116,16 +9117,16 @@ suite("WorkspaceConfigurationService-Multiroot", () => {
 });
 
 suite("WorkspaceConfigurationService - Remote Folder", () => {
-  let testObject: WorkspaceService,
-    folder: URI,
-    machineSettingsResource: URI,
-    remoteSettingsResource: URI,
-    fileSystemProvider: InMemoryFileSystemProvider,
-    resolveRemoteEnvironment: () => void,
-    instantiationService: TestInstantiationService,
-    fileService: IFileService,
-    environmentService: BrowserWorkbenchEnvironmentService,
-    userDataProfileService: IUserDataProfileService;
+  let testObject: WorkspaceService;
+  let folder: URI;
+  let machineSettingsResource: URI;
+  let remoteSettingsResource: URI;
+  let fileSystemProvider: InMemoryFileSystemProvider;
+  let resolveRemoteEnvironment: () => void;
+  let instantiationService: TestInstantiationService;
+  let fileService: IFileService;
+  let environmentService: BrowserWorkbenchEnvironmentService;
+  let userDataProfileService: IUserDataProfileService;
   const remoteAuthority = "configuraiton-tests";
   const configurationRegistry = Registry.as<IConfigurationRegistry>(
     ConfigurationExtensions.Configuration,

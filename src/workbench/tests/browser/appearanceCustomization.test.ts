@@ -1199,8 +1199,8 @@ suite("AppearanceCustomization", () => {
       return paint();
     });
     menu.dispose();
-    const white = "rgb(255, 255, 255)",
-      black = "rgb(0, 0, 0)";
+    const white = "rgb(255, 255, 255)";
+    const black = "rgb(0, 0, 0)";
     assert.deepStrictEqual(actual, [
       [white, white],
       [black, black],

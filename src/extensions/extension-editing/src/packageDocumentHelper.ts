@@ -127,8 +127,8 @@ export class PackageDocument {
   private getReplaceRange(location: Location, position: vscode.Position) {
     const node = location.previousNode;
     if (node) {
-      const nodeStart = this.document.positionAt(node.offset),
-        nodeEnd = this.document.positionAt(node.offset + node.length);
+      const nodeStart = this.document.positionAt(node.offset);
+      const nodeEnd = this.document.positionAt(node.offset + node.length);
       if (
         nodeStart.isBeforeOrEqual(position) &&
         nodeEnd.isAfterOrEqual(position)

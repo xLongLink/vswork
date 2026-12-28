@@ -59,8 +59,8 @@ namespace ToolEnablementStates {
   export function fromMap(
     map: ToolAndToolSetEnablementMap,
   ): ToolEnablementStates {
-    const toolSets: Map<string, boolean> = new Map(),
-      tools: Map<string, boolean> = new Map();
+    const toolSets: Map<string, boolean> = new Map();
+    const tools: Map<string, boolean> = new Map();
     for (const [entry, enabled] of map) {
       if (isToolSet(entry)) {
         toolSets.set(entry.id, enabled);

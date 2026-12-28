@@ -137,10 +137,10 @@ suite("ExtensionsWorkbenchServiceTest", () => {
   let testObject: ExtensionsWorkbenchService;
   const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
 
-  let installEvent: Emitter<InstallExtensionEvent>,
-    didInstallEvent: Emitter<readonly InstallExtensionResult[]>,
-    uninstallEvent: Emitter<UninstallExtensionEvent>,
-    didUninstallEvent: Emitter<DidUninstallExtensionEvent>;
+  let installEvent: Emitter<InstallExtensionEvent>;
+  let didInstallEvent: Emitter<readonly InstallExtensionResult[]>;
+  let uninstallEvent: Emitter<UninstallExtensionEvent>;
+  let didUninstallEvent: Emitter<DidUninstallExtensionEvent>;
 
   setup(async () => {
     disposableStore.add(toDisposable(() => sinon.restore()));

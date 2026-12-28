@@ -164,9 +164,9 @@ export function merge(
       remoteExtension: ISyncExtension,
       preferred: ISyncExtension,
     ): ISyncExtension => {
-      let pinned: boolean | undefined,
-        version: string | undefined,
-        preRelease: boolean | undefined;
+      let pinned: boolean | undefined;
+      let version: string | undefined;
+      let preRelease: boolean | undefined;
       if (localExtension.installed) {
         pinned = preferred.pinned;
         preRelease = preferred.preRelease;

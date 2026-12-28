@@ -40,48 +40,48 @@ suite("XLF Parser Tests", () => {
   });
 
   test("JSON file source path to Transifex resource match", () => {
-    const editorProject: string = "vscode-editor",
-      workbenchProject: string = "vscode-workbench",
-      sessionsProject: string = "vscode-sessions";
+    const editorProject: string = "vscode-editor";
+    const workbenchProject: string = "vscode-workbench";
+    const sessionsProject: string = "vscode-sessions";
 
     const platform: i18n.Resource = {
-        name: "vs/platform",
-        project: editorProject,
-      },
-      editorContrib = { name: "vs/editor/contrib", project: editorProject },
-      editor = { name: "vs/editor", project: editorProject },
-      base = { name: "vs/base", project: editorProject },
-      code = { name: "vs/code", project: workbenchProject },
-      workbenchParts = {
-        name: "vs/workbench/contrib/html",
-        project: workbenchProject,
-      },
-      workbenchServices = {
-        name: "vs/workbench/services/textfile",
-        project: workbenchProject,
-      },
-      workbench = { name: "vs/workbench", project: workbenchProject },
-      sessionsContrib = {
-        name: "vs/sessions/contrib/chat",
-        project: sessionsProject,
-      },
-      sharedSessions = {
-        name: "vs/workbench/contrib/sessions",
-        project: sessionsProject,
-      },
-      sessionChanges = {
-        name: "vs/workbench/contrib/sessionChanges",
-        project: sessionsProject,
-      },
-      sessionsServices = {
-        name: "vs/workbench/services/sessions",
-        project: sessionsProject,
-      },
-      sessionsPart = {
-        name: "vs/workbench/browser/parts/sessions",
-        project: sessionsProject,
-      },
-      sessions = { name: "vs/sessions", project: sessionsProject };
+      name: "vs/platform",
+      project: editorProject,
+    };
+    const editorContrib = { name: "vs/editor/contrib", project: editorProject };
+    const editor = { name: "vs/editor", project: editorProject };
+    const base = { name: "vs/base", project: editorProject };
+    const code = { name: "vs/code", project: workbenchProject };
+    const workbenchParts = {
+      name: "vs/workbench/contrib/html",
+      project: workbenchProject,
+    };
+    const workbenchServices = {
+      name: "vs/workbench/services/textfile",
+      project: workbenchProject,
+    };
+    const workbench = { name: "vs/workbench", project: workbenchProject };
+    const sessionsContrib = {
+      name: "vs/sessions/contrib/chat",
+      project: sessionsProject,
+    };
+    const sharedSessions = {
+      name: "vs/workbench/contrib/sessions",
+      project: sessionsProject,
+    };
+    const sessionChanges = {
+      name: "vs/workbench/contrib/sessionChanges",
+      project: sessionsProject,
+    };
+    const sessionsServices = {
+      name: "vs/workbench/services/sessions",
+      project: sessionsProject,
+    };
+    const sessionsPart = {
+      name: "vs/workbench/browser/parts/sessions",
+      project: sessionsProject,
+    };
+    const sessions = { name: "vs/sessions", project: sessionsProject };
 
     assert.deepStrictEqual(
       i18n.getResource("vs/platform/actions/browser/menusExtensionPoint"),

@@ -576,8 +576,8 @@ export abstract class AbstractNativeExtensionTipsService extends ExtensionTipsSe
     recommendationsToSuggest: string[],
     local: ILocalExtension[],
   ): { installed: string[]; uninstalled: string[] } {
-    const installed: string[] = [],
-      uninstalled: string[] = [];
+    const installed: string[] = [];
+    const uninstalled: string[] = [];
     const installedExtensionsIds = local.reduce((result, i) => {
       result.add(i.identifier.id.toLowerCase());
       return result;

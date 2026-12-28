@@ -608,7 +608,8 @@ export class GettingStartedPage extends EditorPane {
     // eslint-disable-next-line eslint-js/no-restricted-syntax
     this.container.querySelectorAll("[x-dispatch]").forEach((element) => {
       const dispatch = element.getAttribute("x-dispatch") ?? "";
-      let command, argument;
+      let command;
+      let argument;
       if (dispatch.startsWith("openLink:https")) {
         [command, argument] = ["openLink", dispatch.replace("openLink:", "")];
       } else {
