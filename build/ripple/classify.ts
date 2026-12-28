@@ -285,7 +285,7 @@ export async function serve(
 			| string[]
 			| (import('./planOutput.ts').ReportInput & { runners?: never; modules?: never })
 			| (import('./runner.ts').RunnerInput & { modules?: never })
-			| { modules: string[] } = JSON.parse(Buffer.concat(chunks).toString());
+			| { modules: Parameters<typeof modules>[0] } = JSON.parse(Buffer.concat(chunks).toString());
 		chunks = [];
 		if (Array.isArray(input)) {
 			if (classify) {

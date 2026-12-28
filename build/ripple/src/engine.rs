@@ -24,7 +24,10 @@ pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
 // Avoid staging large modules or common unsupported constructs.
 // The plugin makes the final decision from the syntax tree.
 fn declaration_source<'a>(path: &str, bytes: &'a [u8]) -> Option<&'a str> {
-	if !path.ends_with(".ts") || path.ends_with(".d.ts") || bytes.len() > 65536 {
+	if !(path.ends_with(".ts") || path.ends_with(".tsx"))
+		|| path.ends_with(".d.ts")
+		|| bytes.len() > 65536
+	{
 		return None;
 	}
 	let text = std::str::from_utf8(bytes).ok()?;
@@ -94,7 +97,10 @@ fn analyze_modules(
 					));
 				}
 				AnalysisJob::Modules(group) => {
-					let inputs: Vec<_> = group.iter().map(|(_, text)| text).collect();
+					let inputs: Vec<_> = group
+						.iter()
+						.map(|(i, text)| (text, modules[*i].path.ends_with(".tsx")))
+						.collect();
 					let parsed: Vec<Option<ParsedModule>> =
 						config.session()?.request(json!({"modules": inputs}))?;
 					anyhow::ensure!(parsed.len() == group.len(), "incomplete module analysis");
