@@ -6,7 +6,7 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { posix } from 'node:path';
-import { packageImpact, type PackageConfig } from './packageImpact.ts';
+import { dependencyImpact, type PackageConfig } from './packageImpact.ts';
 
 interface Config {
 	modules: string[];
@@ -40,7 +40,7 @@ export function fullSuiteReason(
 	changed: Set<string>,
 	files: Set<string>,
 	read: (file: string) => string,
-	beforePackage?: unknown
+	base: Record<string, string> = {}
 ): string | undefined {
 	const groups = Object.entries(config.runEverything).map(([reason, globs]) => ({ reason, ...patterns(globs) }));
 	for (const file of changed) {
@@ -51,13 +51,18 @@ export function fullSuiteReason(
 	}
 
 	const affected = new Set<string>();
-	if (changed.has('package.json')) {
-		const after = files.has('package.json') ? JSON.parse(read('package.json')) : undefined;
-		const impact = packageImpact(config.packages ?? {}, beforePackage, after);
+	if (changed.has('package.json') || changed.has('package-lock.json')) {
+		const impact = dependencyImpact(config.packages ?? {}, {
+			before: base['package.json'],
+			after: changed.has('package.json') && files.has('package.json') ? read('package.json') : undefined,
+			lockChanged: changed.has('package-lock.json'),
+			lockBefore: base['package-lock.json'],
+			lockAfter: files.has('package-lock.json') ? read('package-lock.json') : undefined
+		});
 		if (impact.runAll) {
 			return impact.runAll;
 		}
-		for (const name of [...impact.packages, ...impact.installed].sort()) {
+		for (const name of impact.packages) {
 			if (config.packages?.toolchain?.includes(name)) {
 				return `toolchain package '${name}'`;
 			}
@@ -112,10 +117,12 @@ if (import.meta.main) {
 	const base = process.argv[2];
 	const changed = (await Bun.$`git diff --name-only --no-renames -z ${base} HEAD --`.text()).split('\0').filter(Boolean);
 	const files = (await Bun.$`git ls-files -z`.text()).split('\0').filter(Boolean);
-	const before =
-		changed.includes('package.json') && (await Bun.$`git ls-tree ${base} -- package.json`.text())
-			? await Bun.$`git show ${base + ':package.json'}`.json()
-			: undefined;
+	const before: Record<string, string> = {};
+	for (const file of ['package.json', 'package-lock.json']) {
+		if (changed.includes(file) && (await Bun.$`git ls-tree ${base} -- ${file}`.text())) {
+			before[file] = await Bun.$`git show ${base + ':' + file}`.text();
+		}
+	}
 	const reason = fullSuiteReason(config, new Set(changed), new Set(files), file => readFileSync(file, 'utf8'), before);
 	if (reason) {
 		console.log(`Running all unit and integration tests: ${reason}`);

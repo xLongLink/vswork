@@ -14,7 +14,7 @@ use rayon::prelude::*;
 
 use crate::analyze::{ExportTarget, FileFacts, analyze, name_id};
 use crate::config::{Config, Scope};
-use crate::deps::DepImpact;
+use crate::deps::{DepImpact, PackageFiles};
 use crate::git::{BlobReader, Change, ls_tree};
 use crate::graph::{Entry, Graph, Scratch, Snapshot, join, package_name};
 
@@ -42,24 +42,27 @@ pub fn dependency_impact(
 	if manifests.is_empty() {
 		return Ok(None);
 	}
-	let mut impact = DepImpact::default();
+	let mut files = PackageFiles::default();
 	for c in &manifests {
 		let before = c.old.as_deref().map(&mut *read).transpose()?;
 		let after = c.new.as_deref().map(&mut *read).transpose()?;
 		if c.path == "package.json" {
-			impact.add_package_json(config, before.as_deref(), after.as_deref())?;
+			files.before = before;
+			files.after = after;
 		} else {
-			impact.add_lockfile(before.as_deref(), after.as_deref());
+			files.lock_changed = true;
+			files.lock_before = before;
+			files.lock_after = after;
 		}
 	}
-	if !impact.affects_packages() {
-		impact.finish(config, &HashMap::new());
+	if !files.lock_changed
+		&& let Some(i) = head.find(LOCKFILE)
+	{
+		files.lock_after = Some(read(&head.entries[i as usize].oid)?);
+	}
+	let mut impact = DepImpact::analyze(config, files)?;
+	if impact.packages.is_empty() {
 		return Ok(Some(impact));
-	}
-	if impact.changes_installation() && !manifests.iter().any(|c| c.path == LOCKFILE) {
-		if let Some(i) = head.find(LOCKFILE) {
-			impact.add_unchanged_lockfile(&read(&head.entries[i as usize].oid)?);
-		}
 	}
 	let runners = runner_packages(config, head, read)?;
 	if std::env::var_os("RIPPLE_DEBUG").is_some() {
