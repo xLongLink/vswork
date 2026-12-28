@@ -20,30 +20,69 @@ const fatalMessages = new Set([
 	'Expected a semicolon or an implicit semicolon after a statement, but found none'
 ]);
 
-function fatalFiles(output: Buffer, pending: Source[]) {
-	const files = new Set<string>();
-	let report: { diagnostics?: { filename: string; message: string; severity: string; code?: string }[] };
+type Diagnostic = { filename: string; message: string; severity: string; code?: string; labels?: { span: { offset: number } }[] };
+
+function diagnostics(output: Buffer) {
+	const files = new Map<string, Diagnostic[]>();
+	let report: { diagnostics?: Diagnostic[] };
 	try {
 		report = JSON.parse(output.toString());
 	} catch {
 		return files;
 	}
-	const rest = new Set(pending.filter(item => item.source.includes('...')).map(item => item.file));
-	for (const { filename, message, severity, code } of report.diagnostics ?? []) {
-		// The two parsers disagree on recovery after malformed rest elements.
-		if (rest.has(filename) && message.startsWith('Expected `')) {
-			continue;
-		}
-		if (severity === 'error' && !code && (fatalMessages.has(message) || /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message))) {
-			files.add(filename);
+	for (const diagnostic of report.diagnostics ?? []) {
+		if (diagnostic.severity === 'error' && !diagnostic.code) {
+			const list = files.get(diagnostic.filename) ?? [];
+			list.push(diagnostic);
+			files.set(diagnostic.filename, list);
 		}
 	}
 	return files;
 }
 
+function recover(source: string, errors: Diagnostic[]) {
+	// The parsers disagree on recovery after malformed rest elements.
+	const expected = !source.includes('...');
+	if (errors.some(({ message }) => fatalMessages.has(message) || (expected && /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message)))) {
+		return `{"Fatal":${Bun.hash.xxHash3(Buffer.from(source))}}`;
+	}
+	// Keep offsets intact. The plugin verifies each edit against its AST and
+	// restores the original spelling before hashing and binding.
+	const bytes = Buffer.from(source);
+	const positions = new Map<number, string>();
+	for (const { message, labels } of errors) {
+		if (!labels?.length || (message !== 'Missing initializer in const declaration' && !/^Identifier `[^`]+` has already been declared$/.test(message))) {
+			return;
+		}
+		for (const { span } of labels) {
+			let end = span.offset;
+			while (bytes[end - 1] === 32 || bytes[end - 1] === 9) {
+				end--;
+			}
+			if (end >= 5 && bytes.toString('utf8', end - 5, end) === 'const') {
+				positions.set(end - 5, 'const');
+			} else if (end >= 4 && bytes.toString('utf8', end - 4, end) === 'type') {
+				const name = /^Identifier `([a-zA-Z_]\w*)`/.exec(message)?.[1];
+				if (!name || source.includes('$' + name.slice(1)) || bytes.toString('utf8', span.offset, span.offset + name.length) !== name) {
+					return;
+				}
+				if (span !== labels[0].span) {
+					positions.set(span.offset, name);
+				}
+			} else {
+				return;
+			}
+		}
+	}
+	for (const [pos, name] of positions) {
+		bytes.write(name === 'const' ? 'var  ' : '$', pos);
+	}
+	return { source: bytes.toString(), positions: [...positions] };
+}
+
 function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy: string, accept: (item: T, json: string) => void, modules = false) {
 	for (let start = 0; start < missing.length; start += 256) {
-		const pending = missing.slice(start, start + 256);
+		let pending = missing.slice(start, start + 256);
 		// Lint only the supplied Git blobs. Never resolve a repository plugin or config.
 		let dir: string | undefined;
 		try {
@@ -65,33 +104,46 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 			for (const item of pending) {
 				writeRunner(runnerPath(dir, item.file), item.source);
 			}
-			const result = Bun.spawnSync(
-				[
-					process.execPath,
-					'--no-env-file',
-					process.platform === 'win32' ? '--config=NUL' : '--config=/dev/null',
-					'lint',
-					'--no-script',
-					'--no-inline-config',
-					'--disable-nested-config',
-					'--no-ignore',
-					'--format=json',
-					'-c',
-					'scan.json',
-					...pending.map(item => item.file)
-				],
-				{ cwd: dir, env: { ...process.env, RIPPLE_POLICY: policy }, stdout: 'pipe', stderr: 'ignore' }
-			);
-			if (result.exitCode === 0 || result.exitCode === 1) {
-				const fatal = modules && result.exitCode === 1 ? fatalFiles(result.stdout, pending) : undefined;
+			for (let pass = 0; pass < 2 && pending.length; pass++) {
+				const result = Bun.spawnSync(
+					[
+						process.execPath,
+						'--no-env-file',
+						process.platform === 'win32' ? '--config=NUL' : '--config=/dev/null',
+						'lint',
+						'--no-script',
+						'--no-inline-config',
+						'--disable-nested-config',
+						'--no-ignore',
+						'--format=json',
+						'-c',
+						'scan.json',
+						...pending.map(item => item.file)
+					],
+					{ cwd: dir, env: { ...process.env, RIPPLE_POLICY: policy, RIPPLE_RETRY: String(pass) }, stdout: 'pipe', stderr: 'ignore' }
+				);
+				if (result.exitCode !== 0 && result.exitCode !== 1) {
+					break;
+				}
+				const reports = modules && pass === 0 && result.exitCode === 1 ? diagnostics(result.stdout) : undefined;
+				const retry: T[] = [];
 				for (const item of pending) {
 					const output = runnerPath(dir, item.file + '.json');
+					const errors = reports?.get(item.file);
 					if (hasOutput(output)) {
 						accept(item, readFileSync(output, 'utf8'));
-					} else if (fatal?.has(item.file)) {
-						accept(item, `{"Fatal":${Bun.hash.xxHash3(Buffer.from(item.source))}}`);
+					} else if (errors) {
+						const repaired = recover(item.source, errors);
+						if (typeof repaired === 'string') {
+							accept(item, repaired);
+						} else if (repaired) {
+							writeRunner(runnerPath(dir, item.file), repaired.source);
+							writeRunner(runnerPath(dir, item.file + '.positions'), JSON.stringify(repaired.positions));
+							retry.push(item);
+						}
 					}
 				}
+				pending = retry;
 			}
 		} catch (error) {
 			if (!['EDQUOT', 'ENOSPC', 'EACCES', 'EROFS', 'ENOENT', 'ENOTDIR'].includes(error.code)) {

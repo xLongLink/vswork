@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import type { Context, ESTree, Visitor } from '../lint/utils.ts';
 import { extract, type Member, type Root, type Syntax } from './facts.ts';
 import type { ExportTarget, Origin } from './graph.ts';
-import { moduleReferences } from './runnerPlugin.ts';
+import { isModulePath, moduleReferences } from './runnerPlugin.ts';
 
 // These tags are part of Ripple's declaration hash format (OXC 0.155 AstType).
 const kind = {
@@ -22,12 +22,16 @@ const kind = {
 	member: 14,
 	call: 16,
 	new: 17,
+	importMeta: 18,
+	newTarget: 19,
 	spread: 20,
+	update: 21,
 	unary: 22,
 	binary: 23,
 	logical: 25,
 	conditional: 26,
 	assign: 27,
+	sequence: 34,
 	super: 35,
 	await: 36,
 	group: 38,
@@ -37,6 +41,9 @@ const kind = {
 	expression: 45,
 	if: 46,
 	while: 48,
+	for: 49,
+	continue: 52,
+	break: 53,
 	return: 54,
 	throw: 59,
 	assignmentPattern: 64,
@@ -52,6 +59,7 @@ const kind = {
 	arrow: 74,
 	class: 76,
 	classBody: 77,
+	importExpression: 83,
 	method: 78,
 	field: 79,
 	exported: 90,
@@ -76,9 +84,9 @@ const kind = {
 	enumMember: 121
 };
 
-type Policy = Pick<Syntax, 'aliases' | 'pure'> & { loaders: string[] };
+type Policy = Pick<Syntax, 'aliases' | 'pure'> & { loaders: string[]; globals: string[] };
 
-function analyze(source: Context['sourceCode'], program: ESTree.Program, { aliases, pure, loaders }: Policy) {
+function analyze(source: Context['sourceCode'], program: ESTree.Program, { aliases, pure, loaders, globals }: Policy, restored?: Map<number, string>) {
 	const refs = moduleReferences(source);
 	if (!refs || source.hasBOM) {
 		return;
@@ -120,7 +128,17 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		} else if (token.value === ')' && opens.length) {
 			pairs.set(opens.pop()!, token.start);
 		}
-		emit(token, offsets[token.end] - offsets[token.start]);
+		const start = offsets[token.start];
+		const original = restored?.get(start);
+		if (original) {
+			if (token.value !== (original === 'const' ? 'var' : '$' + original.slice(1))) {
+				return;
+			}
+			bytes.write(original, start);
+			emit(token, original.length);
+		} else {
+			emit(token, offsets[token.end] - start);
+		}
 	}
 	last = 0;
 	const s: Syntax = {
@@ -147,6 +165,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		node_offset: bytes.length + stream.length
 	};
 	const loads: number[] = [];
+	const paths: Syntax['paths'] = [];
+	const roots: Syntax['paths'] = [];
 	const specs: [string, boolean][] = [];
 	const origins = new Map<string, Origin>();
 	const localTypes: [name: string, bases: string[], exported: boolean][] = [];
@@ -180,24 +200,36 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			}
 		}
 	}
-	function symbol(id: ESTree.BindingIdentifier, binding: number | null, variable = false) {
-		const uses = refs!.get(id.start);
+	const declarations = new Map<string, number[]>();
+	const overloads = new Map<string, number>();
+	function symbol(id: ESTree.BindingIdentifier, binding: number | null, variable?: ESTree.VariableDeclaration['kind']) {
+		const key = overloads.get(id.name) ?? id.start;
+		const uses = refs!.get(key);
+		const positions = declarations.get(id.name);
+		if (variable && positions && !uses) {
+			positions.push(offsets[id.start]);
+			return true;
+		}
 		if (!uses) {
 			return false;
 		}
 		locals.add(id.name);
 		const parent = id.parent;
 		s.variables.push([
-			id.start,
-			variable,
-			false,
+			key,
+			!!variable,
+			!!variable && variable !== 'const',
 			parent.type === 'FunctionDeclaration' || (parent.type === 'VariableDeclarator' && parent.init?.type === 'ArrowFunctionExpression')
 		]);
+		const starts = [offsets[id.start]];
+		if (variable) {
+			declarations.set(id.name, starts);
+		}
 		s.scope.symbols.push([
-			id.start,
+			key,
 			id.name,
 			binding,
-			[offsets[id.start]],
+			starts,
 			uses.map(({ identifier }) => {
 				const parent = identifier.parent;
 				return [
@@ -210,6 +242,9 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	}
 	function typeSyntax(node: ESTree.Node) {
 		for (const token of source.getTokens(node)) {
+			if (token.value === '(') {
+				parentheses++;
+			}
 			if (token.type === 'Template' || (token.type === 'String' && token.value.includes('\\'))) {
 				return false;
 			}
@@ -226,21 +261,24 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		s.excluded.push([offsets[node.start], offsets[node.end]]);
 		return typeSyntax(node);
 	}
-	function pattern(node: ESTree.BindingPattern | ESTree.BindingRestElement | ESTree.FormalParameterRest, names?: string[]): boolean {
+	function pattern(
+		node: ESTree.BindingPattern | ESTree.BindingRestElement | ESTree.FormalParameterRest,
+		binding?: { names: string[]; kind: ESTree.VariableDeclaration['kind'] }
+	): boolean {
 		if (!annotation(node.typeAnnotation)) {
 			return false;
 		}
 		switch (node.type) {
 			case 'Identifier':
 				emit(node, kind.binding);
-				names?.push(node.name);
-				return node.name !== 'this' && (!names || symbol(node, null, true));
+				binding?.names.push(node.name);
+				return node.name !== 'this' && (!binding || symbol(node, null, binding.kind));
 			case 'AssignmentPattern':
 				if (node.start !== node.left.start) {
 					return false;
 				}
 				emit(node, kind.assignmentPattern);
-				return pattern(node.left, names) && expression(node.right);
+				return pattern(node.left, binding) && expression(node.right);
 			case 'RestElement':
 				// Lint can accept or reorder malformed rest bindings that the
 				// native parser recovers differently. Require a final binding.
@@ -256,15 +294,15 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					return false;
 				}
 				emit(node, kind.rest);
-				return pattern(node.argument, names);
+				return pattern(node.argument, binding);
 			case 'ArrayPattern':
 				emit(node, kind.arrayPattern);
-				return node.elements.every(item => !item || pattern(item, names));
+				return node.elements.every(item => !item || pattern(item, binding));
 			case 'ObjectPattern':
 				emit(node, kind.objectPattern);
 				for (const item of node.properties) {
 					if (item.type === 'RestElement') {
-						return pattern(item, names);
+						return pattern(item, binding);
 					}
 					if (item.computed || item.key.type !== 'Identifier') {
 						return false;
@@ -272,25 +310,35 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					emit(item, kind.bindingProperty);
 					emit(item.key, kind.name);
 					s.uses.push([offsets[item.start], item.key.name]);
-					if (!pattern(item.value, names)) {
+					if (!pattern(item.value, binding)) {
 						return false;
 					}
 				}
 				return true;
 		}
 	}
-	function constants(node: ESTree.VariableDeclaration, names?: string[], members?: Member[]) {
-		if (node.declare || node.kind !== 'const') {
+	function variables(node: ESTree.VariableDeclaration, names?: string[], members?: Member[]) {
+		let declaration = node.kind;
+		if (restored?.delete(offsets[node.start])) {
+			if (!names || node.kind !== 'var' || node.declarations[0]?.id.type !== 'Identifier') {
+				return false;
+			}
+			declaration = 'const';
+		}
+		if (node.declare || !['const', 'let', 'var'].includes(node.kind) || (!names && node.kind === 'var')) {
 			return false;
 		}
 		emit(node, kind.variable);
 		for (const decl of node.declarations) {
 			emit(decl, kind.declarator);
-			if (!decl.init || !pattern(decl.id, names)) {
+			if (!pattern(decl.id, names && { names, kind: declaration })) {
 				return false;
 			}
+			if (!decl.init) {
+				continue;
+			}
 			const id = decl.id;
-			const simple = id.type === 'Identifier';
+			const simple = declaration === 'const' && id.type === 'Identifier';
 			if (names && simple && node.parent.type === 'Program' && decl.init.type === 'Literal' && decl.init.value === false && !grouped(decl.init)) {
 				s.false_consts.push(id.name);
 			}
@@ -331,7 +379,20 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				emit(stmt, stmt.type === 'ReturnStatement' ? kind.return : kind.throw);
 				return !stmt.argument || expression(stmt.argument);
 			case 'VariableDeclaration':
-				return constants(stmt);
+				return variables(stmt);
+			case 'ForStatement':
+				emit(stmt, kind.for);
+				parentheses++;
+				return (
+					(!stmt.init || (stmt.init.type === 'VariableDeclaration' ? variables(stmt.init) : expression(stmt.init))) &&
+					(!stmt.test || expression(stmt.test)) &&
+					(!stmt.update || expression(stmt.update)) &&
+					execute(stmt.body)
+				);
+			case 'BreakStatement':
+			case 'ContinueStatement':
+				emit(stmt, stmt.type === 'BreakStatement' ? kind.break : kind.continue);
+				return !stmt.label;
 			default:
 				return false;
 		}
@@ -344,7 +405,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		if (fn.id) {
 			emit(fn.id, kind.binding);
 		}
-		const open = source.getFirstToken(fn, { filter: t => t.value === '(' });
+		const open = source.getFirstToken(fn, { filter: t => t.value === '(' && t.start >= (fn.typeParameters?.end ?? fn.start) });
 		if (open && open.start < (fn.params[0] ?? fn.body).start) {
 			parentheses++;
 			emit(open, kind.parameters);
@@ -418,7 +479,10 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		if (!p) {
 			return;
 		}
-		if ((p.type === 'CallExpression' || p.type === 'NewExpression') && p.callee !== node && pairs.get(before.start) === source.getLastToken(p)?.start) {
+		if (
+			(p.type === 'ImportExpression' || ((p.type === 'CallExpression' || p.type === 'NewExpression') && p.callee !== node)) &&
+			pairs.get(before.start) === source.getLastToken(p)?.start
+		) {
 			return;
 		}
 		if ((p.type === 'IfStatement' || p.type === 'WhileStatement') && p.test === node && source.getFirstToken(p, 1)?.start === before.start) {
@@ -503,15 +567,35 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				emit(node, kind.super);
 				s.scope.receivers.push([start, null]);
 				return true;
-			case 'AssignmentExpression': {
-				const target = node.left;
-				if (target.type !== 'MemberExpression') {
+			case 'MetaProperty':
+				emit(node, node.meta.name === 'import' ? kind.importMeta : kind.newTarget);
+				return true;
+			case 'ImportExpression':
+				if (node.options || node.source.type !== 'Literal' || typeof node.source.value !== 'string' || grouped(node.source)) {
 					return false;
 				}
-				const object = root(target.object, property(target));
-				s.operations.push([start, end, context, { kind: 'Write', object }]);
-				emit(node, kind.assign);
-				return expression(target) && expression(node.right);
+				emit(node, kind.importExpression);
+				parentheses++;
+				s.paths.push([start, node.source.value]);
+				s.operations.push([start, end, context, { kind: 'Import' }]);
+				return expression(node.source);
+			case 'SequenceExpression':
+				emit(node, kind.sequence);
+				return node.expressions.every(part => expression(part));
+			case 'UpdateExpression':
+			case 'AssignmentExpression': {
+				const target = node.type === 'AssignmentExpression' ? node.left : node.argument;
+				if (target.type === 'Identifier') {
+					const symbol = resolved.get(target.start) ?? nested.get(target.start) ?? null;
+					s.operations.push([start, end, context, { kind: 'Assign', symbol }]);
+				} else if (target.type === 'MemberExpression') {
+					const object = root(target.object, property(target));
+					s.operations.push([start, end, context, { kind: 'Write', object }]);
+				} else {
+					return false;
+				}
+				emit(node, node.type === 'AssignmentExpression' ? kind.assign : kind.update);
+				return expression(target) && (node.type === 'UpdateExpression' || expression(node.right));
 			}
 			case 'ThisExpression':
 				emit(node, kind.this);
@@ -571,7 +655,10 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					if (!object && (name === 'test' || name === 'it')) {
 						tests++;
 					} else if ((!object && name === 'require') || loaders.includes(method ?? name ?? '')) {
-						return false;
+						const arg = node.arguments[0];
+						if (arg?.type === 'Literal' && typeof arg.value === 'string' && !grouped(arg)) {
+							s.paths.push([start, arg.value]);
+						}
 					}
 					const base = target[0];
 					const receiver =
@@ -625,8 +712,20 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			case 'Literal': {
 				const v = node.value;
 				if (typeof v === 'string') {
-					if (v.includes('/') || aliases.some(prefix => v.startsWith(prefix)) || !v.isWellFormed()) {
+					if (!v.isWellFormed()) {
 						return false;
+					}
+					if (node.parent.type !== 'ImportExpression') {
+						if (isModulePath(v, aliases)) {
+							paths.push([start, v]);
+						} else if (
+							v.includes('/') &&
+							Buffer.byteLength(v) > 3 &&
+							Buffer.byteLength(v) < 240 &&
+							!/^[/. ]|[ /]$|\/\/|[\x00-\x1f*${}:?#|<>"\\]/.test(v)
+						) {
+							roots.push([start, v]);
+						}
 					}
 					segment(v);
 					if (/^[a-zA-Z_$][a-zA-Z0-9_$]{0,78}$/.test(v)) {
@@ -645,8 +744,17 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					emit(node, kind.computed);
 					return expression(node.object) && expression(node.property);
 				}
-				if (node.property.type !== 'Identifier' || (node.object.type === 'Identifier' && ['globalThis', 'self', 'window'].includes(node.object.name))) {
+				if (node.property.type !== 'Identifier') {
 					return false;
+				}
+				if (globals.includes(node.property.name)) {
+					if (node.object.type === 'Identifier') {
+						if (['globalThis', 'self', 'window'].includes(node.object.name)) {
+							s.globals.push([offsets[node.start], node.property.name]);
+						}
+					} else {
+						return false;
+					}
 				}
 				emit(node, kind.member);
 				if (!expression(node.object)) {
@@ -766,6 +874,13 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				}
 				owner = node.source ? { ReExports: targets } : 'ExportList';
 			}
+		} else if (node.type === 'TSDeclareFunction') {
+			if (!node.id || !typeSyntax(node)) {
+				return;
+			}
+			if (refs.has(node.id.start)) {
+				overloads.set(node.id.name, node.id.start);
+			}
 		} else if (node.type === 'TSInterfaceDeclaration' || node.type === 'TSTypeAliasDeclaration') {
 			if (!typeSyntax(node)) {
 				return;
@@ -792,9 +907,18 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			if (node.typeParameters && bases.length) {
 				return;
 			}
-			locals.add(node.id.name);
-			localTypes.push([node.id.name, bases, false]);
-		} else if (node.type === 'ExpressionStatement' || node.type === 'IfStatement' || node.type === 'WhileStatement' || node.type === 'BlockStatement') {
+			const pos = offsets[node.id.start];
+			const name = restored?.get(pos) ?? node.id.name;
+			restored?.delete(pos);
+			locals.add(name);
+			localTypes.push([name, bases, false]);
+		} else if (
+			node.type === 'ExpressionStatement' ||
+			node.type === 'IfStatement' ||
+			node.type === 'WhileStatement' ||
+			node.type === 'ForStatement' ||
+			node.type === 'BlockStatement'
+		) {
 			if (!execute(node)) {
 				return;
 			}
@@ -901,7 +1025,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			}
 			const names: string[] = [];
 			const members: Member[] = [];
-			if (!constants(node, names, members)) {
+			if (!variables(node, names, members)) {
 				return;
 			}
 			owner = { Decl: [names, exported, members] };
@@ -915,6 +1039,9 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			return;
 		}
 		s.scope.statements.push([start, end, owner]);
+	}
+	if (restored?.size) {
+		return;
 	}
 	// Lint strips parentheses from the AST. Runtime parentheses contribute to the hash.
 	if (stream.length + bytes.length !== s.node_offset && program.tokens.filter(t => t.value === '(').length !== parentheses) {
@@ -932,13 +1059,26 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	}
 	s.types = s.types.concat(reexports);
 	s.excluded.sort(([a], [b]) => a - b);
-	return { specs, bindings: s.bindings, stars: s.stars, loads, tests, result: extract(s, Buffer.concat([bytes, Buffer.from(stream)])) };
+	s.paths.push(...paths);
+	const rootStart = s.paths.length;
+	s.paths.push(...roots);
+	return {
+		specs,
+		bindings: s.bindings,
+		stars: s.stars,
+		loads,
+		tests,
+		paths: s.paths.map(([pos, name], i) => [pos, name, i >= rootStart, null]),
+		result: extract(s, Buffer.concat([bytes, Buffer.from(stream)]))
+	};
 }
 
 function capture({ sourceCode, filename }: Context): Visitor {
 	return {
 		Program(program) {
-			const facts = analyze(sourceCode, program, JSON.parse(process.env.RIPPLE_POLICY!));
+			const path = filename + '.positions';
+			const restored = process.env.RIPPLE_RETRY === '1' ? new Map<number, string>(JSON.parse(readFileSync(path, 'utf8'))) : undefined;
+			const facts = analyze(sourceCode, program, JSON.parse(process.env.RIPPLE_POLICY!), restored);
 			if (facts) {
 				const { rawJSON } = JSON as JSON & { rawJSON(value: string): unknown };
 				writeFileSync(
