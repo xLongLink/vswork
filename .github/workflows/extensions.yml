@@ -2,6 +2,10 @@ name: Extensions
 
 on:
   workflow_call:
+    inputs:
+      changed-only:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
@@ -14,7 +18,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
+      - name: Select extension suites from the pull request
+        if: inputs.changed-only
+        shell: bash
+        run: |
+          git diff --name-only --no-renames -z HEAD^1 HEAD -- src/extensions/ > "$RUNNER_TEMP/extensions"
+          suites=()
+          while IFS= read -r -d '' file; do
+            path=${file#src/extensions/}
+            name=${path%%/*}
+            case "$name" in
+              vscode-api-tests) suites+=(api-folder api-workspace) ;;
+              vscode-colorize-tests) suites+=(colorize) ;;
+              css-language-features|html-language-features|json-language-features|markdown-language-features|typescript-language-features)
+                suites+=("${name%-language-features}") ;;
+              configuration-editing|emmet|git|git-base|github-authentication|ipynb|notebook-renderers|terminal-suggest)
+                suites+=("$name") ;;
+              *)
+                echo 'Shared or unrecognized extension change; running all suites.'
+                exit 0 ;;
+            esac
+          done < "$RUNNER_TEMP/extensions"
+          echo "SUITES=$(printf '%s\n' "${suites[@]}" | sort -u | paste -sd,)" >> "$GITHUB_ENV"
       - uses: ./.github/actions/setup
       - run: bun run transpile-client
       - run: bun run build-fast-extensions
@@ -23,4 +50,4 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
           INTEGRATION_TEST_PARALLEL: '3'
-        run: xvfb-run -a ./build/scripts/test-integration.sh --only-extension-host-tests
+        run: xvfb-run -a ./build/scripts/test-integration.sh --only-extension-host-tests ${SUITES:+--suite "$SUITES"}

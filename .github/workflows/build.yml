@@ -164,6 +164,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'extensions')
     uses: ./.github/workflows/extensions.yml
+    with:
+      changed-only: ${{ needs.changes.outputs.full != 'true' }}
 
   cli:
     needs: changes

@@ -124,7 +124,11 @@ run_suites() {
 	local state lane pids=()
 	# A short folder: macOS limits the IPC socket path inside each user data folder to 103 characters,
 	# which the default macOS $TMPDIR already uses most of.
-	state=$(mktemp -d /tmp/vscode-it.XXXXXX)
+	local temp=${TMPDIR:-/tmp}
+	if [[ "$OSTYPE" == darwin* ]]; then
+		temp=/tmp
+	fi
+	state=$(mktemp -d "$temp/vscode-it.XXXXXX")
 	echo
 	echo "Running ${#solo[@]} suites alone, then $((${#INTEGRATION_SUITES[@]} - ${#solo[@]})) suites in $lanes parallel lanes; each suite's output follows when it finishes."
 	for entry in "${solo[@]}"; do
