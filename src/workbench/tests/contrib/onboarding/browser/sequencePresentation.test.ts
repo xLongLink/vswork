@@ -389,7 +389,10 @@ suite("OnboardingSequencePresentation", () => {
     );
     const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
     const errors: string[] = [];
-    setUnexpectedErrorHandler((error) => errors.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error.message);
+    });
     const presentation = disposables.add(new OnboardingSequencePresentation());
 
     try {

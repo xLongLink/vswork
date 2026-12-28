@@ -1105,7 +1105,10 @@ suite("Sessions - New Nested Session composer", () => {
   test("a send waits for a superseding refresh before using its capabilities or handling its failure", async () => {
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
     const errors: Error[] = [];
-    setUnexpectedErrorHandler((error) => errors.push(error));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error);
+    });
     const results: {
       sentBeforeLatest: boolean;
       workspace: INestedChatWorkspace | undefined;

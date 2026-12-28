@@ -432,7 +432,9 @@ export abstract class AbstractExtHostExtensionService
     this._activator.dispose();
 
     errors.setUnexpectedErrorHandler((err) => {
-      this._logService.error(err);
+      this._logService.error(
+        err instanceof Error ? err : errors.getErrorMessage(err),
+      );
     });
 
     // The tasks that hold an extension lock finish first: they still use the proxies, and an

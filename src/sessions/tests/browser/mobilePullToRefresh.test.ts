@@ -27,6 +27,7 @@ suite("Mobile pull to refresh", () => {
       const previousHandler = errorHandler.getUnexpectedErrorHandler();
       store.add(toDisposable(() => setUnexpectedErrorHandler(previousHandler)));
       setUnexpectedErrorHandler((error) => {
+        assert.ok(error instanceof Error);
         void reported.complete(error);
       });
       let refreshCount = 0;

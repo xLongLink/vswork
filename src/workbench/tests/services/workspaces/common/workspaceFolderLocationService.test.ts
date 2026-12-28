@@ -114,7 +114,10 @@ suite("WorkspaceFolderLocationService", () => {
   test("getLocations merges providers, dedupes and reports failures", async () => {
     const reported: string[] = [];
     const previous = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => reported.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reported.push(error.message);
+    });
     disposables.add(toDisposable(() => setUnexpectedErrorHandler(previous)));
     const service = disposables.add(createService());
     disposables.add(

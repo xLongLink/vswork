@@ -1308,7 +1308,10 @@ suite("SCM structural diff model", () => {
     };
     const reported: string[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => reported.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reported.push(error.message);
+    });
     try {
       const children = await model.getChildren(resource);
       assert.deepStrictEqual(
@@ -1796,7 +1799,10 @@ suite("SCM structural diff model", () => {
     };
     const reported: string[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => reported.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reported.push(error.message);
+    });
     try {
       await model.getChildren(resource);
       provider.result = { ...createResult(), isIncomplete: true };

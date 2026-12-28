@@ -58,7 +58,9 @@ export abstract class ErrorHandler {
     const mainThreadErrors = rpcService.getProxy(MainContext.MainThreadErrors);
 
     errors.setUnexpectedErrorHandler((err) => {
-      logService.error(err);
+      logService.error(
+        err instanceof Error ? err : errors.getErrorMessage(err),
+      );
       const data = errors.transformErrorForSerialization(err);
       mainThreadErrors
         .$onUnexpectedError(data)
@@ -152,9 +154,12 @@ export abstract class ErrorHandler {
     // below accesses the stack-property which triggers the code above
     errors.setUnexpectedErrorHandler((err) => {
       if (!errors.PendingMigrationError.is(err)) {
-        logService.error(err);
+        logService.error(
+          err instanceof Error ? err : errors.getErrorMessage(err),
+        );
       }
 
+      if (!(err instanceof Error)) return;
       const errorData = errors.transformErrorForSerialization(err);
 
       let extension: ExtensionIdentifier | undefined;

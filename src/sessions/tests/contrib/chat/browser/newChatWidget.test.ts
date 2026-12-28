@@ -12494,7 +12494,10 @@ suite("NewChatWidget", () => {
       );
       const openedBeforeAction = [...opened];
       const previousHandler = errorHandler.getUnexpectedErrorHandler();
-      errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
+      errorHandler.setUnexpectedErrorHandler((error) => {
+        assert.ok(error instanceof Error);
+        errors.push(error);
+      });
       try {
         await notifications[0]?.[2][0].run();
       } finally {

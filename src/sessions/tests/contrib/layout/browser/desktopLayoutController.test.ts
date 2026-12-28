@@ -4845,9 +4845,10 @@ suite("DesktopLayoutController", () => {
     const originalUnexpectedErrorHandler =
       errorHandler.getUnexpectedErrorHandler();
     const unexpectedErrors: Error[] = [];
-    errorHandler.setUnexpectedErrorHandler((error) =>
-      unexpectedErrors.push(error),
-    );
+    errorHandler.setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      unexpectedErrors.push(error);
+    });
     try {
       const controller = createDesktopController({ activateAux: true });
       await settle();
@@ -4894,9 +4895,10 @@ suite("DesktopLayoutController", () => {
     const originalUnexpectedErrorHandler =
       errorHandler.getUnexpectedErrorHandler();
     const unexpectedErrors: Error[] = [];
-    errorHandler.setUnexpectedErrorHandler((error) =>
-      unexpectedErrors.push(error),
-    );
+    errorHandler.setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      unexpectedErrors.push(error);
+    });
     try {
       createDesktopController({ activateAux: true });
       await settle();
@@ -4943,9 +4945,10 @@ suite("DesktopLayoutController", () => {
     const originalUnexpectedErrorHandler =
       errorHandler.getUnexpectedErrorHandler();
     const unexpectedErrors: Error[] = [];
-    errorHandler.setUnexpectedErrorHandler((error) =>
-      unexpectedErrors.push(error),
-    );
+    errorHandler.setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      unexpectedErrors.push(error);
+    });
     try {
       createDesktopController({ activateAux: true });
       await settle();

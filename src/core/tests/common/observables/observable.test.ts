@@ -48,7 +48,10 @@ suite("observables", () => {
   function captureErrors(log: Log): void {
     const previous = errorHandler.getUnexpectedErrorHandler();
     ds.add(toDisposable(() => setUnexpectedErrorHandler(previous)));
-    setUnexpectedErrorHandler((e) => log.log(`error: ${e.message}`));
+    setUnexpectedErrorHandler((e) => {
+      assert.ok(e instanceof Error);
+      log.log(`error: ${e.message}`);
+    });
   }
 
   /**

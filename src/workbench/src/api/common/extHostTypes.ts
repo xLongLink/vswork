@@ -9,6 +9,7 @@ import { encodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   illegalArgument,
   SerializedError,
+  getErrorMessage,
   transformErrorForSerialization,
 } from "@vswork/core/common/errors.js";
 import { IRelativePattern } from "@vswork/core/common/glob.js";
@@ -4972,8 +4973,9 @@ type SerializedLanguageModelError = SerializedError & {
 export function serializeLanguageModelError(
   error: unknown,
 ): SerializedLanguageModelError {
-  const data: SerializedLanguageModelError =
-    transformErrorForSerialization(error);
+  const data = transformErrorForSerialization(
+    error instanceof Error ? error : new Error(getErrorMessage(error)),
+  );
   return error instanceof LanguageModelError && error.retryAfter !== undefined
     ? { ...data, retryAfter: error.retryAfter }
     : data;

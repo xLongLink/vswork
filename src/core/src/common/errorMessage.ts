@@ -4,11 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as arrays from "./arrays.js";
-import * as types from "./types.js";
 import * as nls from "../nls.js";
 import { IAction } from "./actions.js";
 
-function exceptionToErrorMessage(exception: any, verbose: boolean): string {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function defaultMessage(): string {
+  return nls.localize(
+    "error.defaultMessage",
+    "An unknown error occurred. Please consult the log for more details.",
+  );
+}
+
+function exceptionToErrorMessage(exception: unknown, verbose: boolean): string {
+  if (!isRecord(exception)) return defaultMessage();
   if (verbose && (exception.stack || exception.stacktrace)) {
     return nls.localize(
       "stackTrace.format",
@@ -21,20 +32,20 @@ function exceptionToErrorMessage(exception: any, verbose: boolean): string {
   return detectSystemErrorMessage(exception);
 }
 
-function stackToString(
-  stack: string[] | string | undefined,
-): string | undefined {
+function stackToString(stack: unknown): string | undefined {
   if (Array.isArray(stack)) {
     return stack.join("\n");
   }
 
-  return stack;
+  return typeof stack === "string" ? stack : undefined;
 }
 
-function detectSystemErrorMessage(exception: any): string {
+function detectSystemErrorMessage(exception: Record<string, unknown>): string {
+  const message =
+    typeof exception.message === "string" ? exception.message : undefined;
   // Custom node.js error from us
   if (exception.code === "ERR_UNC_HOST_NOT_ALLOWED") {
-    return `${exception.message}. Please update the 'security.allowedUNCHosts' setting if you want to allow this host.`;
+    return `${message ?? defaultMessage()}. Please update the 'security.allowedUNCHosts' setting if you want to allow this host.`;
   }
 
   // See https://nodejs.org/api/errors.html#errors_class_system_error
@@ -46,17 +57,11 @@ function detectSystemErrorMessage(exception: any): string {
     return nls.localize(
       "nodeExceptionMessage",
       "A system error occurred ({0})",
-      exception.message,
+      message,
     );
   }
 
-  return (
-    exception.message ||
-    nls.localize(
-      "error.defaultMessage",
-      "An unknown error occurred. Please consult the log for more details.",
-    )
-  );
+  return message || defaultMessage();
 }
 
 /**
@@ -66,18 +71,15 @@ function detectSystemErrorMessage(exception: any): string {
  * @returns A string containing the error message.
  */
 export function toErrorMessage(
-  error: any = null,
+  error: unknown = null,
   verbose: boolean = false,
 ): string {
   if (!error) {
-    return nls.localize(
-      "error.defaultMessage",
-      "An unknown error occurred. Please consult the log for more details.",
-    );
+    return defaultMessage();
   }
 
   if (Array.isArray(error)) {
-    const errors: any[] = arrays.coalesce(error);
+    const errors: unknown[] = arrays.coalesce(error);
     const msg = toErrorMessage(errors[0], verbose);
 
     if (errors.length > 1) {
@@ -92,11 +94,12 @@ export function toErrorMessage(
     return msg;
   }
 
-  if (types.isString(error)) {
+  if (typeof error === "string") {
     return error;
   }
 
-  if (error.detail) {
+  if (!isRecord(error)) return defaultMessage();
+  if (isRecord(error.detail)) {
     const detail = error.detail;
 
     if (detail.error) {
@@ -112,14 +115,11 @@ export function toErrorMessage(
     return exceptionToErrorMessage(error, verbose);
   }
 
-  if (error.message) {
+  if (typeof error.message === "string" && error.message) {
     return error.message;
   }
 
-  return nls.localize(
-    "error.defaultMessage",
-    "An unknown error occurred. Please consult the log for more details.",
-  );
+  return defaultMessage();
 }
 
 export interface IErrorWithActions extends Error {
@@ -127,23 +127,16 @@ export interface IErrorWithActions extends Error {
 }
 
 export function isErrorWithActions(obj: unknown): obj is IErrorWithActions {
-  const candidate = obj as IErrorWithActions | undefined;
-
-  return candidate instanceof Error && Array.isArray(candidate.actions);
+  return obj instanceof Error && "actions" in obj && Array.isArray(obj.actions);
 }
 
 export function createErrorWithActions(
   messageOrError: string | Error,
   actions: IAction[],
 ): IErrorWithActions {
-  let error: IErrorWithActions;
-  if (typeof messageOrError === "string") {
-    error = new Error(messageOrError) as IErrorWithActions;
-  } else {
-    error = messageOrError as IErrorWithActions;
-  }
-
-  error.actions = actions;
-
-  return error;
+  const error =
+    typeof messageOrError === "string"
+      ? new Error(messageOrError)
+      : messageOrError;
+  return Object.assign(error, { actions });
 }

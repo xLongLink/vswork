@@ -247,7 +247,10 @@ suite("VirtualizedItemManager", () => {
       ),
     );
     const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => errors.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error.message);
+    });
     try {
       const [virtualA, virtualB] = manager.virtualizedItems.get();
       const range = new OffsetRange(0, 100);

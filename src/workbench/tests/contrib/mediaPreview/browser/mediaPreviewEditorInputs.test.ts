@@ -598,6 +598,8 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
     webview.onMessage.fire({
       message: { type: "cancel-fullscreen", error: "Fullscreen exit failed" },
     });
+    const reportedError = reportError.firstCall.args[0];
+    assert.ok(reportedError instanceof Error);
     const restored = {
       transitionMasked: webview.container.classList.contains(
         "media-player-transition",
@@ -605,7 +607,7 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
       nativeMaskDisabled: webview.container.classList.contains(
         "media-player-fullscreen-error",
       ),
-      error: reportError.firstCall.args[0].message,
+      error: reportedError.message,
     };
     webview.onMessage.fire({ message: { type: "prepare-fullscreen" } });
     assert.deepStrictEqual(

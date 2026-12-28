@@ -95,12 +95,15 @@ suite("MainThreadCustomEditors", () => {
   const resource = URI.file("/workspace/file.custom");
 
   let unexpectedErrors: string[];
-  let originalUnexpectedErrorHandler: (error: Error) => void;
+  let originalUnexpectedErrorHandler: (error: unknown) => void;
 
   setup(() => {
     unexpectedErrors = [];
     originalUnexpectedErrorHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => unexpectedErrors.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      unexpectedErrors.push(error.message);
+    });
   });
 
   teardown(() => {

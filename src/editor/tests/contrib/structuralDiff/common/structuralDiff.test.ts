@@ -277,7 +277,10 @@ suite("Structural diff", () => {
     const errors: Error[] = [];
     const providerErrors: unknown[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => errors.push(error));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error);
+    });
     try {
       store.add(
         languageFeatures.structuralDiffProvider.register("*", {
@@ -310,7 +313,10 @@ suite("Structural diff", () => {
   test("reports a result that violates the provider contract and tries the next provider", async () => {
     const errors: string[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => errors.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error.message);
+    });
     try {
       store.add(
         languageFeatures.structuralDiffProvider.register("*", {
@@ -675,7 +681,10 @@ suite("Structural diff", () => {
 
     let reported: string[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => reported.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reported.push(error.message);
+    });
     try {
       const outcomes: [string, string][] = [];
       for (const [name, result] of cases) {
@@ -728,7 +737,10 @@ suite("Structural diff", () => {
     );
     const reported: string[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => reported.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reported.push(error.message);
+    });
     try {
       const accepted: boolean[] = [];
       for (const ranges of [
@@ -807,7 +819,10 @@ suite("Structural diff", () => {
     modified.setValue(original.getValue());
     const errors: string[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => errors.push(error.message));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error.message);
+    });
     try {
       store.add(
         languageFeatures.structuralDiffProvider.register("*", {

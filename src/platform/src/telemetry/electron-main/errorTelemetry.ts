@@ -35,9 +35,9 @@ export default class ErrorTelemetry extends BaseErrorTelemetry {
     );
   }
 
-  private onUnexpectedError(error: Error): void {
-    this.logService.error(`[uncaught exception in main]: ${error}`);
-    if (error.stack) {
+  private onUnexpectedError(error: unknown): void {
+    this.logService.error(`[uncaught exception in main]: ${String(error)}`);
+    if (error instanceof Error && error.stack) {
       this.logService.error(error.stack);
     }
   }

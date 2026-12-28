@@ -788,7 +788,10 @@ suite("MultiDiffEditorWithFileListWidget", () => {
     );
     const previousErrorHandler = errorHandler.getUnexpectedErrorHandler();
     const reportedErrors: Error[] = [];
-    setUnexpectedErrorHandler((error) => reportedErrors.push(error));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reportedErrors.push(error);
+    });
     try {
       await editor.setInput(input, undefined, {}, CancellationToken.None);
       const files = [

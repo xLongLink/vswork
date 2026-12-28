@@ -945,7 +945,10 @@ suite("ModelCard", () => {
     );
     const reported: Error[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => reported.push(error));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reported.push(error);
+    });
     try {
       result.card.element
         .querySelectorAll<HTMLElement>('[role="radio"]')[0]
@@ -2469,7 +2472,10 @@ suite("ModelCard", () => {
     );
     const reported: Error[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => reported.push(error));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      reported.push(error);
+    });
     try {
       element(result.card.element, '[aria-label="Reset to Default"]').click();
       await timeout(0);

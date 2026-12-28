@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 export interface ErrorListenerCallback {
-  (error: any): void;
+  (error: unknown): void;
 }
 
 export interface ErrorListenerUnbind {
@@ -13,23 +13,24 @@ export interface ErrorListenerUnbind {
 
 // Avoid circular dependency on EventEmitter by implementing a subset of the interface.
 export class ErrorHandler {
-  private unexpectedErrorHandler: (e: any) => void;
+  private unexpectedErrorHandler: ErrorListenerCallback;
   private listeners: ErrorListenerCallback[];
 
   constructor() {
     this.listeners = [];
 
-    this.unexpectedErrorHandler = function (e: any) {
+    this.unexpectedErrorHandler = function (e) {
       setTimeout(() => {
-        if (e.stack) {
-          if (ErrorNoTelemetry.isErrorNoTelemetry(e)) {
-            throw new ErrorNoTelemetry(e.message + "\n\n" + e.stack);
-          }
-
-          throw new Error(e.message + "\n\n" + e.stack);
+        if (e instanceof Error && e.stack) {
+          const message = e.message + "\n\n" + e.stack;
+          throw ErrorNoTelemetry.isErrorNoTelemetry(e)
+            ? new ErrorNoTelemetry(message)
+            : new Error(message);
         }
 
-        throw e;
+        throw e instanceof Error
+          ? e
+          : new Error(getErrorMessage(e), { cause: e });
       }, 0);
     };
   }
@@ -42,7 +43,7 @@ export class ErrorHandler {
     };
   }
 
-  private emit(e: any): void {
+  private emit(e: unknown): void {
     this.listeners.forEach((listener) => {
       listener(e);
     });
@@ -52,21 +53,23 @@ export class ErrorHandler {
     this.listeners.splice(this.listeners.indexOf(listener), 1);
   }
 
-  setUnexpectedErrorHandler(newUnexpectedErrorHandler: (e: any) => void): void {
+  setUnexpectedErrorHandler(
+    newUnexpectedErrorHandler: ErrorListenerCallback,
+  ): void {
     this.unexpectedErrorHandler = newUnexpectedErrorHandler;
   }
 
-  getUnexpectedErrorHandler(): (e: any) => void {
+  getUnexpectedErrorHandler(): ErrorListenerCallback {
     return this.unexpectedErrorHandler;
   }
 
-  onUnexpectedError(e: any): void {
+  onUnexpectedError(e: unknown): void {
     this.unexpectedErrorHandler(e);
     this.emit(e);
   }
 
   // For external errors, we don't want the listeners to be called
-  onUnexpectedExternalError(e: any): void {
+  onUnexpectedExternalError(e: unknown): void {
     this.unexpectedErrorHandler(e);
   }
 }
@@ -75,7 +78,7 @@ export const errorHandler = new ErrorHandler();
 
 /** @skipMangle */
 export function setUnexpectedErrorHandler(
-  newUnexpectedErrorHandler: (e: any) => void,
+  newUnexpectedErrorHandler: ErrorListenerCallback,
 ): void {
   errorHandler.setUnexpectedErrorHandler(newUnexpectedErrorHandler);
 }
@@ -100,12 +103,12 @@ export function isSigPipeError(e: unknown): e is Error {
  * E.g. buggy extensions/invalid user-input/network issues should not be able to trigger this code path.
  * If they are, this indicates there is also a bug in the product.
  */
-export function onBugIndicatingError(e: any): undefined {
+export function onBugIndicatingError(e: unknown): undefined {
   errorHandler.onUnexpectedError(e);
   return undefined;
 }
 
-export function onUnexpectedError(e: any): undefined {
+export function onUnexpectedError(e: unknown): undefined {
   // ignore errors from cancelled promises
   if (!isCancellationError(e)) {
     errorHandler.onUnexpectedError(e);
@@ -121,7 +124,7 @@ export function handleAsync<T extends unknown[]>(
   };
 }
 
-export function onUnexpectedExternalError(e: any): undefined {
+export function onUnexpectedExternalError(e: unknown): undefined {
   // ignore errors from cancelled promises
   if (!isCancellationError(e)) {
     errorHandler.onUnexpectedExternalError(e);
@@ -162,11 +165,16 @@ type ErrorWithCode = Error & {
 };
 
 export function transformErrorForSerialization(error: Error): SerializedError;
-export function transformErrorForSerialization(error: any): any;
-export function transformErrorForSerialization(error: any): any {
+export function transformErrorForSerialization(error: unknown): unknown;
+export function transformErrorForSerialization(error: unknown): unknown {
   if (error instanceof Error) {
     const { name, message, cause } = error;
-    const stack: string = (<any>error).stacktrace || (<any>error).stack;
+    const stack =
+      "stacktrace" in error &&
+      typeof error.stacktrace === "string" &&
+      error.stacktrace
+        ? error.stacktrace
+        : error.stack;
     return {
       $isError: true,
       name,
@@ -205,7 +213,7 @@ export function transformErrorFromSerialization(data: SerializedError): Error {
 export interface V8CallSite {
   getThis(): unknown;
   getTypeName(): string | null;
-  getFunction(): Function | undefined;
+  getFunction(): ((...args: never[]) => unknown) | undefined;
   getFunctionName(): string | null;
   getMethodName(): string | null;
   getFileName(): string | null;
@@ -224,7 +232,7 @@ export const canceledName = "Canceled";
 /**
  * Checks if the given error is a promise in canceled state
  */
-export function isCancellationError(error: any): boolean {
+export function isCancellationError(error: unknown): boolean {
   if (error instanceof CancellationError) {
     return true;
   }
@@ -295,20 +303,20 @@ export class ReadonlyError extends TypeError {
   }
 }
 
-export function getErrorMessage(err: any): string {
-  if (!err) {
-    return "Error";
+export function getErrorMessage(err: unknown): string {
+  if (err && typeof err === "object") {
+    if ("message" in err && typeof err.message === "string" && err.message) {
+      return err.message;
+    }
+    if ("stack" in err && typeof err.stack === "string" && err.stack) {
+      return err.stack.split("\n")[0];
+    }
+    if (typeof err.toString !== "function") {
+      return Object.prototype.toString.call(err);
+    }
   }
-
-  if (err.message) {
-    return err.message;
-  }
-
-  if (err.stack) {
-    return err.stack.split("\n")[0];
-  }
-
-  return String(err);
+  const message = String(err);
+  return err ? message : "Error";
 }
 
 export class NotImplementedError extends Error {

@@ -4465,7 +4465,10 @@ suite("TabbedModelPicker", () => {
       }
       const reported: Error[] = [];
       const previousHandler = errorHandler.getUnexpectedErrorHandler();
-      setUnexpectedErrorHandler((error) => reported.push(error));
+      setUnexpectedErrorHandler((error) => {
+        assert.ok(error instanceof Error);
+        reported.push(error);
+      });
       try {
         openDetails(result.popup, "Auto");
         chooseOption(result.popup, "Intelligence");

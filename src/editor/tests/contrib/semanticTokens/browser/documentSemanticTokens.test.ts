@@ -302,7 +302,10 @@ suite("ModelSemanticColoring", () => {
       await timeout(1000);
 
       const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
-      setUnexpectedErrorHandler((error: Error) => reportedErrors.push(error));
+      setUnexpectedErrorHandler((error) => {
+        assert.ok(error instanceof Error);
+        reportedErrors.push(error);
+      });
       try {
         throwForResultId = firstModel.id;
         themeService.setTheme(new TestColorTheme({}, ColorScheme.LIGHT, true));

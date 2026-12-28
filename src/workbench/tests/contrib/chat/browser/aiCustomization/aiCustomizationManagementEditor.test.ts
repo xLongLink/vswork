@@ -2073,7 +2073,10 @@ suite("aiCustomizationManagementEditor", () => {
 
     const errors: Error[] = [];
     const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
-    setUnexpectedErrorHandler((error) => errors.push(error));
+    setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error);
+    });
     try {
       await editor.startCustomizationMigrationWithAgent();
       assert.deepStrictEqual(
@@ -5653,7 +5656,10 @@ suite("aiCustomizationManagementEditor", () => {
       );
       const errors: Error[] = [];
       const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
-      setUnexpectedErrorHandler((error) => errors.push(error));
+      setUnexpectedErrorHandler((error) => {
+        assert.ok(error instanceof Error);
+        errors.push(error);
+      });
       try {
         await editor.refreshCustomizationMigrationInfo();
         const failed = {

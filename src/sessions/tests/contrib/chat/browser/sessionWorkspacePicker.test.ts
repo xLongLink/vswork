@@ -6772,7 +6772,10 @@ suite("WorkspacePicker - Environment", () => {
     const expectedError = new Error("container detection failed");
     const errors: Error[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
+    errorHandler.setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error);
+    });
     try {
       let shouldFail = true;
       const picker = createEnvironmentPicker(containerEnvironment, () =>
@@ -10514,7 +10517,10 @@ suite("WorkspacePicker - Selection diagnostics", () => {
     const expectedError = new Error("history lookup failed");
     const errors: Error[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
+    errorHandler.setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error);
+    });
     try {
       const workspacesService = upcastPartial<IWorkspacesService>({
         getRecentlyOpened: () =>
@@ -10580,7 +10586,10 @@ suite("WorkspacePicker - Selection diagnostics", () => {
     );
     const errors: Error[] = [];
     const previousHandler = errorHandler.getUnexpectedErrorHandler();
-    errorHandler.setUnexpectedErrorHandler((error) => errors.push(error));
+    errorHandler.setUnexpectedErrorHandler((error) => {
+      assert.ok(error instanceof Error);
+      errors.push(error);
+    });
     try {
       const picker = createTestPicker(
         disposables,

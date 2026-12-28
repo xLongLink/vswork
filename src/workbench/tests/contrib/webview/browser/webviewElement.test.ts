@@ -1242,7 +1242,10 @@ suite("WebviewElement", () => {
       store.add(setGlobalLeakWarningThreshold(175));
       const errors: Error[] = [];
       const previousHandler = errorHandler.getUnexpectedErrorHandler();
-      setUnexpectedErrorHandler((error) => errors.push(error));
+      setUnexpectedErrorHandler((error) => {
+        assert.ok(error instanceof Error);
+        errors.push(error);
+      });
       try {
         const { reads, loadResource, readBody, activeRequestCount } =
           await createResourceWebview(platform);
