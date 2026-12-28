@@ -478,7 +478,8 @@ suite("ChatWorkingLogo", () => {
             path.getAttribute("d") ===
             staticLogo.domNode
               .querySelectorAll(".chat-working-logo-face path")
-              [index].getAttribute("d"),
+              .item(index)
+              .getAttribute("d"),
         ),
         cssAnimations: drawLogo.domNode.getAnimations({ subtree: true }).length,
         pathChanged: moving.some((path, index) => path !== initial[index]),

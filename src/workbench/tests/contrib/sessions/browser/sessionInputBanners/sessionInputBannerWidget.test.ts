@@ -709,14 +709,14 @@ suite("SessionInputBannerWidget", () => {
           customFocus: mainWindow.getComputedStyle(buttons[1]).outlineColor,
         },
         {
-          focusStates: Array(2).fill({
+          focusStates: Array.from({ length: 2 }, () => ({
             focused: true,
             focusVisible: true,
             outlineStyle: "solid",
             outlineWidth: "1px",
             outlineContrast: true,
             textContrast: true,
-          }),
+          })),
           customFocus: "rgb(0, 255, 0)",
         },
       );

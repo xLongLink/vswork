@@ -73,9 +73,9 @@ export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
       case "action::set":
         this.projectService!.updateTypingsForProject(response);
         break;
+      // TODO(@zkat): maybe do something with this?
       case "event::beginInstallTypes":
       case "event::endInstallTypes":
-      // TODO(@zkat): maybe do something with this?
       case "action::watchTypingLocations":
         // Don't care.
         break;

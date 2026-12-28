@@ -1077,12 +1077,13 @@ export function indexReleaseNotesContent(
     ) {
       continue;
     }
-    while (
-      headings.length &&
-      headingLevel &&
-      headings[headings.length - 1].level >= headingLevel
-    ) {
-      headings.pop();
+    if (headingLevel) {
+      while (
+        headings.length &&
+        headings[headings.length - 1].level >= headingLevel
+      ) {
+        headings.pop();
+      }
     }
     let containing = -1;
     for (let i = regionElements.length - 1; i >= 0; i--) {

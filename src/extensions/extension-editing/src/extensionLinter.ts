@@ -408,6 +408,7 @@ export class ExtensionLinter {
                   ) {
                     whenClauses.push(value);
                   }
+                  break;
                 case "object":
                 case "array":
                   findWhens(value, clauseName);

@@ -115,7 +115,7 @@ suite("SessionApplication", () => {
         "unknown_graphql_event",
         "unknown",
       ].map((name) => getSessionApplication(name, "Task API")),
-      Array(5).fill({ id: "unknown", label: "Unknown" }),
+      Array.from({ length: 5 }, () => ({ id: "unknown", label: "Unknown" })),
     );
   });
 

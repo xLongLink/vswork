@@ -268,6 +268,7 @@ class NotebookEditorModelManager extends Disposable {
                 kind: e.kind,
                 metadata: e.metadata,
               });
+              break;
             default:
               dto.push(e);
           }

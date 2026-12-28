@@ -774,7 +774,6 @@ export class PromptFilePickers {
       default:
         assertNever(promptFile);
     }
-    let iconClass: string | undefined;
     if (visibility === false) {
       buttons = (buttons ?? []).concat(MAKE_VISIBLE_BUTTON);
       promptName = localize("hiddenLabelInfo", "{0} (hidden)", promptName);
@@ -790,7 +789,6 @@ export class PromptFilePickers {
       type: "item",
       label: promptName,
       description: promptDescription,
-      iconClass,
       tooltip,
       promptFileUri: promptFile.uri,
       buttons,

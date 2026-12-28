@@ -401,8 +401,10 @@ export class ExtHostWorkspace
   private readonly _extHostFileSystemInfo: IExtHostFileSystemInfo;
   private readonly _uriTransformerService: IURITransformerService;
 
-  private readonly _activeSearchCallbacks: ((match: IRawFileMatch2) => any)[] =
-    [];
+  private readonly _activeSearchCallbacks = new Map<
+    number,
+    (match: IRawFileMatch2) => void
+  >();
 
   private _trusted: boolean = false;
 
@@ -1369,15 +1371,12 @@ export class ExtHostWorkspace
     callback: (result: ITextSearchResult<URI>, uri: URI) => void,
     token: vscode.CancellationToken = CancellationToken.None,
   ): Promise<vscode.TextSearchComplete> {
+    if (token.isCancellationRequested) {
+      return {};
+    }
     const requestId = this._requestIdProvider.getNext();
-
-    let isCanceled = false;
-    token.onCancellationRequested((_) => {
-      isCanceled = true;
-    });
-
-    this._activeSearchCallbacks[requestId] = (p) => {
-      if (isCanceled) {
+    this._activeSearchCallbacks.set(requestId, (p) => {
+      if (token.isCancellationRequested) {
         return;
       }
 
@@ -1386,11 +1385,7 @@ export class ExtHostWorkspace
         const result: ITextSearchResult<URI> = revive(rawResult);
         callback(result, uri);
       });
-    };
-
-    if (token.isCancellationRequested) {
-      return {};
-    }
+    });
 
     try {
       const result = await Promise.all(
@@ -1404,7 +1399,6 @@ export class ExtHostWorkspace
           ),
         ) ?? [],
       );
-      delete this._activeSearchCallbacks[requestId];
       return (
         result.reduce((acc, val) => {
           return {
@@ -1413,9 +1407,8 @@ export class ExtHostWorkspace
           };
         }, {}) ?? { limitHit: false }
       );
-    } catch (err) {
-      delete this._activeSearchCallbacks[requestId];
-      throw err;
+    } finally {
+      this._activeSearchCallbacks.delete(requestId);
     }
   }
 
@@ -1530,7 +1523,7 @@ export class ExtHostWorkspace
   }
 
   $handleTextSearchResult(result: IRawFileMatch2, requestId: number): void {
-    this._activeSearchCallbacks[requestId]?.(result);
+    this._activeSearchCallbacks.get(requestId)?.(result);
   }
 
   async save(uri: URI): Promise<URI | undefined> {

@@ -757,12 +757,10 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
           "debug",
         ).showSubSessionsInToolBar;
       // Stop should be sent to the root parent session
-      while (
-        !showSubSessions &&
-        session.lifecycleManagedByParent &&
-        session.parentSession
-      ) {
-        session = session.parentSession;
+      if (!showSubSessions) {
+        while (session.lifecycleManagedByParent && session.parentSession) {
+          session = session.parentSession;
+        }
       }
       session.removeReplExpressions();
       await debugService.restartSession(session);
@@ -974,13 +972,14 @@ async function stopHandler(
       "debug",
     ).showSubSessionsInToolBar;
   // Stop should be sent to the root parent session
-  while (
-    !showSubSessions &&
-    session &&
-    session.lifecycleManagedByParent &&
-    session.parentSession
-  ) {
-    session = session.parentSession;
+  if (!showSubSessions) {
+    while (
+      session &&
+      session.lifecycleManagedByParent &&
+      session.parentSession
+    ) {
+      session = session.parentSession;
+    }
   }
 
   await debugService.stopSession(session, disconnect, suspend);

@@ -40,16 +40,14 @@ export function arrayContainsElementOrParent(
   element: RenderableMatch,
   testArray: RenderableMatch[],
 ): boolean {
-  do {
-    if (testArray.includes(element)) {
-      return true;
+  while (!testArray.includes(element)) {
+    const parent = element.parent();
+    if (isSearchResult(parent)) {
+      return false;
     }
-  } while (
-    !isSearchResult(element.parent()) &&
-    (element = <RenderableMatch>element.parent())
-  );
-
-  return false;
+    element = parent;
+  }
+  return true;
 }
 
 export interface IChangeEvent {

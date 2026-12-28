@@ -12099,7 +12099,8 @@ suite("ChatListRenderer", () => {
             .querySelectorAll<HTMLElement>(
               ".chat-image-generation-batch-thumbnail",
             )
-            [count - 1].click();
+            .item(count - 1)
+            .click();
         }
         const snapshot = async (
           fixture: ReturnType<typeof createPersistentProgressRenderer>,
@@ -12151,7 +12152,8 @@ suite("ChatListRenderer", () => {
               .querySelectorAll<HTMLElement>(
                 ".chat-image-generation-batch-thumbnail",
               )
-              [index].click();
+              .item(index)
+              .click();
           }
           const image = restored.template.value.querySelector<HTMLImageElement>(
             ".chat-generated-image-result img",
@@ -13547,7 +13549,7 @@ suite("ChatListRenderer", () => {
           ?.getAttribute("aria-expanded"),
         registrationOrder: renderer
           .getCodeBlockInfosForResponse(response)
-          .map((info) => info.uri?.toString()),
+          .map((info) => info?.uri?.toString()),
         selectedRegistration: selectedBlock.uri
           ? renderer.getCodeBlockInfoForEditor(selectedBlock.uri)
               ?.ownerMarkdownPartId
@@ -27741,7 +27743,7 @@ suite("ChatListRenderer", () => {
       renderer.renderElement(node, 0, template);
       const codeBlocksAfterReconnect = renderer
         .getCodeBlockInfosForResponse(response)
-        .map((info) => info.codeBlockIndex);
+        .map((info) => info?.codeBlockIndex);
       renderer.renderElement(node, 0, template);
       assert.deepStrictEqual(
         {
@@ -30593,7 +30595,7 @@ suite("ChatListRenderer", () => {
       );
       assert.ok(originalPart);
       const documentsPreserved = [];
-      let codeBlocksAfterRemount: number[] | undefined;
+      let codeBlocksAfterRemount: (number | undefined)[] | undefined;
 
       if (remount) {
         renderer.disposeElement(node, 0, template);
@@ -30601,7 +30603,7 @@ suite("ChatListRenderer", () => {
         assert.deepStrictEqual(
           renderer
             .getCodeBlockInfosForResponse(response)
-            .map((info) => info.codeBlockIndex),
+            .map((info) => info?.codeBlockIndex),
           [],
         );
         if (remount === "afterUpdate") {
@@ -30622,7 +30624,7 @@ suite("ChatListRenderer", () => {
         // Navigation must work as soon as the row is back, without waiting for another token.
         codeBlocksAfterRemount = renderer
           .getCodeBlockInfosForResponse(response)
-          .map((info) => info.codeBlockIndex);
+          .map((info) => info?.codeBlockIndex);
         await retry(
           async () => {
             assert.strictEqual(reinitializations, 1);
@@ -30685,7 +30687,7 @@ suite("ChatListRenderer", () => {
           codeBlocksAfterRemount,
           codeBlockIndices: renderer
             .getCodeBlockInfosForResponse(response)
-            .map((info) => info.codeBlockIndex),
+            .map((info) => info?.codeBlockIndex),
           finalTextRendered:
             template.value.textContent?.includes("Following 2"),
         },
@@ -31020,7 +31022,7 @@ suite("ChatListRenderer", () => {
     );
     const ownersAfterQueuedRender = renderer
       .getCodeBlockInfosForResponse(response)
-      .map((info) => info.ownerMarkdownPartId);
+      .map((info) => info?.ownerMarkdownPartId);
 
     // Recycling the stale template must not delete the visible response's registrations.
     renderer.disposeTemplate(firstTemplate);
@@ -31030,7 +31032,7 @@ suite("ChatListRenderer", () => {
         ownersAfterQueuedRender,
         ownersAfterRecyclingStaleTemplate: renderer
           .getCodeBlockInfosForResponse(response)
-          .map((info) => info.ownerMarkdownPartId),
+          .map((info) => info?.ownerMarkdownPartId),
       },
       {
         ownersAfterQueuedRender: [secondPart.codeblocksPartId],

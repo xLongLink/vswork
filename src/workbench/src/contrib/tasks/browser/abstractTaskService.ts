@@ -2875,9 +2875,7 @@ export abstract class AbstractTaskService
         );
       }
       case TaskSourceKind.WorkspaceFile: {
-        if (this._workspace && this._workspace.configuration) {
-          return this._workspace.configuration;
-        }
+        return this._workspace?.configuration ?? undefined;
       }
       default: {
         return undefined;

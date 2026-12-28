@@ -2018,8 +2018,7 @@ suite("Fuzzy Scorer", () => {
       assert.ok(
         (multiScore ?? 0) >= (firstSingleScore ?? 0) + (secondSingleScore ?? 0),
       );
-      for (let i = 0; multiMatches && i < multiMatches.length; i++) {
-        const multiMatch = multiMatches[i];
+      for (const [i, multiMatch] of (multiMatches ?? []).entries()) {
         const firstAndSecondSingleMatch = firstAndSecondSingleMatches[i];
 
         if (multiMatch && firstAndSecondSingleMatch) {

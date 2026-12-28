@@ -1170,8 +1170,11 @@ suite("ChatToolProgressSubPart", () => {
     assert.deepStrictEqual(
       { rendered, calls },
       {
-        rendered: Array(2).fill({ title: "Renderer", expanded: "false" }),
-        calls: Array(2).fill({
+        rendered: Array.from({ length: 2 }, () => ({
+          title: "Renderer",
+          expanded: "false",
+        })),
+        calls: Array.from({ length: 2 }, () => ({
           command: CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID,
           args: [
             {
@@ -1181,7 +1184,7 @@ suite("ChatToolProgressSubPart", () => {
               title: "Renderer",
             },
           ],
-        }),
+        })),
       },
     );
   });

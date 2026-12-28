@@ -309,10 +309,13 @@ registerAction2(
         generation: number,
       ): Promise<void> => {
         await initialGroupsPromise;
+        if (!query) {
+          return;
+        }
+        const canLoadMore = () =>
+          generation === searchGeneration && hasNextPage;
         while (
-          generation === searchGeneration &&
-          query &&
-          hasNextPage &&
+          canLoadMore() &&
           !pullRequests.some(
             (pullRequest) =>
               isPullRequestAvailable(pullRequest, existingPullRequests) &&

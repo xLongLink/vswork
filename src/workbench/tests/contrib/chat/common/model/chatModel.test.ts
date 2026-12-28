@@ -333,11 +333,11 @@ suite("ChatModel", () => {
           presentation: request.artifactRequest,
         };
       }),
-      Array(2).fill({
+      Array.from({ length: 2 }, () => ({
         prompt: "Model-facing instructions",
         source: "artifactIntegration",
         presentation,
-      }),
+      })),
     );
   });
 

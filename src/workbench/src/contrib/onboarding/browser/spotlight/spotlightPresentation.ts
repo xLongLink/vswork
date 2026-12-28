@@ -848,7 +848,9 @@ export class SpotlightPresentation
     const restore = async () => {
       // Restore only once what the user did there settled, such as a folder picked in the Quick Input and the trust
       // dialog that follows it, so a step that is about to advance or hide again does not flash.
-      while (!ended && (this._modalUi.visible.get() || pendingSelection)) {
+      const shouldWait = () =>
+        !ended && (this._modalUi.visible.get() || pendingSelection);
+      while (shouldWait()) {
         await this._waitForModalUiToClose(cancellation.token);
         await pendingSelection?.catch(() => undefined);
         await this._waitForTargetReady(context.targetWindow, target.element);

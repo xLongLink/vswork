@@ -591,13 +591,8 @@ export function decodeBase64(encoded: string) {
     }
   }
 
-  const unpadded = bufi;
-  while (remainder > 0) {
-    append(0);
-  }
-
   // slice is needed to account for overestimation due to padding
-  return VSBuffer.wrap(buffer).slice(0, unpadded);
+  return VSBuffer.wrap(buffer).slice(0, bufi);
 }
 
 const base64Alphabet =

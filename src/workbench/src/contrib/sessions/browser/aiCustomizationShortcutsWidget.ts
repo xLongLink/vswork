@@ -391,14 +391,12 @@ export class AICustomizationShortcutsWidget extends Disposable {
             break;
           }
         }
-        for (
-          let index = 0;
-          focusedIndex !== -1 && index < toolbar.getItemsLength();
-          index++
-        ) {
-          const viewItem = toolbar.getItemViewItem(index);
-          if (viewItem instanceof BaseActionViewItem) {
-            viewItem.setFocusable(index === focusedIndex);
+        if (focusedIndex !== -1) {
+          for (let index = 0; index < toolbar.getItemsLength(); index++) {
+            const viewItem = toolbar.getItemViewItem(index);
+            if (viewItem instanceof BaseActionViewItem) {
+              viewItem.setFocusable(index === focusedIndex);
+            }
           }
         }
         this._scrollableElement?.scanDomNode();

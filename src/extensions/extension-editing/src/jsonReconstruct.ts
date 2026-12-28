@@ -70,7 +70,8 @@ export class JsonStringScanner {
   scanHexDigits(count: number, exact?: boolean): number {
     let digits = 0;
     let value = 0;
-    while (digits < count || !exact) {
+    const limit = exact ? count : Infinity;
+    while (digits < limit) {
       const ch = this.text.charCodeAt(this.pos);
       if (ch >= CharacterCodes._0 && ch <= CharacterCodes._9) {
         value = value * 16 + ch - CharacterCodes._0;

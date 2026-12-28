@@ -1271,12 +1271,12 @@ suite("WebviewElement", () => {
           },
           {
             errors: [],
-            batches: Array(3).fill({
+            batches: Array.from({ length: 3 }, () => ({
               activeRequests: 200,
               completedReads: 200,
               contents: ["data"],
               remainingActiveRequests: 0,
-            }),
+            })),
           },
         );
       } finally {

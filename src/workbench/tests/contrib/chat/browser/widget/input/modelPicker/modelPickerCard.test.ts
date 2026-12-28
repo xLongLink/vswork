@@ -1049,7 +1049,8 @@ suite("ModelCard", () => {
           .querySelectorAll<HTMLElement>(
             '[aria-label="Effort Level"] [role="radio"]',
           )
-          [menuFirst ? 0 : 2].click();
+          .item(menuFirst ? 0 : 2)
+          .click();
       let menuSave: Promise<void>;
       if (menuFirst) {
         menuSave = menuEdit();

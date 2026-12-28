@@ -579,10 +579,10 @@ suite("ModelEvaluationTools", () => {
         label: "Open Comparison",
         focused: true,
         initiallyOpened: [],
-        opened: Array(2).fill({
+        opened: Array.from({ length: 2 }, () => ({
           command: OPEN_SESSION_COMPARISON_COMMAND_ID,
           args: ["comparison"],
-        }),
+        })),
         comparisonId: "comparison",
       },
     );

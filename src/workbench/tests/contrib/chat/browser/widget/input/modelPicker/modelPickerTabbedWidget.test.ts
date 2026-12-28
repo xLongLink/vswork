@@ -5059,7 +5059,11 @@ suite("TabbedModelPicker", () => {
     );
     assert.deepStrictEqual(
       rows,
-      Array(2).fill(["Auto", "--Upgrade for More Models", "Locked Model"]),
+      Array.from({ length: 2 }, () => [
+        "Auto",
+        "--Upgrade for More Models",
+        "Locked Model",
+      ]),
     );
   });
 
@@ -5296,7 +5300,8 @@ suite("TabbedModelPicker", () => {
         (_, index) =>
           !popup
             .querySelectorAll(".chat-model-picker-tabbed .monaco-list-row")
-            [index].closest(".action-list-submenu-panel"),
+            .item(index)
+            .closest(".action-list-submenu-panel"),
       ),
     };
   }

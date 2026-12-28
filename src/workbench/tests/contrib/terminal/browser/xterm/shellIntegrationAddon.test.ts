@@ -358,6 +358,14 @@ suite("ShellIntegrationAddon", () => {
     });
   });
   suite("BufferMarkCapability", () => {
+    test("Unknown properties do not create buffer marks", async () => {
+      await writeP(xterm, "\x1b]633;P;Unknown=value\x07");
+      strictEqual(
+        capabilities.has(TerminalCapability.BufferMarkDetection),
+        false,
+      );
+    });
+
     test("SetMark", async () => {
       strictEqual(
         capabilities.has(TerminalCapability.BufferMarkDetection),

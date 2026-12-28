@@ -849,7 +849,7 @@ export class MainThreadAuthentication
       } else {
         const accountToCreate: AuthenticationSessionAccount | undefined =
           providerOptions.account ?? matchingAccountPreferenceSession?.account;
-        do {
+        for (;;) {
           session = await this.authenticationService.createSession(
             providerId,
             scopeListOrRequest,
@@ -859,14 +859,17 @@ export class MainThreadAuthentication
               account: accountToCreate,
             },
           );
-        } while (
-          accountToCreate &&
-          accountToCreate.label !== session.account.label &&
-          !(await this.continueWithIncorrectAccountPrompt(
-            session.account.label,
-            accountToCreate.label,
-          ))
-        );
+          if (
+            !accountToCreate ||
+            accountToCreate.label === session.account.label ||
+            (await this.continueWithIncorrectAccountPrompt(
+              session.account.label,
+              accountToCreate.label,
+            ))
+          ) {
+            break;
+          }
+        }
       }
 
       this.authenticationAccessService.updateAllowedExtensions(

@@ -2316,7 +2316,7 @@ export class ChatListWidget extends Disposable {
    */
   getCodeBlockInfosForResponse(
     response: IChatResponseViewModel,
-  ): IChatCodeBlockInfo[] {
+  ): (IChatCodeBlockInfo | undefined)[] {
     return this._renderer.getCodeBlockInfosForResponse(response);
   }
 

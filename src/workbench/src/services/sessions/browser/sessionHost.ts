@@ -256,7 +256,6 @@ export function getMainWindowHost(
  * grid's host, the instance the sessions service owns, not another one. Its constructor returns that instance; it has no
  * state of its own. The grid host is not disposable, so disposing the services disposes nothing twice.
  */
-export interface MainWindowSessionHost extends ISessionHost {}
 export class MainWindowSessionHost {
   constructor(@ISessionHostService sessionHostService: ISessionHostService) {
     return getMainWindowHost(sessionHostService);

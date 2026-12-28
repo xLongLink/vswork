@@ -1587,9 +1587,9 @@ export class KeywordActivationContribution
         const activeCodeEditor = getCodeEditor(
           this.editorService.activeTextEditorControl,
         );
-        if (activeCodeEditor?.hasWidgetFocus()) {
-          return InlineVoiceChatAction.ID;
-        }
+        return activeCodeEditor?.hasWidgetFocus()
+          ? InlineVoiceChatAction.ID
+          : VoiceChatInChatViewAction.ID;
       }
       default:
         return VoiceChatInChatViewAction.ID;

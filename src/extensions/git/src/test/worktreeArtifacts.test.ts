@@ -62,22 +62,26 @@ suite("git.artifactProvider.worktrees", () => {
     folder: string,
   ): Promise<string> {
     const probe = toFsPath(path.join(folder, ".vscode-watcher-probe"));
-    let watched = false;
+
     const didChangeProbe = eventToPromise(
       filterEvent(
         repository.onDidChangeRepository,
         (uri) => uri.fsPath === probe,
       ),
-    ).then(() => (watched = true));
+    ).then(() => true);
 
-    for (let attempt = 0; !watched; attempt++) {
+    for (let attempt = 0; ; attempt++) {
       await fs.promises.writeFile(probe, String(attempt));
-      await Promise.race([
-        didChangeProbe,
-        new Promise((resolve) => {
-          setTimeout(resolve, 100);
-        }),
-      ]);
+      if (
+        await Promise.race([
+          didChangeProbe,
+          new Promise<boolean>((resolve) => {
+            setTimeout(resolve, 100, false);
+          }),
+        ])
+      ) {
+        break;
+      }
     }
 
     await fs.promises.rm(probe, { force: true });

@@ -2118,7 +2118,7 @@ export class SettingsEditor2 extends EditorPane {
     key: string;
     query: string;
     searchResults: ISearchResult | null;
-    rawResults: ISearchResult[] | null;
+    rawResults: (ISearchResult | undefined)[] | null;
     showConfiguredOnly: boolean;
     isReset: boolean;
     settingsTarget: SettingsTarget;

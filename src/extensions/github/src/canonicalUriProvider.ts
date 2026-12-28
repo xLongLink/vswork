@@ -12,13 +12,12 @@ import {
   Uri,
   workspace,
 } from "vscode";
-import type { API } from "./typings/git.d.ts";
 
 const SUPPORTED_SCHEMES = ["ssh", "https", "file"];
 
 export class GitHubCanonicalUriProvider implements CanonicalUriProvider {
   private disposables: Disposable[] = [];
-  constructor(private gitApi: API) {
+  constructor() {
     this.disposables.push(
       ...SUPPORTED_SCHEMES.map((scheme) =>
         workspace.registerCanonicalUriProvider(scheme, this),
@@ -39,19 +38,7 @@ export class GitHubCanonicalUriProvider implements CanonicalUriProvider {
       return;
     }
 
-    switch (uri.scheme) {
-      case "file": {
-        const repository = this.gitApi.getRepository(uri);
-        const remote = repository?.state.remotes
-          .find((remote) => remote.name === repository.state.HEAD?.remote)
-          ?.pushUrl?.replace(/^(git@[^\/:]+)(:)/i, "ssh://$1/");
-        if (remote) {
-          return toHttpsGitHubRemote(uri);
-        }
-      }
-      default:
-        return toHttpsGitHubRemote(uri);
-    }
+    return toHttpsGitHubRemote(uri);
   }
 }
 

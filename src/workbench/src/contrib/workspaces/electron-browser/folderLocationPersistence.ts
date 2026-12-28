@@ -297,13 +297,14 @@ export class FolderLocationPersistenceContribution
             (resolved) => ({ resolved }),
             () => ({ resolved: undefined }),
           );
+        const isCurrent = () => generation === seen;
         let outcome:
           | { readonly resolved: IResolvedFolderLocation | undefined }
           | undefined;
         try {
           while (
             !outcome &&
-            generation === seen &&
+            isCurrent() &&
             !source.token.isCancellationRequested
           ) {
             outcome = await Promise.race([
@@ -324,10 +325,10 @@ export class FolderLocationPersistenceContribution
           return outcome.resolved;
         }
 
-        while (
-          generation === seen &&
-          !(expired && this.folderLocationService.areProvidersReady())
-        ) {
+        while (isCurrent()) {
+          if (expired && this.folderLocationService.areProvidersReady()) {
+            break;
+          }
           await nextSignal();
           if (source.token.isCancellationRequested) {
             return undefined;

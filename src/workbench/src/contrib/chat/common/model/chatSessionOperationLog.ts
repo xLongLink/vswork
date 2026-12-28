@@ -89,6 +89,7 @@ const responsePartSchema = Adapt.v<
 
         // Dynamic types that can change after initial push need deep equality
         // Note: these are the *serialized* kind names (e.g. toolInvocationSerialized not toolInvocation)
+        // Flips from routing to routed once the router answers.
         case "toolInvocationSerialized":
         case "elicitationSerialized":
         case "progressTaskSerialized":
@@ -98,7 +99,6 @@ const responsePartSchema = Adapt.v<
         case "mcpServersStarting":
         case "thinking":
         case "planReview":
-        // Flips from routing to routed once the router answers.
         case "autoModeResolution":
           return objectsEqual(a, b);
 

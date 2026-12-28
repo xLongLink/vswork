@@ -201,7 +201,10 @@ function pullByteStream(socket: import("net").Socket): ITunnelByteStream {
   });
   return {
     async read() {
-      while (!chunks.length && !ended) {
+      while (!chunks.length) {
+        if (ended) {
+          return undefined;
+        }
         waiter = new DeferredPromise<void>();
         socket.resume();
         await waiter.p;

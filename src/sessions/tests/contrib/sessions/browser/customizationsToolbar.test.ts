@@ -316,9 +316,9 @@ suite("Customizations toolbar", () => {
       [false, true, false, false],
     ]);
     assert.deepStrictEqual(targetStates, [
-      Array(4).fill({ visible: true, enabled: false }),
-      Array(4).fill({ visible: true, enabled: true }),
-      Array(4).fill({ visible: true, enabled: false }),
+      Array.from({ length: 4 }, () => ({ visible: true, enabled: false })),
+      Array.from({ length: 4 }, () => ({ visible: true, enabled: true })),
+      Array.from({ length: 4 }, () => ({ visible: true, enabled: false })),
     ]);
 
     await instantiationService.invokeFunction((accessor) =>

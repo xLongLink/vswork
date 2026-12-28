@@ -811,7 +811,7 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
       }
       const accountToCreate: AuthenticationSessionAccount | undefined =
         matchingAccountPreferenceSession?.account;
-      do {
+      for (;;) {
         session = await this._authenticationService.createSession(
           providerId,
           scopes,
@@ -821,14 +821,17 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
             account: accountToCreate,
           },
         );
-      } while (
-        accountToCreate &&
-        accountToCreate.label !== session.account.label &&
-        !(await this.continueWithIncorrectAccountPrompt(
-          session.account.label,
-          accountToCreate.label,
-        ))
-      );
+        if (
+          !accountToCreate ||
+          accountToCreate.label === session.account.label ||
+          (await this.continueWithIncorrectAccountPrompt(
+            session.account.label,
+            accountToCreate.label,
+          ))
+        ) {
+          break;
+        }
+      }
     }
 
     this.authenticationMCPServerAccessService.updateAllowedMcpServers(

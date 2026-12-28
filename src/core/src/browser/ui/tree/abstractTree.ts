@@ -2547,8 +2547,7 @@ class StickyScrollWidget<T, TFilterData, TRef> implements IDisposable {
     state: StickyScrollState<T, TFilterData, TRef> | undefined,
   ): void {
     let sourceNodePartiallyVisible = false;
-    for (let i = 0; state && i < state.count; i++) {
-      const stickyNode = state.stickyNodes[i];
+    for (const [i, stickyNode] of (state?.stickyNodes ?? []).entries()) {
       const stickyElement = this._previousElements[i];
       let nodePartiallyVisible = stickyNode.sourceNodePartiallyVisible;
       if (stickyElement) {

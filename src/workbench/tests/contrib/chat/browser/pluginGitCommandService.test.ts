@@ -112,7 +112,10 @@ suite("BrowserPluginGitCommandService", () => {
           "https://github.com/octocat/Hello-World.git/",
           "https://www.github.com/octocat/Hello-World",
         ].map(parseGitHubCloneUrl),
-        Array(4).fill({ owner: "octocat", repo: "Hello-World" }),
+        Array.from({ length: 4 }, () => ({
+          owner: "octocat",
+          repo: "Hello-World",
+        })),
       );
     });
 

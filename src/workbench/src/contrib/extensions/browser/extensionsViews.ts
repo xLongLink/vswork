@@ -605,7 +605,6 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
   }> {
     const value = query.value;
     let extensions: IExtension[] = [];
-    let description: string | undefined;
     const includeBuiltin = /@builtin/i.test(value);
     const canIncludeInstalledExtensions = !includeBuiltin;
 
@@ -652,7 +651,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
       extensions = this.filterBuiltinExtensions(local, query, options);
     }
 
-    return { extensions, canIncludeInstalledExtensions, description };
+    return { extensions, canIncludeInstalledExtensions };
   }
 
   private filterBuiltinExtensions(

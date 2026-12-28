@@ -641,7 +641,10 @@ export class FocusSessionActionViewItem extends SelectActionViewItem<IDebugSessi
       this.configurationService.getValue<IDebugConfiguration>(
         "debug",
       ).showSubSessionsInToolBar;
-    while (focusedSession.parentSession && !showSubSessions) {
+    if (showSubSessions) {
+      return focusedSession;
+    }
+    while (focusedSession.parentSession) {
       focusedSession = focusedSession.parentSession;
     }
     return focusedSession;

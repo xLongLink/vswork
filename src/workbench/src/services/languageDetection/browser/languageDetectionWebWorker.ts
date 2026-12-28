@@ -255,11 +255,11 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
       // negativeConfidenceCorrection from the confidence.
 
       // languages that are provided by default in VS Code
+      // languages that aren't provided by default in VS Code
       case "bat":
       case "ini":
       case "makefile":
       case "sql":
-      // languages that aren't provided by default in VS Code
       case "csv":
       case "toml":
         // Other considerations for negativeConfidenceCorrection that

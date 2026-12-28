@@ -744,6 +744,7 @@ export class ShellIntegrationAddon
             return true;
           }
         }
+        return false;
       }
       case VSCodeOscPt.SetMark: {
         this._createOrGetBufferMarkDetection(this._terminal).addMark(
@@ -805,6 +806,7 @@ export class ShellIntegrationAddon
     switch (command) {
       case ITermOscPt.SetMark: {
         this._createOrGetBufferMarkDetection(this._terminal).addMark();
+        return true;
       }
       default: {
         // Checking for known `<key>=<value>` pairs.

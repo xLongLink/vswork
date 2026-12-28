@@ -719,14 +719,14 @@ export class OnAutoForwardedAction extends Disposable {
         `ForwardedPorts: (OnAutoForwardedAction) onAutoForward action is ${attributes}`,
       );
       switch (attributes) {
-        case OnPortForward.OpenBrowserOnce: {
-          if (this.alreadyOpenedOnce.has(tunnel.localAddress)) {
-            break;
-          }
-          this.alreadyOpenedOnce.add(tunnel.localAddress);
-          // Intentionally do not break so that the open browser path can be run.
-        }
+        case OnPortForward.OpenBrowserOnce:
         case OnPortForward.OpenBrowser: {
+          if (attributes === OnPortForward.OpenBrowserOnce) {
+            if (this.alreadyOpenedOnce.has(tunnel.localAddress)) {
+              break;
+            }
+            this.alreadyOpenedOnce.add(tunnel.localAddress);
+          }
           const address = makeAddress(
             tunnel.tunnelRemoteHost,
             tunnel.tunnelRemotePort,

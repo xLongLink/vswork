@@ -1004,22 +1004,16 @@ export class TreeSitterTokenizationImpl extends Disposable {
       return undefined;
     }
 
-    const endOffsetsAndScopes: EndOffsetAndScopes[] = Array(captures.length);
-    endOffsetsAndScopes.fill({
+    const createToken = (): EndOffsetAndScopes => ({
       endOffset: 0,
       scopes: [baseScope],
       encodedLanguageId,
     });
+    const endOffsetsAndScopes = Array.from(
+      { length: captures.length },
+      createToken,
+    );
     let tokenIndex = 0;
-
-    const increaseSizeOfTokensByOneToken = () => {
-      endOffsetsAndScopes.push({
-        endOffset: 0,
-        scopes: [baseScope],
-        encodedLanguageId,
-      });
-    };
-
     const brackets = (
       capture: QueryCapture,
       startOffset: number,
@@ -1073,7 +1067,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
             encodedLanguageId: capture.encodedLanguageId,
           });
           position++;
-          increaseSizeOfTokensByOneToken();
+          endOffsetsAndScopes.push(createToken());
           tokenIndex++;
         }
 
@@ -1129,7 +1123,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
         };
         tokenIndex++;
 
-        increaseSizeOfTokensByOneToken();
+        endOffsetsAndScopes.push(createToken());
       }
 
       if (currentTokenLength < 0) {
@@ -1190,7 +1184,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
     // Account for uncaptured characters at the end of the line
     if (endOffsetsAndScopes[tokenIndex - 1].endOffset < rangeLength) {
       if (rangeLength - endOffsetsAndScopes[tokenIndex - 1].endOffset > 0) {
-        increaseSizeOfTokensByOneToken();
+        endOffsetsAndScopes.push(createToken());
         endOffsetsAndScopes[tokenIndex] = {
           endOffset: rangeLength,
           scopes: endOffsetsAndScopes[tokenIndex].scopes,

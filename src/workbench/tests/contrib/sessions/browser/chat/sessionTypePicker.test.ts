@@ -776,14 +776,14 @@ suite("SessionTypePicker", () => {
     assert.deepStrictEqual(
       { disabled, enabled: readState() },
       {
-        disabled: Array(4).fill({
+        disabled: Array.from({ length: 4 }, () => ({
           slotDisabled: true,
           actionDisabled: true,
           ariaDisabled: "true",
           opacity: "0.5",
           cursor: "default",
           pointerEvents: "none",
-        }),
+        })),
         enabled: {
           slotDisabled: false,
           actionDisabled: false,

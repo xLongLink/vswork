@@ -11437,14 +11437,14 @@ suite("WorkspacePicker - Category Triggers", () => {
 
     assert.deepStrictEqual(
       results,
-      Array(4).fill({
+      Array.from({ length: 4 }, () => ({
         compactCloseIcon: true,
         background: "rgba(0, 0, 0, 0)",
         iconBackground: "rgba(0, 0, 0, 0)",
         iconColor: "rgb(170, 187, 204)",
         iconSize: "12px",
         focused: true,
-      }),
+      })),
     );
   });
 
@@ -11746,14 +11746,14 @@ suite("WorkspacePicker - Category Triggers", () => {
 
       assert.deepStrictEqual(
         results,
-        Array(4).fill({
+        Array.from({ length: 4 }, () => ({
           focusVisible: true,
           background: "rgb(51, 68, 85)",
           outlineColor: "rgb(170, 187, 204)",
           outlineStyle: "solid",
           outlineWidth: "1px",
           outlineOffsetUnchanged: true,
-        }),
+        })),
       );
     });
   });

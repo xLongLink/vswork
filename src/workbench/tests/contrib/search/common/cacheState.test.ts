@@ -178,7 +178,7 @@ suite("FileQueryCacheState", () => {
     public loading: { [cacheKey: string]: DeferredPromise<any> } = {};
     public disposing: { [cacheKey: string]: DeferredPromise<void> } = {};
 
-    private _awaitDisposal: (() => void)[][] = [];
+    private readonly _awaitDisposal = new Map<number, (() => void)[]>();
 
     public baseQuery: IFileQuery = {
       type: QueryType.File,
@@ -200,10 +200,10 @@ suite("FileQueryCacheState", () => {
       const promise = new DeferredPromise<void>();
       this.disposing[cacheKey] = promise;
       const n = Object.keys(this.disposing).length;
-      for (const done of this._awaitDisposal[n] || []) {
+      for (const done of this._awaitDisposal.get(n) ?? []) {
         done();
       }
-      delete this._awaitDisposal[n];
+      this._awaitDisposal.delete(n);
       return promise.p;
     }
 
@@ -212,9 +212,9 @@ suite("FileQueryCacheState", () => {
         if (n === Object.keys(this.disposing).length) {
           resolve();
         } else {
-          (this._awaitDisposal[n] || (this._awaitDisposal[n] = [])).push(
-            resolve,
-          );
+          const callbacks = this._awaitDisposal.get(n) ?? [];
+          callbacks.push(resolve);
+          this._awaitDisposal.set(n, callbacks);
         }
       });
     }

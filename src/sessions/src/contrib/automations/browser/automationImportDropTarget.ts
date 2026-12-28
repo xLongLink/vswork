@@ -73,8 +73,8 @@ const IGNORE: AutomationDragFeedback = { kind: "ignore" };
  */
 function getAutomationDragFeedback(event: DragEvent): AutomationDragFeedback {
   const fileTypes: string[] = [];
-  const items = event.dataTransfer?.items;
-  for (let index = 0; items && index < items.length; index++) {
+  const items = event.dataTransfer?.items ?? [];
+  for (let index = 0; index < items.length; index++) {
     if (items[index].kind === "file") {
       fileTypes.push(items[index].type);
     }

@@ -347,6 +347,7 @@ class TunnelProvider implements vscode.TunnelProvider {
         try {
           const l: { port_format: string } = JSON.parse(line);
           if (l.port_format && l.port_format !== lastPortFormat) {
+            lastPortFormat = l.port_format;
             this.state = {
               state: State.Active,
               portFormat: l.port_format,

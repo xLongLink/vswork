@@ -659,7 +659,9 @@ suite("Ternary Search Tree", () => {
     }
 
     const map = TernarySearchTree.forConfigKeys<string>();
-    map.fill(tuples);
+    for (const [key, value] of tuples) {
+      map.set(key, value);
+    }
 
     assert.strictEqual([...map].join(), raw);
     assert.ok(map.has("config.editor.renderWhitespace"));
@@ -682,7 +684,9 @@ suite("Ternary Search Tree", () => {
     for (let round = 100; round >= 0; round--) {
       shuffle(tuples);
       const map = TernarySearchTree.forConfigKeys<string>();
-      map.fill(tuples);
+      for (const [key, value] of tuples) {
+        map.set(key, value);
+      }
 
       assert.strictEqual([...map].join(), raw);
       assert.ok(map.has("config.editor.renderWhitespace"));

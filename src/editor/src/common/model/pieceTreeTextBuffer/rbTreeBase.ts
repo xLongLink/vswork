@@ -422,8 +422,12 @@ export function recomputeTreeMetadata(tree: PieceTreeBase, x: TreeNode) {
   x.size_left += delta;
   x.lf_left += lf_delta;
 
+  if (delta === 0 && lf_delta === 0) {
+    return;
+  }
+
   // go upwards till root. O(logN)
-  while (x !== tree.root && (delta !== 0 || lf_delta !== 0)) {
+  while (x !== tree.root) {
     if (x.parent.left === x) {
       x.parent.size_left += delta;
       x.parent.lf_left += lf_delta;

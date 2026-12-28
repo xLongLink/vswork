@@ -9433,11 +9433,11 @@ suite("ModernUIContribution", () => {
               text.blend(background).getContrastRatio(background) >= 4.5,
           };
         }),
-        Array(2).fill({
+        Array.from({ length: 2 }, () => ({
           foreground: palette.inactive,
           background: palette.background,
           readable: true,
-        }),
+        })),
       );
     }
   });

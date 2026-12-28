@@ -622,7 +622,7 @@ suite("Chat customizations hover", () => {
       { beforeShown, events },
       {
         beforeShown: [],
-        events: Array(2).fill({
+        events: Array.from({ length: 2 }, () => ({
           name: "chatCustomizationEntryPoint.interaction",
           data: {
             action: "hoverShown",
@@ -631,7 +631,7 @@ suite("Chat customizations hover", () => {
             windowKind: "editor",
             target: "none",
           },
-        }),
+        })),
       },
     );
   });
@@ -699,7 +699,7 @@ suite("Chat customizations hover", () => {
       );
       assert.deepStrictEqual(
         events,
-        Array(2).fill({
+        Array.from({ length: 2 }, () => ({
           name: "chatCustomizationEntryPoint.interaction",
           data: {
             action: "buttonClicked",
@@ -708,7 +708,7 @@ suite("Chat customizations hover", () => {
             windowKind: "editor",
             target: "none",
           },
-        }),
+        })),
       );
     });
   }

@@ -739,13 +739,13 @@ export class AgentHostLanguageModelProvider
     switch (key) {
       // The Auto model has no thinking level, so its routing-profile picker takes that slot,
       // matching how the Copilot Chat extension groups it.
-      case "tier":
-      case "autoTier":
-      case "thinkingLevel":
       // `reasoningEffort` / `contextTier` are what the Copilot agent host inside a cloud
       // sandbox names the same two knobs. Without them the picker finds no property in
       // either group and hides itself entirely, so a sandbox session offers no way to
       // choose a thinking level or a context window.
+      case "tier":
+      case "autoTier":
+      case "thinkingLevel":
       case "reasoningEffort":
         return "navigation";
       case "contextSize":
