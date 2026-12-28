@@ -166,9 +166,7 @@ export async function getTaskForTool(
   }
   if (!resolvedTask) {
     const customTasks: Task[] | undefined = tasksForWorkspace.set?.tasks;
-    resolvedTask = customTasks?.find(
-      (t) => task.label === t._label || task.label === t._label,
-    );
+    resolvedTask = customTasks?.find((t) => task.label === t._label);
   }
   return resolvedTask;
 }
