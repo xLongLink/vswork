@@ -28,7 +28,7 @@ import { Action, IAction } from "@vswork/core/common/actions.js";
 import { ILink } from "@vswork/core/common/linkedText.js";
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { parse } from "@vswork/core/common/marshalling.js";
+import { parseCommandArguments } from "@vswork/core/common/marshalling.js";
 import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -126,19 +126,7 @@ class GettingStartedAccessibleProvider
             if (isCommand) {
               const commandURI = URI.parse(command);
 
-              let args: unknown[] = [];
-              try {
-                args = parse(decodeURIComponent(commandURI.query));
-              } catch {
-                try {
-                  args = parse(commandURI.query);
-                } catch {
-                  // ignore error
-                }
-              }
-              if (!Array.isArray(args)) {
-                args = [args];
-              }
+              const args = parseCommandArguments(commandURI.query);
               this.commandService
                 .executeCommand(commandURI.path, ...args)
                 ?.catch(onUnexpectedError);

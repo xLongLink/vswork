@@ -8,7 +8,6 @@ import { $, isHTMLElement } from "@vswork/core/browser/dom.js";
 import { IAnchor } from "@vswork/core/browser/ui/contextview/contextview.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { parse } from "@vswork/core/common/marshalling.js";
 import {
   constObservable,
   IObservable,
@@ -89,6 +88,7 @@ import {
 import { CHAT_AUTOMATIONS_ENABLED_SETTING } from "../../../../src/contrib/chat/common/automations/automationsEnabled.js";
 import {
   IScheduledChatRequestOptions,
+  IScheduledChatHandoff,
   ScheduledChatsService,
 } from "../../../../src/contrib/sessions/browser/scheduledChatsService.js";
 import { ISessionsService } from "../../../../src/contrib/sessions/browser/sessionsService.js";
@@ -942,12 +942,10 @@ suite("Scheduled chat handoffs", () => {
           anchors: fixture.pickerAnchors
             .slice(1)
             .map((pickerAnchor) => pickerAnchor === anchor),
-          recoveryText: parse(
-            fixture.storage.get(
-              "sessions.scheduledChatHandoffs",
-              StorageScope.PROFILE,
-            )!,
-          ).handoffs[0].input.inputText,
+          recoveryText: fixture.storage.getObject<{
+            handoffs: IScheduledChatHandoff[];
+          }>("sessions.scheduledChatHandoffs", StorageScope.PROFILE)!
+            .handoffs[0].input.inputText,
         },
         {
           text: "Changed scheduled message",
@@ -1174,12 +1172,9 @@ suite("Scheduled chat handoffs", () => {
       const editing = fixture.service.items.get()[0].editing!;
       editing.text = text;
       await editing.save();
-      const stored = parse(
-        fixture.storage.get(
-          "sessions.scheduledChatHandoffs",
-          StorageScope.PROFILE,
-        )!,
-      ).handoffs[0];
+      const stored = fixture.storage.getObject<{
+        handoffs: IScheduledChatHandoff[];
+      }>("sessions.scheduledChatHandoffs", StorageScope.PROFILE)!.handoffs[0];
       assert.deepStrictEqual(
         {
           request: fixture.automations.get()[0].request,
@@ -1285,14 +1280,14 @@ suite("Scheduled chat handoffs", () => {
     assert.deepStrictEqual(
       {
         attachments: fixture.automations.get()[0].request?.attachments,
-        recoveryIds: parse(
-          fixture.storage.get(
+        recoveryIds: fixture.storage
+          .getObject<{ handoffs: IScheduledChatHandoff[] }>(
             "sessions.scheduledChatHandoffs",
             StorageScope.PROFILE,
-          )!,
-        ).handoffs[0].input.attachments.map(
-          (entry: { id: string }) => entry.id,
-        ),
+          )!
+          .handoffs[0].input.attachments.map(
+            (entry: { id: string }) => entry.id,
+          ),
         saving: editing.isSaving?.get(),
       },
       {
@@ -1481,12 +1476,9 @@ suite("Scheduled chat handoffs", () => {
     const fixture = create();
     await fixture.service.schedule(input, target, session, "composition");
     const request = fixture.requests[0];
-    const stored = parse(
-      fixture.storage.get(
-        "sessions.scheduledChatHandoffs",
-        StorageScope.PROFILE,
-      )!,
-    );
+    const stored = fixture.storage.getObject<{
+      handoffs: IScheduledChatHandoff[];
+    }>("sessions.scheduledChatHandoffs", StorageScope.PROFILE)!;
     assert.deepStrictEqual(
       {
         prompt: request.request?.text,
@@ -1724,12 +1716,10 @@ suite("Scheduled chat handoffs", () => {
       ],
       undefined,
     );
-    const acceptedId = parse(
-      fixture.storage.get(
-        "sessions.scheduledChatHandoffs",
-        StorageScope.PROFILE,
-      )!,
-    ).handoffs[0].automationId;
+    const acceptedId = fixture.storage.getObject<{
+      handoffs: IScheduledChatHandoff[];
+    }>("sessions.scheduledChatHandoffs", StorageScope.PROFILE)!.handoffs[0]
+      .automationId;
     fixture.automations.set([], undefined);
     fixture.service.dispose();
     const restored = create(true, true, undefined, fixture.storage);
@@ -1772,18 +1762,13 @@ suite("Scheduled chat handoffs", () => {
           .actions.find((action) => action.id === "sessions.scheduled.edit")!
           .run();
       }
-      const handoffs = parse(
-        fixture.storage.get(
-          "sessions.scheduledChatHandoffs",
-          StorageScope.PROFILE,
-        )!,
-      ).handoffs;
-      const receipts = parse(
-        fixture.storage.get(
-          "sessions.scheduledChatReceipts",
-          StorageScope.PROFILE,
-        )!,
-      ).receipts;
+      const handoffs = fixture.storage.getObject<{
+        handoffs: IScheduledChatHandoff[];
+      }>("sessions.scheduledChatHandoffs", StorageScope.PROFILE)!.handoffs;
+      const receipts = fixture.storage.getObject<{ receipts: unknown[] }>(
+        "sessions.scheduledChatReceipts",
+        StorageScope.PROFILE,
+      )!.receipts;
       assert.deepStrictEqual(
         {
           handoffs,
@@ -1855,12 +1840,9 @@ suite("Scheduled chat handoffs", () => {
       prompt: "Changed",
       request: { ...automation.request!, text: "Changed" },
     });
-    const stored = parse(
-      fixture.storage.get(
-        "sessions.scheduledChatHandoffs",
-        StorageScope.PROFILE,
-      )!,
-    );
+    const stored = fixture.storage.getObject<{
+      handoffs: IScheduledChatHandoff[];
+    }>("sessions.scheduledChatHandoffs", StorageScope.PROFILE)!;
     assert.deepStrictEqual(
       {
         request: stored.handoffs[0].request.text,

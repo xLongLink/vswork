@@ -9,7 +9,7 @@ import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { LinkedList } from "@vswork/core/common/linkedList.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
-import { parse } from "@vswork/core/common/marshalling.js";
+import { parseCommandArguments } from "@vswork/core/common/marshalling.js";
 import {
   matchesScheme,
   matchesSomeScheme,
@@ -72,20 +72,7 @@ class CommandOpener implements IOpener {
     }
 
     // execute as command
-    let args: unknown[] = [];
-    try {
-      args = parse(decodeURIComponent(target.query));
-    } catch {
-      // ignore and retry
-      try {
-        args = parse(target.query);
-      } catch {
-        // ignore error
-      }
-    }
-    if (!Array.isArray(args)) {
-      args = [args];
-    }
+    const args = parseCommandArguments(target.query);
     await this._commandService.executeCommand(target.path, ...args);
     return true;
   }

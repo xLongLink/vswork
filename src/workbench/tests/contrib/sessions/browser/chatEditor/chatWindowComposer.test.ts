@@ -1633,7 +1633,7 @@ suite("Chat window composer", () => {
     storageService.store(
       CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
       stringify([
-        ...parse(read()!),
+        ...parse<unknown[]>(read()!),
         {
           resource: "not a composer",
           input: { inputText: "x", attachments: [] },
@@ -1741,7 +1741,7 @@ suite("Chat window composer", () => {
     storageService.store(
       CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
       stringify([
-        ...parse(
+        ...parse<unknown[]>(
           storageService.get(
             CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
             StorageScope.WORKSPACE,

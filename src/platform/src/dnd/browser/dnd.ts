@@ -71,7 +71,8 @@ export function extractEditorsDropData(
     const rawEditorsData = e.dataTransfer.getData(CodeDataTransfers.EDITORS);
     if (rawEditorsData) {
       try {
-        editors.push(...parse(rawEditorsData));
+        const inputs = parse<IDraggedResourceEditorInput[]>(rawEditorsData);
+        if (Array.isArray(inputs)) editors.push(...inputs);
       } catch {
         // Invalid transfer
       }

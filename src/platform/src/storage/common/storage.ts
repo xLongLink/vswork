@@ -605,8 +605,16 @@ export abstract class AbstractStorageService
     return this.getStorage(scope)?.getNumber(key, fallbackValue);
   }
 
-  getObject(key: string, scope: StorageScope, fallbackValue: object): object;
-  getObject(key: string, scope: StorageScope): object | undefined;
+  getObject<T extends object>(
+    key: string,
+    scope: StorageScope,
+    fallbackValue: T,
+  ): T;
+  getObject<T extends object>(
+    key: string,
+    scope: StorageScope,
+    fallbackValue?: T,
+  ): T | undefined;
   getObject(
     key: string,
     scope: StorageScope,

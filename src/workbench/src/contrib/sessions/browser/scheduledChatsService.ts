@@ -111,7 +111,7 @@ interface IScheduledChatReceipt {
   readonly automationId: string;
 }
 
-interface IScheduledChatHandoff {
+export interface IScheduledChatHandoff {
   readonly id: string;
   readonly toolOperationId?: string;
   readonly name?: string;

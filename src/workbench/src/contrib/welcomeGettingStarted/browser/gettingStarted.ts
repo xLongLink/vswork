@@ -31,7 +31,7 @@ import {
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { ILink, LinkedText } from "@vswork/core/common/linkedText.js";
-import { parse } from "@vswork/core/common/marshalling.js";
+import { parseCommandArguments } from "@vswork/core/common/marshalling.js";
 import { Schemas, matchesScheme } from "@vswork/core/common/network.js";
 import { OS } from "@vswork/core/common/platform.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -2183,20 +2183,7 @@ export class GettingStartedPage extends EditorPane {
       const commandURI = URI.parse(command);
 
       // execute as command
-      let args = [];
-      try {
-        args = parse(decodeURIComponent(commandURI.query));
-      } catch {
-        // ignore and retry
-        try {
-          args = parse(commandURI.query);
-        } catch {
-          // ignore error
-        }
-      }
-      if (!Array.isArray(args)) {
-        args = [args];
-      }
+      const args = parseCommandArguments(commandURI.query);
 
       // If a step is requesting the OpenFolder action to be executed in an empty workspace...
       if (

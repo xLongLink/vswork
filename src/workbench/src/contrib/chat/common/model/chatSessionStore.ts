@@ -461,7 +461,9 @@ export class ChatSessionStore extends Disposable {
       }
 
       // Check if the transfer has expired
-      const revivedTransferData = revive(transferredSessionForWorkspace);
+      const revivedTransferData = revive<IChatTransfer>(
+        transferredSessionForWorkspace,
+      );
       if (
         Date.now() - transferredSessionForWorkspace.timestampInMilliseconds >
         ChatSessionStore.TRANSFER_EXPIRATION_MS
@@ -474,11 +476,11 @@ export class ChatSessionStore extends Disposable {
         )?.catch(onUnexpectedError);
         return undefined;
       }
-      return (
-        !!LocalChatSessionUri.parseLocalSessionId(
-          revivedTransferData.sessionResource,
-        ) && revivedTransferData.sessionResource
-      );
+      return LocalChatSessionUri.parseLocalSessionId(
+        revivedTransferData.sessionResource,
+      )
+        ? revivedTransferData.sessionResource
+        : undefined;
     } catch (e) {
       this.reportError(
         "getTransferredSession",

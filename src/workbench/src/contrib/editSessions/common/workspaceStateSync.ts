@@ -220,7 +220,7 @@ export class WorkspaceStateSynchroniser
       for (const key of Object.keys(storage)) {
         // Deserialize the stored state
         try {
-          const value = parse(storage[key]);
+          const value = parse<IStorageEntry["value"]>(storage[key]);
           // Run URI conversion on the stored state
           replaceUris(value);
           storageEntries.push({
