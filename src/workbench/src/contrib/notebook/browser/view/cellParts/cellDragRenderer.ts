@@ -150,7 +150,6 @@ export class CodeCellDragImageRenderer {
       `${type}-cell-row`,
     );
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const editorContainer: HTMLElement | null =
       dragImageContainer.querySelector(".cell-editor-container");
     if (!editorContainer) {

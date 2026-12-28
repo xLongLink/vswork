@@ -309,15 +309,12 @@ export class TerminalAppearanceCustomization
     // Tab widgets have no public anchor API; resolve the invoked terminal in its own window.
     const anchor =
       instance.target === TerminalLocation.Editor
-        ? // eslint-disable-next-line eslint-js/no-restricted-syntax
-          targetWindow.document.querySelector<HTMLElement>(
+        ? targetWindow.document.querySelector<HTMLElement>(
             `.tab[data-resource-name="${CSS.escape(basename(instance.resource))}"]:has(.terminal-tab)`,
           )
-        : // eslint-disable-next-line eslint-js/no-restricted-syntax
-          (targetWindow.document.querySelector<HTMLElement>(
+        : (targetWindow.document.querySelector<HTMLElement>(
             `[data-terminal-instance-id="${instance.instanceId}"]`,
           ) ??
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           targetWindow.document.querySelector<HTMLElement>(
             ".single-terminal-tab",
           ));

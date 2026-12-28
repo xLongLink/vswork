@@ -1688,14 +1688,12 @@ class PolicyDiagnosticsAction extends Action2 {
       policyConfigurations.size > 0 ||
       policyReferenceConfigurations.size > 0
     ) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const appliedPolicy: Array<{
         name: string;
         key: string;
         property: any;
         inspection: any;
       }> = [];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const notAppliedPolicy: Array<{
         name: string;
         key: string;

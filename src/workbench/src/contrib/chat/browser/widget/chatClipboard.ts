@@ -52,7 +52,6 @@ export function cloneVisibleSelection(
 
   try {
     const fragment = cloneWithAncestors(range, root);
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- operating on a detached fragment
     for (const element of Array.from(
       fragment.querySelectorAll(
         `[${hiddenElementAttribute}], ${controlSelector}`,
@@ -165,7 +164,6 @@ export function sanitizeChatClipboardFragment(
 ): boolean {
   let changed = false;
 
-  // eslint-disable-next-line eslint-js/no-restricted-syntax -- operating on a detached fragment
   for (const anchor of Array.from(fragment.querySelectorAll("a"))) {
     const target = getLinkTarget(anchor);
     if (isPortableLinkTarget(target)) {
@@ -178,7 +176,6 @@ export function sanitizeChatClipboardFragment(
     changed = true;
   }
 
-  // eslint-disable-next-line eslint-js/no-restricted-syntax -- operating on a detached fragment
   for (const image of Array.from(fragment.querySelectorAll("img"))) {
     if (!isPortableLinkTarget(image.getAttribute("src") ?? "")) {
       replaceWithLabel(image, image.getAttribute("alt") ?? "");
@@ -186,7 +183,6 @@ export function sanitizeChatClipboardFragment(
     }
   }
 
-  // eslint-disable-next-line eslint-js/no-restricted-syntax -- operating on a detached fragment
   for (const element of Array.from(fragment.querySelectorAll("[data-href]"))) {
     element.removeAttribute("data-href");
   }

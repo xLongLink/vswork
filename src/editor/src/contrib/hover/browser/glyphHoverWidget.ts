@@ -120,7 +120,6 @@ export class GlyphHoverWidget
   }
 
   private _updateFont(): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const codeClasses: HTMLElement[] = Array.prototype.slice.call(
       this._hover.contentsDomNode.getElementsByClassName("code"),
     );

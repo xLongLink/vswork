@@ -1081,7 +1081,6 @@ export interface ISettingLinkClickEvent {
 }
 
 function removeChildrenFromTabOrder(node: Element): void {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   const focusableElements = node.querySelectorAll(`
 		[tabindex="0"],
 		input:not([tabindex="-1"]),
@@ -1102,7 +1101,6 @@ function removeChildrenFromTabOrder(node: Element): void {
 }
 
 function addChildrenToTabOrder(node: Element): void {
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   const focusableElements = node.querySelectorAll(
     `[${AbstractSettingRenderer.ELEMENT_FOCUSABLE_ATTR}="true"]`,
   );
@@ -1902,7 +1900,6 @@ class SettingArrayRenderer
 
   renderTemplate(container: HTMLElement): ISettingListItemTemplate {
     const common = this.renderCommonTemplate(null, container, "list");
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const descriptionElement = common.containerElement.querySelector(
       ".setting-item-description",
     )!;
@@ -2051,7 +2048,6 @@ abstract class AbstractSettingObjectRenderer
     widget.domNode.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
     common.toDispose.add(widget);
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const descriptionElement = common.containerElement.querySelector(
       ".setting-item-description",
     )!;
@@ -2677,7 +2673,6 @@ class SettingEnumRenderer
 
     common.toDispose.add(selectBox);
     selectBox.render(common.controlElement);
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const selectElement = common.controlElement.querySelector("select");
     if (selectElement) {
       selectElement.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
@@ -3369,7 +3364,6 @@ export class SettingTreeRenderers extends Disposable {
     element: SettingsTreeSettingElement,
     settingDOMElement: HTMLElement,
   ): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const toolbarElement = settingDOMElement.querySelector(".monaco-toolbar");
     if (toolbarElement) {
       this._contextMenuService.showContextMenu({
@@ -3398,7 +3392,6 @@ export class SettingTreeRenderers extends Disposable {
     treeContainer: HTMLElement,
     key: string,
   ): NodeListOf<HTMLElement> {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     return treeContainer.querySelectorAll(
       `[${AbstractSettingRenderer.SETTING_KEY_ATTR}="${key}"]`,
     );

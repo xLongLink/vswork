@@ -101,7 +101,6 @@ class AnnounceChatConfirmationAction extends Action2 {
       // Reveal the response so its confirmation widget is rendered (the
       // chat list is virtualized — querying before reveal can miss it).
       pendingWidget.reveal(lastResponse);
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const confirmationWidgets =
         pendingWidget.domNode.querySelectorAll<HTMLElement>(
           ".chat-confirmation-widget-container[tabindex]",

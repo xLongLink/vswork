@@ -1727,7 +1727,6 @@ export class MouseTargetFactory {
     request: BareHitTestRequest,
   ): HitTestResult {
     let result: HitTestResult = new UnknownHitTestResult();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (
       typeof (<any>ctx.viewDomNode.ownerDocument).caretRangeFromPoint ===
       "function"

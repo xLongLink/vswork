@@ -40,7 +40,6 @@ export function createChatImageCopyActions(
     ISharedWebContentExtractorService,
   );
   return () => {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const image =
       widget instanceof HTMLImageElement ||
       widget instanceof getWindow(widget).HTMLImageElement

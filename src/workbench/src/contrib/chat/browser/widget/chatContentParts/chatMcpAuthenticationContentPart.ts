@@ -246,7 +246,6 @@ export class ChatMcpAuthenticationContentPart
     );
     store.add(widget.onDidClick(() => void this.authenticate()));
     this.domNode.appendChild(widget.domNode);
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     this.authenticateAction =
       widget.domNode.querySelector<HTMLElement>(".monaco-button") ?? undefined;
     if (

@@ -1484,7 +1484,7 @@ export async function renderReleaseNotesMarkdown(
     .replace(/\s*Navigation End\s*-->/gi, "");
 
   let videoAvailable = false;
-  /* eslint-disable eslint-js/no-restricted-syntax -- Inspect only authored release-note HTML in an inert document. */
+  // Inspect only authored release-note HTML in an inert document.
   text = text.replace(
     /<!--\s*%IF\s+HIGHLIGHTS_VIDEO\s*%([\s\S]*?)%ENDIF\s*%\s*-->/gi,
     (_match, block: string) => {
@@ -1594,7 +1594,6 @@ export async function renderReleaseNotesMarkdown(
       return highlightsVideo?.enabled ? `\n\n${media.outerHTML}\n\n` : "";
     },
   );
-  /* eslint-enable eslint-js/no-restricted-syntax */
   if (!videoAvailable) {
     highlightsVideo?.onDidResolve?.(false);
   }
@@ -1749,7 +1748,7 @@ export async function renderReleaseNotesMarkdown(
     layoutReleaseHighlights(container);
   }
   if (mediaBaseUrl) {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- These media elements are authored in the release note Markdown.
+    // These media elements are authored in the release note Markdown.
     for (const element of container.querySelectorAll(
       "img, video, source, track",
     )) {
@@ -1771,7 +1770,7 @@ export async function renderReleaseNotesMarkdown(
   return sanitizeHtml(container.innerHTML, tryoutSanitizerConfig);
 }
 
-/* eslint-disable eslint-js/no-restricted-syntax -- Inspect only sanitized release-note HTML. */
+// Inspect only sanitized release-note HTML.
 function layoutReleaseHighlights(container: HTMLElement): void {
   for (const highlights of container.querySelectorAll<HTMLElement>(
     ".release-notes-highlights",
@@ -1834,9 +1833,8 @@ function layoutReleaseHighlights(container: HTMLElement): void {
     }
   }
 }
-/* eslint-enable eslint-js/no-restricted-syntax */
 
-/* eslint-disable eslint-js/no-restricted-syntax -- These serialized functions access IDs owned by the isolated release notes webview. */
+// These serialized functions access IDs owned by the isolated release notes webview.
 export function initializeReleaseNotesNavigation(
   targetDocument: Document,
   targetWindow: Window & typeof globalThis,
@@ -1996,4 +1994,3 @@ export function applyReleaseNotesTokenization(
     scrollingElement.scrollLeft = scrollLeft;
   }
 }
-/* eslint-enable eslint-js/no-restricted-syntax */

@@ -4261,7 +4261,6 @@ suite("RunInTerminalTool", () => {
     } as IChatTerminalToolInvocationData;
     (
       runInTerminalTool as unknown as {
-        // eslint-disable-next-line ts-eslint-js/naming-convention
         _registerCompletionNotification: (
           terminal: ITerminalInstance,
           termId: string,
@@ -4381,7 +4380,6 @@ suite("RunInTerminalTool", () => {
 
     (
       runInTerminalTool as unknown as {
-        // eslint-disable-next-line ts-eslint-js/naming-convention
         _registerCompletionNotification: (
           terminal: ITerminalInstance,
           termId: string,
@@ -4480,7 +4478,6 @@ suite("RunInTerminalTool", () => {
 
     (
       runInTerminalTool as unknown as {
-        // eslint-disable-next-line ts-eslint-js/naming-convention
         _registerCompletionNotification: (
           terminal: ITerminalInstance,
           termId: string,
@@ -4589,7 +4586,6 @@ suite("RunInTerminalTool", () => {
     // message that would yield the agent's in-flight `send_to_terminal` reply.
     (
       runInTerminalTool as unknown as {
-        // eslint-disable-next-line ts-eslint-js/naming-convention
         _registerCompletionNotification: (
           terminal: ITerminalInstance,
           termId: string,
@@ -4703,7 +4699,6 @@ suite("RunInTerminalTool", () => {
 
     (
       runInTerminalTool as unknown as {
-        // eslint-disable-next-line ts-eslint-js/naming-convention
         _registerCompletionNotification: (
           terminal: ITerminalInstance,
           termId: string,
@@ -4866,7 +4861,6 @@ suite("RunInTerminalTool", () => {
         "input-needed-steering-session",
       );
       const tool = runInTerminalTool as unknown as {
-        // eslint-disable-next-line ts-eslint-js/naming-convention
         _buildInputNeededSteeringText(
           s: URI,
           t: string,

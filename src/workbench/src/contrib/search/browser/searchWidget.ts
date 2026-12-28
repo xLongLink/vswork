@@ -987,7 +987,6 @@ export class SearchWidget extends Widget {
       }
       keyboardEvent.preventDefault();
     } else if (keyboardEvent.equals(KeyCode.UpArrow)) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       stopPropagationForMultiLineUpwards(
         keyboardEvent,
         this.searchInput?.getValue() ?? "",
@@ -997,7 +996,6 @@ export class SearchWidget extends Widget {
       stopPropagationForMultiLineDownwards(
         keyboardEvent,
         this.searchInput?.getValue() ?? "",
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         this.searchInput?.domNode.querySelector("textarea") ?? null,
       );
     } else if (keyboardEvent.equals(KeyCode.PageUp)) {
@@ -1069,14 +1067,12 @@ export class SearchWidget extends Widget {
       stopPropagationForMultiLineUpwards(
         keyboardEvent,
         this.replaceInput?.getValue() ?? "",
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         this.replaceInput?.domNode.querySelector("textarea") ?? null,
       );
     } else if (keyboardEvent.equals(KeyCode.DownArrow)) {
       stopPropagationForMultiLineDownwards(
         keyboardEvent,
         this.replaceInput?.getValue() ?? "",
-        // eslint-disable-next-line eslint-js/no-restricted-syntax
         this.replaceInput?.domNode.querySelector("textarea") ?? null,
       );
     }

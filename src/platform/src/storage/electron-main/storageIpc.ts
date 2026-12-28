@@ -115,7 +115,6 @@ export class StorageDatabaseChannel
     };
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   listen(
     _: unknown,
     event: string,
@@ -162,7 +161,6 @@ export class StorageDatabaseChannel
 
   //#endregion
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async call(
     _: unknown,
     command: string,

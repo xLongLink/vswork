@@ -1057,7 +1057,6 @@ export class SpotlightOverlay extends Disposable {
           ? [this._options.focusTarget.element]
           : [
               this._target,
-              // eslint-disable-next-line eslint-js/no-restricted-syntax -- querying the spotlight target subtree for focusable controls
               ...this._target.querySelectorAll<HTMLElement>(
                 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
               ),
@@ -1071,7 +1070,6 @@ export class SpotlightOverlay extends Disposable {
 
   private _collectCalloutFocusable(): HTMLElement[] {
     const descriptionFocusables = Array.from(
-      // eslint-disable-next-line eslint-js/no-restricted-syntax -- querying our own callout description subtree for focusable markdown content (e.g. links)
       this._description.querySelectorAll<HTMLElement>(
         'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
       ),

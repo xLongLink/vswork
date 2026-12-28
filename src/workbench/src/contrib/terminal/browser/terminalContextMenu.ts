@@ -40,7 +40,6 @@ export class InstanceContext {
 }
 
 export class TerminalContextActionRunner extends ActionRunner {
-  // eslint-disable-next-line ts-eslint-js/naming-convention
   protected override async runAction(
     action: IAction,
     context?: SingleOrMany<InstanceContext>,

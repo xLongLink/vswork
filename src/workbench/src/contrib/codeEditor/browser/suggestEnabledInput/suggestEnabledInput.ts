@@ -447,7 +447,6 @@ export class SuggestEnabledInput extends Widget {
       "transparent",
     );
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const cursor = this.stylingContainer.getElementsByClassName(
       "cursor",
     )[0] as HTMLDivElement;

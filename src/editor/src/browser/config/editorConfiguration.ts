@@ -215,7 +215,6 @@ export class EditorConfiguration
       pixelRatio: PixelRatio.getInstance(
         getWindowById(this._targetWindowId, true).window,
       ).value,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       editContextSupported:
         typeof (globalThis as any).EditContext === "function",
       accessibilitySupport: this._readAccessibilitySupport(),

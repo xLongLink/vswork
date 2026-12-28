@@ -55,7 +55,6 @@ export class ChatOtherClientToolProgressPart extends BaseChatToolInvocationSubPa
         },
       }),
     );
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const skipLink = rendered.element.querySelector<HTMLAnchorElement>(
       `a[data-href="${skipHref}"]`,
     );

@@ -462,7 +462,6 @@ function validateDiffEditorOptions(
     },
     hideUnchangedRegions: {
       enabled: validateBooleanOption(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         options.hideUnchangedRegions?.enabled ??
           (options.experimental as any)?.collapseUnchangedRegions,
         defaults.hideUnchangedRegions.enabled!,

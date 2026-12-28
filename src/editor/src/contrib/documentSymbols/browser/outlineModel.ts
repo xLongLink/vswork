@@ -83,7 +83,6 @@ export abstract class TreeElement {
       return undefined;
     }
     for (const [, child] of element.children) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const candidate = TreeElement.getElementById(id, child);
       if (candidate) {
         return candidate;
@@ -400,7 +399,6 @@ export class OutlineModel extends TreeElement {
   }
 
   getItemById(id: string): TreeElement | undefined {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     return TreeElement.getElementById(id, this);
   }
 

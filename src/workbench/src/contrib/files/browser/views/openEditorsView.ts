@@ -960,7 +960,6 @@ export class OpenEditorsView extends ViewPane {
     }
 
     const parentNode = this.list.getHTMLElement();
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const childNodes: HTMLElement[] = [].slice.call(
       parentNode.querySelectorAll(".open-editor > a"),
     );

@@ -303,7 +303,6 @@ export class ChatMcpServersInteractionContentPart
         },
       }));
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const startLink = [...messageMd.element.querySelectorAll("a")].find(
       (a) => !a.getAttribute("data-href")?.startsWith("command:"),
     );

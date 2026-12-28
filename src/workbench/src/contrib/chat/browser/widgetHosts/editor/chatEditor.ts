@@ -467,7 +467,6 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 
     // If already showing, just update text
     if (this._loadingContainer) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const existingText = this._loadingContainer.querySelector(
         ".chat-loading-content span",
       );

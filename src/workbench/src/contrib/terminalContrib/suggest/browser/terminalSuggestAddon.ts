@@ -1242,7 +1242,6 @@ export class SuggestAddon
         }),
       );
 
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       const element = this._terminal?.element?.querySelector(
         ".xterm-helper-textarea",
       );

@@ -492,7 +492,6 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
       ) as WorkbenchTable<MarkerTableItem>,
     );
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const list = this.table.domNode.querySelector(
       ".monaco-list-rows",
     )! as HTMLElement;

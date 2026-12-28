@@ -1206,7 +1206,7 @@ abstract class AppearancePanel extends Disposable implements IMenuContent {
   }
 
   private getFocusable(): HTMLElement[] {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax -- the panel owns this subtree, including focusables created by the reused icon picker
+    // Include focusable elements created by the embedded icon picker.
     return Array.from(
       this.domNode.querySelectorAll<HTMLElement>(
         'button, input, [tabindex="0"]',

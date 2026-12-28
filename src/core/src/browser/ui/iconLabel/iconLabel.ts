@@ -196,7 +196,6 @@ export class IconLabel extends Disposable {
       }
     }
 
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const existingIconNode = this.domNode.element.querySelector(
       ".monaco-icon-label-iconpath:not(.monaco-file-icon)",
     );

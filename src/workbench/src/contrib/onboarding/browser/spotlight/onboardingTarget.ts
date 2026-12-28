@@ -209,7 +209,7 @@ export function findOnboardingTarget(
   scope?: string,
 ): HTMLElement | undefined {
   const selector = `[${ONBOARDING_TARGET_ATTR}="${CSS.escape(id)}"]`;
-  // eslint-disable-next-line eslint-js/no-restricted-syntax -- matching only our own onboarding attribute (never foreign classes/structure) is the whole point of this helper
+  // Match only the onboarding attribute so changes to the target's markup are safe.
   const targets = Array.from(
     targetWindow.document.querySelectorAll<HTMLElement>(selector),
   );

@@ -35,7 +35,6 @@ registerThemingParticipant((theme, collector) => {
     const titleBackground = theme.getColor(TITLE_BAR_ACTIVE_BACKGROUND);
     if (titleBackground) {
       const metaElementId = "monaco-workbench-meta-theme-color";
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       let metaElement = mainWindow.document.getElementById(
         metaElementId,
       ) as HTMLMetaElement | null;

@@ -285,7 +285,6 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
     const richLinksEnabled = this.configurationService.getValue<boolean>(
       ChatConfiguration.RichLinks,
     );
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     element.querySelectorAll("a").forEach((a) => {
       const href = a.getAttribute("data-href");
       if (

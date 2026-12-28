@@ -808,7 +808,6 @@ export class XtermTerminal
 
     this._attached = { container, options };
     // Screen must be created at this point as xterm.open is called
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     return this._attached?.container.querySelector(".xterm-screen")!;
   }
 
@@ -1644,7 +1643,6 @@ export class XtermTerminal
     }
   }
 
-  // eslint-disable-next-line ts-eslint-js/naming-convention
   _writeText(data: string): void {
     this.raw.write(data);
   }

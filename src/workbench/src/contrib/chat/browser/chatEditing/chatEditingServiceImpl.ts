@@ -154,7 +154,6 @@ export class ChatEditingService
     this._register(
       textModelService.registerTextModelContentProvider(
         ChatEditingTextModelContentProvider.scheme,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         _instantiationService.createInstance(
           ChatEditingTextModelContentProvider as any,
           this,
@@ -164,7 +163,6 @@ export class ChatEditingService
     this._register(
       textModelService.registerTextModelContentProvider(
         Schemas.chatEditingSnapshotScheme,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         _instantiationService.createInstance(
           ChatEditingSnapshotTextModelContentProvider as any,
           this,

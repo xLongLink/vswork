@@ -192,7 +192,6 @@ export class TroubleshootController
 
         if (this._notebookOverlayDomNode) {
           // Update label
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const labelElement = this._notebookOverlayDomNode.querySelector(
             "div:nth-child(2)",
           ) as HTMLElement;
@@ -202,7 +201,6 @@ export class TroubleshootController
           }
 
           // Update top line
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const topLineElement = this._notebookOverlayDomNode.querySelector(
             "div:first-child",
           ) as HTMLElement;

@@ -381,7 +381,6 @@ class TerminalSuggestContribution
 
     const container = this._resolveAddonContainer(xtermElement);
     addon.setContainerWithOverflow(container);
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const screenElement = xtermElement?.querySelector(".xterm-screen");
     if (dom.isHTMLElement(screenElement)) {
       addon.setScreen(screenElement);

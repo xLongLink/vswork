@@ -621,7 +621,6 @@ interface IMetaData<T, U> {
   type?: IParserType<U>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- IMetaData array holds heterogeneous parser types
 function _isEmpty<T>(
   this: void,
   value: T | undefined,
@@ -648,7 +647,6 @@ function _isEmpty<T>(
   return true;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- IMetaData array holds heterogeneous parser types
 function _assignProperties<T>(
   this: void,
   target: T | undefined,
@@ -705,7 +703,6 @@ function _fillProperties<T>(
   return target;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- IMetaData array holds heterogeneous parser types
 function _fillDefaults<T>(
   this: void,
   target: T | undefined,
@@ -747,7 +744,6 @@ function _fillDefaults<T>(
   return target;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- IMetaData array holds heterogeneous parser types
 function _freeze<T>(
   this: void,
   target: T,

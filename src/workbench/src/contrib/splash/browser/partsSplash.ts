@@ -358,7 +358,6 @@ export class PartsSplash {
   }
 
   private _removePartsSplash(): void {
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const element = mainWindow.document.getElementById(
       PartsSplash._splashElementId,
     );
@@ -367,7 +366,6 @@ export class PartsSplash {
     }
 
     // remove initial colors
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     const defaultStyles =
       mainWindow.document.head.getElementsByClassName("initialShellColors");
     defaultStyles[0]?.remove();

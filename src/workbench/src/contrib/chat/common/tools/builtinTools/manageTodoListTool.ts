@@ -106,7 +106,6 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
     super();
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async invoke(
     invocation: IToolInvocation,
     _countTokens: any,

@@ -266,7 +266,6 @@ export function renderSubagentChatLinks(
   instantiationService: IInstantiationService,
 ): IDisposable {
   const store = new DisposableStore();
-  // eslint-disable-next-line eslint-js/no-restricted-syntax
   for (const anchor of element.querySelectorAll("a")) {
     const chatResource = anchor.getAttribute("data-href");
     if (!chatResource || !isAhpChatChannel(chatResource)) {

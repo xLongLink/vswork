@@ -659,7 +659,6 @@ export interface IChatWidgetRequestAcceptedEvent {
 }
 
 export class ChatWidget extends Disposable implements IChatWidget {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static readonly CONTRIBS: {
     new (...args: [IChatWidget, ...any]): IChatWidgetContrib;
   }[] = [];

@@ -473,7 +473,6 @@ export interface IAddDynamicVariableContext {
   command?: Command;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isAddDynamicVariableContext(
   context: any,
 ): context is IAddDynamicVariableContext {

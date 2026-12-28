@@ -726,7 +726,6 @@ class ChatShownResourceFrame extends Disposable {
           handle.classList.add("active");
           const drag = new DisposableStore();
           // Like the workbench sash: webview iframes would otherwise swallow the pointer while it passes over them.
-          // eslint-disable-next-line eslint-js/no-restricted-syntax
           const iframes = [
             ...handle.ownerDocument.getElementsByTagName("iframe"),
           ];

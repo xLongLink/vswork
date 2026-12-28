@@ -1037,7 +1037,7 @@ export class ReleaseNotesTelemetry extends Disposable {
   }
 }
 
-/* eslint-disable eslint-js/no-restricted-syntax -- These helpers inspect only the isolated release-notes document. */
+// These helpers inspect only the isolated release-notes document.
 /** Assigns bounded identities after sanitization; labels are available only in the offline manifest. */
 export function indexReleaseNotesContent(
   container: HTMLElement,
@@ -1419,4 +1419,3 @@ export function initializeReleaseNotesTelemetry(
   });
   return dispose;
 }
-/* eslint-enable eslint-js/no-restricted-syntax */

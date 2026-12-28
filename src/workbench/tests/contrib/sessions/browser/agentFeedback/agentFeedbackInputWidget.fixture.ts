@@ -256,7 +256,6 @@ function renderInEditor(context: ComponentFixtureContext): Promise<void> {
   // geometry — this is the same reposition path it runs on editor resize.
   return new Promise<void>((resolve) => {
     // this is fine in fixtures
-    // eslint-disable-next-line no-restricted-globals
     requestAnimationFrame(() => {
       editor.layout({ width: 759, height: 260 });
       editor.layout({ width: 760, height: 260 });

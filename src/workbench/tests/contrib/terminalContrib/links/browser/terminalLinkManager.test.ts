@@ -241,7 +241,6 @@ suite("TerminalLinkManager", () => {
     });
   });
 
-  // eslint-disable-next-line ts-eslint-js/naming-convention
   type TestableLinkManager = {
     _showHover: (...args: unknown[]) => IDisposable | undefined;
   };

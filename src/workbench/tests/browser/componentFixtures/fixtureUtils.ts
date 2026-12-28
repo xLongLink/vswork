@@ -4,14 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 // This should be the only place that is allowed to import from @vscode/component-explorer
-// eslint-disable-next-line local/code-import-patterns
 import {
   defineFixture,
   defineFixtureGroup,
   defineFixtureVariants,
   FixtureInputControlOptions,
 } from "@vscode/component-explorer";
-// eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from "zod";
 import {
   DisposableStore,
@@ -277,7 +275,6 @@ import "@vswork/platform/theme/common/colors/listColors.js";
 import "@vswork/platform/theme/common/colors/miscColors.js";
 import "../../../src/common/theme.js";
 
-// eslint-disable-next-line local/code-import-patterns
 import sourceMapSupport from "source-map-support";
 sourceMapSupport.install({
   environment: "browser",
@@ -483,7 +480,6 @@ class NullStorageService implements IStorageService {
 // ============================================================================
 
 // Bundle themes as text so the product JSONC parser handles comments and trailing commas.
-/* eslint-disable local/code-import-patterns */
 import dark_2026 from "../../../../extensions/theme-defaults/themes/2026-dark.json" with { type: "json" };
 import dark_modern from "../../../../extensions/theme-defaults/themes/dark_modern.json" with { type: "json" };
 import dark_plus from "../../../../extensions/theme-defaults/themes/dark_plus.json" with { type: "json" };
@@ -500,7 +496,6 @@ import quietlight from "../../../../extensions/theme-quietlight/themes/quietligh
 import solarized_dark from "../../../../extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json" with { type: "json" };
 import solarized_light from "../../../../extensions/theme-solarized-light/themes/solarized-light-color-theme.json" with { type: "json" };
 import { mainWindow } from "@vswork/core/browser/window.js";
-/* eslint-enable local/code-import-patterns */
 
 function toThemeJsonText(theme: string | object): string {
   return typeof theme === "string" ? theme : JSON.stringify(theme);
@@ -1122,7 +1117,6 @@ export function createEditorServices(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const serviceIdentifiers: ServiceIdentifier<any>[] = [];
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const define = <T>(
     id: ServiceIdentifier<T>,
     ctor: new (...args: any[]) => T,

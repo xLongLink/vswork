@@ -6,7 +6,6 @@
 import { Schemas } from "../common/network.js";
 import { reset } from "./dom.js";
 import { createTrustedTypesPolicy } from "./trustedTypes.js";
-// eslint-disable-next-line no-restricted-imports
 import dompurify, * as DomPurifyTypes from "./dompurify/dompurify.js";
 
 /**

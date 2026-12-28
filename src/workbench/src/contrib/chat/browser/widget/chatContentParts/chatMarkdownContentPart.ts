@@ -915,7 +915,6 @@ export class ChatMarkdownContentPart
       });
 
       // Make katex blocks horizontally scrollable
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       for (const katexBlock of this.domNode.querySelectorAll(
         ".katex-display",
       )) {
@@ -982,7 +981,6 @@ export class ChatMarkdownContentPart
     responseId: string,
   ): IDisposable {
     const store = new DisposableStore();
-    // eslint-disable-next-line eslint-js/no-restricted-syntax
     for (const image of element.querySelectorAll("img")) {
       const source = image.dataset.src;
       const resource = source ? URI.parse(source) : undefined;

@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/* eslint-disable no-restricted-globals */
-
 import type { IMainWindowSandboxGlobals } from "@vswork/core/parts/sandbox/electron-browser/globals.js";
 import type { INativeWindowConfiguration } from "../common/window.js";
 

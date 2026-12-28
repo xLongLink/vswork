@@ -278,7 +278,6 @@ export class Dialog extends Disposable {
       );
       this.options.renderFooter(customFooter);
 
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       for (const el of this.footerContainer.querySelectorAll("a")) {
         el.tabIndex = 0;
         this.footerActionToFocus ??= el;
@@ -348,7 +347,6 @@ export class Dialog extends Disposable {
     }
 
     if (this.options.renderBody || this.options.detailElement) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       for (const el of this.messageContainer.querySelectorAll("a")) {
         el.tabIndex = 0;
       }
@@ -692,7 +690,6 @@ export class Dialog extends Disposable {
               let focusedIndex = -1;
 
               if (this.messageContainer) {
-                // eslint-disable-next-line eslint-js/no-restricted-syntax
                 const links = this.messageContainer.querySelectorAll("a");
                 for (const link of links) {
                   focusableElements.push(link);
@@ -737,7 +734,6 @@ export class Dialog extends Disposable {
               }
 
               if (this.footerContainer) {
-                // eslint-disable-next-line eslint-js/no-restricted-syntax
                 const links = this.footerContainer.querySelectorAll("a");
                 for (const link of links) {
                   focusableElements.push(link);
@@ -1004,7 +1000,6 @@ export class Dialog extends Disposable {
     this.element.style.border = border;
 
     if (linkFgColor) {
-      // eslint-disable-next-line eslint-js/no-restricted-syntax
       for (const el of [
         ...this.messageContainer.getElementsByTagName("a"),
         ...(this.footerContainer?.getElementsByTagName("a") ?? []),

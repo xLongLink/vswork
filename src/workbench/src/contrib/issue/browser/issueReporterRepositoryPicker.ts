@@ -114,7 +114,6 @@ export function renderIssueReporterRepositoryPicker(
         () => {
           if (!store.isDisposed) {
             onDidSelect(name);
-            // eslint-disable-next-line eslint-js/no-restricted-syntax
             container
               .querySelector<HTMLElement>(".issue-reporter-repository-picker")
               ?.focus();
