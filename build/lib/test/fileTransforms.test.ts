@@ -93,7 +93,7 @@ suite("package files", () => {
       cwd,
     }).toArray();
     assert.deepStrictEqual(
-      files.map((file) => file.relative),
+      files.map((file: BuildFile) => file.relative),
       ["keep.js"],
     );
   });
@@ -111,7 +111,7 @@ suite("package files", () => {
       dot: true,
     }).toArray();
     assert.deepStrictEqual(
-      files.map((file) => file.relative),
+      files.map((file: BuildFile) => file.relative),
       [".config"],
     );
   });

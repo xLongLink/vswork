@@ -589,7 +589,7 @@ suite("Policy E2E conversion", () => {
       "policy.json",
     );
     const expectedContent = await fs.readFile(fixturePath, "utf-8");
-    const expectedJson = JSON.parse(expectedContent);
+    const expectedJson: unknown = JSON.parse(expectedContent);
 
     // Compare the rendered JSON with the fixture
     assert.deepStrictEqual(
@@ -608,7 +608,7 @@ suite("Policy E2E conversion", () => {
     );
     const raw = await fs.readFile(policyDataPath, "utf-8");
     const errors: JSONC.ParseError[] = [];
-    const policyData: ExportedPolicyDataDto = JSONC.parse(raw, errors);
+    const policyData = JSONC.parse(raw, errors) as ExportedPolicyDataDto;
 
     assert.strictEqual(
       errors.length,
@@ -631,9 +631,9 @@ suite("Policy E2E conversion", () => {
       "policies",
       "policyData.jsonc",
     );
-    const policyData: ExportedPolicyDataDto = JSONC.parse(
+    const policyData = JSONC.parse(
       await fs.readFile(policyDataPath, "utf-8"),
-    );
+    ) as ExportedPolicyDataDto;
     const statuses = new Set([
       "enforced",
       "partial",

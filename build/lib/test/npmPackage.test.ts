@@ -55,7 +55,7 @@ suite("npmPackage", () => {
       JSON.stringify({ name, version }),
     );
     await ensureNpmPackage(name, modules, {
-      fetch: async () => assert.fail("Unexpected download"),
+      fetch: () => assert.fail("Unexpected download"),
     });
     assert.equal(fs.realpathSync(target), fs.realpathSync(installed));
   });
@@ -65,18 +65,22 @@ suite("npmPackage", () => {
     let attempts = 0;
     await ensureNpmPackage(name, modules, {
       retryDelay: 0,
-      async fetch(url) {
+      fetch(url) {
         assert.equal(
           url,
           `https://registry.npmjs.org/${name}/-/copilot-darwin-arm64-${version}.tgz`,
         );
         assert.equal(fs.existsSync(target), false);
         if (++attempts === 1) {
-          throw Object.assign(new Error("reset"), { code: "ECONNRESET" });
+          return Promise.reject(
+            Object.assign(new Error("reset"), { code: "ECONNRESET" }),
+          );
         }
-        return attempts === 2
-          ? new Response(null, { status: 429 })
-          : new Response(archive);
+        return Promise.resolve(
+          attempts === 2
+            ? new Response(null, { status: 429 })
+            : new Response(archive),
+        );
       },
     });
     assert.equal(attempts, 3);
@@ -96,9 +100,9 @@ suite("npmPackage", () => {
       await assert.rejects(
         ensureNpmPackage(name, modules, {
           retryDelay: 0,
-          async fetch() {
+          fetch() {
             attempts++;
-            return new Response("ECONNRESET", { status });
+            return Promise.resolve(new Response("ECONNRESET", { status }));
           },
         }),
         new RegExp(`HTTP ${status}`),
@@ -124,11 +128,11 @@ suite("npmPackage", () => {
       await assert.rejects(
         ensureNpmPackage(name, modules, {
           retryDelay: 0,
-          async fetch() {
+          fetch() {
             lastError = Object.assign(new Error(`ECONNRESET ${++attempts}`), {
               code,
             });
-            throw lastError;
+            return Promise.reject(lastError);
           },
         }),
         (error) => error instanceof Error && error.cause === lastError,
@@ -142,7 +146,7 @@ suite("npmPackage", () => {
     lock("sha1-unused");
     await assert.rejects(
       ensureNpmPackage(name, modules, {
-        fetch: async () => assert.fail("Unexpected download"),
+        fetch: () => assert.fail("Unexpected download"),
       }),
       /Missing SHA-512/,
     );
@@ -154,10 +158,12 @@ suite("npmPackage", () => {
     await assert.rejects(
       ensureNpmPackage(name, modules, {
         retryDelay: 0,
-        async fetch() {
-          return ++attempts === 1
-            ? new Response(null, { status: 503 })
-            : new Response("corrupted");
+        fetch() {
+          return Promise.resolve(
+            ++attempts === 1
+              ? new Response(null, { status: 503 })
+              : new Response("corrupted"),
+          );
         },
       }),
       /integrity mismatch/,
@@ -176,9 +182,9 @@ suite("npmPackage", () => {
       requestedVersion = version,
     ) => {
       const options: EnsureNpmPackageOptions = {
-        async fetch() {
+        fetch() {
           attempts++;
-          return new Response(bytes);
+          return Promise.resolve(new Response(bytes));
         },
       };
       return materializeNpmPackageVersion(

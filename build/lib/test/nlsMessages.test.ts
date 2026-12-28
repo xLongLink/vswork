@@ -26,8 +26,8 @@ suite("NLS JavaScript messages", () => {
 
     assert.deepStrictEqual(
       {
-        ascii: !/[^\x00-\x7f]/.test(serialized),
-        messages: JSON.parse(serialized),
+        ascii: !/\P{ASCII}/u.test(serialized),
+        messages: JSON.parse(serialized) as unknown,
       },
       {
         ascii: true,
@@ -42,8 +42,8 @@ suite("NLS JavaScript messages", () => {
       languages.map((language) => {
         const serialized = serializeNlsData(language);
         return {
-          ascii: !/[^\x00-\x7f]/.test(serialized),
-          language: JSON.parse(serialized),
+          ascii: !/\P{ASCII}/u.test(serialized),
+          language: JSON.parse(serialized) as unknown,
         };
       }),
       languages.map((language) => ({ ascii: true, language })),
@@ -99,7 +99,7 @@ suite("NLS JavaScript messages", () => {
         const context = { _VSCODE_NLS_MESSAGES: [] as string[] };
         vm.runInNewContext(javascript, context);
         return {
-          ascii: !/[^\x00-\x7f]/.test(javascript),
+          ascii: !/\P{ASCII}/u.test(javascript),
           messages: Array.from(context._VSCODE_NLS_MESSAGES),
           json: await fs.promises.readFile(
             path.join(outDir, "nls.messages.json"),

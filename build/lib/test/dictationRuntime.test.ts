@@ -9,6 +9,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { suite, test } from "node:test";
+import workspace from "../../../package.json" with { type: "json" };
 import {
   fetchDependencyLibraries,
   getStandardArtifacts,
@@ -50,16 +51,10 @@ suite("dictation runtime", () => {
     const sdkRoot = resolveSdkPackageRoot();
     const sdkPackage = JSON.parse(
       fs.readFileSync(path.join(sdkRoot, "package.json"), "utf8"),
-    );
+    ) as { version: string };
     const sdkDependencies = JSON.parse(
       fs.readFileSync(path.join(sdkRoot, "deps_versions.json"), "utf8"),
-    );
-    const workspace = JSON.parse(
-      fs.readFileSync(
-        path.resolve(import.meta.dirname, "../../../package.json"),
-        "utf8",
-      ),
-    );
+    ) as IFoundryDependencyVersions;
     assert.deepStrictEqual(
       {
         version: sdkPackage.version,
@@ -135,9 +130,7 @@ suite("dictation runtime", () => {
             target,
             getStandardArtifacts(dependencies),
             targetDirectory,
-            async () => {
-              throw new Error("download attempted");
-            },
+            () => Promise.reject(new Error("download attempted")),
           ),
           /download attempted/,
         );
@@ -162,9 +155,7 @@ suite("dictation runtime", () => {
           "win32-x64",
           getStandardArtifacts(futureDependencies),
           binDir,
-          async () => {
-            throw new Error("download attempted");
-          },
+          () => Promise.reject(new Error("download attempted")),
         ),
         /NuGet SHA-512 pins .* must match exactly/,
       );
@@ -211,10 +202,10 @@ suite("dictation runtime", () => {
           "win32-x64",
           getStandardArtifacts(dependencies),
           binDir,
-          async (url, dest) => {
+          (url, dest) => {
             downloadedUrls.push(url);
             // AdmZip rejects this fixture if construction precedes hash verification.
-            fs.writeFileSync(dest, "not a ZIP archive");
+            return fs.promises.writeFile(dest, "not a ZIP archive");
           },
         ),
         /SHA-512 mismatch for Microsoft\.ML\.OnnxRuntime 1\.31\.0/,

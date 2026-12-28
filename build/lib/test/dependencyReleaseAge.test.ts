@@ -48,9 +48,11 @@ function fakeRegistry(
   const lookups: string[] = [];
   return {
     lookups,
-    async release(ecosystem, name, version) {
+    release(ecosystem, name, version) {
       lookups.push(`${ecosystem}:${name}@${version}`);
-      return releases[`${name}@${version}`] ?? { kind: "notFound" };
+      return Promise.resolve(
+        releases[`${name}@${version}`] ?? { kind: "notFound" },
+      );
     },
   };
 }
@@ -847,13 +849,16 @@ suite("dependencyReleaseAge", () => {
       "https://registry.npmjs.org/down": [{ status: 500 }, { status: 500 }],
     };
     const registry = createPublicRegistry(
-      async (url) => {
+      (url) => {
         requests.push(url);
         const response = responses[url]?.shift();
         if (!response) {
-          throw new Error(`unexpected request ${url}`);
+          return Promise.reject(new Error(`unexpected request ${url}`));
         }
-        return { status: response.status, body: response.body };
+        return Promise.resolve({
+          status: response.status,
+          body: response.body,
+        });
       },
       [0],
     );
@@ -887,16 +892,16 @@ suite("dependencyReleaseAge", () => {
   test("keeps to one crates.io request per second, retries included", async () => {
     const starts: number[] = [];
     let first = true;
-    const registry = createPublicRegistry(async () => {
+    const registry = createPublicRegistry(() => {
       starts.push(Date.now());
       if (first) {
         first = false;
-        return { status: 500, body: undefined };
+        return Promise.resolve({ status: 500, body: undefined });
       }
-      return {
+      return Promise.resolve({
         status: 200,
         body: { version: { created_at: "2026-09-01T00:00:00Z" } },
-      };
+      });
     }, [0]);
     await Promise.all([
       registry.release("crates", "a", "1.0.0"),

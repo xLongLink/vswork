@@ -583,8 +583,8 @@ suite("Sessions presentation entry isolation", () => {
   }
 
   for (const target of ["web", "desktop", "server-web"] as const) {
-    test(`${target} production resource copying excludes dedicated mobile assets`, async () => {
-      const resources = await getResourcePaths(
+    test(`${target} production resource copying excludes dedicated mobile assets`, () => {
+      const resources = getResourcePaths(
         path.join(repositoryRoot, "src"),
         target,
       );

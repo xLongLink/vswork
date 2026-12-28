@@ -9,7 +9,7 @@ import { once } from "events";
 import * as fs from "fs/promises";
 import * as os from "os";
 import * as path from "path";
-import { createRequire } from "module";
+import { createRequire, type SourceMapPayload } from "module";
 import { pathToFileURL } from "url";
 import { suite, test } from "node:test";
 import { setTimeout as delay } from "timers/promises";
@@ -155,7 +155,9 @@ suite("extension transpilation pipeline", () => {
       );
       assert.doesNotMatch(code, /\bimport\s*\(/);
       const require = createRequire(path.join(extension, "package.json"));
-      const { load } = require("./out/entry.js");
+      const { load } = require("./out/entry.js") as {
+        load: (name: string) => Promise<{ value: number }>;
+      };
       assert.equal(
         require.cache[require.resolve("./out/feature.js")],
         undefined,
@@ -207,11 +209,14 @@ suite("extension transpilation pipeline", () => {
       const project = path.join(extension, "tsconfig.json");
       await buildExtension(project, "transpile");
       const require = createRequire(path.join(extension, "package.json"));
-      const esm = await import(pathToFileURL(path.join(out, "entry.mjs")).href);
+      type Entry = { value: number };
+      const esm = (await import(
+        pathToFileURL(path.join(out, "entry.mjs")).href
+      )) as Entry;
       const code = await fs.readFile(path.join(out, "entry.mjs"), "utf8");
       const map = JSON.parse(
         Buffer.from(code.split("base64,").at(-1)!, "base64").toString(),
-      );
+      ) as SourceMapPayload;
       assert.equal(
         path.resolve(out, map.sources[0]),
         path.join(source, "entry.mts"),
@@ -223,9 +228,9 @@ suite("extension transpilation pipeline", () => {
         {
           files: (await fs.readdir(out)).sort(),
           values: [
-            require(path.join(out, "entry.js")).value,
+            (require(path.join(out, "entry.js")) as Entry).value,
             esm.value,
-            require(path.join(out, "entry.cjs")).value,
+            (require(path.join(out, "entry.cjs")) as Entry).value,
           ],
           resource: await fs.readFile(path.join(out, ".resource.json"), "utf8"),
         },

@@ -43,6 +43,7 @@ test("ASAR unpacks hidden binaries but excludes hidden files from skipping and d
   );
   const external: string[] = [];
   for await (const file of output) {
+    assert.ok(file instanceof BuildFile);
     if (file.path === archive) {
       await writeFile(archive, file.contents);
     } else {

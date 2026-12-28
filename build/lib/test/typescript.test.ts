@@ -47,7 +47,7 @@ suite("TypeScript projects", () => {
     );
     const map = JSON.parse(
       await fs.readFile(path.join(root, "entry.js.map"), "utf8"),
-    );
+    ) as import("node:module").SourceMapPayload;
     assert.deepStrictEqual(map.sourcesContent, ["export const value = 1;"]);
   });
 

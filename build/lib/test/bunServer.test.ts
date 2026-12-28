@@ -5,16 +5,11 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
+import packageJson from "../../../package.json" with { type: "json" };
 
 const cwd = resolve(import.meta.dirname, "../../..");
 const options = {
@@ -67,8 +62,5 @@ test("Bun server CLI prints the product version and exits without an active wind
     ],
     options,
   );
-  assert.equal(
-    result.split(/\r?\n/)[0],
-    JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")).version,
-  );
+  assert.equal(result.split(/\r?\n/)[0], packageJson.version);
 });
