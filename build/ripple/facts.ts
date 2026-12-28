@@ -6,9 +6,18 @@
 import type { ExportTarget, Heritage, Origin, Reference } from './graph.ts';
 
 interface ScopeInput {
+	statements: [start: number, end: number, owner: 'Skip' | 'Init' | 'ExportList' | { Decl: number }][];
+	members: [
+		start: number,
+		end: number,
+		decl: number,
+		kind: 'Enum' | 'Object' | 'Namespace' | 'Static' | 'Instance',
+		ordered: boolean,
+		initialized: boolean
+	][];
 	declarations: ({ Root: string[]; Member?: never } | { Member: [parent: number, name: string, instance: boolean]; Root?: never })[];
-	symbols: [name: string | null, binding: number | null, owners: number[], references: [source: number | null, member: string | null][]][];
-	receivers: [source: number, property: string | null][];
+	symbols: [name: string | null, binding: number | null, positions: number[], references: [position: number, member: string | null][]][];
+	receivers: [position: number, property: string | null][];
 	local_exports: [string, string][];
 	exports: [string, ExportTarget][];
 }
@@ -31,11 +40,10 @@ interface Syntax {
 	mutated_by: number[][];
 	writes: [number, number][];
 	state_reads: [number, number, number[]][];
-	starts: number[];
 	order_pos: number[];
-	statements: [number, number][];
-	enums: [number, number | null][];
-	sizes: number[];
+	source_size: number;
+	node_offset: number;
+	excluded: [number, number][];
 }
 
 const bytes = (s: string) => Buffer.from(s);
@@ -78,7 +86,7 @@ function compareRefs(a: Reference, b: Reference) {
 	return b.Global !== undefined ? compare(a.Global!, b.Global) : 1;
 }
 
-function effects(s: Syntax, refs: Reference[][], children: number[][]) {
+function effects(s: Syntax, refs: Reference[][], children: number[][], starts: number[]) {
 	const { escaping, calls, load_calls, decls, writes, order_pos } = s;
 	const callers: number[][] = decls.map(() => []);
 	const stack: number[] = [];
@@ -122,7 +130,7 @@ function effects(s: Syntax, refs: Reference[][], children: number[][]) {
 	for (const [state, writer] of writes) {
 		written.add(state);
 		if (writer) {
-			order_pos[writer] = Math.min(order_pos[writer], s.starts[writer]);
+			order_pos[writer] = Math.min(order_pos[writer], starts[writer]);
 		}
 		for (const target of [state, ...children[state]]) {
 			if (target !== writer) {
@@ -187,7 +195,79 @@ function uniqueKey(counts: Map<string, number>, name: string) {
 	return count ? `${name}#${count}` : name;
 }
 
+function ownership({ statements, members, declarations }: ScopeInput) {
+	const starts = declarations.map(() => 0);
+	const boundaries: number[] = [];
+	const receivers = new Set<number>();
+	const ordered = new Set<number>();
+	const enums: [number, number | null][] = [];
+	const runtime: [start: number, declaration: number][] = [];
+	for (const [start, end, owner] of statements) {
+		boundaries.push(start, end);
+		if (typeof owner === 'object') {
+			starts[owner.Decl] = start;
+			runtime.push([start, owner.Decl]);
+		} else if (owner === 'Init') {
+			runtime.push([start, 0]);
+		}
+	}
+	let previous: number | null = null;
+	members.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+	for (const [start, end, d, kind, trackOrder, initialized] of members) {
+		boundaries.push(start, end);
+		starts[d] = start;
+		if (trackOrder) {
+			ordered.add(d);
+		}
+		if (kind === 'Object' || kind === 'Static') {
+			receivers.add(d);
+		}
+		if (kind === 'Enum' && !initialized) {
+			enums.push([d, previous]);
+		}
+		previous = kind === 'Enum' ? d : null;
+	}
+	// Effects use the enclosing statement at load time and the member for deferred calls.
+	const ranges: [start: number, statement: number | null, node: number | null][] = [];
+	const exportRanges = new Set<number>();
+	let i = -1;
+	let j = -1;
+	for (const pos of boundaries.sort((a, b) => a - b)) {
+		if (ranges.at(-1)?.[0] === pos) {
+			continue;
+		}
+		while (i + 1 < statements.length && statements[i + 1][0] <= pos) {
+			i++;
+		}
+		while (j + 1 < members.length && members[j + 1][0] <= pos) {
+			j++;
+		}
+		const owner = i >= 0 && pos < statements[i][1] ? statements[i][2] : 'Skip';
+		const statement = typeof owner === 'object' ? owner.Decl : owner === 'Init' ? 0 : null;
+		if (owner === 'ExportList') {
+			exportRanges.add(ranges.length);
+		}
+		ranges.push([pos, statement, j >= 0 && pos < members[j][1] ? members[j][2] : statement]);
+	}
+	function index(pos: number) {
+		let lo = 0;
+		let hi = ranges.length;
+		while (lo < hi) {
+			const mid = (lo + hi) >>> 1;
+			if (ranges[mid][0] <= pos) {
+				lo = mid + 1;
+			} else {
+				hi = mid;
+			}
+		}
+		return lo - 1;
+	}
+	return { ranges, index, starts, receivers, exportRanges, ordered, enums, runtime };
+}
+
 function bind(input: ScopeInput) {
+	const spans = ownership(input);
+	const { ranges, index } = spans;
 	const roots = new Map<string, number>();
 	const keys: string[] = [];
 	const members = input.declarations.map(() => new Map<string, number>());
@@ -222,7 +302,11 @@ function bind(input: ScopeInput) {
 			refs[src].push({ Local: target });
 		}
 	}
-	for (const [src, property] of input.receivers) {
+	for (const [pos, property] of input.receivers) {
+		const src = ranges[index(pos)]?.[2] ?? null;
+		if (src === null || !spans.receivers.has(src)) {
+			continue;
+		}
 		const declaration = input.declarations[src];
 		if (declaration.Member) {
 			localRef(src, declaration.Member[0], property);
@@ -230,18 +314,32 @@ function bind(input: ScopeInput) {
 	}
 	const used = new Set<number>();
 	const byName = new Map<string, ExportTarget[]>();
-	const locals = input.symbols.map(([name, binding, owners, references]) => {
-		const targets = binding === null ? [...new Set(owners)] : [];
+	const locals = input.symbols.map(([name, binding, positions, references]) => {
+		const targets: number[] = [];
+		if (binding === null) {
+			for (const pos of positions) {
+				const d = ranges[index(pos)]?.[name === null ? 2 : 1] ?? null;
+				if (d !== null && !targets.includes(d)) {
+					targets.push(d);
+				}
+			}
+		}
 		if (name !== null && (binding !== null || targets.length)) {
 			byName.set(name, binding === null ? targets.map(Local => ({ Local })) : [{ Binding: binding }]);
 		}
-		for (const [src, member] of references) {
+		for (const [pos, member] of references) {
+			const range = index(pos);
+			const src = ranges[range]?.[2] ?? null;
+			if (src === null) {
+				if (binding !== null && spans.exportRanges.has(range)) {
+					used.add(binding);
+				}
+				continue;
+			}
 			if (binding !== null) {
 				used.add(binding);
-				if (src !== null) {
-					refs[src].push({ Import: { binding, member } });
-				}
-			} else if (src !== null) {
+				refs[src].push({ Import: { binding, member } });
+			} else {
 				for (const local of targets) {
 					localRef(src, local, member);
 				}
@@ -255,12 +353,133 @@ function bind(input: ScopeInput) {
 		}
 	}
 	const decls = keys.map((key, i) => [key, [...members[i]].sort(([a], [b]) => compare(a, b)), children[i]]);
-	return { layout: { decls, locals }, scope: { keys, children, gates, refs, used, targets: input.exports.sort(([a], [b]) => compare(a, b)) } };
+	return { layout: { decls, locals, ranges }, scope: { spans, keys, children, gates, refs, used, targets: input.exports.sort(([a], [b]) => compare(a, b)) } };
 }
 
 type BoundScope = ReturnType<typeof bind>['scope'];
 
-function extract(s: Syntax, data: Buffer, { refs, used, targets, keys, children, gates }: BoundScope) {
+class DeclarationBytes {
+	private buffer = Buffer.allocUnsafe(128);
+	length = 0;
+
+	private reserve(size: number) {
+		if (this.length + size > this.buffer.length) {
+			const next = Buffer.allocUnsafe(Math.max(this.length + size, this.buffer.length * 2));
+			next.set(this.buffer);
+			this.buffer = next;
+		}
+	}
+
+	append(data: Buffer, start: number, size: number) {
+		this.reserve(size);
+		this.length += data.copy(this.buffer, this.length, start, start + size);
+	}
+
+	push(byte: number) {
+		this.reserve(1);
+		this.buffer[this.length++] = byte;
+	}
+
+	view(start = 0) {
+		return this.buffer.subarray(start, this.length);
+	}
+}
+
+function syntaxBytes(s: Syntax, data: Buffer, { ranges, index, ordered, runtime }: BoundScope['spans'], keys: string[]) {
+	const content = keys.map(() => new DeclarationBytes());
+	const initializers: bigint[] = [];
+	let offset = s.source_size;
+	let pos = 0;
+	let range = -1;
+	let excluded = 0;
+	function uint() {
+		if (data[offset] < 128) {
+			return data[offset++];
+		}
+		let value = 0;
+		for (let shift = 0; shift <= 28 && offset < data.length; shift += 7) {
+			const byte = data[offset++];
+			value |= (byte & 127) << shift;
+			if (byte < 128) {
+				return value >>> 0;
+			}
+		}
+		throw new Error('Invalid syntax offset');
+	}
+	function owner() {
+		const delta = uint();
+		const step = (delta >>> 1) ^ -(delta & 1);
+		pos += step;
+		if (step < 0) {
+			range = index(pos);
+			while (excluded && s.excluded[excluded - 1][1] > pos) {
+				excluded--;
+			}
+		}
+		while (excluded < s.excluded.length && s.excluded[excluded][1] <= pos) {
+			excluded++;
+		}
+		if (excluded < s.excluded.length && s.excluded[excluded][0] <= pos) {
+			return null;
+		}
+		while (range + 1 < ranges.length && ranges[range + 1][0] <= pos) {
+			range++;
+		}
+		return ranges[range]?.[2] ?? null;
+	}
+	let statement = 0;
+	let initStart = 0;
+	let entered = -1;
+	function finish() {
+		if (runtime[statement][1] === 0) {
+			initializers.push(hash(content[0].view(initStart)) ^ 1n);
+			initStart = content[0].length;
+		}
+	}
+	while (offset < s.node_offset) {
+		const d = owner();
+		const size = uint();
+		if (d === null || !size) {
+			continue;
+		}
+		while (statement + 1 < runtime.length && runtime[statement + 1][0] <= pos) {
+			finish();
+			statement++;
+		}
+		if (entered !== d && ordered.has(d)) {
+			const parent = content[runtime[statement][1]];
+			parent.push(0xfa);
+			const key = bytes(keys[d]);
+			parent.append(key, 0, key.length);
+		}
+		entered = d;
+		const target = content[d];
+		target.append(data, pos, size);
+		target.push(0xff);
+	}
+	while (statement < runtime.length) {
+		finish();
+		statement++;
+	}
+	// Identical tokens can parse differently after automatic semicolon insertion.
+	pos = 0;
+	range = -1;
+	excluded = 0;
+	while (offset < data.length) {
+		const d = owner();
+		const kind = data[offset++];
+		if (d !== null) {
+			content[d].push(0xfb);
+			content[d].push(kind);
+		}
+	}
+	if (offset !== data.length) {
+		throw new Error('Invalid syntax frame');
+	}
+	return { content, initializers };
+}
+
+function extract(s: Syntax, data: Buffer, { spans, refs, used, targets, keys, children, gates }: BoundScope) {
 	const { decls, bindings, specs } = s;
 	if (decls.length !== keys.length) {
 		throw new Error('Incomplete declaration layout');
@@ -271,25 +490,20 @@ function extract(s: Syntax, data: Buffer, { refs, used, targets, keys, children,
 		}
 	}
 	const imports = s.pending_imports.map(([spec, ids]) => [spec, ids.some(id => used.has(id))]);
-	const global = effects(s, refs, children);
+	const global = effects(s, refs, children, spans.starts);
 	const uses = decls.map(() => new Set<bigint>());
 	for (const [d, name] of s.uses) {
 		uses[d].add(nameId(name));
 	}
 
-	let offset = 0;
-	function take(size: number) {
-		const start = offset;
-		offset += size;
-		return data.subarray(start, offset);
-	}
+	const { content, initializers } = syntaxBytes(s, data, spans, keys);
 	function imported(index: number) {
 		const { spec, imported } = bindings[index];
 		const name = imported === 'Default' ? '<default>' : imported === 'Namespace' ? '<namespace>' : imported.Named;
 		return [specs[spec], name];
 	}
-	const hashes = s.sizes.map((size, d) => {
-		const tokens = take(size);
+	const hashes = content.map((value, d) => {
+		const tokens = value.view();
 		const parts = [tokens];
 		const ordered = refs[d].sort(compareRefs);
 		refs[d] = ordered.filter((r, i) => !i || compareRefs(ordered[i - 1], r) !== 0);
@@ -305,13 +519,14 @@ function extract(s: Syntax, data: Buffer, { refs, used, targets, keys, children,
 		}
 		return hash(parts.length === 1 ? tokens : Buffer.concat(parts));
 	});
-	for (const [d, previous] of s.enums) {
+	for (const [d, previous] of spans.enums) {
 		hashes[d] = hash(Buffer.concat([littleEndian(hashes[d]), littleEndian(previous === null ? 0n : hashes[previous])]));
 	}
 	const order: [bigint, number][] = [];
-	for (const [d, size] of s.statements) {
+	let init = 0;
+	for (const [, d] of spans.runtime) {
 		if (!d) {
-			order.push([hash(take(size)) ^ 1n, 0]);
+			order.push([initializers[init++], 0]);
 		} else {
 			const nodes = [d, ...children[d]].filter(n => s.order_pos[n] !== 0xffffffff);
 			nodes.sort((a, b) => s.order_pos[a] - s.order_pos[b] || a - b);
@@ -319,9 +534,6 @@ function extract(s: Syntax, data: Buffer, { refs, used, targets, keys, children,
 				order.push([hash(bytes(keys[n])), n]);
 			}
 		}
-	}
-	if (offset !== data.length) {
-		throw new Error('Invalid syntax frame');
 	}
 	// Include the binding of each export, even if its target declaration did not change.
 	const exports = new Map<string, bigint>();
