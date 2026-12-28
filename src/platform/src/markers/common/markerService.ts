@@ -268,15 +268,15 @@ export class MarkerService implements IMarkerService {
     resource: URI,
     data: IMarkerData,
   ): IMarker | undefined {
-    let {
+    const {
       code,
       severity,
       message,
       source,
-      startLineNumber,
-      startColumn,
-      endLineNumber,
-      endColumn,
+      startLineNumber: initialStartLineNumber,
+      startColumn: initialStartColumn,
+      endLineNumber: initialEndLineNumber,
+      endColumn: initialEndColumn,
       relatedInformation,
       modelVersionId,
       tags,
@@ -287,12 +287,14 @@ export class MarkerService implements IMarkerService {
       return undefined;
     }
 
-    // santize data
-    startLineNumber = startLineNumber > 0 ? startLineNumber : 1;
-    startColumn = startColumn > 0 ? startColumn : 1;
-    endLineNumber =
-      endLineNumber >= startLineNumber ? endLineNumber : startLineNumber;
-    endColumn = endColumn > 0 ? endColumn : startColumn;
+    const startLineNumber =
+      initialStartLineNumber > 0 ? initialStartLineNumber : 1;
+    const startColumn = initialStartColumn > 0 ? initialStartColumn : 1;
+    const endLineNumber =
+      initialEndLineNumber >= startLineNumber
+        ? initialEndLineNumber
+        : startLineNumber;
+    const endColumn = initialEndColumn > 0 ? initialEndColumn : startColumn;
 
     return {
       resource,
@@ -384,11 +386,8 @@ export class MarkerService implements IMarkerService {
   }
 
   read(filter: IMarkerReadOptions = Object.create(null)): IMarker[] {
-    let { owner, resource, severities, take } = filter;
-
-    if (!take || take < 0) {
-      take = -1;
-    }
+    const { owner, resource, severities, take: initialTake } = filter;
+    const take = initialTake && initialTake > 0 ? initialTake : -1;
 
     if (owner && resource) {
       // exactly one owner AND resource

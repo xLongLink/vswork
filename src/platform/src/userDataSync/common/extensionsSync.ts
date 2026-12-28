@@ -528,8 +528,13 @@ export class ExtensionsSynchroniser
     ][],
     force: boolean,
   ): Promise<void> {
-    let { skippedExtensions, builtinExtensions, localExtensions } =
-      resourcePreviews[0][0];
+    const {
+      skippedExtensions: initialSkippedExtensions,
+      builtinExtensions: initialBuiltinExtensions,
+      localExtensions,
+    } = resourcePreviews[0][0];
+    let skippedExtensions = initialSkippedExtensions;
+    let builtinExtensions = initialBuiltinExtensions;
     const { local, remote, localChange, remoteChange } = resourcePreviews[0][1];
 
     if (localChange === Change.None && remoteChange === Change.None) {

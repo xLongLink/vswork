@@ -189,7 +189,8 @@ export function getRelativeLocation(
   const directionOrientation = getDirectionOrientation(direction);
 
   if (orientation === directionOrientation) {
-    let [rest, index] = tail(location);
+    const [rest, initialIndex] = tail(location);
+    let index = initialIndex;
 
     if (direction === Direction.Right || direction === Direction.Down) {
       index += 1;

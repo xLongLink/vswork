@@ -420,14 +420,15 @@ suite("SessionComparisonService", () => {
   });
 
   test("restores nested multi-harness attempts and evaluators while tracking their own status and identities across reload", async () => {
-    let {
-      service,
+    const {
+      service: initialService,
       sessionsManagementService,
       groupsService,
       storageService,
       chatService,
       restoreNestedComparison,
     } = createServices();
+    let service = initialService;
     const firstStatus = observableValue("first", SessionStatus.Completed);
     const secondStatus = observableValue("second", SessionStatus.InProgress);
     const archived = observableValue("archived", false);
@@ -639,8 +640,12 @@ suite("SessionComparisonService", () => {
   });
 
   test("shared owners retain both comparisons through chat moves and deletions", async () => {
-    let { service, sessionsManagementService, restoreNestedComparison } =
-      createServices();
+    const {
+      service: initialService,
+      sessionsManagementService,
+      restoreNestedComparison,
+    } = createServices();
+    let service = initialService;
     const parents = ["first", "second"].map((id) => {
       const session = stubSession(id);
       return {
@@ -718,12 +723,13 @@ suite("SessionComparisonService", () => {
   for (const evaluator of ["judge", "synthesis"] as const) {
     for (const destinationKind of ["promoted", "existing"] as const) {
       test(`${evaluator} creation preserves an attempt moved elsewhere (${destinationKind} session)`, async () => {
-        let {
-          service,
+        const {
+          service: initialService,
           sessionsManagementService,
           groupsService,
           restoreNestedComparison,
         } = createServices();
+        let service = initialService;
         const status = observableValue("status", SessionStatus.InProgress);
         const first = stubSession("first", status);
         const chats = observableValue<readonly IChat[]>("chats", [
@@ -833,12 +839,13 @@ suite("SessionComparisonService", () => {
     SessionComparisonParticipantRole.Synthesis,
   ]) {
     test(`moved ${role} resolves only its exact live chat and retains that identity through another move`, async () => {
-      let {
-        service,
+      const {
+        service: initialService,
         sessionsManagementService,
         chatService,
         restoreNestedComparison,
       } = createServices();
+      let service = initialService;
       const status = observableValue("status", SessionStatus.InProgress);
       const first = stubSession("first", status);
       const chats = observableValue<readonly IChat[]>("chats", [
@@ -917,8 +924,12 @@ suite("SessionComparisonService", () => {
 
   for (const evaluator of ["judge", "synthesis"] as const) {
     test(`archiving a native parent cleans up a ${evaluator} registered during creation`, async () => {
-      let { service, sessionsManagementService, restoreNestedComparison } =
-        createServices();
+      const {
+        service: initialService,
+        sessionsManagementService,
+        restoreNestedComparison,
+      } = createServices();
+      let service = initialService;
       const status = observableValue("status", SessionStatus.InProgress);
       const archived = observableValue("archived", false);
       const first = stubSession("first", status, undefined, archived);
@@ -978,12 +989,13 @@ suite("SessionComparisonService", () => {
 
   for (const manuallyUngrouped of [false, true]) {
     test(`failed evaluator nesting restores automatic grouping but preserves user organization (${manuallyUngrouped})`, async () => {
-      let {
-        service,
+      const {
+        service: initialService,
         sessionsManagementService,
         groupsService,
         restoreNestedComparison,
       } = createServices();
+      let service = initialService;
       const status = observableValue("status", SessionStatus.InProgress);
       const first = stubSession("first", status);
       const chats = observableValue<readonly IChat[]>("chats", [
@@ -1034,8 +1046,12 @@ suite("SessionComparisonService", () => {
   for (const evaluator of ["judge", "synthesis"] as const) {
     for (const refused of [false, true]) {
       test(`archiving during ${evaluator} nesting cleans up only a refused move (${refused})`, async () => {
-        let { service, sessionsManagementService, restoreNestedComparison } =
-          createServices();
+        const {
+          service: initialService,
+          sessionsManagementService,
+          restoreNestedComparison,
+        } = createServices();
+        let service = initialService;
         const status = observableValue("status", SessionStatus.InProgress);
         const archived = observableValue("archived", false);
         const first = stubSession("first", status, undefined, archived);
@@ -1110,8 +1126,12 @@ suite("SessionComparisonService", () => {
   }
 
   test("starts the Judge when a nested chat completes without a session-change event", async () => {
-    let { service, sessionsManagementService, restoreNestedComparison } =
-      createServices();
+    const {
+      service: initialService,
+      sessionsManagementService,
+      restoreNestedComparison,
+    } = createServices();
+    let service = initialService;
     const first = stubSession(
       "first",
       observableValue("firstStatus", SessionStatus.Completed),

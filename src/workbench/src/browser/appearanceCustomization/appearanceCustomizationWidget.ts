@@ -669,7 +669,9 @@ class AppearanceColorEditor extends Disposable {
           if (e.altKey || e.ctrlKey || e.metaKey) {
             return;
           }
-          let { h, s, v, a } = this.pickerModel.color.hsva;
+          const hsva = this.pickerModel.color.hsva;
+          let { h, s, v } = hsva;
+          const { a } = hsva;
           const step = e.shiftKey ? 10 : 1;
           if (element === hue) {
             switch (e.key) {

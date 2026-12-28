@@ -314,7 +314,8 @@ export class SnippetFile {
     snippet: JsonSerializedSnippet,
     bucket: Snippet[],
   ): void {
-    let { isFileTemplate, prefix, body, description } = snippet;
+    const { isFileTemplate } = snippet;
+    let { prefix, body, description } = snippet;
 
     if (!prefix) {
       prefix = "";

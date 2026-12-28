@@ -722,7 +722,15 @@ function _asFormatted(uri: URI, skipEncoding: boolean): string {
     : encodeURIComponentMinimal;
 
   let res = "";
-  let { scheme, authority, path, query, fragment } = uri;
+  const {
+    scheme,
+    authority: initialAuthority,
+    path: initialPath,
+    query,
+    fragment,
+  } = uri;
+  let authority = initialAuthority;
+  let path = initialPath;
   if (scheme) {
     res += scheme;
     res += ":";

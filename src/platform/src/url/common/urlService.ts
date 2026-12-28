@@ -46,7 +46,12 @@ export class NativeURLService extends AbstractURLService {
   }
 
   create(options?: Partial<UriComponents>): URI {
-    let { authority, path, query, fragment } = options
+    const {
+      authority,
+      path: initialPath,
+      query,
+      fragment,
+    } = options
       ? options
       : {
           authority: undefined,
@@ -54,6 +59,7 @@ export class NativeURLService extends AbstractURLService {
           query: undefined,
           fragment: undefined,
         };
+    let path = initialPath;
 
     if (authority && path && path.indexOf("/") !== 0) {
       path = `/${path}`; // URI validation requires a path if there is an authority

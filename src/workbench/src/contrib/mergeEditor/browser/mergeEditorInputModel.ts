@@ -384,7 +384,7 @@ export class WorkspaceMergeEditorModeFactory implements IMergeEditorInputModelFa
   ): Promise<IMergeEditorInputModel> {
     const store = new DisposableStore();
 
-    let [base, result, input1Data, input2Data] = await Promise.all([
+    const [initialBase, result, input1Data, input2Data] = await Promise.all([
       this._textModelService
         .createModelReference(args.base)
         .then<IReference<ITextModel>>((v) => ({
@@ -400,6 +400,7 @@ export class WorkspaceMergeEditorModeFactory implements IMergeEditorInputModelFa
       toInputData(args.input1, this._textModelService, store),
       toInputData(args.input2, this._textModelService, store),
     ]);
+    let base = initialBase;
 
     if (base === undefined) {
       const tm = this._modelService.createModel(

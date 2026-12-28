@@ -234,18 +234,14 @@ export class TokenizerWithStateStoreAndTextModel<
   }
 
   private guessStartState(lineNumber: number): IState {
-    let { likelyRelevantLines, initialState } = findLikelyRelevantLines(
+    const { likelyRelevantLines, initialState } = findLikelyRelevantLines(
       this._textModel,
       lineNumber,
       this,
     );
-
-    if (!initialState) {
-      initialState = this.tokenizationSupport.getInitialState();
-    }
+    let state = initialState || this.tokenizationSupport.getInitialState();
 
     const languageId = this._textModel.getLanguageId();
-    let state = initialState;
     for (const line of likelyRelevantLines) {
       const r = safeTokenize(
         this._languageIdCodec,

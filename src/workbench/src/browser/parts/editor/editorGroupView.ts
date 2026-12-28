@@ -3010,7 +3010,13 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
     // Extract active vs. inactive replacements
     let activeReplacement: EditorReplacement | undefined;
     const inactiveReplacements: EditorReplacement[] = [];
-    for (let { editor, replacement, forceReplaceDirty, options } of editors) {
+    for (const {
+      editor,
+      replacement,
+      forceReplaceDirty,
+      options: initialOptions,
+    } of editors) {
+      let options = initialOptions;
       const index = this.getIndexOfEditor(editor);
       if (index >= 0) {
         const isActiveEditor = this.isActive(editor);

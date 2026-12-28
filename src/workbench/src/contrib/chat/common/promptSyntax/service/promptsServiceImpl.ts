@@ -2834,7 +2834,8 @@ export namespace CustomAgent {
     if (target === Target.Claude && model) {
       model = mapClaudeModels(model);
     }
-    let { tools, handOffs, argumentHint, agents } = ast.header;
+    const { tools: initialTools, handOffs, argumentHint, agents } = ast.header;
+    let tools = initialTools;
     if (target === Target.Claude && tools) {
       tools = mapClaudeTools(tools);
     }

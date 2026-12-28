@@ -288,7 +288,9 @@ async function deleteFiles(
 
   // Confirm for moving to trash
   else if (useTrash) {
-    let { message, detail } = getMoveToTrashMessage(distinctElements);
+    const { message, detail: initialDetail } =
+      getMoveToTrashMessage(distinctElements);
+    let detail = initialDetail;
     detail += detail ? "\n" : "";
     if (isWindows) {
       detail +=
@@ -326,7 +328,9 @@ async function deleteFiles(
 
   // Confirm for deleting permanently
   else {
-    let { message, detail } = getDeleteMessage(distinctElements);
+    const { message, detail: initialDetail } =
+      getDeleteMessage(distinctElements);
+    let detail = initialDetail;
     detail += detail ? "\n" : "";
     detail += deleteDetail;
     confirmation = await dialogService.confirm({

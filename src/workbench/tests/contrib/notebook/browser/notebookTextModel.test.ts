@@ -439,7 +439,8 @@ suite("NotebookTextModel", () => {
 
         assert.strictEqual(textModel.cells.length, 1);
         assert.strictEqual(textModel.cells[0].outputs.length, 2);
-        let [first, second] = textModel.cells[0].outputs;
+        const [initialFirst, second] = textModel.cells[0].outputs;
+        let first = initialFirst;
         assert.strictEqual(first.outputId, "someId");
         assert.strictEqual(second.outputId, "someId2");
 

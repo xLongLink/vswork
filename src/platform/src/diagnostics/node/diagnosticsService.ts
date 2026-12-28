@@ -407,7 +407,8 @@ export class DiagnosticsService implements IDiagnosticsService {
       listProcesses(info.mainPID),
       this.formatWorkspaceMetadata(info, options),
     ]).then(async (result) => {
-      let [rootProcess, workspaceInfo] = result;
+      const [rootProcess, initialWorkspaceInfo] = result;
+      let workspaceInfo = initialWorkspaceInfo;
       let processInfo = this.formatProcessList(info, rootProcess);
 
       remoteData.forEach((diagnostics) => {

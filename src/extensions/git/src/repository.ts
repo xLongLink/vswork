@@ -2655,7 +2655,13 @@ export class Repository implements Disposable {
 
     return await this.run(Operation.Worktree(false), async () => {
       let worktreeName: string | undefined;
-      let { path: worktreePath, commitish, branch, noTrack } = options || {};
+      const {
+        path: initialWorktreePath,
+        commitish,
+        branch,
+        noTrack,
+      } = options || {};
+      let worktreePath = initialWorktreePath;
 
       // Create worktree path based on the branch name
       if (worktreePath === undefined && branch !== undefined) {

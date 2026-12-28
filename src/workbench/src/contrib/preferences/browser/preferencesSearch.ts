@@ -132,12 +132,17 @@ export class LocalSearchProvider implements ISearchProvider {
     }
 
     const settingMatcher: ISettingMatcher = (setting: ISetting) => {
-      let { matches, matchType, keyMatchScore } = new SettingMatches(
+      const {
+        matches,
+        matchType: initialMatchType,
+        keyMatchScore,
+      } = new SettingMatches(
         this._filter,
         setting,
         true,
         this.configurationService,
       );
+      let matchType = initialMatchType;
       if (matchType === SettingMatchType.None || matches.length === 0) {
         return null;
       }

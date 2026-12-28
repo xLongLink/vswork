@@ -2626,7 +2626,8 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
         worktree,
       ]),
     );
-    for (let [sessionId, entry] of this.cleanupBatch) {
+    for (const [sessionId, initialEntry] of this.cleanupBatch) {
+      let entry = initialEntry;
       const worktree = worktrees.get(sessionId);
       if (
         worktree &&

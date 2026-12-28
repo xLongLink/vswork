@@ -690,13 +690,13 @@ export class FileService extends Disposable implements IFileService {
 
     try {
       // validate write (this may already return a peeked-at buffer)
-      let { stat, buffer: bufferOrReadableOrStreamOrBufferedStream } =
-        await this.validateWriteFile(
-          provider,
-          resource,
-          bufferOrReadableOrStream,
-          writeFileOptions,
-        );
+      const { stat, buffer: validatedBuffer } = await this.validateWriteFile(
+        provider,
+        resource,
+        bufferOrReadableOrStream,
+        writeFileOptions,
+      );
+      let bufferOrReadableOrStreamOrBufferedStream = validatedBuffer;
 
       // mkdir recursively as needed
       if (!stat) {

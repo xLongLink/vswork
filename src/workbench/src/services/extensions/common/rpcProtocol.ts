@@ -349,8 +349,12 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     switch (messageType) {
       case MessageType.RequestJSONArgs:
       case MessageType.RequestJSONArgsWithCancellation: {
-        let { rpcId, method, args } =
-          MessageIO.deserializeRequestJSONArgs(buff);
+        const {
+          rpcId,
+          method,
+          args: initialArgs,
+        } = MessageIO.deserializeRequestJSONArgs(buff);
+        let args = initialArgs;
         if (this._uriTransformer) {
           args = transformIncomingURIs(args, this._uriTransformer);
         }
@@ -366,8 +370,12 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
       }
       case MessageType.RequestMixedArgs:
       case MessageType.RequestMixedArgsWithCancellation: {
-        let { rpcId, method, args } =
-          MessageIO.deserializeRequestMixedArgs(buff);
+        const {
+          rpcId,
+          method,
+          args: initialArgs,
+        } = MessageIO.deserializeRequestMixedArgs(buff);
+        let args = initialArgs;
         if (this._uriTransformer) {
           args = transformIncomingURIs(args, this._uriTransformer);
         }

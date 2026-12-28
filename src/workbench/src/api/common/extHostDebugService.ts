@@ -536,7 +536,8 @@ export abstract class ExtHostDebugServiceBase
       throw new Error(`No debug visualizer found with id '${id}'`);
     }
 
-    let { v, provider, extensionId } = visualizer;
+    const { v: initialV, provider, extensionId } = visualizer;
+    let v = initialV;
     if (!v.visualization) {
       v = (await provider.resolveDebugVisualization?.(v, token)) || v;
       visualizer.v = v;

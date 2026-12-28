@@ -374,13 +374,14 @@ export class BracketPairsTextModelPart
       currentModeBrackets &&
       !ignoreBracketsInToken(lineTokens.getStandardTokenType(tokenIndex))
     ) {
-      let { searchStartOffset, searchEndOffset } =
+      const { searchStartOffset: initialSearchStartOffset, searchEndOffset } =
         this._establishBracketSearchOffsets(
           position,
           lineTokens,
           currentModeBrackets,
           tokenIndex,
         );
+      let searchStartOffset = initialSearchStartOffset;
 
       // it might be the case that [currentTokenStart -> currentTokenEnd] contains multiple brackets
       // `bestResult` will contain the most right-side result

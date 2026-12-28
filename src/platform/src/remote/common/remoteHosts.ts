@@ -74,10 +74,7 @@ export function parseAuthorityWithOptionalPort(
   authority: string,
   defaultPort: number,
 ): { host: string; port: number } {
-  let { host, port } = parseAuthority(authority);
-  if (typeof port === "undefined") {
-    port = defaultPort;
-  }
+  const { host, port = defaultPort } = parseAuthority(authority);
   return { host, port };
 }
 
