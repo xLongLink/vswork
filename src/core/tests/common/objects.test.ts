@@ -6,12 +6,12 @@ import assert from "assert";
 import * as objects from "../../src/common/objects.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
 
-const check = (one: any, other: any, msg: string) => {
+const check = (one: unknown, other: unknown, msg: string) => {
   assert(objects.equals(one, other), msg);
   assert(objects.equals(other, one), "[reverse] " + msg);
 };
 
-const checkNot = (one: any, other: any, msg: string) => {
+const checkNot = (one: unknown, other: unknown, msg: string) => {
   assert(!objects.equals(one, other), msg);
   assert(!objects.equals(other, one), "[reverse] " + msg);
 };
@@ -84,7 +84,7 @@ suite("Objects", () => {
   });
 
   test("mixin - array", function () {
-    const foo: any = {};
+    const foo: { bar?: number[] } = {};
     objects.mixin(foo, { bar: [1, 2, 3] });
 
     assert(foo.bar);
@@ -96,11 +96,11 @@ suite("Objects", () => {
   });
 
   test("mixin - no overwrite", function () {
-    const foo: any = {
+    const foo = {
       bar: "123",
     };
 
-    const bar: any = {
+    const bar = {
       bar: "456",
     };
 
@@ -122,21 +122,21 @@ suite("Objects", () => {
   });
 
   test("safeStringify", () => {
-    const obj1: any = {
+    const obj1: { friend: object | null } = {
       friend: null,
     };
 
-    const obj2: any = {
+    const obj2: { friend: object | null } = {
       friend: null,
     };
 
     obj1.friend = obj2;
     obj2.friend = obj1;
 
-    const arr: any = [1];
+    const arr: unknown[] = [1];
     arr.push(arr);
 
-    const circular: any = {
+    const circular: Record<string, unknown> = {
       a: 42,
       b: null,
       c: [obj1, obj2],
@@ -216,7 +216,7 @@ suite("Objects", () => {
     );
 
     // Circular references do not throw and produce stable output
-    const circular: any = { a: 1 };
+    const circular: { a: number; self?: object } = { a: 1 };
     circular.self = circular;
     assert.strictEqual(
       objects.stableStringify(circular),
