@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "@vswork/build/transpile";
+import { assembleBundle } from "@vswork/build/components";
 import { runtimePath } from "@vswork/build/layout";
 import monacoConfig from "../../../build/config/tsconfig.monaco.json" with { type: "json" };
 import { copyCodicons } from "../../../build/lib/prepareClient.ts";
@@ -49,9 +49,9 @@ const BUNDLED_FILE_HEADER = [
   "",
 ].join("\n");
 
-function extractEditorSrc() {
+async function extractEditorSrc() {
   copyCodicons();
-  const sourcesRoot = stageSources("monaco");
+  const sourcesRoot = await assembleBundle("monaco");
   const stagedPath = (file: string) =>
     runtimePath(file.replace(/^\.\.\/\.\.\/src\//, ""));
   const config = {
@@ -247,7 +247,7 @@ export async function packageEditor(name: string) {
     );
   if (name === "extract-editor-src" || name === "editor-distro") {
     await util.rimraf("out-editor-src");
-    extractEditorSrc();
+    await extractEditorSrc();
     if (name === "extract-editor-src") return;
     await util.rimraf("out-monaco-editor-core");
     await compileEditorESM();

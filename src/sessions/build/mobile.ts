@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "@vswork/build/transpile";
+import { assembleBundle } from "@vswork/build/components";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import * as fs from "node:fs/promises";
@@ -228,7 +228,7 @@ export async function checkMobileBoundary(
   await compileWorkbench(
     entryPoint,
     root === path.resolve(import.meta.dirname, "../../..")
-      ? stageSources("mobile-check")
+      ? await assembleBundle("mobile-check")
       : path.join(root, "src"),
     path.join(root, mobileDirectory, "out"),
     false,

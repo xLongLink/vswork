@@ -73,7 +73,7 @@ type Manifest = Record<string, unknown>;
 
 export function readManifest(filename: string, update: Manifest) {
   const source = readFileSync(filename, "utf8");
-  const json = { ...JSON.parse(source), ...update };
+  const json = { ...(JSON.parse(source) as Manifest), ...update };
   const indent = source.match(/\n([ \t]+)"/)?.[1] ?? "  ";
   const contents = Buffer.from(JSON.stringify(json, null, indent));
   return new File({ path: filename, base: path.dirname(filename), contents });

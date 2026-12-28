@@ -22,18 +22,10 @@ import {
 } from "./types.ts";
 import { renderGP, renderJsonPolicies, renderMacOSPolicy } from "./render.ts";
 
-const product: ProductJson = JSON.parse(
-  fs.readFileSync(
-    path.join(import.meta.dirname, "../../../product.json"),
-    "utf8",
-  ),
-);
-const packageJson = JSON.parse(
-  fs.readFileSync(
-    path.join(import.meta.dirname, "../../../package.json"),
-    "utf8",
-  ),
-);
+import productJson from "../../../product.json" with { type: "json" };
+import packageJson from "../../../package.json" with { type: "json" };
+
+const product: ProductJson = productJson;
 
 async function getSpecificNLS(
   resourceUrlTemplate: string,

@@ -23,7 +23,9 @@ interface BunLock {
 
 export function parseBunLockfile(text: string): BunLock {
   const errors: ParseError[] = [];
-  const lock = parse(text, errors, { allowTrailingComma: true });
+  const lock = parse(text, errors, { allowTrailingComma: true }) as BunLock & {
+    lockfileVersion: number;
+  };
   if (
     errors.length ||
     lock?.lockfileVersion !== 2 ||

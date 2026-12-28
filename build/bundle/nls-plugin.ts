@@ -6,11 +6,7 @@
 import * as path from "path";
 import * as fs from "fs";
 import { SourceMapGenerator } from "source-map";
-import {
-  TextModel,
-  analyzeLocalizeCalls,
-  parseLocalizeKeyOrValue,
-} from "../lib/nls-analysis.ts";
+import { TextModel, analyzeLocalizeCalls } from "../lib/nls-analysis.ts";
 import { serializeNlsData } from "../lib/nlsMessages.ts";
 import type { TextEdit } from "./private-to-property.ts";
 
@@ -212,10 +208,7 @@ function transformToPlaceholders(
 
   // Process in reverse order to preserve positions
   for (const { call, isLocalize2 } of allCalls.reverse()) {
-    const keyParsed = parseLocalizeKeyOrValue(call.key) as
-      string | { key: string; comment: string[] };
-    const messageParsed = parseLocalizeKeyOrValue(call.value) as string;
-    const keyString = typeof keyParsed === "string" ? keyParsed : keyParsed.key;
+    const keyString = typeof call.key === "string" ? call.key : call.key.key;
 
     // Use different placeholder prefix for localize vs localize2
     // localize: message will be replaced with null
@@ -225,8 +218,8 @@ function transformToPlaceholders(
 
     entries.push({
       moduleId,
-      key: keyParsed,
-      message: String(messageParsed),
+      key: call.key,
+      message: call.value,
       placeholder,
     });
 

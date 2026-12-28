@@ -12,7 +12,7 @@
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
-		"lint": "bun run --cwd ../.. lint --max-warnings 0 src/server",
+		"lint": "bun run --cwd ../.. lint src/server",
 		"ci": "bun run check && bun run test",
 		"ci:electron": "bun build/index.ts ci:electron",
 		"clean": "bun build/index.ts clean",

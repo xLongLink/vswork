@@ -41,7 +41,7 @@ export async function ensureNpmPackage(
   const manifest = Bun.file(path.join(storeDir, "package.json"));
   if (
     (await manifest.exists()) &&
-    (await manifest.json()).version === version
+    ((await manifest.json()) as { version?: unknown }).version === version
   ) {
     fs.mkdirSync(path.dirname(packageDir), { recursive: true });
     fs.symlinkSync(fs.realpathSync(storeDir), packageDir, "junction");
@@ -120,7 +120,12 @@ export async function materializeNpmPackageVersion(
         throw new Error(`Failed to extract ${url}: ${cause}`, { cause });
       });
     const source = path.join(staging, "package");
-    const manifest = await Bun.file(path.join(source, "package.json")).json();
+    const manifest = (await Bun.file(
+      path.join(source, "package.json"),
+    ).json()) as {
+      name?: unknown;
+      version?: unknown;
+    };
     if (manifest.name !== packageName || manifest.version !== version) {
       throw new Error(`Expected ${packageName}@${version} in ${url}`);
     }

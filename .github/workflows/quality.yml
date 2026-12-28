@@ -25,7 +25,8 @@ jobs:
         run: |
           bun run format:check
           report="$RUNNER_TEMP/lint.txt"
-          if ! bun run lint --format unix > "$report"; then
+          bun run prelint
+          if ! bun lint --no-script --format unix > "$report"; then
             grep -m 20 -F '[Error/' "$report" || tail -n 20 "$report"
             exit 1
           fi

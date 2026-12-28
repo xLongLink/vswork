@@ -127,7 +127,7 @@ export function readFiles(
     options,
   );
   return Readable.from(files).map(
-    async (file) => {
+    async (file: Pick<FileData, "path" | "base" | "cwd">) => {
       const [data, metadata] = await Promise.all([
         readFile(file.path),
         stat(file.path),

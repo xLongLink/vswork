@@ -28,7 +28,7 @@ export function through<T = File>(
         }
         done();
       } catch (error) {
-        done(error);
+        done(error instanceof Error ? error : new Error(String(error)));
       }
     },
     flush,
@@ -45,7 +45,7 @@ export function merge(
     output.end();
   }
   for (const source of sources) {
-    source.once("error", (error) => output.destroy(error));
+    source.once("error", (error: Error) => output.destroy(error));
     source.once("end", () => {
       if (--pending === 0) {
         output.end();

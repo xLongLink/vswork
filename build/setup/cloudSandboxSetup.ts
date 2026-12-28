@@ -50,6 +50,7 @@ async function acquireSetupLock(lockFile: string): Promise<() => void> {
           if (code === "ESRCH") {
             throw new Error(
               `Cloud Sandbox setup: stale lock ${lockFile} belongs to exited process ${owner}. Remove it after confirming no setup is running, then retry.`,
+              { cause: error },
             );
           }
           if (code !== "EPERM") {
@@ -60,6 +61,7 @@ async function acquireSetupLock(lockFile: string): Promise<() => void> {
       if (performance.now() >= deadline) {
         throw new Error(
           `Cloud Sandbox setup: timed out waiting for ${lockFile}. If its owning process has exited, remove the stale lock before retrying.`,
+          { cause: error },
         );
       }
       await setTimeout(100);

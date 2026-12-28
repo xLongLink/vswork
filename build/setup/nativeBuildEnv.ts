@@ -41,7 +41,7 @@ export function readNativeBuildConfig(
   const file = path.join(rootDir, "package.json");
   const { nativeBuild: value, devDependencies } = JSON.parse(
     fs.readFileSync(file, "utf8"),
-  );
+  ) as { nativeBuild?: unknown; devDependencies?: Record<string, unknown> };
   if (value === undefined) {
     return undefined;
   }
@@ -122,10 +122,11 @@ export function nodeGypArgs(root: string): string[] {
     return [process.env.npm_config_node_gyp];
   }
   // The cloud sandbox prepares headers before the first workspace install.
-  const version = JSON.parse(
+  const { devDependencies } = JSON.parse(
     fs.readFileSync(path.join(root, "package.json"), "utf8"),
-  ).devDependencies?.["node-gyp"];
-  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+  ) as { devDependencies?: Record<string, unknown> };
+  const version = devDependencies?.["node-gyp"];
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) {
     throw new Error("package.json must pin node-gyp for native setup.");
   }
   return ["x", "--bun", `node-gyp@${version}`];

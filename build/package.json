@@ -6,7 +6,7 @@
     "./layout": "./shared/layout.ts",
     "./launch": "./shared/launch.ts",
     "./startServer": "./shared/startServer.mts",
-    "./transpile": "./shared/transpile.ts"
+    "./components": "./shared/index.ts"
   },
   "devDependencies": {
     "@electron/get": "^5.1.1",

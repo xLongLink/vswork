@@ -24,23 +24,22 @@ const tsecRequire = createRequire(
     "package.json",
   ),
 );
-const typescript: typeof ts = tsecRequire("typescript");
-const {
-  performCheck,
-}: {
+const typescript = tsecRequire("typescript") as typeof ts;
+const { performCheck } = tsecRequire("./lib/packages/tsec/build.js") as {
   performCheck: (program: ts.Program, host: ts.CompilerHost) => ts.Diagnostic[];
-} = tsecRequire("./lib/packages/tsec/build.js");
-const {
-  createCompilerHost,
-}: { createCompilerHost: (config: ts.ParsedCommandLine) => ts.CompilerHost } =
-  tsecRequire("./lib/packages/tsec/compiler_host.js");
-const {
-  createDiagnosticsReporter,
-}: {
+};
+const { createCompilerHost } = tsecRequire(
+  "./lib/packages/tsec/compiler_host.js",
+) as {
+  createCompilerHost: (config: ts.ParsedCommandLine) => ts.CompilerHost;
+};
+const { createDiagnosticsReporter } = tsecRequire(
+  "./lib/packages/tsec/report.js",
+) as {
   createDiagnosticsReporter: (
     options: ts.CompilerOptions,
   ) => (diagnostics: readonly ts.Diagnostic[], withSummary: boolean) => number;
-} = tsecRequire("./lib/packages/tsec/report.js");
+};
 
 const configPath = path.join(
   import.meta.dirname,

@@ -16,7 +16,7 @@ export interface ISpan {
 
 export interface ILocalizeCall {
   keySpan: ISpan;
-  key: string;
+  key: string | { key: string; comment: string[] };
   valueSpan: ISpan;
   value: string;
 }
@@ -107,9 +107,9 @@ export function analyzeLocalizeCalls(contents: string) {
       if (name === "localize" || name === "localize2") {
         const [key, value] = node.arguments;
         calls[name].push({
-          key: key.getText(),
+          key: localizeKey(key),
           keySpan: span(key),
-          value: value.getText(),
+          value: literal(value),
           valueSpan: span(value),
         });
       }
@@ -195,17 +195,36 @@ export class TextModel {
   }
 }
 
-// ============================================================================
-// Utilities
-// ============================================================================
+function literal(node: ts.Expression): string {
+  if (ts.isStringLiteralLike(node)) return node.text;
+  throw new Error(`Expected a localization string literal: ${node.getText()}`);
+}
 
-/**
- * Parses a localize key or value expression.
- * sourceExpression can be "foo", 'foo', `foo` or { key: 'foo', comment: [...] }
- */
-export function parseLocalizeKeyOrValue(
-  sourceExpression: string,
-): string | { key: string; comment?: string[] } {
-  // eslint-disable-next-line no-eval
-  return eval(`(${sourceExpression})`);
+function localizeKey(node: ts.Expression): ILocalizeCall["key"] {
+  if (!ts.isObjectLiteralExpression(node)) return literal(node);
+  let key: string | undefined;
+  let comment: string[] = [];
+  for (const field of node.properties) {
+    if (ts.isPropertyAssignment(field)) {
+      const name =
+        ts.isIdentifier(field.name) || ts.isStringLiteral(field.name)
+          ? field.name.text
+          : undefined;
+      if (name === "key") {
+        key = literal(field.initializer);
+        continue;
+      }
+      if (
+        name === "comment" &&
+        ts.isArrayLiteralExpression(field.initializer)
+      ) {
+        comment = field.initializer.elements.map(literal);
+        continue;
+      }
+    }
+    throw new Error(`Invalid localization field: ${field.getText()}`);
+  }
+  if (key === undefined)
+    throw new Error(`Missing localization key: ${node.getText()}`);
+  return { key, comment };
 }

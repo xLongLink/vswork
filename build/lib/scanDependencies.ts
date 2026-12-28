@@ -19,7 +19,7 @@ export function scanDependencies(
   // An import expression can be in a type position even without a `type` keyword.
   if (
     !fileName.endsWith(".d.ts") &&
-    !/\b(?:type|require)\b|\bimport\s*[(\/]|\/\/\/\s*</.test(source)
+    !/\b(?:type|require)\b|\bimport\s*[(/]|\/\/\/\s*</.test(source)
   ) {
     try {
       return {

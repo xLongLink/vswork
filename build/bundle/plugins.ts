@@ -38,7 +38,9 @@ async function scanBuiltinExtensions(extensionsRoot: string, required = false) {
       continue;
     }
     try {
-      const packageJSON = JSON.parse(fs.readFileSync(packageJSONPath, "utf8"));
+      const packageJSON = JSON.parse(
+        fs.readFileSync(packageJSONPath, "utf8"),
+      ) as Parameters<typeof isWebExtension>[0];
       if (!isWebExtension(packageJSON)) {
         continue;
       }
@@ -48,7 +50,7 @@ async function scanBuiltinExtensions(extensionsRoot: string, required = false) {
       const packageNLSPath = children.find(
         (child) => child === "package.nls.json",
       );
-      const packageNLS = packageNLSPath
+      const packageNLS: unknown = packageNLSPath
         ? JSON.parse(
             fs.readFileSync(
               path.join(extensionsPath, extensionFolder, packageNLSPath),

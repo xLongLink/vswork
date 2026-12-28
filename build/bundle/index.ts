@@ -15,7 +15,7 @@ import product from '../../product.json' with { type: 'json' };
 import { bundleMobile, mobilePlugin } from '../../src/sessions/build/mobile.ts';
 import { getGitCommitDate } from '../lib/date.ts';
 import { getVersion } from '../lib/getVersion.ts';
-import { stageSources } from '../shared/transpile.ts';
+import { assembleBundle } from '../shared/index.ts';
 import { assertOneByteStartupBundle, desktopWorkbenchEntryPoint } from './bundle.ts';
 import { createNLSCollector, finalizeNLS, nlsPlugin, postProcessNLS } from './nls-plugin.ts';
 import { fileContentMapperPlugin, inlineMinimistPlugin } from './plugins.ts';
@@ -44,7 +44,7 @@ const quality = (product as { quality?: string }).quality;
 const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
 
 async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boolean, sourceMapBaseUrl?: string) {
-    const root = stageSources(target);
+    const root = await assembleBundle(target);
     const mobile = target === 'mobile';
     const outDirPath = path.join(REPO_ROOT, outDir);
     await fs.promises.rm(outDirPath, { recursive: true, force: true });

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as path from "path";
-import { SourceMapConsumer } from "source-map";
+import { type RawSourceMap, SourceMapConsumer } from "source-map";
 
 export const desktopWorkbenchEntryPoint = "vs/workbench/workbench.desktop.main";
 
@@ -29,7 +29,9 @@ export function assertOneByteStartupBundle(
   const generated = `${path.relative(process.cwd(), file)}:${line}:${column + 1}`;
   const original =
     readSourceMap &&
-    new SourceMapConsumer(JSON.parse(readSourceMap())).originalPositionFor({
+    new SourceMapConsumer(
+      JSON.parse(readSourceMap()) as RawSourceMap,
+    ).originalPositionFor({
       line,
       column,
     });

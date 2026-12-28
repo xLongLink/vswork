@@ -27,7 +27,7 @@ import {
   applyIncrementalClientChanges,
   getOutputRelativePath,
 } from "../transpile.ts";
-import { buildComponents } from "../index.ts";
+import { assembleBundle, buildComponents } from "../index.ts";
 
 const environment = "test-environment";
 const outputsPresent: OutputStatus = { client: true, extensions: true };
@@ -78,24 +78,34 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
   const dist = path.join(root, "src/core/dist/vs/base/common/value.js");
   const assembled = path.join(root, "out/vs/base/common/value.js");
   assert.ok(fs.existsSync(dist));
+  const linked = path.join(root, "src/editor/dist/vs/editor/mainView.ts");
+  await fs.promises.utimes(linked, 1, 1);
+  const bundle = await assembleBundle("editor", root);
+  const entry = path.join(bundle, "vs/editor/mainView.ts");
+  assert.equal(fs.statSync(linked).mtimeMs, 1000);
+  assert.equal(await Bun.file(entry).text(), await Bun.file(linked).text());
+  assert.match(await Bun.file(entry).text(), /\.\.\/base\/common\/value\.js/);
+  assert.ok(!fs.existsSync(path.join(bundle, "vs/editor/mainView.js")));
+  await write(root, "src/editor/src/mainView.ts", "export const latest = 2;");
+  await assembleBundle("editor", root);
+  assert.match(await Bun.file(entry).text(), /latest = 2/);
+  await write(
+    root,
+    "src/editor/src/mainView.ts",
+    `export { value } from '@vswork/core/common/value.js';`,
+  );
   await fs.promises.utimes(dist, 1, 1);
   await buildComponents(["editor"], {
     outDir: "out",
     tests: true,
     repoRoot: root,
   });
-  assert.equal(
-    (
-      await import(
-        path.join(root, "out/vs/editor/view/test/browser/view.test.js")
-      )
-    ).value,
-    1,
-  );
-  assert.equal(
-    (await import(path.join(root, "out/vs/editor/mainView.js"))).value,
-    1,
-  );
+  for (const file of ["view/test/browser/view.test.js", "mainView.js"]) {
+    const entry = (await import(
+      path.join(root, "out/vs/editor", file)
+    )) as Record<string, unknown>;
+    assert.equal(entry.value, 1);
+  }
   assert.equal(fs.statSync(dist).mtimeMs, 1000);
   await fs.promises.unlink(dist);
   await buildComponents(["editor"], { repoRoot: root });
@@ -105,6 +115,8 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
   assert.match(await Bun.file(dist).text(), /value = 3/);
   await write(root, source, "export const value = 2;");
   await applyIncrementalClientChanges(root, "out", [source]);
+  const linkedValue = path.join(root, "src/core/dist/vs/base/common/value.ts");
+  assert.match(await Bun.file(linkedValue).text(), /value = 2/);
   assert.equal(
     (await loadOutput(root, "vs/base/common/value")).module.value,
     2,
@@ -113,6 +125,7 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
   await fs.promises.unlink(path.join(root, source));
   await applyIncrementalClientChanges(root, "out", [source]);
   assert.ok(!fs.existsSync(dist) && !fs.existsSync(assembled));
+  assert.ok(!fs.existsSync(linkedValue));
 });
 
 suite("build-fast planning", () => {
@@ -496,9 +509,9 @@ suite("build-fast orchestration", () => {
       const stateFile = path.join(repoRoot, ".build/build-fast/state.json");
       const results: object[] = [];
       const capture = async () => {
-        const saved: BuildFastState = JSON.parse(
+        const saved = JSON.parse(
           await fs.promises.readFile(stateFile, "utf8"),
-        );
+        ) as BuildFastState;
         results.push({
           tasks: (await fs.promises.readFile(tasksFile, "utf8"))
             .trim()
@@ -699,7 +712,7 @@ suite("incremental client output", () => {
             code.split("sourceMappingURL=data:application/json;base64,")[1],
             "base64",
           ).toString(),
-        );
+        ) as { mappings: string; sourcesContent?: string[] };
         assert.ok(map.mappings.length);
         assert.strictEqual(map.sourcesContent, undefined);
       }
@@ -887,9 +900,9 @@ async function loadOutput(repoRoot: string, name: string) {
   );
   return {
     code,
-    module: await import(
+    module: (await import(
       `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-    ),
+    )) as Record<string, unknown>,
   };
 }
 

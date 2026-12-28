@@ -5,6 +5,7 @@
 
 import { build, write, type BuildConfig } from "bun";
 import * as path from "path";
+import type { RawSourceMap } from "source-map";
 import { desktopWorkbenchEntryPoint, fileHeader } from "./bundle.ts";
 import type { BuildTarget } from "./resources.ts";
 import { rewriteSourceMappingURL } from "./source-map-url.ts";
@@ -170,12 +171,12 @@ export async function compileLocalizedScripts(
       }
       if (output.kind === "sourcemap") {
         // In-memory builds use the working directory as the source map base.
-        const map = JSON.parse(text);
+        const map = JSON.parse(text) as RawSourceMap;
         if (output.path.endsWith(".css.map")) {
           map.mappings =
             ";".repeat(fileHeader.split("\n").length) + map.mappings;
         }
-        map.sources = map.sources.map((source: string) =>
+        map.sources = map.sources.map((source) =>
           path
             .relative(path.dirname(destination), source)
             .replaceAll("\\", "/"),

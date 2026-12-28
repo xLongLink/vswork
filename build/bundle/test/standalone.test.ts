@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { stageSources } from "./fixture.ts";
 import assert from "assert";
 import * as crypto from "crypto";
 import * as fs from "fs";
@@ -21,7 +22,7 @@ import {
   compileStandaloneFiles,
 } from "../standalone.ts";
 import { createNLSCollector, nlsPlugin } from "../nls-plugin.ts";
-import { stageSources, transpileFiles } from "../../shared/transpile.ts";
+import { transpileFiles } from "../../shared/transpile.ts";
 
 const srcDir = stageSources("standalone-test");
 const sourceMapRoot = "https://example.test/sourcemaps/commit";

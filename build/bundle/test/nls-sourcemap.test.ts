@@ -153,11 +153,26 @@ suite("NLS plugin source maps", () => {
 		`);
     assert.deepStrictEqual(
       calls.localize.map((call) => call.key),
-      [`'a'`, `'c'`],
+      ["a", "c"],
     );
     assert.deepStrictEqual(
       calls.localize2.map((call) => call.key),
-      [`'b'`],
+      ["b"],
+    );
+  });
+
+  test("decodes translator comments and rejects executable messages", () => {
+    const prefix = `import { localize } from "./nls.js";`;
+    const { localize } = analyzeLocalizeCalls(
+      prefix + "localize({key: `save`, comment: ['line\\nbreak']}, 'Save');",
+    );
+    assert.deepStrictEqual(localize[0].key, {
+      key: "save",
+      comment: ["line\nbreak"],
+    });
+    assert.throws(
+      () => analyzeLocalizeCalls(prefix + "localize('save', getMessage());"),
+      /literal/,
     );
   });
 

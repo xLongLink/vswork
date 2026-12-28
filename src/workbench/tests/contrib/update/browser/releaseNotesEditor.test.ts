@@ -16,7 +16,7 @@ import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
-import { Schemas } from "@vswork/core/common/network.js";
+import { FileAccess, Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { VSBuffer, bufferToStream } from "@vswork/core/common/buffer.js";
 import { isWeb, OS } from "@vswork/core/common/platform.js";
@@ -697,7 +697,9 @@ suite("Release notes editor Try This integration", () => {
       "# Code styles\n\nNormal `inline`, [text link](https://example.com), and [`code link`](https://example.com).\n\n```\nplain code\n```";
     await manager.show("1.100.0", true);
     const response = await fetch(
-      new URL("../../../webview/browser/pre/index.html", import.meta.url),
+      FileAccess.asBrowserUri(
+        "vs/workbench/contrib/webview/browser/pre/index.html",
+      ).toString(true),
     );
     assert.ok(response.ok);
     const shell = await response.text();

@@ -112,7 +112,8 @@ Run `bun run transpile-client` once before `bun run --cwd src/editor ci:electron
 The [component workflow](.github/workflows/component.yml) shares that assembly across selected Electron suites.
 Scheduled builds also verify native installers, Chromium tests, both server packages, and Docker.
 
-Run `bun run format:check` and `bun run lint` to check the full repository.
+Run `bun run format:check` to verify formatting.
+`bun run lint` rejects all warnings. Pass a path to check one component, for example `bun run lint src/server`.
 CI publishes legacy warnings in `lint-report` and rejects warnings on added lines.
 The distribution scripts, web client
 and server also require zero warnings. Existing Code - OSS trees keep their original

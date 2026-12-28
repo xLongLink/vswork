@@ -14,6 +14,7 @@ import {
   type CDPSession,
   type Page,
 } from "playwright-core";
+import { electronExecutable } from "../lib/electronVersion.ts";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readlinkSync } from "node:fs";
@@ -678,7 +679,7 @@ function launchCode(
     "--disable-updates",
     workspace,
   ];
-  const executable = resolveCodeExecutable();
+  const executable = electronExecutable(options.codeRoot);
   const child = spawn(executable, args, {
     cwd: options.codeRoot,
     env: {
@@ -760,48 +761,6 @@ function prepareCode(): Promise<void> {
           ),
     );
   });
-}
-
-function resolveCodeExecutable(): string {
-  const product: Record<string, unknown> = JSON.parse(
-    readFileSync(path.join(options.codeRoot, "product.json"), "utf8"),
-  );
-  if (process.platform === "darwin") {
-    return path.join(
-      options.codeRoot,
-      ".build",
-      "electron",
-      `${requiredProductString(product, "nameLong")}.app`,
-      "Contents",
-      "MacOS",
-      requiredProductString(product, "nameShort"),
-    );
-  }
-  if (process.platform === "win32") {
-    return path.join(
-      options.codeRoot,
-      ".build",
-      "electron",
-      `${requiredProductString(product, "nameShort")}.exe`,
-    );
-  }
-  return path.join(
-    options.codeRoot,
-    ".build",
-    "electron",
-    requiredProductString(product, "applicationName"),
-  );
-}
-
-function requiredProductString(
-  product: Record<string, unknown>,
-  key: string,
-): string {
-  const value = product[key];
-  if (typeof value !== "string" || !value) {
-    throw new Error(`product.json does not define ${key}.`);
-  }
-  return value;
 }
 
 function getSourceRevision(): string {

@@ -60,15 +60,17 @@ function getExePath(buildPath: string) {
   if (buildPath === path.normalize(getLocalCLIPath())) {
     return buildPath;
   }
+  const resources =
+    process.platform === "darwin" ? "Contents/Resources" : "resources";
+  const product = JSON.parse(
+    fs.readFileSync(
+      path.join(buildPath, resources, "app", "product.json"),
+      "utf8",
+    ),
+  ) as { nameShort: string; applicationName: string };
   let relativeExePath;
   switch (process.platform) {
     case "darwin": {
-      const product = JSON.parse(
-        fs.readFileSync(
-          path.join(buildPath, "Contents", "Resources", "app", "product.json"),
-          "utf8",
-        ),
-      );
       relativeExePath = path.join("Contents", "MacOS", product.nameShort);
       if (!fs.existsSync(path.join(buildPath, relativeExePath))) {
         relativeExePath = path.join("Contents", "MacOS", "Electron");
@@ -76,22 +78,10 @@ function getExePath(buildPath: string) {
       break;
     }
     case "linux": {
-      const product = JSON.parse(
-        fs.readFileSync(
-          path.join(buildPath, "resources", "app", "product.json"),
-          "utf8",
-        ),
-      );
       relativeExePath = product.applicationName;
       break;
     }
     case "win32": {
-      const product = JSON.parse(
-        fs.readFileSync(
-          path.join(buildPath, "resources", "app", "product.json"),
-          "utf8",
-        ),
-      );
       relativeExePath = `${product.nameShort}.exe`;
       break;
     }

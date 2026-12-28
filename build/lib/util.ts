@@ -61,7 +61,7 @@ export function getVersionedResourcesFolder(
 ): string {
   const productJson = JSON.parse(
     fs.readFileSync(path.join(root, "product.json"), "utf8"),
-  );
+  ) as { win32VersionedUpdate?: boolean };
   const useVersionedUpdate =
     platform === "win32" && productJson.win32VersionedUpdate;
   return useVersionedUpdate ? commit.substring(0, 10) : "";

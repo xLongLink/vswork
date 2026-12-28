@@ -58,11 +58,13 @@ export function electronExecutable(
   repoRoot = root,
   platform = process.platform,
 ) {
-  const product: {
+  const product = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "product.json"), "utf8"),
+  ) as {
     nameLong: string;
     nameShort: string;
     applicationName: string;
-  } = JSON.parse(fs.readFileSync(path.join(repoRoot, "product.json"), "utf8"));
+  };
   const electronDir = path.join(repoRoot, ".build", "electron");
   return platform === "darwin"
     ? path.join(

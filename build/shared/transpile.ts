@@ -10,7 +10,7 @@ import * as path from 'path';
 import { build, write } from 'bun';
 
 import { watchBuild } from '../lib/watchBuild.ts';
-import { linkModules, moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
+import { linkModules, moduleRoots, runtimePath } from './layout.ts';
 
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
@@ -127,6 +127,18 @@ export function workspaceOutput(source: string): string | undefined {
     return undefined;
 }
 
+export async function emitBundleInput(repoRoot: string, source: string) {
+    const dist = workspaceOutput(source);
+    if (!dist) return;
+    const input = path.join(repoRoot, 'src', source);
+    const output = path.join(repoRoot, dist);
+    if (await isFile(input)) {
+        await Bun.write(output, linkModules(source, await Bun.file(input).text()));
+    } else {
+        await fs.promises.rm(output, { force: true });
+    }
+}
+
 export function clientFiles(
     exclude: string[] = [],
     cwd = path.resolve('src'),
@@ -155,37 +167,6 @@ export function clientFiles(
         }
     }
     return { sources, resources };
-}
-
-// Release bundlers consume the same module tree as the unbundled editor, before TypeScript emit.
-export function stageSources(target: string): string {
-    if (!/^[a-z0-9-]+$/.test(target)) {
-        throw new Error(`Invalid build target: ${target}`);
-    }
-    const cwd = path.resolve(import.meta.dirname, '../../src');
-    const root = path.resolve(cwd, '..', `out-src-${target}`);
-    fs.rmSync(root, { recursive: true, force: true });
-    fs.mkdirSync(root, { recursive: true });
-    fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ extends: '../build/config/tsconfig.json' }));
-    const components = new Map([
-        ['server-web', ['server', 'web']],
-        ['mobile', ['sessions']],
-        ['mobile-check', ['sessions']],
-        ['monaco', ['editor']]
-    ]);
-    const roots = components.get(target) ?? (target.endsWith('-test') ? [...moduleRoots.keys()] : [target]);
-    const { sources, resources } = clientFiles(['*/tests/**'], cwd, workspaceDependencies(cwd, roots));
-    for (const file of [...sources, ...resources]) {
-        const source = path.relative(cwd, file).replaceAll('\\', '/');
-        const destination = path.join(root, runtimePath(source));
-        fs.mkdirSync(path.dirname(destination), { recursive: true });
-        if (file.endsWith('.ts')) {
-            fs.writeFileSync(destination, linkModules(source, fs.readFileSync(file, 'utf8')));
-        } else {
-            fs.copyFileSync(file, destination);
-        }
-    }
-    return root;
 }
 
 export async function applyIncrementalClientChanges(
@@ -254,6 +235,12 @@ export async function applyIncrementalClientChanges(
             await copyFile(operation.outputs[0], operation.outputs[1]);
         }
     });
+    if (outDir === 'out') {
+        await mapWithConcurrency(changedPaths, MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
+            if (!isClientSource(file) || !file.endsWith('.ts') || file.endsWith('.d.ts')) return;
+            await emitBundleInput(repoRoot, file.slice('src/'.length));
+        });
+    }
 }
 
 export function getOutputRelativePath(sourceRelativePath: string): string {

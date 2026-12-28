@@ -8,12 +8,7 @@ import { through } from "./streams.ts";
 import { BuildFile as File } from "./buildFiles.ts";
 import sm from "source-map";
 import path from "path";
-import {
-  type ISpan,
-  analyzeLocalizeCalls,
-  TextModel,
-  parseLocalizeKeyOrValue,
-} from "./nls-analysis.ts";
+import { type ISpan, analyzeLocalizeCalls, TextModel } from "./nls-analysis.ts";
 import { serializeNlsData } from "./nlsMessages.ts";
 
 type FileWithSourcemap = File & { sourceMap: sm.RawSourceMap };
@@ -201,7 +196,7 @@ const _nls = (() => {
       smg.setSourceContent(source, smc.sourceContentFor(source));
     }
 
-    return JSON.parse(smg.toString());
+    return JSON.parse(smg.toString()) as sm.RawSourceMap;
   }
 
   function patch(
@@ -218,10 +213,8 @@ const _nls = (() => {
     }
 
     const calls = localizeCalls.concat(localize2Calls);
-    const nlsKeys = calls.map((lc) => parseLocalizeKeyOrValue(lc.key));
-    const nlsMessages = calls.map(
-      (lc) => parseLocalizeKeyOrValue(lc.value) as string,
-    );
+    const nlsKeys = calls.map((call) => call.key);
+    const nlsMessages = calls.map((call) => call.value);
     const smc = new sm.SourceMapConsumer(sourcemap);
     const positionFrom = mappedPositionFrom.bind(null, sourcemap.sources[0]);
 
