@@ -10,7 +10,7 @@ import PHPHoverProvider from "./features/hoverProvider";
 import PHPSignatureHelpProvider from "./features/signatureHelpProvider";
 import PHPValidationProvider from "./features/validationProvider";
 
-export function activate(context: vscode.ExtensionContext): any {
+export function activate(context: vscode.ExtensionContext): void {
   const validator = new PHPValidationProvider();
   validator.activate(context.subscriptions);
 

@@ -3,10 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getLocation, JSONPath, parse, visit, Location } from "jsonc-parser";
+import { getLocation, JSONPath, visit, Location } from "jsonc-parser";
 import * as vscode from "vscode";
 import { SettingsDocument } from "./settingsDocumentHelper";
-import { provideInstalledExtensionProposals } from "./extensionsProposals";
+import {
+  provideInstalledExtensionProposals,
+  readExtensionSetting,
+} from "./extensionsProposals";
 import { registerGitHubGistProfileContentHandler } from "./importExportProfiles";
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -213,10 +216,6 @@ function isLocationInsideTopLevelProperty(
   return values.includes(location.path[0] as string);
 }
 
-interface IExtensionsContent {
-  recommendations: string[];
-}
-
 function registerExtensionsCompletions(): vscode.Disposable[] {
   return [
     registerExtensionsCompletionsInExtensionsDocument(),
@@ -235,11 +234,9 @@ function registerExtensionsCompletionsInExtensionsDocument(): vscode.Disposable 
         );
         if (location.path[0] === "recommendations") {
           const range = getReplaceRange(document, location, position);
-          const extensionsContent = <IExtensionsContent>(
-            parse(document.getText())
-          );
+
           return provideInstalledExtensionProposals(
-            (extensionsContent && extensionsContent.recommendations) || [],
+            readExtensionSetting(document, "recommendations") || [],
             "",
             range,
             false,
@@ -265,11 +262,9 @@ function registerExtensionsCompletionsInWorkspaceConfigurationDocument(): vscode
           location.path[1] === "recommendations"
         ) {
           const range = getReplaceRange(document, location, position);
-          const extensionsContent = <IExtensionsContent>(
-            parse(document.getText()).extensions
-          );
           return provideInstalledExtensionProposals(
-            (extensionsContent && extensionsContent.recommendations) || [],
+            readExtensionSetting(document, "extensions", "recommendations") ||
+              [],
             "",
             range,
             false,
@@ -317,9 +312,9 @@ vscode.languages.registerDocumentSymbolProvider(
         onObjectProperty: (property, _offset, _length) => {
           lastProperty = property;
         },
-        onLiteralValue: (value: any, _offset: number, _length: number) => {
+        onLiteralValue: (value: unknown, _offset: number, _length: number) => {
           if (lastProperty === "name") {
-            name = value;
+            name = typeof value === "string" ? value : "";
           }
         },
         onObjectBegin: (offset: number, _length: number) => {

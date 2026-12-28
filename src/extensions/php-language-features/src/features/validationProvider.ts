@@ -69,24 +69,7 @@ export class LineDecoder {
   }
 }
 
-enum RunTrigger {
-  onSave,
-  onType,
-}
-
-namespace RunTrigger {
-  export const strings = {
-    onSave: "onSave",
-    onType: "onType",
-  };
-  export const from = function (value: string): RunTrigger {
-    if (value === "onType") {
-      return RunTrigger.onType;
-    } else {
-      return RunTrigger.onSave;
-    }
-  };
-}
+type RunTrigger = "onSave" | "onType";
 
 export default class PHPValidationProvider {
   private static MatchExpression: RegExp =
@@ -116,7 +99,7 @@ export default class PHPValidationProvider {
 
   private documentListener: vscode.Disposable | null = null;
   private diagnosticCollection?: vscode.DiagnosticCollection;
-  private delayers?: { [key: string]: ThrottledDelayer<void> };
+  private readonly delayers = new Map<string, ThrottledDelayer<void>>();
 
   constructor() {
     this.validationEnabled = true;
@@ -134,16 +117,14 @@ export default class PHPValidationProvider {
     );
 
     vscode.workspace.onDidOpenTextDocument(
-      this.triggerValidate,
-      this,
+      (document) => this.triggerValidate(document).catch(console.error),
+      undefined,
       subscriptions,
     );
     vscode.workspace.onDidCloseTextDocument(
       (textDocument) => {
         this.diagnosticCollection!.delete(textDocument.uri);
-        if (this.delayers) {
-          delete this.delayers[textDocument.uri.toString()];
-        }
+        this.delayers.delete(textDocument.uri.toString());
       },
       null,
       subscriptions,
@@ -159,12 +140,14 @@ export default class PHPValidationProvider {
       this.documentListener.dispose();
       this.documentListener = null;
     }
-    if (this.delayers) {
-      for (const key in this.delayers) {
-        this.delayers[key].cancel();
-      }
-      this.delayers = undefined;
+    this.cancelValidation();
+  }
+
+  private cancelValidation() {
+    for (const delayer of this.delayers.values()) {
+      delayer.cancel();
     }
+    this.delayers.clear();
   }
 
   private async loadConfiguration(): Promise<void> {
@@ -174,12 +157,7 @@ export default class PHPValidationProvider {
 
     this.config = await getConfig();
 
-    if (this.delayers) {
-      for (const key in this.delayers) {
-        this.delayers[key].cancel();
-      }
-    }
-    this.delayers = Object.create(null);
+    this.cancelValidation();
     if (this.pauseValidation) {
       this.pauseValidation = oldExecutable === this.config.executable;
     }
@@ -189,7 +167,7 @@ export default class PHPValidationProvider {
     }
     this.diagnosticCollection!.clear();
     if (this.validationEnabled) {
-      if (this.config.trigger === RunTrigger.onType) {
+      if (this.config.trigger === "onType") {
         this.documentListener = vscode.workspace.onDidChangeTextDocument(
           (e) => {
             this.triggerValidate(e.document).catch(console.error);
@@ -197,8 +175,8 @@ export default class PHPValidationProvider {
         );
       } else {
         this.documentListener = vscode.workspace.onDidSaveTextDocument(
-          this.triggerValidate,
-          this,
+          (document) => this.triggerValidate(document).catch(console.error),
+          undefined,
         );
       }
       // Configuration has changed. Reevaluate all documents.
@@ -222,12 +200,12 @@ export default class PHPValidationProvider {
 
     if (vscode.workspace.isTrusted) {
       const key = textDocument.uri.toString();
-      let delayer = this.delayers![key];
+      let delayer = this.delayers.get(key);
       if (!delayer) {
         delayer = new ThrottledDelayer<void>(
-          this.config?.trigger === RunTrigger.onType ? 250 : 0,
+          this.config?.trigger === "onType" ? 250 : 0,
         );
-        this.delayers![key] = delayer;
+        this.delayers.set(key, delayer);
       }
       delayer.trigger(() => this.doValidate(textDocument)).catch(console.error);
     }
@@ -274,7 +252,7 @@ export default class PHPValidationProvider {
           ? { cwd: vscode.workspace.workspaceFolders[0].uri.fsPath }
           : undefined;
       let args: string[];
-      if (this.config!.trigger === RunTrigger.onSave) {
+      if (this.config!.trigger === "onSave") {
         args = PHPValidationProvider.FileArgs.slice(0);
         args.push(textDocument.fileName);
       } else {
@@ -292,7 +270,7 @@ export default class PHPValidationProvider {
           resolve();
         });
         if (childProcess.pid) {
-          if (this.config!.trigger === RunTrigger.onType) {
+          if (this.config!.trigger === "onType") {
             childProcess.stdin.write(textDocument.getText());
             childProcess.stdin.end();
           }
@@ -316,9 +294,9 @@ export default class PHPValidationProvider {
     });
   }
 
-  private async showError(error: any, executable: string): Promise<void> {
-    let message: string | null = null;
-    if (error.code === "ENOENT") {
+  private async showError(error: unknown, executable: string): Promise<void> {
+    let message: string;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       if (this.config!.executable) {
         message = vscode.l10n.t(
           "Cannot validate since {0} is not a valid php executable. Use the setting 'php.validate.executablePath' to configure the PHP executable.",
@@ -330,12 +308,13 @@ export default class PHPValidationProvider {
         );
       }
     } else {
-      message = error.message
-        ? error.message
-        : vscode.l10n.t(
-            "Failed to run php using path: {0}. Reason is unknown.",
-            executable,
-          );
+      message =
+        error instanceof Error && error.message
+          ? error.message
+          : vscode.l10n.t(
+              "Failed to run php using path: {0}. Reason is unknown.",
+              executable,
+            );
     }
     if (!message) {
       return;
@@ -404,9 +383,8 @@ async function getConfig(): Promise<IPhpConfig> {
     executable = await getPhpPath();
   }
 
-  const trigger = RunTrigger.from(
-    section.get<string>(Setting.Run, RunTrigger.strings.onSave),
-  );
+  const trigger =
+    section.get<string>(Setting.Run) === "onType" ? "onType" : "onSave";
   return {
     executable,
     executableIsUserDefined,
