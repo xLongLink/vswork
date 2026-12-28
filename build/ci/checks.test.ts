@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { packageImpact } from '../ripple/packageImpact.ts';
+import { dependencyImpact } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { selectSuites } from './suites.ts';
 
@@ -17,18 +17,51 @@ test('package changes distinguish runtime readers, direct dependency changes and
 	const config = { ignoredFields: ['distro'] };
 	const before = { dependencies: { removed: '1', stable: '2' }, overrides: { parent: { x: '1', y: '2' } } };
 	const metadata = { ...before, description: 'new', distro: true, scripts: { lint: 'bun lint' }, overrides: { parent: { y: '2', x: '1' } } };
-	const ignored = packageImpact(config, before, metadata);
+	const impact = (after: object) => dependencyImpact(config, { before: JSON.stringify(before), after: JSON.stringify(after) });
+	const ignored = impact(metadata);
 	assert.equal(ignored.packageJson, false);
 	assert.deepEqual(ignored.packages, []);
-	const changed = packageImpact(config, before, {
+	const changed = impact({
 		...metadata,
 		dependencies: { stable: '2' },
 		peerDependencies: { added: '1' },
 		allowScripts: { '@scope/native@2': true }
 	});
 	assert.equal(changed.packageJson, true);
-	assert.deepEqual(changed.packages, ['removed', 'added']);
-	assert.deepEqual(changed.installed, ['@scope/native']);
+	assert.deepEqual(changed.packages, ['@scope/native', 'added', 'removed']);
+});
+
+test('lockfile changes reach old and new dependents through cycles without following development dependencies', () => {
+	const lock = (integrity: string, parent: string) =>
+		JSON.stringify({
+			packages: {
+				'node_modules/a/node_modules/@scope/native': { version: '1', integrity },
+				'node_modules/a': { optionalDependencies: { '@scope/native': '1' }, dependencies: { b: '1' } },
+				'node_modules/b': { peerDependencies: { a: '1' } },
+				'node_modules/old': { dependencies: parent === 'old' ? { b: '1' } : {} },
+				'node_modules/new': { dependencies: parent === 'new' ? { b: '1' } : {} },
+				'node_modules/unrelated': { devDependencies: { a: '1' } }
+			}
+		});
+	const lockBefore = lock('first', 'old');
+	const lockAfter = lock('second', 'new');
+	const impact = dependencyImpact({}, { lockBefore, lockAfter, lockChanged: true });
+	assert.deepEqual(impact.packages, ['@scope/native', 'a', 'b', 'new', 'old']);
+	assert.deepEqual(dependencyImpact({}, { lockBefore, lockAfter: lock('first', 'new'), lockChanged: true }).packages, []);
+});
+
+test('a changed transitive installation triggers the runner even with an unchanged lockfile', () => {
+	const config = { modules: [], runEverything: { runner: ['runner.ts'] }, runEveryIntegrationTest: {} };
+	const files = new Map([
+		['runner.ts', `import 'server';`],
+		['package-lock.json', JSON.stringify({ packages: { 'node_modules/server': { dependencies: { addon: '1' } } } })]
+	]);
+	const full = (manifest: object) => {
+		files.set('package.json', JSON.stringify(manifest));
+		return fullSuiteReason(config, new Set(['package.json']), new Set(files.keys()), file => files.get(file)!);
+	};
+	assert.equal(full({ dependencies: { addon: '1' } }), undefined);
+	assert.ok(full({ allowScripts: { 'addon@1': true } }));
 });
 
 test('Bun selects the full suite for lifecycle hooks and packages loaded through runner scripts', () => {
