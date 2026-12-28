@@ -88,11 +88,11 @@ async function runTestsInBrowser(
   const page = await context.newPage();
   await page.setViewportSize({ width, height });
 
-  page.on("pageerror", async (error) =>
+  page.on("pageerror", (error) =>
     console.error(`Playwright ERROR: page error: ${error}`),
   );
   page.on("crash", (_page) => console.error("Playwright ERROR: page crash"));
-  page.on("response", async (response) => {
+  page.on("response", (response) => {
     if (response.status() >= 400) {
       console.error(
         `Playwright ERROR: HTTP status ${response.status()} for ${response.url()}`,
@@ -105,7 +105,7 @@ async function runTestsInBrowser(
         consoleLogFn(msg)(
           msg.text(),
           await Promise.all(
-            msg.args().map(async (arg) => await arg.jsonValue()),
+            msg.args().map((arg): Promise<unknown> => arg.jsonValue()),
           ),
         );
       }
@@ -119,8 +119,19 @@ async function runTestsInBrowser(
 
   await page.exposeFunction(
     "codeAutomationLog",
-    (type: string, args: any[]) => {
-      console[type](...args);
+    (type: string, args: unknown[]) => {
+      switch (type) {
+        case "trace":
+        case "debug":
+        case "info":
+        case "warn":
+        case "error":
+        case "log":
+          console[type](...args);
+          break;
+        default:
+          throw new Error(`Unexpected automation log level: ${type}`);
+      }
     },
   );
 
@@ -276,9 +287,18 @@ async function launchServer(
 
   let serverLocation: string;
   if (process.env.VSCODE_REMOTE_SERVER_PATH) {
-    const { serverApplicationName } = require(
+    const product: unknown = require(
       path.join(process.env.VSCODE_REMOTE_SERVER_PATH, "product.json"),
     );
+    if (
+      !product ||
+      typeof product !== "object" ||
+      !("serverApplicationName" in product) ||
+      typeof product.serverApplicationName !== "string"
+    ) {
+      throw new Error("Missing serverApplicationName in product.json");
+    }
+    const { serverApplicationName } = product;
     serverLocation = path.join(
       process.env.VSCODE_REMOTE_SERVER_PATH,
       "bin",
@@ -322,7 +342,7 @@ async function launchServer(
       console.log(`Server stdout: ${data}`),
     );
   } else {
-    serverProcess.stderr!.on("data", (data) => {
+    serverProcess.stderr!.on("data", (data: Buffer) => {
       serverStderr = (serverStderr + data.toString()).slice(-maxServerStderr);
     });
   }
@@ -370,7 +390,7 @@ async function launchServer(
   return new Promise((c) => {
     // Both lines can be split across stdout chunks, so match them on the output so far.
     let output: string | undefined = "";
-    serverProcess.stdout!.on("data", (data) => {
+    serverProcess.stdout!.on("data", (data: Buffer) => {
       if (output === undefined) {
         return;
       }

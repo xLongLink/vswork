@@ -150,12 +150,12 @@ function slugify(fixtureId: string): string {
  * When `--image-base-url` is set, the image source is `<base>/<hash>`. Otherwise,
  * it stays relative to the report directory.
  */
-async function imageLink(
+function imageLink(
   args: Args,
   label: string,
   hash: string,
   relativePath: string | undefined,
-): Promise<string | undefined> {
+): string | undefined {
   if (!relativePath) {
     return undefined;
   }
@@ -165,12 +165,12 @@ async function imageLink(
   return `![${label}](${relativePath})`;
 }
 
-async function renderMarkdown(
+function renderMarkdown(
   args: Args,
   problems: readonly Problem[],
   unlocalized: readonly Unlocalized[],
   totals: ScanTotals,
-): Promise<string> {
+): string {
   const lines: string[] = [];
   const clean = totals.scanned - totals.orderDependent - totals.errored;
 
@@ -222,7 +222,7 @@ async function renderMarkdown(
 
   if (problems.length > 0) {
     renderProblems(lines, problems);
-    await renderProblemDetails(args, lines, problems);
+    renderProblemDetails(args, lines, problems);
   }
 
   if (unlocalized.length > 0) {
@@ -285,11 +285,11 @@ function renderProblems(lines: string[], problems: readonly Problem[]): void {
   lines.push("");
 }
 
-async function renderProblemDetails(
+function renderProblemDetails(
   args: Args,
   lines: string[],
   problems: readonly Problem[],
-): Promise<void> {
+): void {
   lines.push("## Details", "");
   for (const p of problems) {
     lines.push(`### \`${p.fixtureId}\``, "");
@@ -307,13 +307,13 @@ async function renderProblemDetails(
       `- Image hash: \`${p.baselineHash.slice(0, 12)}\` (baseline) → \`${p.reversedHash.slice(0, 12)}\` (reversed)`,
     );
 
-    const baseLink = await imageLink(
+    const baseLink = imageLink(
       args,
       "baseline image",
       p.baselineHash,
       p.baselineImage,
     );
-    const revLink = await imageLink(
+    const revLink = imageLink(
       args,
       "reversed image",
       p.reversedHash,
@@ -486,7 +486,7 @@ async function main(): Promise<void> {
     orderDependent: candidates.length,
     errored,
   };
-  const markdown = await renderMarkdown(args, problems, unlocalized, totals);
+  const markdown = renderMarkdown(args, problems, unlocalized, totals);
   await writeFile(join(args.out, "report.md"), `${markdown}\n`, "utf8");
   await writeFile(
     join(args.out, "report.json"),

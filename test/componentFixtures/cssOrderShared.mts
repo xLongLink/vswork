@@ -57,12 +57,32 @@ export interface ReverseWindow {
   readonly toIndex: number;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === "string")
+  );
+}
+
+function serverUrl(config: unknown): unknown {
+  return isRecord(config) && isRecord(config.server)
+    ? config.server.url
+    : undefined;
+}
+
 /** Reads the serve URL from the component-explorer config (top-level or first session), for logging. */
 export async function readServeUrl(
   configPath: string,
 ): Promise<string | undefined> {
-  const config = JSON.parse(await readFile(configPath, "utf8"));
-  const url = config.server?.url ?? config.sessions?.[0]?.server?.url;
+  const config: unknown = JSON.parse(await readFile(configPath, "utf8"));
+  const url =
+    serverUrl(config) ??
+    (isRecord(config) && Array.isArray(config.sessions)
+      ? serverUrl(config.sessions[0])
+      : undefined);
   return typeof url === "string" ? url.replace(/\/$/, "") : undefined;
 }
 
@@ -174,10 +194,34 @@ export class Renderer {
     const targetDir = isAbsolute(target)
       ? target
       : join(this.configDir, target);
-    const manifest = JSON.parse(
+    const manifest: unknown = JSON.parse(
       await readFile(join(targetDir, "manifest.json"), "utf8"),
     );
-    const entries: FixtureEntry[] = manifest.fixtures ?? [];
+    if (!isRecord(manifest)) throw new Error("Invalid fixture manifest");
+    const entries = manifest.fixtures ?? [];
+    if (
+      !Array.isArray(entries) ||
+      !entries.every(
+        (entry: unknown): entry is FixtureEntry =>
+          isRecord(entry) &&
+          typeof entry.fixtureId === "string" &&
+          (entry.imageHash === undefined ||
+            typeof entry.imageHash === "string") &&
+          (entry.imagePath === undefined ||
+            typeof entry.imagePath === "string") &&
+          (entry.background === undefined ||
+            entry.background === "light" ||
+            entry.background === "dark") &&
+          (entry.hasError === undefined ||
+            typeof entry.hasError === "boolean") &&
+          (entry.labels === undefined || isStringArray(entry.labels)) &&
+          (entry.output === undefined ||
+            (isRecord(entry.output) &&
+              (entry.output.stylesheetFiles === undefined ||
+                isStringArray(entry.output.stylesheetFiles)))),
+      )
+    )
+      throw new Error("Invalid fixture entries");
     return { entries, targetDir };
   }
 
@@ -414,7 +458,7 @@ function* localizeConflict(n: number): ConflictLocalizer {
       laterStep = later.next(hashes[index++] !== baseline);
     }
     if (!firstEndStep.done) {
-      firstEndStep = firstEnd.next(hashes[index++] !== baseline);
+      firstEndStep = firstEnd.next(hashes[index] !== baseline);
     }
   }
   return { later: laterStep.value, earlier: firstEndStep.value - 1 };
