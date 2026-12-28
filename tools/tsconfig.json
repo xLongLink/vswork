@@ -1,0 +1,10 @@
+{
+  "extends": "../build/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["../build/node_modules/@types"],
+    "types": ["bun", "node"],
+    "tsBuildInfoFile": "../.build/tools.tsbuildinfo",
+    "useUnknownInCatchVariables": true
+  },
+  "include": ["**/*.ts"]
+}

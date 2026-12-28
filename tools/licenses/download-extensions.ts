@@ -8,7 +8,7 @@ import {
 } from "./scan-licenses.ts";
 
 const root = join(import.meta.dirname, "../..");
-const product = await Bun.file(join(root, "product.json")).json();
+const product: unknown = await Bun.file(join(root, "product.json")).json();
 for (const { name, repo, version } of readBuiltInExtensionManifest(product)) {
   const url = builtInExtensionLockfileUrl(repo, version);
   if (!url || !/^[\w-]+\.[\w.-]+$/.test(name)) {

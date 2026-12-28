@@ -29,7 +29,13 @@ import path from "path";
 import https from "https";
 import { fetchUriText } from "./apply-overrides.ts";
 import { parseNoticeFile } from "./parse-notices.ts";
-import { parseArgs } from "./utils.ts";
+import {
+  isRecord,
+  parseArgs,
+  readJsonObject,
+  readRegistrations,
+  stringValue,
+} from "./utils.ts";
 import {
   readBunLockfileImporters,
   readBunSkippedPackages,
@@ -568,25 +574,16 @@ function readPkgJson(
 ):
   | { name: string; version: string; license: string; repository: string }
   | undefined {
-  const pkgPath = path.join(pkgDir, "package.json");
-  if (!fs.existsSync(pkgPath)) {
+  const pkg = readPackageJsonRaw(pkgDir);
+  if (!pkg) {
     return undefined;
   }
-  try {
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-    const repo =
-      typeof pkg.repository === "string"
-        ? pkg.repository
-        : pkg.repository?.url || "";
-    return {
-      name: pkg.name || "",
-      version: pkg.version || "",
-      license: typeof pkg.license === "string" ? pkg.license : "",
-      repository: repo.replace(/^git\+/, "").replace(/\.git$/, ""),
-    };
-  } catch {
-    return undefined;
-  }
+  return {
+    name: stringValue(pkg.name),
+    version: stringValue(pkg.version),
+    license: stringValue(pkg.license),
+    repository: normalizeRepoUrl(pkg.repository),
+  };
 }
 
 /**
@@ -1043,42 +1040,20 @@ export function npmLicenseId(
   if (typeof lic === "string") {
     return lic;
   }
-  if (
-    lic &&
-    typeof lic === "object" &&
-    typeof (lic as { type?: unknown }).type === "string"
-  ) {
-    return (lic as { type: string }).type;
+  if (isRecord(lic) && typeof lic.type === "string") {
+    return lic.type;
   }
   const arr = pkg.licenses;
   if (Array.isArray(arr) && arr.length > 0) {
-    const first = arr[0];
-    if (typeof first === "string") {
-      return first;
-    }
-    if (
-      first &&
-      typeof first === "object" &&
-      typeof (first as { type?: unknown }).type === "string"
-    ) {
-      return (first as { type: string }).type;
-    }
+    const first: unknown = arr[0];
+    return stringValue(isRecord(first) ? first.type : first);
   }
   return "";
 }
 
 /** Normalize a package.json/packument `repository` field (string or {url}) to a bare URL. */
 function normalizeRepoUrl(repo: unknown): string {
-  let url = "";
-  if (typeof repo === "string") {
-    url = repo;
-  } else if (
-    repo &&
-    typeof repo === "object" &&
-    typeof (repo as { url?: unknown }).url === "string"
-  ) {
-    url = (repo as { url: string }).url;
-  }
+  const url = stringValue(isRecord(repo) ? repo.url : repo);
   return url.replace(/^git\+/, "").replace(/\.git$/, "");
 }
 
@@ -1091,10 +1066,7 @@ function readPackageJsonRaw(
     if (!fs.existsSync(pkgPath)) {
       return undefined;
     }
-    return JSON.parse(fs.readFileSync(pkgPath, "utf8")) as Record<
-      string,
-      unknown
-    >;
+    return readJsonObject(pkgPath);
   } catch {
     return undefined;
   }
@@ -1351,33 +1323,14 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const extensions = fs.readdirSync(extensionsDir).filter((name) => {
-    const pkgPath = path.join(extensionsDir, name, "package.json");
-    if (!fs.existsSync(pkgPath)) {
-      return false;
+  const extensionNames = fs.readdirSync(extensionsDir).flatMap((folder) => {
+    const pkg = readPackageJsonRaw(path.join(extensionsDir, folder));
+    if (!pkg || !isRecord(pkg.engines) || !pkg.engines.vscode) {
+      return [];
     }
-    try {
-      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-      return pkg.engines && pkg.engines.vscode;
-    } catch {
-      return false;
-    }
+    return [{ folder, name: stringValue(pkg.name) || folder }];
   });
-
-  // Log extensions using their package.json name, not folder name
-  const extensionNames = extensions.map((folder) => {
-    try {
-      const pkg = JSON.parse(
-        fs.readFileSync(
-          path.join(extensionsDir, folder, "package.json"),
-          "utf8",
-        ),
-      );
-      return { folder, name: pkg.name || folder };
-    } catch {
-      return { folder, name: folder };
-    }
-  });
+  const extensions = extensionNames.map(({ folder }) => folder);
 
   console.log(
     `Found ${extensions.length} built-in extensions with engines.vscode`,
@@ -1639,38 +1592,25 @@ async function main(): Promise<void> {
   console.log(`  Found ${cgManifestFiles.length} cgmanifest.json files`);
 
   for (const manifestPath of cgManifestFiles) {
-    let data: { registrations?: unknown[]; Registrations?: unknown[] };
+    let registrations: Record<string, unknown>[];
     try {
-      data = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+      registrations = readRegistrations(manifestPath);
     } catch {
       console.warn(`  WARN: Could not parse ${manifestPath}`);
       continue;
     }
-    const registrations = (data.registrations ||
-      data.Registrations ||
-      []) as Array<{
-      component?: {
-        git?: { name?: string; repositoryUrl?: string; commitHash?: string };
-        npm?: { name?: string };
-        other?: { name?: string; downloadUrl?: string };
-      };
-      licenseDetail?: unknown;
-      license?: unknown;
-      version?: string;
-    }>;
 
     for (const reg of registrations) {
       const comp = reg.component;
-      if (!comp) {
+      if (!isRecord(comp)) {
         continue;
       }
 
-      const inner = comp.git || comp.npm || comp.other || {};
-      const name = inner.name || "";
-      if (!name) {
+      const inner = comp.git || comp.npm || comp.other;
+      if (!isRecord(inner) || typeof inner.name !== "string" || !inner.name) {
         continue;
       }
-
+      const name = inner.name;
       const key = name.toLowerCase();
 
       // Skip if already found from extension or root scan
@@ -1678,22 +1618,19 @@ async function main(): Promise<void> {
         continue;
       }
 
-      // Extract licenseDetail if available
-      if (reg.licenseDetail && (reg.licenseDetail as unknown[]).length > 0) {
-        const detail = reg.licenseDetail as string[] | string[][];
-        let licenseText: string;
-        if (Array.isArray(detail[0])) {
-          // Nested array format
-          licenseText = detail[0].join("\n");
-        } else {
-          licenseText = (detail as string[]).join("\n");
-        }
-
-        const url = comp.git?.repositoryUrl || comp.other?.downloadUrl || "";
-        const version =
-          reg.version || comp.git?.commitHash?.substring(0, 7) || "";
-        const license = typeof reg.license === "string" ? reg.license : "";
-        const relPath = path.relative(repoRoot, manifestPath);
+      const git = isRecord(comp.git) ? comp.git : undefined;
+      const repoUrl = stringValue(git?.repositoryUrl);
+      const commitHash = stringValue(git?.commitHash);
+      const version = stringValue(reg.version) || commitHash.substring(0, 7);
+      const license = stringValue(reg.license);
+      const relPath = path.relative(repoRoot, manifestPath);
+      const detail = reg.licenseDetail;
+      if (Array.isArray(detail) && detail.length > 0) {
+        const lines: unknown[] = Array.isArray(detail[0]) ? detail[0] : detail;
+        const licenseText = lines.join("\n");
+        const url =
+          repoUrl ||
+          (isRecord(comp.other) ? stringValue(comp.other.downloadUrl) : "");
         validateCopyright(name, licenseText, `cgmanifest: ${relPath}`);
 
         entries.set(key, {
@@ -1719,14 +1656,9 @@ async function main(): Promise<void> {
       // component with a repo + pinned commit, fetch the LICENSE from the
       // repo directly (this is what the legacy OSS tool did). Reading the
       // real LICENSE file is CELA-clean -- we never manufacture text.
-      const relPath = path.relative(repoRoot, manifestPath);
-      const repoUrl = comp.git?.repositoryUrl || "";
-      const commitHash = comp.git?.commitHash || "";
       if (repoUrl && commitHash) {
         const fetched = await fetchLicenseFromGitRepo(repoUrl, commitHash);
         if (fetched) {
-          const license = typeof reg.license === "string" ? reg.license : "";
-          const version = reg.version || commitHash.substring(0, 7);
           validateCopyright(name, fetched, `cgmanifest-fetch: ${relPath}`);
           entries.set(key, {
             name,
@@ -1745,7 +1677,7 @@ async function main(): Promise<void> {
         cgManifestFetchFailed++;
         unresolved.push({
           name,
-          version: reg.version || commitHash.substring(0, 7),
+          version,
           reason: "cgmanifest-fetch-failed",
         });
         console.warn(
@@ -2061,7 +1993,6 @@ async function main(): Promise<void> {
   );
   console.log("");
 
-  let pbParentsFound = 0;
   let pbAdded = 0;
   let pbFetchedRegistry = 0;
   let pbTextFromDisk = 0;
@@ -2122,7 +2053,7 @@ async function main(): Promise<void> {
       }
     }
   }
-  pbParentsFound = pbSeedParents.length;
+  const pbParentsFound = pbSeedParents.length;
   console.log(
     `  Found ${pbParentsFound} platform-binary parent packages on disk`,
   );
@@ -2482,11 +2413,11 @@ async function main(): Promise<void> {
   let s7Seeded = 0;
   let s7SkippedCg = 0;
   let s7SkippedAlready = 0;
-  let s7DepsEnumerated = 0;
+  let s7DepsEnumerated: number;
   let s7LockfilesFound = 0;
   let s7LockfilesFromDisk = 0;
   let s7LockfilesFetched = 0;
-  let s7ExtCount = 0;
+  let s7ExtCount: number;
   const s7MissingLockfiles: string[] = [];
   const strictBuiltin = process.argv.includes("--strict-builtin-extensions");
   const inCI = !!(process.env.TF_BUILD || process.env.BUILD_BUILDID);
