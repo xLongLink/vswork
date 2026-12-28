@@ -8,9 +8,9 @@ import { Event } from "../common/event.js";
 export interface IHistoryNavigationWidget {
   readonly element: HTMLElement;
 
-  showPreviousValue(): void;
+  showPreviousValue(): void | Promise<void>;
 
-  showNextValue(): void;
+  showNextValue(): void | Promise<void>;
 
   readonly onDidFocus: Event<void>;
 

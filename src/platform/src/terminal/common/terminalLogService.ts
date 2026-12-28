@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Event } from "@vswork/core/common/event.js";
 import { localize } from "@vswork/core/nls.js";
@@ -59,7 +60,7 @@ export class TerminalLogService
     this._logger.setLevel(level);
   }
   flush(): void {
-    this._logger.flush();
+    Promise.resolve(this._logger.flush()).catch(onUnexpectedError);
   }
 
   trace(message: string, ...args: unknown[]): void {

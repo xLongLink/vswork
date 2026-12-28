@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -63,8 +64,9 @@ export class ChatDisabledClaudeHooksContentPart
 
     const rendered = this._register(
       this._markdownRendererService.render(content, {
-        actionHandler: (href) =>
+        actionHandler: handleAsync((href) =>
           openLinkFromMarkdown(this._openerService, href, true),
+        ),
       }),
     );
 

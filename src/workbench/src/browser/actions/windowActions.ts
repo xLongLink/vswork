@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { IWindowOpenable } from "@vswork/platform/window/common/window.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
@@ -331,7 +331,7 @@ abstract class BaseOpenRecentAction extends Action2 {
         ? { keybindings: keybindingService.lookupKeybindings(this.desc.id) }
         : undefined,
       hideInput: this.isQuickNavigate(),
-      onDidTriggerItemButton: async (context) => {
+      onDidTriggerItemButton: handleAsync(async (context) => {
         // Remove
         if (
           context.button === this.removeFromRecentlyOpened ||
@@ -382,7 +382,7 @@ abstract class BaseOpenRecentAction extends Action2 {
             quickInputService.cancel()?.catch(onUnexpectedError);
           }
         }
-      },
+      }),
     });
 
     if (pick) {

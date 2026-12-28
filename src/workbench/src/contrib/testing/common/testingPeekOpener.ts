@@ -48,7 +48,7 @@ export interface ITestingPeekOpener {
   /**
    * Opens the peek. Shows any available message.
    */
-  open(): void;
+  open(): void | Promise<boolean>;
 
   /**
    * Closes peeks for all visible editors.

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isStandalone } from "@vswork/core/browser/browser.js";
 import { addDisposableListener } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -400,7 +400,7 @@ class LocalStorageURLCallbackProvider
     this.onDidChangeLocalStorageDisposable = addDisposableListener(
       mainWindow,
       "storage",
-      () => this.onDidChangeLocalStorage(),
+      handleAsync(() => this.onDidChangeLocalStorage()),
     );
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Separator } from "@vswork/core/common/actions.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
@@ -162,14 +163,14 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
           label: action.label,
           tooltip: action.detail,
           scope: action.scope,
-          data: async () => {
+          data: handleAsync(async () => {
             const shouldConfirm = await action.select();
             if (shouldConfirm) {
               this.confirmWith(this.toolInvocation, {
                 type: ToolConfirmKind.UserAction,
               });
             }
-          },
+          }),
         });
       }
     }

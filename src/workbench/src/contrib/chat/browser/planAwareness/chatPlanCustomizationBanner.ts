@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatPlanAwareness.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
@@ -481,7 +481,7 @@ export class ChatPlanCustomizationBanner
             key,
             presentation,
             {
-              use: () => this.use(),
+              use: handleAsync(() => this.use()),
               dismiss: () => this.dismiss(editor),
             },
             this.hoverService,

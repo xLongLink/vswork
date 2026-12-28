@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hostname, release } from "os";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -219,10 +219,11 @@ export async function setupServerServices(
   );
   services.set(ILogService, logService);
   setTimeout(
-    () =>
+    handleAsync(() =>
       cleanupOlderLogs(
         environmentService.logsHome.with({ scheme: Schemas.file }).fsPath,
       ).then(null, (err) => logService.error(err)),
+    ),
     10000,
   );
   disposables.add(
@@ -334,7 +335,7 @@ export async function setupServerServices(
         null,
         productService.aiConfig.ariaKey,
       );
-      disposables.add(toDisposable(() => oneDsAppender?.flush())); // Ensure the AI appender is disposed so that it flushes remaining data
+      disposables.add(toDisposable(handleAsync(() => oneDsAppender?.flush()))); // Ensure the AI appender is disposed so that it flushes remaining data
     }
 
     const config: ITelemetryServiceConfig = {

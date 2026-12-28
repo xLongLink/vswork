@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
   autorun,
@@ -61,7 +62,7 @@ export class McpDiscovery extends Disposable implements IWorkbenchContribution {
             continue;
           }
           store.add(mcpDiscovery);
-          mcpDiscovery.start();
+          Promise.resolve(mcpDiscovery.start()).catch(onUnexpectedError);
         }
       }),
     );

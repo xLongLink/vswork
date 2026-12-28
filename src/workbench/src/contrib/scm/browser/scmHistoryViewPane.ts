@@ -216,7 +216,7 @@ import { IMarkdownRendererService } from "@vswork/platform/markdown/browser/mark
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import { Mutable } from "@vswork/core/common/types.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IResourceEditorInput } from "@vswork/platform/editor/common/editor.js";
 import {
   IResourceDiffEditorInput,
@@ -3004,17 +3004,17 @@ export class SCMHistoryViewPane extends ViewPane {
         store.add(
           runOnChange(
             this._scmViewService.graphShowIncomingChangesConfig,
-            async () => {
+            handleAsync(async () => {
               await this.refresh();
-            },
+            }),
           ),
         );
         store.add(
           runOnChange(
             this._scmViewService.graphShowOutgoingChangesConfig,
-            async () => {
+            handleAsync(async () => {
               await this.refresh();
-            },
+            }),
           ),
         );
 
@@ -3034,14 +3034,17 @@ export class SCMHistoryViewPane extends ViewPane {
               return historyProvider.historyItemRef.read(reader)?.id;
             });
             reader.store.add(
-              runOnChange(historyItemRefId, async (historyItemRefIdValue) => {
-                await this.refresh();
+              runOnChange(
+                historyItemRefId,
+                handleAsync(async (historyItemRefIdValue) => {
+                  await this.refresh();
 
-                // Update context key (needs to be done after the refresh call)
-                this._scmCurrentHistoryItemRefInFilter.set(
-                  this._isCurrentHistoryItemInFilter(historyItemRefIdValue),
-                );
-              }),
+                  // Update context key (needs to be done after the refresh call)
+                  this._scmCurrentHistoryItemRefInFilter.set(
+                    this._isCurrentHistoryItemInFilter(historyItemRefIdValue),
+                  );
+                }),
+              ),
             );
 
             // HistoryItemRefs changed
@@ -3069,7 +3072,7 @@ export class SCMHistoryViewPane extends ViewPane {
             reader.store.add(
               runOnChange(
                 this._treeViewModel.onDidChangeHistoryItemsFilter,
-                async () => {
+                handleAsync(async () => {
                   await this.refresh();
 
                   // Update context key (needs to be done after the refresh call)
@@ -3078,7 +3081,7 @@ export class SCMHistoryViewPane extends ViewPane {
                       historyItemRefId.read(undefined),
                     ),
                   );
-                },
+                }),
               ),
             );
 
@@ -3102,9 +3105,12 @@ export class SCMHistoryViewPane extends ViewPane {
 
             // ViewMode changed
             reader.store.add(
-              runOnChange(this._treeViewModel.viewMode, async () => {
-                await this._updateChildren();
-              }),
+              runOnChange(
+                this._treeViewModel.viewMode,
+                handleAsync(async () => {
+                  await this._updateChildren();
+                }),
+              ),
             );
 
             // Update context

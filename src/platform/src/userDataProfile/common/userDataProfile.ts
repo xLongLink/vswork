@@ -379,7 +379,7 @@ export class UserDataProfilesService
     );
   }
 
-  init(): void {
+  init(): void | Promise<void> {
     this._profilesObject = undefined;
   }
 

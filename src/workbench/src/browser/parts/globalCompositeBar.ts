@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/globalCompositeBar.css";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -345,14 +345,14 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
       addDisposableListener(
         this.container,
         EventType.MOUSE_DOWN,
-        async (e: MouseEvent) => {
+        handleAsync(async (e: MouseEvent) => {
           EventHelper.stop(e, true);
           const isLeftClick = e?.button !== 2;
           // Left-click run
           if (isLeftClick) {
             this.run()?.catch(onUnexpectedError);
           }
-        },
+        }),
       ),
     );
 
@@ -361,7 +361,7 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
       addDisposableListener(
         this.container,
         EventType.CONTEXT_MENU,
-        async (e: MouseEvent) => {
+        handleAsync(async (e: MouseEvent) => {
           // Let the item decide on the context menu instead of the toolbar
           e.stopPropagation();
 
@@ -377,7 +377,7 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
             onHide: () => disposables.dispose(),
             closeAnimation: workbenchMenuCloseAnimation,
           });
-        },
+        }),
       ),
     );
 
@@ -588,10 +588,13 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
       return;
     }
     const disposable = this._register(
-      runWhenWindowIdle(getWindow(this.element), async () => {
-        await this.doInitialize();
-        disposable.dispose();
-      }),
+      runWhenWindowIdle(
+        getWindow(this.element),
+        handleAsync(async () => {
+          await this.doInitialize();
+          disposable.dispose();
+        }),
+      ),
     );
   }
 

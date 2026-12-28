@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { MutableDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   AbstractMessageLogger,
@@ -59,6 +60,6 @@ export class BufferLogger extends AbstractMessageLogger {
   }
 
   override flush(): void {
-    this._logger?.flush();
+    Promise.resolve(this._logger?.flush()).catch(onUnexpectedError);
   }
 }

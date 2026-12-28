@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as performance from "@vswork/core/common/performance.js";
 import type * as vscode from "vscode";
 import { createApiFactoryAndRegisterActors } from "../common/extHost.api.impl.js";
@@ -304,7 +305,7 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
     this._logService.trace(
       `ExtensionService#loadModule [${mode}] -> ${module.toString(true)}`,
     );
-    this._logService.flush();
+    Promise.resolve(this._logService.flush()).catch(onUnexpectedError);
     const extensionId = extension?.identifier.value;
     if (extension) {
       await this._extHostLocalizationService.initializeLocalizedMessages(

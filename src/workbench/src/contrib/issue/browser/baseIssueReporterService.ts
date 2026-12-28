@@ -27,6 +27,7 @@ import { Codicon } from "@vswork/core/common/codicons.js";
 import { groupBy } from "@vswork/core/common/collections.js";
 import { debounce } from "@vswork/core/common/decorators.js";
 import {
+  handleAsync,
   onUnexpectedError,
   CancellationError,
   isCancellationError,
@@ -485,9 +486,13 @@ export class BaseIssueReporterService extends Disposable {
     if (selectedExtension && selectedExtension.uri) {
       const urlString = URI.revive(selectedExtension.uri).toString();
       issueRepoName.href = urlString;
-      issueRepoName.addEventListener("click", (e) => this.openLink(e));
-      issueRepoName.addEventListener("auxclick", (e) =>
-        this.openLink(<MouseEvent>e),
+      issueRepoName.addEventListener(
+        "click",
+        handleAsync((e) => this.openLink(e)),
+      );
+      issueRepoName.addEventListener(
+        "auxclick",
+        handleAsync((e) => this.openLink(<MouseEvent>e)),
       );
       const gitHubInfo = this.parseGitHubUrl(urlString);
       issueRepoName.textContent = gitHubInfo
@@ -703,7 +708,7 @@ export class BaseIssueReporterService extends Disposable {
       this.addEventListener(
         "extension-selector",
         "change",
-        async (e: Event) => {
+        handleAsync(async (e: Event) => {
           this.clearExtensionData();
           const selectedExtensionId = (<HTMLInputElement>e.target).value;
           this.selectedExtension = selectedExtensionId;
@@ -762,7 +767,7 @@ export class BaseIssueReporterService extends Disposable {
 
           // Update internal action visibility after explicit selection
           this.updateInternalElementsVisibility();
-        },
+        }),
       );
     }
 
@@ -1298,8 +1303,14 @@ export class BaseIssueReporterService extends Disposable {
         const link = $("a.issue-link", { href: issue.html_url });
         link.textContent = issue.title;
         link.title = issue.title;
-        link.addEventListener("click", (e) => this.openLink(e));
-        link.addEventListener("auxclick", (e) => this.openLink(<MouseEvent>e));
+        link.addEventListener(
+          "click",
+          handleAsync((e) => this.openLink(e)),
+        );
+        link.addEventListener(
+          "auxclick",
+          handleAsync((e) => this.openLink(<MouseEvent>e)),
+        );
 
         let issueState: HTMLElement;
         let item: HTMLElement;
@@ -1509,7 +1520,7 @@ export class BaseIssueReporterService extends Disposable {
         .split(" ")[0]
         .replace(/:/g, "-"); // HH-MM-SS
       const fileName = `extensionData_${formattedDate}_${formattedTime}.md`;
-      const handleLinkClick = async () => {
+      const handleLinkClick = handleAsync(async () => {
         const downloadPath = await this.fileDialogService.showSaveDialog({
           title: localize("saveExtensionData", "Save Extension Data"),
           availableFileSystems: [Schemas.file],
@@ -1525,7 +1536,7 @@ export class BaseIssueReporterService extends Disposable {
             VSBuffer.fromString(extensionData),
           );
         }
-      };
+      });
 
       downloadExtensionDataLink.addEventListener("click", handleLinkClick);
 

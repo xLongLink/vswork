@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -666,7 +667,9 @@ export class MainThreadChatAgents2
         }
       },
       setRequestTools: (requestId, tools) => {
-        this._proxy.$setRequestTools(requestId, tools);
+        Promise.resolve(this._proxy.$setRequestTools(requestId, tools)).catch(
+          onUnexpectedError,
+        );
       },
       setYieldRequested: (requestId, value) => {
         this._proxy.$setYieldRequested(requestId, value);

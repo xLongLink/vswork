@@ -619,10 +619,12 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
         options?.title?.preferred &&
         input.sessionResource
       ) {
-        this.chatService.setChatSessionTitle(
-          input.sessionResource,
-          options.title.preferred,
-        );
+        Promise.resolve(
+          this.chatService.setChatSessionTitle(
+            input.sessionResource,
+            options.title.preferred,
+          ),
+        ).catch(onUnexpectedError);
       }
 
       // The loading indicator is hidden and the input usable; the editor's own progress ends with this call.

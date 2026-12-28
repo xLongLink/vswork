@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import "./media/sessionComparisonResult.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -769,8 +770,10 @@ export class SessionComparisonResult extends Disposable {
         ),
       );
       this.renderStore.add(
-        dom.addDisposableListener(open, dom.EventType.CLICK, () =>
-          this.focusAttempt(comparison, attempt),
+        dom.addDisposableListener(
+          open,
+          dom.EventType.CLICK,
+          handleAsync(() => this.focusAttempt(comparison, attempt)),
         ),
       );
     }
@@ -824,8 +827,10 @@ export class SessionComparisonResult extends Disposable {
         ),
       );
       this.renderStore.add(
-        dom.addDisposableListener(openLink, dom.EventType.CLICK, () =>
-          this.focusAttempt(comparison, attempt),
+        dom.addDisposableListener(
+          openLink,
+          dom.EventType.CLICK,
+          handleAsync(() => this.focusAttempt(comparison, attempt)),
         ),
       );
     }

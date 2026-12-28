@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { h } from "@vswork/core/browser/dom.js";
 import type {
   IManagedHover,
@@ -320,18 +321,20 @@ export class ExplorerTestCoverageBars
     );
 
     this._register(
-      autorun(async (reader) => {
-        let info: AbstractFileCoverage | undefined;
-        const coverage = testCoverageService.selected.read(reader);
-        if (coverage && isEnabled.read(reader)) {
-          const resource = this.resource.read(reader);
-          if (resource) {
-            info = coverage.getComputedForUri(resource);
+      autorun(
+        handleAsync(async (reader) => {
+          let info: AbstractFileCoverage | undefined;
+          const coverage = testCoverageService.selected.read(reader);
+          if (coverage && isEnabled.read(reader)) {
+            const resource = this.resource.read(reader);
+            if (resource) {
+              info = coverage.getComputedForUri(resource);
+            }
           }
-        }
 
-        this.setCoverageInfo(info);
-      }),
+          this.setCoverageInfo(info);
+        }),
+      ),
     );
   }
 

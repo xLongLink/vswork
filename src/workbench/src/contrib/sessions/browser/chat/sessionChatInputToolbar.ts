@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { coalesce, distinct } from "@vswork/core/common/arrays.js";
@@ -972,8 +972,9 @@ export class SessionChatInputToolbar extends Disposable {
     this._artifactSections = derived(this, (reader) => {
       const debugData = this._debugData.read(reader);
       return debugData
-        ? buildDebugArtifactSections(debugData, (value) =>
-            clipboardService.writeText(value),
+        ? buildDebugArtifactSections(
+            debugData,
+            handleAsync((value) => clipboardService.writeText(value)),
           )
         : sessionArtifacts.sections.read(reader);
     });

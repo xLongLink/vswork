@@ -119,7 +119,9 @@ suite("Save Participants", function () {
             calls.push(name);
             return {
               actions: [],
-              dispose: () => onFocusChange && focusActionsDisposed.complete(),
+              dispose: () => {
+                void (onFocusChange && focusActionsDisposed.complete());
+              },
             };
           },
         }),

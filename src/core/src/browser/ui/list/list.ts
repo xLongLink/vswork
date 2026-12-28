@@ -167,7 +167,7 @@ export interface IListDragAndDrop<T> extends IDisposable {
     targetIndex: number | undefined,
     targetSector: ListViewTargetSector | undefined,
     originalEvent: DragEvent,
-  ): void;
+  ): void | Promise<void>;
   onDragEnd?(originalEvent: DragEvent): void;
 }
 

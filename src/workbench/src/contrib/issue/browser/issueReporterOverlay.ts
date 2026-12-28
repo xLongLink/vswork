@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeybindingLabel } from "@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js";
 import { ResolvedKeybinding } from "@vswork/core/common/keybindings.js";
 import { OS } from "@vswork/core/common/platform.js";
@@ -977,10 +977,10 @@ export class IssueReporterOverlay {
         { isTrusted: true },
       );
       const rendered = this.markdownRendererService.render(guidanceMd, {
-        actionHandler: async (link: string) => {
+        actionHandler: handleAsync(async (link: string) => {
           await this.openExternalLink?.(link);
           return true;
-        },
+        }),
       });
       guidanceContainer.appendChild(rendered.element);
       this.disposables.add(rendered);

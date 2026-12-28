@@ -642,13 +642,15 @@ abstract class OpenChatGlobalAction extends Action2 {
 
     if (opts?.previousRequests?.length && chatWidget.viewModel) {
       for (const { request, response } of opts.previousRequests) {
-        chatService.addCompleteRequest(
-          chatWidget.viewModel.sessionResource,
-          request,
-          undefined,
-          0,
-          { message: response },
-        );
+        Promise.resolve(
+          chatService.addCompleteRequest(
+            chatWidget.viewModel.sessionResource,
+            request,
+            undefined,
+            0,
+            { message: response },
+          ),
+        ).catch(onUnexpectedError);
       }
     }
     if (opts?.attachScreenshot) {

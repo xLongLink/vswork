@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Sequencer } from "@vswork/core/common/async.js";
@@ -614,7 +614,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
       DOM.addDisposableListener(
         DOM.getWindow(this.container),
         DOM.EventType.PASTE,
-        async (event) => {
+        handleAsync(async (event) => {
           if (!this.hasFocus() || this.readonlyContext.get()) {
             return;
           }
@@ -624,7 +624,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
               event.clipboardData?.files,
             );
           }
-        },
+        }),
       ),
     );
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
@@ -26,7 +27,11 @@ export class LineDataEventAddon extends Disposable implements ITerminalAddon {
     super();
   }
 
-  async activate(xterm: XTermTerminal) {
+  activate(xterm: XTermTerminal) {
+    this.activateAsync(xterm).catch(onUnexpectedError);
+  }
+
+  private async activateAsync(xterm: XTermTerminal) {
     this._xterm = xterm;
 
     // IMPORTANT: Instantiate the buffer namespace object here before it's disposed.

@@ -242,7 +242,9 @@ export class MainThreadTerminalService
     }
     const activeInstance = this._terminalService.activeInstance;
     if (activeInstance) {
-      this._proxy.$acceptActiveTerminalChanged(activeInstance.instanceId);
+      Promise.resolve(
+        this._proxy.$acceptActiveTerminalChanged(activeInstance.instanceId),
+      ).catch(onUnexpectedError);
     }
     if (this._environmentVariableService.collections.size > 0) {
       const hostOS =
@@ -658,22 +660,30 @@ export class MainThreadTerminalService
   }
 
   private _onActiveTerminalChanged(terminalId: number | null): void {
-    this._proxy.$acceptActiveTerminalChanged(terminalId);
+    Promise.resolve(this._proxy.$acceptActiveTerminalChanged(terminalId)).catch(
+      onUnexpectedError,
+    );
   }
 
   private _onTerminalData(terminalId: number, data: string): void {
-    this._proxy.$acceptTerminalProcessData(terminalId, data);
+    Promise.resolve(
+      this._proxy.$acceptTerminalProcessData(terminalId, data),
+    ).catch(onUnexpectedError);
   }
 
   private _onDidExecuteCommand(
     terminalId: number,
     command: ITerminalCommandDto,
   ): void {
-    this._proxy.$acceptDidExecuteCommand(terminalId, command);
+    Promise.resolve(
+      this._proxy.$acceptDidExecuteCommand(terminalId, command),
+    ).catch(onUnexpectedError);
   }
 
   private _onTitleChanged(terminalId: number, name: string): void {
-    this._proxy.$acceptTerminalTitleChange(terminalId, name);
+    Promise.resolve(
+      this._proxy.$acceptTerminalTitleChange(terminalId, name),
+    ).catch(onUnexpectedError);
   }
 
   private _onShellTypeChanged(terminalId: number): void {
@@ -688,11 +698,13 @@ export class MainThreadTerminalService
   }
 
   private _onTerminalDisposed(terminalInstance: ITerminalInstance): void {
-    this._proxy.$acceptTerminalClosed(
-      terminalInstance.instanceId,
-      terminalInstance.exitCode,
-      terminalInstance.exitReason ?? TerminalExitReason.Unknown,
-    );
+    Promise.resolve(
+      this._proxy.$acceptTerminalClosed(
+        terminalInstance.instanceId,
+        terminalInstance.exitCode,
+        terminalInstance.exitReason ?? TerminalExitReason.Unknown,
+      ),
+    ).catch(onUnexpectedError);
     this._terminalProcessProxies.deleteAndDispose(terminalInstance.instanceId);
   }
 
@@ -721,28 +733,34 @@ export class MainThreadTerminalService
     if (terminalInstance.processId === undefined) {
       return;
     }
-    this._proxy.$acceptTerminalProcessId(
-      terminalInstance.instanceId,
-      terminalInstance.processId,
-    );
+    Promise.resolve(
+      this._proxy.$acceptTerminalProcessId(
+        terminalInstance.instanceId,
+        terminalInstance.processId,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   private _onInstanceDimensionsChanged(instance: ITerminalInstance): void {
-    this._proxy.$acceptTerminalDimensions(
-      instance.instanceId,
-      instance.cols,
-      instance.rows,
-    );
+    Promise.resolve(
+      this._proxy.$acceptTerminalDimensions(
+        instance.instanceId,
+        instance.cols,
+        instance.rows,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   private _onInstanceMaximumDimensionsChanged(
     instance: ITerminalInstance,
   ): void {
-    this._proxy.$acceptTerminalMaximumDimensions(
-      instance.instanceId,
-      instance.maxCols,
-      instance.maxRows,
-    );
+    Promise.resolve(
+      this._proxy.$acceptTerminalMaximumDimensions(
+        instance.instanceId,
+        instance.maxCols,
+        instance.maxRows,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   private _onRequestStartExtensionTerminal(

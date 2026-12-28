@@ -5,7 +5,7 @@
 
 import { TimeoutTimer } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   MutableDisposable,
@@ -596,7 +596,9 @@ export class SessionRemoteConnection extends Disposable {
         detail: showConnectionLog
           ? {
               label: localize("sessionRemoteHost.showLog", "Show Log"),
-              run: () => showConnectionLog().catch(onUnexpectedError),
+              run: handleAsync(() =>
+                showConnectionLog().catch(onUnexpectedError),
+              ),
             }
           : undefined,
         autoConnect: startedFromStoppedHost ? autoConnect : undefined,

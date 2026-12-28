@@ -182,6 +182,7 @@ import {
 import { IReadonlyEditorGroupModel } from "../../../common/editor/editorGroupModel.js";
 import { IHostService } from "../../../services/host/browser/host.js";
 import {
+  handleAsync,
   onUnexpectedError,
   BugIndicatingError,
 } from "@vswork/core/common/errors.js";
@@ -1708,13 +1709,17 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
     // Open on Click / Touch
     disposables.add(
-      addDisposableListener(tab, EventType.MOUSE_DOWN, (e) =>
-        handleClickOrTouch(e, false),
+      addDisposableListener(
+        tab,
+        EventType.MOUSE_DOWN,
+        handleAsync((e) => handleClickOrTouch(e, false)),
       ),
     );
     disposables.add(
-      addDisposableListener(tab, TouchEventType.Tap, (e: GestureEvent) =>
-        handleClickOrTouch(e, true),
+      addDisposableListener(
+        tab,
+        TouchEventType.Tap,
+        handleAsync((e: GestureEvent) => handleClickOrTouch(e, true)),
       ),
     ); // Preserve focus on touch #125470
 
@@ -1754,33 +1759,37 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
     // Update selection & prevent flicker of focus outline on tab until editor got focus
     disposables.add(
-      addDisposableListener(tab, EventType.MOUSE_UP, async (e) => {
-        EventHelper.stop(e);
+      addDisposableListener(
+        tab,
+        EventType.MOUSE_UP,
+        handleAsync(async (e) => {
+          EventHelper.stop(e);
 
-        tab.blur();
+          tab.blur();
 
-        if (
-          isMouseEvent(e) &&
-          (e.button !== 0 /* middle/right mouse button */ ||
-            (isMacintosh && e.ctrlKey)) /* macOS context menu */
-        ) {
-          return;
-        }
+          if (
+            isMouseEvent(e) &&
+            (e.button !== 0 /* middle/right mouse button */ ||
+              (isMacintosh && e.ctrlKey)) /* macOS context menu */
+          ) {
+            return;
+          }
 
-        if (this.originatesFromTabActionBar(e)) {
-          return; // not when clicking on actions
-        }
+          if (this.originatesFromTabActionBar(e)) {
+            return; // not when clicking on actions
+          }
 
-        const isCtrlCmd =
-          (e.ctrlKey && !isMacintosh) || (e.metaKey && isMacintosh);
-        if (
-          !isCtrlCmd &&
-          !e.shiftKey &&
-          this.groupView.selectedEditors.length > 1
-        ) {
-          await this.unselectAllEditors();
-        }
-      }),
+          const isCtrlCmd =
+            (e.ctrlKey && !isMacintosh) || (e.metaKey && isMacintosh);
+          if (
+            !isCtrlCmd &&
+            !e.shiftKey &&
+            this.groupView.selectedEditors.length > 1
+          ) {
+            await this.unselectAllEditors();
+          }
+        }),
+      ),
     );
 
     // Close on mouse middle click
@@ -2067,7 +2076,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
           this.updateDropFeedback(tab, true, e, tabIndex);
         },
 
-        onDragEnd: async (e) => {
+        onDragEnd: handleAsync(async (e) => {
           this.updateDropFeedback(tab, false, e, tabIndex);
           const draggedEditors = this.editorTransfer.getData(
             DraggedEditorIdentifier.prototype,
@@ -2112,7 +2121,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
               targetGroup.focus();
             },
           );
-        },
+        }),
 
         onDrop: (e) => {
           this.updateDropFeedback(tab, false, e, tabIndex);

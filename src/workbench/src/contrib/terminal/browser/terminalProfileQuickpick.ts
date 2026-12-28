@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
   ConfigurationTarget,
@@ -178,7 +179,7 @@ export class TerminalProfileQuickpick {
               "terminal.integrated.chooseDefaultProfile",
               "Select your default terminal profile",
             ),
-      onDidTriggerItemButton: async (context) => {
+      onDidTriggerItemButton: handleAsync(async (context) => {
         // Get the user's explicit permission to use a potentially unsafe path
         if (!(await this._isProfileSafe(context.item.profile))) {
           return;
@@ -224,7 +225,7 @@ export class TerminalProfileQuickpick {
           newConfigValue,
           ConfigurationTarget.USER,
         );
-      },
+      }),
       onKeyMods: (mods) => (keyMods = mods),
     };
 

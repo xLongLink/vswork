@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Barrier } from "@vswork/core/common/async.js";
 import {
   isUriComponents,
@@ -1075,13 +1076,17 @@ export class MainThreadSCM implements MainThreadSCMShape {
     this._repositoryDisposables.set(handle, disposable);
 
     if (this.scmViewService.focusedRepository === repository) {
-      setTimeout(() => this._proxy.$setSelectedSourceControl(handle), 0);
+      setTimeout(
+        handleAsync(() => this._proxy.$setSelectedSourceControl(handle)),
+        0,
+      );
     }
 
     if (repository.input.value) {
       setTimeout(
-        () =>
+        handleAsync(() =>
           this._proxy.$onInputBoxValueChange(handle, repository.input.value),
+        ),
         0,
       );
     }

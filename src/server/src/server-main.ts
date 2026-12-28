@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "@vswork/core/bootstrap-server.js"; // this MUST come before other imports as it changes global state
 import * as path from "node:path";
 import * as fs from "node:fs";
@@ -137,30 +137,38 @@ if (shouldSpawnCli) {
   let firstWebSocket = true;
 
   let address: string | AddressInfo | null = null;
-  const server = http.createServer(async (req, res) => {
-    if (firstRequest) {
-      firstRequest = false;
-      perf.mark("code/server/firstRequest");
-    }
-    const remoteExtensionHostAgentServer =
-      await getRemoteExtensionHostAgentServer();
-    return remoteExtensionHostAgentServer.handleRequest(req, res);
-  });
-  server.on("upgrade", async (req, socket) => {
-    if (firstWebSocket) {
-      firstWebSocket = false;
-      perf.mark("code/server/firstWebSocket");
-    }
-    const remoteExtensionHostAgentServer =
-      await getRemoteExtensionHostAgentServer();
-    // @ts-expect-error
-    return remoteExtensionHostAgentServer.handleUpgrade(req, socket);
-  });
-  server.on("error", async (err) => {
-    const remoteExtensionHostAgentServer =
-      await getRemoteExtensionHostAgentServer();
-    return remoteExtensionHostAgentServer.handleServerError(err);
-  });
+  const server = http.createServer(
+    handleAsync(async (req: http.IncomingMessage, res: http.ServerResponse) => {
+      if (firstRequest) {
+        firstRequest = false;
+        perf.mark("code/server/firstRequest");
+      }
+      const remoteExtensionHostAgentServer =
+        await getRemoteExtensionHostAgentServer();
+      return remoteExtensionHostAgentServer.handleRequest(req, res);
+    }),
+  );
+  server.on(
+    "upgrade",
+    handleAsync(async (req, socket) => {
+      if (firstWebSocket) {
+        firstWebSocket = false;
+        perf.mark("code/server/firstWebSocket");
+      }
+      const remoteExtensionHostAgentServer =
+        await getRemoteExtensionHostAgentServer();
+      // @ts-expect-error
+      return remoteExtensionHostAgentServer.handleUpgrade(req, socket);
+    }),
+  );
+  server.on(
+    "error",
+    handleAsync(async (err) => {
+      const remoteExtensionHostAgentServer =
+        await getRemoteExtensionHostAgentServer();
+      return remoteExtensionHostAgentServer.handleServerError(err);
+    }),
+  );
 
   const host =
     sanitizeStringArg(parsedArgs.host) ||
@@ -168,42 +176,46 @@ if (shouldSpawnCli) {
   const nodeListenOptions = parsedArgs["socket-path"]
     ? { path: sanitizeStringArg(parsedArgs["socket-path"]) }
     : { host, port: await parsePort(host, sanitizeStringArg(parsedArgs.port)) };
-  server.listen(nodeListenOptions, async () => {
-    let output =
-      Array.isArray(product.serverGreeting) && product.serverGreeting.length
-        ? `\n\n${product.serverGreeting.join("\n")}\n\n`
-        : ``;
+  server.listen(
+    nodeListenOptions,
+    handleAsync(async () => {
+      let output =
+        Array.isArray(product.serverGreeting) && product.serverGreeting.length
+          ? `\n\n${product.serverGreeting.join("\n")}\n\n`
+          : ``;
 
-    if (
-      typeof nodeListenOptions.port === "number" &&
-      parsedArgs["print-ip-address"]
-    ) {
-      const ifaces = os.networkInterfaces();
-      Object.keys(ifaces).forEach(function (ifname) {
-        ifaces[ifname]?.forEach(function (iface) {
-          if (!iface.internal && iface.family === "IPv4") {
-            output += `IP Address: ${iface.address}\n`;
-          }
+      if (
+        typeof nodeListenOptions.port === "number" &&
+        parsedArgs["print-ip-address"]
+      ) {
+        const ifaces = os.networkInterfaces();
+        Object.keys(ifaces).forEach(function (ifname) {
+          ifaces[ifname]?.forEach(function (iface) {
+            if (!iface.internal && iface.family === "IPv4") {
+              output += `IP Address: ${iface.address}\n`;
+            }
+          });
         });
-      });
-    }
+      }
 
-    address = server.address();
-    if (address === null) {
-      throw new Error("Unexpected server address");
-    }
+      address = server.address();
+      if (address === null) {
+        throw new Error("Unexpected server address");
+      }
 
-    output += `Server bound to ${typeof address === "string" ? address : `${address.address}:${address.port} (${address.family})`}\n`;
-    // Do not change this line. VS Code looks for this in the output.
-    output += `Extension host agent listening on ${typeof address === "string" ? address : address.port}\n`;
-    console.log(output);
+      output += `Server bound to ${typeof address === "string" ? address : `${address.address}:${address.port} (${address.family})`}\n`;
+      // Do not change this line. VS Code looks for this in the output.
+      output += `Extension host agent listening on ${typeof address === "string" ? address : address.port}\n`;
+      console.log(output);
 
-    perf.mark("code/server/started");
-    (globalThis as { vscodeServerListenTime?: number }).vscodeServerListenTime =
-      performance.now();
+      perf.mark("code/server/started");
+      (
+        globalThis as { vscodeServerListenTime?: number }
+      ).vscodeServerListenTime = performance.now();
 
-    await getRemoteExtensionHostAgentServer();
-  });
+      await getRemoteExtensionHostAgentServer();
+    }),
+  );
 
   process.on("exit", () => {
     server.close();
@@ -500,19 +512,22 @@ function prompt(question: string): Promise<boolean> {
     output: process.stdout,
   });
   return new Promise((resolve, reject) => {
-    rl.question(question + " ", async function (data) {
-      rl.close();
-      const str = data.toString().trim().toLowerCase();
-      if (str === "" || str === "y" || str === "yes") {
-        resolve(true);
-      } else if (str === "n" || str === "no") {
-        resolve(false);
-      } else {
-        process.stdout.write(
-          "\nInvalid Response. Answer either yes (y, yes) or no (n, no)\n",
-        );
-        resolve(await prompt(question));
-      }
-    });
+    rl.question(
+      question + " ",
+      handleAsync(async function (data) {
+        rl.close();
+        const str = data.toString().trim().toLowerCase();
+        if (str === "" || str === "y" || str === "yes") {
+          resolve(true);
+        } else if (str === "n" || str === "no") {
+          resolve(false);
+        } else {
+          process.stdout.write(
+            "\nInvalid Response. Answer either yes (y, yes) or no (n, no)\n",
+          );
+          resolve(await prompt(question));
+        }
+      }),
+    );
   });
 }

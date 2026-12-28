@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { $, reset } from "@vswork/core/browser/dom.js";
 import {
   IRenderedMarkdown,
@@ -265,7 +266,7 @@ export class ChatContentMarkdownRenderer implements IMarkdownRenderer {
       const configurationService = this.configurationService;
       options = {
         ...options,
-        actionHandler: (link, markdownString, event) => {
+        actionHandler: handleAsync((link, markdownString, event) => {
           const { openToSide, openInModal } = getMarkdownLinkOpenOptions(
             event,
             configurationService,
@@ -278,7 +279,7 @@ export class ChatContentMarkdownRenderer implements IMarkdownRenderer {
             openToSide,
             openInModal,
           );
-        },
+        }),
       };
     }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/review.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { GlobalPointerMoveMonitor } from "@vswork/core/browser/globalPointerMoveMonitor.js";
@@ -323,13 +323,14 @@ export class ReviewFloatingWidget
         { context: this.editor },
         this._commentService.getCommentController(this._uniqueOwner)?.options,
         {
-          actionRunner: () =>
+          actionRunner: handleAsync(() =>
             updateCommentThreadTemplateRange(
               this._commentService,
               this._uniqueOwner,
               this._commentThread,
               this._commentGlyph?.getPosition().position ?? undefined,
             ),
+          ),
           collapse: () => this.collapse(true),
         },
         {

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IListVirtualDelegate,
   IListRenderer,
@@ -675,7 +675,7 @@ export class NotificationTemplateRenderer extends Disposable {
     clearNode(this.template.message);
     this.template.message.appendChild(
       NotificationMessageRenderer.render(notification.message, {
-        callback: (link) => {
+        callback: handleAsync((link) => {
           logNotificationInteraction(
             this.telemetryService,
             notification,
@@ -685,7 +685,7 @@ export class NotificationTemplateRenderer extends Disposable {
           return this.openerService.open(URI.parse(link), {
             allowCommands: true,
           });
-        },
+        }),
         toDispose: this.inputDisposables,
       }),
     );

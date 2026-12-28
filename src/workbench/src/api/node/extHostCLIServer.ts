@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { createRandomIPCHandle } from "@vswork/core/parts/ipc/node/ipc.net.js";
 import type * as http from "http";
 import * as fs from "fs";
@@ -113,37 +113,40 @@ export class CLIServerBase {
     const chunks: string[] = [];
     req.setEncoding("utf8");
     req.on("data", (d: string) => chunks.push(d));
-    req.on("end", async () => {
-      try {
-        const data: PipeCommand | any = JSON.parse(chunks.join(""));
-        let returnObj: string | undefined;
-        switch (data.type) {
-          case "open":
-            returnObj = await this.open(data);
-            break;
-          case "openExternal":
-            returnObj = await this.openExternal(data);
-            break;
-          case "status":
-            returnObj = await this.getStatus(data);
-            break;
-          case "extensionManagement":
-            returnObj = await this.manageExtensions(data);
-            break;
-          case "clipboard":
-            returnObj = await this.clipboard(data);
-            break;
-          default:
-            sendResponse(404, `Unknown message type: ${data.type}`);
-            break;
+    req.on(
+      "end",
+      handleAsync(async () => {
+        try {
+          const data: PipeCommand | any = JSON.parse(chunks.join(""));
+          let returnObj: string | undefined;
+          switch (data.type) {
+            case "open":
+              returnObj = await this.open(data);
+              break;
+            case "openExternal":
+              returnObj = await this.openExternal(data);
+              break;
+            case "status":
+              returnObj = await this.getStatus(data);
+              break;
+            case "extensionManagement":
+              returnObj = await this.manageExtensions(data);
+              break;
+            case "clipboard":
+              returnObj = await this.clipboard(data);
+              break;
+            default:
+              sendResponse(404, `Unknown message type: ${data.type}`);
+              break;
+          }
+          sendResponse(200, returnObj);
+        } catch (e) {
+          const message = e instanceof Error ? e.message : JSON.stringify(e);
+          sendResponse(500, message);
+          this.logService.error("Error while processing pipe request", e);
         }
-        sendResponse(200, returnObj);
-      } catch (e) {
-        const message = e instanceof Error ? e.message : JSON.stringify(e);
-        sendResponse(500, message);
-        this.logService.error("Error while processing pipe request", e);
-      }
-    });
+      }),
+    );
   }
 
   private async open(data: OpenCommandPipeArgs): Promise<undefined> {

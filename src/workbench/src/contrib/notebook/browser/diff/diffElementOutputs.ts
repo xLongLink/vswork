@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import * as nls from "@vswork/core/nls.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -80,7 +81,7 @@ export class OutputElement extends Disposable {
         DOM.addStandardDisposableListener(
           mimeTypePicker,
           "mousedown",
-          async (e) => {
+          handleAsync(async (e) => {
             if (e.leftButton) {
               e.preventDefault();
               e.stopPropagation();
@@ -89,7 +90,7 @@ export class OutputElement extends Disposable {
                 this.output,
               );
             }
-          },
+          }),
         ),
       );
 
@@ -97,7 +98,7 @@ export class OutputElement extends Disposable {
         DOM.addDisposableListener(
           mimeTypePicker,
           DOM.EventType.KEY_DOWN,
-          async (e) => {
+          handleAsync(async (e) => {
             const event = new StandardKeyboardEvent(e);
             if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
               e.preventDefault();
@@ -107,7 +108,7 @@ export class OutputElement extends Disposable {
                 this.output,
               );
             }
-          },
+          }),
         ),
       );
     }

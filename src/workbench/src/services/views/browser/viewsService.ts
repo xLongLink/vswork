@@ -739,7 +739,9 @@ export class ViewsService extends Disposable implements IViewsService {
                       true,
                     );
                   } else {
-                    viewsService.closeViewContainer(viewContainer.id);
+                    Promise.resolve(
+                      viewsService.closeViewContainer(viewContainer.id),
+                    ).catch(onUnexpectedError);
                   }
                   break;
               }

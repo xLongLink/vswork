@@ -16,6 +16,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -469,20 +470,22 @@ export class MainThreadCustomEditors
             webviewInput instanceof CustomEditorInput &&
             capabilities.supportsMove
           ) {
-            webviewInput.onMove(async (newResource: URI) => {
-              const oldModel = resolvedModelRef;
-              resolvedModelRef = await this.getOrCreateCustomEditorModel(
-                modelType,
-                newResource,
-                viewType,
-                {},
-                CancellationToken.None,
-              );
-              this._proxyCustomEditors
-                .$onMoveCustomEditor(handle, newResource, viewType)
-                ?.catch(onUnexpectedError);
-              oldModel.dispose();
-            });
+            webviewInput.onMove(
+              handleAsync(async (newResource: URI) => {
+                const oldModel = resolvedModelRef;
+                resolvedModelRef = await this.getOrCreateCustomEditorModel(
+                  modelType,
+                  newResource,
+                  viewType,
+                  {},
+                  CancellationToken.None,
+                );
+                this._proxyCustomEditors
+                  .$onMoveCustomEditor(handle, newResource, viewType)
+                  ?.catch(onUnexpectedError);
+                oldModel.dispose();
+              }),
+            );
           }
 
           try {

@@ -3262,10 +3262,14 @@ export function createApiFactoryAndRegisterActors(
         return extHostDebugService.stopDebugging(session);
       },
       addBreakpoints(breakpoints: readonly vscode.Breakpoint[]) {
-        return extHostDebugService.addBreakpoints(breakpoints);
+        extHostDebugService
+          .addBreakpoints(breakpoints)
+          .catch(errors.onUnexpectedError);
       },
       removeBreakpoints(breakpoints: readonly vscode.Breakpoint[]) {
-        return extHostDebugService.removeBreakpoints(breakpoints);
+        extHostDebugService
+          .removeBreakpoints(breakpoints)
+          .catch(errors.onUnexpectedError);
       },
       asDebugSourceUri(
         source: vscode.DebugProtocolSource,

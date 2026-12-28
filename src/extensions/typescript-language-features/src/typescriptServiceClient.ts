@@ -516,7 +516,7 @@ export default class TypeScriptServiceClient
     return API.defaultVersion;
   }
 
-  public onReady(f: () => void): Promise<void> {
+  public onReady(f: () => void | Promise<void>): Promise<void> {
     return this._onReady!.promise.then(f);
   }
 

@@ -439,7 +439,7 @@ export interface ITerminalProcessManager
   setUnicodeVersion(version: "6" | "11"): Promise<void>;
   setNextCommandId(commandLine: string, commandId: string): Promise<void>;
   acknowledgeDataEvent(charCount: number): void;
-  processBinary(data: string): void;
+  processBinary(data: string): void | Promise<void>;
 
   refreshProperty<T extends ProcessPropertyType>(
     type: T,

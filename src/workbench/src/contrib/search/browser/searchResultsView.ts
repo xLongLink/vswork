@@ -191,7 +191,15 @@ export class TextSearchResultRenderer
     };
   }
 
-  async renderElement(
+  renderElement(
+    node: ITreeNode<ITextSearchHeading, any>,
+    index: number,
+    templateData: IFolderMatchTemplate,
+  ): void {
+    this.renderElementAsync(node, index, templateData).catch(onUnexpectedError);
+  }
+
+  private async renderElementAsync(
     node: ITreeNode<ITextSearchHeading, any>,
     index: number,
     templateData: IFolderMatchTemplate,

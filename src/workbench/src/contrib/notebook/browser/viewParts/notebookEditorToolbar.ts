@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
@@ -740,12 +741,15 @@ export class NotebookEditorWorkbenchToolbar extends Disposable {
       this._deferredActionUpdate = undefined;
       this.visible = false;
     } else {
-      this._deferredActionUpdate = disposableTimeout(async () => {
-        await this._setNotebookActions();
-        this.visible = true;
-        this._deferredActionUpdate?.dispose();
-        this._deferredActionUpdate = undefined;
-      }, 50);
+      this._deferredActionUpdate = disposableTimeout(
+        handleAsync(async () => {
+          await this._setNotebookActions();
+          this.visible = true;
+          this._deferredActionUpdate?.dispose();
+          this._deferredActionUpdate = undefined;
+        }),
+        50,
+      );
     }
   }
 

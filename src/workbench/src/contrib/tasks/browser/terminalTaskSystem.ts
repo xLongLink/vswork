@@ -1863,9 +1863,12 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
           // Hack to work around #92868 until terminal is fixed.
           setTimeout(() => {
             onData.dispose();
-            startStopProblemMatcher.done();
-            startStopProblemMatcher.dispose();
-            problemMatcherListener.dispose();
+            Promise.resolve(startStopProblemMatcher.done())
+              .finally(() => {
+                startStopProblemMatcher.dispose();
+                problemMatcherListener.dispose();
+              })
+              .catch(onUnexpectedError);
           }, 100);
           if (!processStartedSignaled && terminal) {
             this._fireTaskEvent(

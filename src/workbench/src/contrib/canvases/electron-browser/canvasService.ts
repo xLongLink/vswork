@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DeferredPromise } from "@vswork/core/common/async.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import { handleAsync, CancellationError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -253,7 +253,9 @@ export class CanvasService extends Disposable implements ICanvasService {
         }),
       );
     }
-    this._register(toDisposable(() => this.restoreSettled?.complete(false)));
+    this._register(
+      toDisposable(handleAsync(() => this.restoreSettled?.complete(false))),
+    );
     this._register(
       toDisposable(() => {
         for (const presentation of this.presentations.values()) {

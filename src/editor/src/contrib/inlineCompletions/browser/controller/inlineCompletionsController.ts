@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { cancelOnDispose } from "@vswork/core/common/cancellation.js";
@@ -486,7 +486,7 @@ export class InlineCompletionsController extends Disposable {
           currentInlineCompletionBySemanticId.read(reader);
           return {};
         }),
-        async (_value, _, _deltas, store) => {
+        handleAsync(async (_value, _, _deltas, store) => {
           /** @description InlineCompletionsController.playAccessibilitySignalAndReadSuggestion */
           let model = this.model.get();
           let state = model?.state.get();
@@ -578,7 +578,7 @@ export class InlineCompletionsController extends Disposable {
               this._provideScreenReaderUpdate(content);
             }
           }
-        },
+        }),
       ),
     );
 

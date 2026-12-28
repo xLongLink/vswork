@@ -265,8 +265,10 @@ export class LocalFileSearchWorker
     const isIncluded = createIncludeMatcher(queryProps, extUri);
     const excludeEvaluator: glob.IExcludeTreeEvaluator = {
       matchesExclude: (path, basename, hasSibling) =>
-        excludes.some((exclude) =>
-          exclude.matchesExclude(path, basename, hasSibling),
+        excludes.some(
+          (exclude) =>
+            typeof exclude.matchesExclude(path, basename, hasSibling) ===
+            "string",
         ),
       isExcepted: (path, basename) =>
         excludes.some((exclude) => exclude.isExcepted(path, basename)),

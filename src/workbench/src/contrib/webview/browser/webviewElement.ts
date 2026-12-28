@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isFirefox } from "@vswork/core/browser/browser.js";
 import {
   addDisposableListener,
@@ -419,28 +419,33 @@ export class WebviewElement
     );
 
     this._register(
-      this.on("load-resource", async (entry) => {
-        try {
-          // Restore the authority we previously encoded
-          const authority = decodeAuthority(entry.authority);
-          const uri = URI.from({
-            scheme: entry.scheme,
-            authority: authority,
-            path: decodeURIComponent(entry.path), // This gets re-encoded
-            query: entry.query ? decodeURIComponent(entry.query) : entry.query,
-          });
-          this.loadResource(entry.id, uri, {
-            ifNoneMatch: entry.ifNoneMatch,
-            range: entry.range,
-          })?.catch(onUnexpectedError);
-        } catch (e) {
-          this._send("did-load-resource", {
-            id: entry.id,
-            status: 404,
-            path: entry.path,
-          })?.catch(onUnexpectedError);
-        }
-      }),
+      this.on(
+        "load-resource",
+        handleAsync(async (entry) => {
+          try {
+            // Restore the authority we previously encoded
+            const authority = decodeAuthority(entry.authority);
+            const uri = URI.from({
+              scheme: entry.scheme,
+              authority: authority,
+              path: decodeURIComponent(entry.path), // This gets re-encoded
+              query: entry.query
+                ? decodeURIComponent(entry.query)
+                : entry.query,
+            });
+            this.loadResource(entry.id, uri, {
+              ifNoneMatch: entry.ifNoneMatch,
+              range: entry.range,
+            })?.catch(onUnexpectedError);
+          } catch (e) {
+            this._send("did-load-resource", {
+              id: entry.id,
+              status: 404,
+              path: entry.path,
+            })?.catch(onUnexpectedError);
+          }
+        }),
+      ),
     );
 
     this._register(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { deepStrictEqual, ok, strictEqual } from "assert";
 import { realpathSync, rmSync } from "fs";
 import { homedir, tmpdir, userInfo } from "os";
@@ -56,10 +57,10 @@ function deepStrictEqualIgnoreStableVar(
   deepStrictEqual(actual, expected);
 }
 
-suite("platform - terminalEnvironment", async () => {
+suite("platform - terminalEnvironment", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
-  suite("getShellIntegrationInjection", async () => {
-    suite("should not enable", async () => {
+  suite("getShellIntegrationInjection", () => {
+    suite("should not enable", () => {
       // This test is only expected to work on Windows 10 build 18309 and above
       (getWindowsBuildNumberSync() < 18309 ? test.skip : test)(
         "when isFeatureTerminal or when no executable is provided",
@@ -105,12 +106,12 @@ suite("platform - terminalEnvironment", async () => {
     // These tests are only expected to work on Windows 10 build 18309 and above
     (getWindowsBuildNumberSync() < 18309 ? suite.skip : suite)(
       "pwsh",
-      async () => {
+      handleAsync(async () => {
         const expectedPs1 =
           process.platform === "win32"
             ? `try { . "${shellIntegrationScriptRoot}\\shellIntegration.ps1" } catch {}`
             : `. "${shellIntegrationScriptRoot}/shellIntegration.ps1"`;
-        suite("should override args", async () => {
+        suite("should override args", () => {
           const enabledExpectedResult =
             Object.freeze<IShellIntegrationConfigInjection>({
               type: "injection",
@@ -144,7 +145,7 @@ suite("platform - terminalEnvironment", async () => {
               enabledExpectedResult,
             );
           });
-          suite("when no logo", async () => {
+          suite("when no logo", () => {
             test("array - case insensitive", async () => {
               deepStrictEqualIgnoreStableVar(
                 await getShellIntegrationInjection(
@@ -239,7 +240,7 @@ suite("platform - terminalEnvironment", async () => {
             });
           });
         });
-        suite("should incorporate login arg", async () => {
+        suite("should incorporate login arg", () => {
           const enabledExpectedResult =
             Object.freeze<IShellIntegrationConfigInjection>({
               type: "injection",
@@ -276,7 +277,7 @@ suite("platform - terminalEnvironment", async () => {
             );
           });
         });
-        suite("should not modify args", async () => {
+        suite("should not modify args", () => {
           test("when shell integration is disabled", async () => {
             strictEqual(
               (
@@ -349,12 +350,12 @@ suite("platform - terminalEnvironment", async () => {
             );
           });
         });
-      },
+      }),
     );
 
     if (process.platform !== "win32") {
-      suite("zsh", async () => {
-        suite("should override args", async () => {
+      suite("zsh", () => {
+        suite("should override args", () => {
           const username = userInfo().username;
           const expectedDir = new RegExp(`.+\/${username}-vscode-zsh`);
           const customZdotdir = "/custom/zsh/dotdir";
@@ -444,7 +445,7 @@ suite("platform - terminalEnvironment", async () => {
               ["injection", "injection"],
             );
           });
-          suite("should incorporate login arg", async () => {
+          suite("should incorporate login arg", () => {
             test("when array", async () => {
               const result = (await getShellIntegrationInjection(
                 { executable: "zsh", args: ["-l"] },
@@ -458,7 +459,7 @@ suite("platform - terminalEnvironment", async () => {
               assertIsEnabled(result);
             });
           });
-          suite("should not modify args", async () => {
+          suite("should not modify args", () => {
             test("when shell integration is disabled", async () => {
               strictEqual(
                 (
@@ -503,7 +504,7 @@ suite("platform - terminalEnvironment", async () => {
               );
             });
           });
-          suite("should incorporate global ZDOTDIR env variable", async () => {
+          suite("should incorporate global ZDOTDIR env variable", () => {
             test("when custom ZDOTDIR", async () => {
               const result1 = (await getShellIntegrationInjection(
                 { executable: "zsh", args: [] },
@@ -531,8 +532,8 @@ suite("platform - terminalEnvironment", async () => {
           });
         });
       });
-      suite("bash", async () => {
-        suite("forceShellIntegration", async () => {
+      suite("bash", () => {
+        suite("forceShellIntegration", () => {
           test("should inject when isFeatureTerminal is true but forceShellIntegration overrides it", async () => {
             strictEqual(
               (
@@ -589,7 +590,7 @@ suite("platform - terminalEnvironment", async () => {
             );
           });
         });
-        suite("should override args", async () => {
+        suite("should override args", () => {
           test("when undefined, [], empty string", async () => {
             const enabledExpectedResult =
               Object.freeze<IShellIntegrationConfigInjection>({
@@ -636,37 +637,34 @@ suite("platform - terminalEnvironment", async () => {
               enabledExpectedResult,
             );
           });
-          suite(
-            "should set login env variable and not modify args",
-            async () => {
-              const enabledExpectedResult =
-                Object.freeze<IShellIntegrationConfigInjection>({
-                  type: "injection",
-                  newArgs: [
-                    "--init-file",
-                    `${shellIntegrationScriptRoot}/shellIntegration-bash.sh`,
-                  ],
-                  envMixin: {
-                    VSCODE_INJECTION: "1",
-                    VSCODE_SHELL_LOGIN: "1",
-                  },
-                });
-              test("when array", async () => {
-                deepStrictEqualIgnoreStableVar(
-                  await getShellIntegrationInjection(
-                    { executable: "bash", args: ["-l"] },
-                    enabledProcessOptions,
-                    defaultEnvironment,
-                    logService,
-                    productService,
-                    true,
-                  ),
-                  enabledExpectedResult,
-                );
+          suite("should set login env variable and not modify args", () => {
+            const enabledExpectedResult =
+              Object.freeze<IShellIntegrationConfigInjection>({
+                type: "injection",
+                newArgs: [
+                  "--init-file",
+                  `${shellIntegrationScriptRoot}/shellIntegration-bash.sh`,
+                ],
+                envMixin: {
+                  VSCODE_INJECTION: "1",
+                  VSCODE_SHELL_LOGIN: "1",
+                },
               });
-            },
-          );
-          suite("should not modify args", async () => {
+            test("when array", async () => {
+              deepStrictEqualIgnoreStableVar(
+                await getShellIntegrationInjection(
+                  { executable: "bash", args: ["-l"] },
+                  enabledProcessOptions,
+                  defaultEnvironment,
+                  logService,
+                  productService,
+                  true,
+                ),
+                enabledExpectedResult,
+              );
+            });
+          });
+          suite("should not modify args", () => {
             test("when shell integration is disabled", async () => {
               strictEqual(
                 (
@@ -715,7 +713,7 @@ suite("platform - terminalEnvironment", async () => {
       });
     }
 
-    suite("custom shell integration nonce", async () => {
+    suite("custom shell integration nonce", () => {
       test("should fail for unsupported shell but nonce should still be available", async () => {
         const customProcessOptions: ITerminalProcessOptions = {
           shellIntegration: {

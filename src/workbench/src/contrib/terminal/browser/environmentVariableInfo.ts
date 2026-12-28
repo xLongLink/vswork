@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { IEnvironmentVariableInfo } from "../common/environmentVariable.js";
 import {
   ITerminalStatus,
@@ -113,11 +114,12 @@ export class EnvironmentVariableInfoChangesActive implements IEnvironmentVariabl
           "showEnvironmentContributions",
           "Show Environment Contributions",
         ),
-        run: () =>
+        run: handleAsync(() =>
           this._commandService.executeCommand(
             TerminalCommandId.ShowEnvironmentContributions,
             scope,
           ),
+        ),
         commandId: TerminalCommandId.ShowEnvironmentContributions,
       },
     ];

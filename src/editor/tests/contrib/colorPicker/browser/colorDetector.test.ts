@@ -59,7 +59,9 @@ suite("ColorDetector", () => {
             .get(ILanguageFeaturesService)
             .colorProvider.register(
               "*",
-              colorProvider(0, () => didProvide.complete()),
+              colorProvider(0, () => {
+                void didProvide.complete();
+              }),
             ),
         );
 

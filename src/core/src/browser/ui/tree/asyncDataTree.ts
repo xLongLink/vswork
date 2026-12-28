@@ -78,6 +78,7 @@ import {
 import { Codicon } from "../../../common/codicons.js";
 import { ThemeIcon } from "../../../common/themables.js";
 import {
+  handleAsync,
   isCancellationError,
   onUnexpectedError,
 } from "../../../common/errors.js";
@@ -408,13 +409,15 @@ class AsyncDataTreeNodeListDragAndDrop<TInput, T> implements IListDragAndDrop<
     targetSector: ListViewTargetSector | undefined,
     originalEvent: DragEvent,
   ): void {
-    this.dnd.drop(
-      asAsyncDataTreeDragAndDropData(data),
-      targetNode && (targetNode.element as T),
-      targetIndex,
-      targetSector,
-      originalEvent,
-    );
+    Promise.resolve(
+      this.dnd.drop(
+        asAsyncDataTreeDragAndDropData(data),
+        targetNode && (targetNode.element as T),
+        targetIndex,
+        targetSector,
+        originalEvent,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   onDragEnd(originalEvent: DragEvent): void {
@@ -530,11 +533,13 @@ class AsyncFindController<TInput, T, TFilterData> extends FindController<
     );
     // Always make sure to end the session before disposing
     this.disposables.add(
-      toDisposable(async () => {
-        if (this.activeSession) {
-          await this.findProvider.endSession?.();
-        }
-      }),
+      toDisposable(
+        handleAsync(async () => {
+          if (this.activeSession) {
+            await this.findProvider.endSession?.();
+          }
+        }),
+      ),
     );
   }
 

@@ -1412,7 +1412,9 @@ class PersistentTerminalProcess extends Disposable {
   }
   setUnicodeVersion(version: "6" | "11"): void {
     this.unicodeVersion = version;
-    this._serializer.setUnicodeVersion?.(version);
+    Promise.resolve(this._serializer.setUnicodeVersion?.(version)).catch(
+      onUnexpectedError,
+    );
     // TODO: Pass in unicode version in ctor
   }
 
@@ -1692,6 +1694,6 @@ interface ITerminalSerializer {
     normalBufferOnly?: boolean,
     restoreToLastReviveBuffer?: boolean,
   ): Promise<IPtyHostProcessReplayEvent>;
-  setUnicodeVersion?(version: "6" | "11"): void;
+  setUnicodeVersion?(version: "6" | "11"): void | Promise<void>;
   setNextCommandId?(commandLine: string, commandId: string): void;
 }

@@ -9,7 +9,7 @@ import {
   ServicesAccessor,
 } from "@vswork/platform/instantiation/common/instantiation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IStorageService,
   StorageScope,
@@ -277,65 +277,53 @@ export class WalkthroughsService
       );
     }
 
-    walkthroughs.forEach(async (category) => {
-      this._registerWalkthrough({
-        ...category,
-        icon: { type: "icon", icon: category.icon },
-        order: orders.get(category.id)!,
-        source: BUILT_IN_SOURCE,
-        when:
-          ContextKeyExpr.deserialize(category.when) ?? ContextKeyExpr.true(),
-        command:
-          category.content.type === "command"
-            ? category.content.command
-            : undefined,
-        commandArgs:
-          category.content.type === "command"
-            ? category.content.args
-            : undefined,
-        levels:
-          category.content.type === "command"
-            ? category.content.levels
-            : undefined,
-        steps:
-          category.content.type === "command"
-            ? []
-            : category.content.steps.map((step, index) => {
-                return {
-                  ...step,
-                  completionEvents: step.completionEvents ?? [],
-                  description: parseDescription(step.description),
-                  category: category.id,
-                  order: index,
-                  when:
-                    ContextKeyExpr.deserialize(step.when) ??
-                    ContextKeyExpr.true(),
-                  media:
-                    step.media.type === "image"
-                      ? {
-                          type: "image",
-                          altText: step.media.altText,
-                          path: convertInternalMediaPathsToBrowserURIs(
-                            step.media.path,
-                          ),
-                        }
-                      : step.media.type === "svg"
+    walkthroughs.forEach(
+      handleAsync(async (category) => {
+        this._registerWalkthrough({
+          ...category,
+          icon: { type: "icon", icon: category.icon },
+          order: orders.get(category.id)!,
+          source: BUILT_IN_SOURCE,
+          when:
+            ContextKeyExpr.deserialize(category.when) ?? ContextKeyExpr.true(),
+          command:
+            category.content.type === "command"
+              ? category.content.command
+              : undefined,
+          commandArgs:
+            category.content.type === "command"
+              ? category.content.args
+              : undefined,
+          levels:
+            category.content.type === "command"
+              ? category.content.levels
+              : undefined,
+          steps:
+            category.content.type === "command"
+              ? []
+              : category.content.steps.map((step, index) => {
+                  return {
+                    ...step,
+                    completionEvents: step.completionEvents ?? [],
+                    description: parseDescription(step.description),
+                    category: category.id,
+                    order: index,
+                    when:
+                      ContextKeyExpr.deserialize(step.when) ??
+                      ContextKeyExpr.true(),
+                    media:
+                      step.media.type === "image"
                         ? {
-                            type: "svg",
+                            type: "image",
                             altText: step.media.altText,
-                            path: convertInternalMediaPathToFileURI(
+                            path: convertInternalMediaPathsToBrowserURIs(
                               step.media.path,
-                            ).with({
-                              query: JSON.stringify({
-                                moduleId:
-                                  "vs/workbench/contrib/welcomeGettingStarted/common/media/" +
-                                  step.media.path,
-                              }),
-                            }),
+                            ),
                           }
-                        : step.media.type === "markdown"
+                        : step.media.type === "svg"
                           ? {
-                              type: "markdown",
+                              type: "svg",
+                              altText: step.media.altText,
                               path: convertInternalMediaPathToFileURI(
                                 step.media.path,
                               ).with({
@@ -345,38 +333,52 @@ export class WalkthroughsService
                                     step.media.path,
                                 }),
                               }),
-                              base: FileAccess.asFileUri(
-                                "vs/workbench/contrib/welcomeGettingStarted/common/media/",
-                              ),
-                              root: FileAccess.asFileUri(
-                                "vs/workbench/contrib/welcomeGettingStarted/common/media/",
-                              ),
                             }
-                          : {
-                              type: "video",
-                              path: convertRelativeMediaPathsToWebviewURIs(
-                                FileAccess.asFileUri(
+                          : step.media.type === "markdown"
+                            ? {
+                                type: "markdown",
+                                path: convertInternalMediaPathToFileURI(
+                                  step.media.path,
+                                ).with({
+                                  query: JSON.stringify({
+                                    moduleId:
+                                      "vs/workbench/contrib/welcomeGettingStarted/common/media/" +
+                                      step.media.path,
+                                  }),
+                                }),
+                                base: FileAccess.asFileUri(
                                   "vs/workbench/contrib/welcomeGettingStarted/common/media/",
                                 ),
-                                step.media.path,
-                              ),
-                              altText: step.media.altText,
-                              root: FileAccess.asFileUri(
-                                "vs/workbench/contrib/welcomeGettingStarted/common/media/",
-                              ),
-                              poster: step.media.poster
-                                ? convertRelativeMediaPathsToWebviewURIs(
-                                    FileAccess.asFileUri(
-                                      "vs/workbench/contrib/welcomeGettingStarted/common/media/",
-                                    ),
-                                    step.media.poster,
-                                  )
-                                : undefined,
-                            },
-                };
-              }),
-      });
-    });
+                                root: FileAccess.asFileUri(
+                                  "vs/workbench/contrib/welcomeGettingStarted/common/media/",
+                                ),
+                              }
+                            : {
+                                type: "video",
+                                path: convertRelativeMediaPathsToWebviewURIs(
+                                  FileAccess.asFileUri(
+                                    "vs/workbench/contrib/welcomeGettingStarted/common/media/",
+                                  ),
+                                  step.media.path,
+                                ),
+                                altText: step.media.altText,
+                                root: FileAccess.asFileUri(
+                                  "vs/workbench/contrib/welcomeGettingStarted/common/media/",
+                                ),
+                                poster: step.media.poster
+                                  ? convertRelativeMediaPathsToWebviewURIs(
+                                      FileAccess.asFileUri(
+                                        "vs/workbench/contrib/welcomeGettingStarted/common/media/",
+                                      ),
+                                      step.media.poster,
+                                    )
+                                  : undefined,
+                              },
+                  };
+                }),
+        });
+      }),
+    );
 
     walkthroughsExtensionPoint.setHandler((_, { added, removed }) => {
       for (const e of added) {

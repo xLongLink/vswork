@@ -119,7 +119,7 @@ function parseSessionOptions(
 }
 
 let hasInitialized = false;
-const listener = async (
+const listener = (
   e: MessageEvent<{
     args: readonly string[];
     extensionUri: Parameters<typeof URI.from>[0];
@@ -131,7 +131,9 @@ const listener = async (
       const args = e.data.args;
       const extensionUri = URI.from(e.data.extensionUri);
       const [sync, tsserver, watcher] = e.ports;
-      await initializeSession(args, extensionUri, { sync, tsserver, watcher });
+      initializeSession(args, extensionUri, { sync, tsserver, watcher }).catch(
+        console.error,
+      );
     } else {
       console.error(
         "unexpected message in place of initial message: " +

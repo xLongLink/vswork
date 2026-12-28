@@ -53,7 +53,9 @@ suite("FileWalker", () => {
         undefined,
         () => {},
         () => {},
-        () => completed.complete(),
+        () => {
+          void completed.complete();
+        },
       );
       return { walker, spawned: spawned.p, completed: completed.p };
     };
@@ -113,7 +115,9 @@ suite("FileWalker", () => {
       undefined,
       () => {},
       () => {},
-      () => completed.complete(),
+      () => {
+        void completed.complete();
+      },
     );
 
     walker.cancel();
@@ -152,7 +156,9 @@ suite("FileWalker", () => {
       undefined,
       () => {},
       () => {},
-      () => completed.complete(),
+      () => {
+        void completed.complete();
+      },
     );
 
     walker.cancel();

@@ -404,10 +404,12 @@ export class NotebookDocumentMetadataElement extends Disposable {
     }
   }
   protected layoutNotebookCell() {
-    this.notebookEditor.layoutNotebookCell(
-      this.viewModel,
-      this.viewModel.layoutInfo.totalHeight,
-    );
+    Promise.resolve(
+      this.notebookEditor.layoutNotebookCell(
+        this.viewModel,
+        this.viewModel.layoutInfo.totalHeight,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   updateBorders() {
@@ -1381,10 +1383,12 @@ abstract class AbstractElementRenderer extends Disposable {
   }
 
   protected layoutNotebookCell() {
-    this.notebookEditor.layoutNotebookCell(
-      this.cell,
-      this.cell.layoutInfo.totalHeight,
-    );
+    Promise.resolve(
+      this.notebookEditor.layoutNotebookCell(
+        this.cell,
+        this.cell.layoutInfo.totalHeight,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   updateBorders() {

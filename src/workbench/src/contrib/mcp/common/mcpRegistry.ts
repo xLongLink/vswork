@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -674,11 +674,12 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
         buttons.push({
           iconClass: "codicon-go-to-file",
           tooltip: "Go to Definition",
-          action: () =>
+          action: handleAsync(() =>
             this._editorService.openEditor({
               resource: origin.uri,
               options: { selection: origin.range },
             }),
+          ),
         });
       }
 

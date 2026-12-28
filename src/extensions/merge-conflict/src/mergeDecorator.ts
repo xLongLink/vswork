@@ -26,7 +26,9 @@ export default class MergeDecorator implements vscode.Disposable {
     this.registerDecorationTypes(config);
 
     // Check if we already have a set of active windows, attempt to track these.
-    vscode.window.visibleTextEditors.forEach((e) => this.applyDecorations(e));
+    vscode.window.visibleTextEditors.forEach((e) => {
+      this.applyDecorations(e).catch(console.error);
+    });
 
     vscode.workspace.onDidOpenTextDocument(
       (event) => {
@@ -47,7 +49,9 @@ export default class MergeDecorator implements vscode.Disposable {
     vscode.window.onDidChangeVisibleTextEditors(
       (e) => {
         // Any of which could be new (not just the active one).
-        e.forEach((e) => this.applyDecorations(e));
+        e.forEach((e) => {
+          this.applyDecorations(e).catch(console.error);
+        });
       },
       null,
       this.context.subscriptions,

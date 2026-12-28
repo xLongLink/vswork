@@ -492,7 +492,7 @@ suite("MultiDiffEditorWithFileListWidget", () => {
         },
       );
     } finally {
-      await editor.clearInput();
+      editor.clearInput();
     }
   });
 
@@ -519,7 +519,7 @@ suite("MultiDiffEditorWithFileListWidget", () => {
 
     try {
       const shown = await show(input);
-      await editor.clearInput();
+      editor.clearInput();
       editor.setVisible(false);
       // Another editor of the group sets the keys of the context the group shares with its editors, such as the
       // Agents window's Changes editor, which offers no file list there.
@@ -544,7 +544,7 @@ suite("MultiDiffEditorWithFileListWidget", () => {
         },
       );
     } finally {
-      await editor.clearInput();
+      editor.clearInput();
     }
   });
 
@@ -645,7 +645,7 @@ suite("MultiDiffEditorWithFileListWidget", () => {
         },
       );
     } finally {
-      await editor.clearInput();
+      editor.clearInput();
     }
   });
 
@@ -696,7 +696,7 @@ suite("MultiDiffEditorWithFileListWidget", () => {
       );
       const tree = { files: files(container), diffs: diffs(viewModel) };
 
-      await editor.clearInput();
+      editor.clearInput();
       setMultiDiffEditorFileListViewMode(
         instantiationService.get(IStorageService),
         "list",
@@ -728,8 +728,8 @@ suite("MultiDiffEditorWithFileListWidget", () => {
         },
       );
     } finally {
-      await editor.clearInput();
-      await withoutFileList.editor.clearInput();
+      editor.clearInput();
+      withoutFileList.editor.clearInput();
     }
   });
 
@@ -814,7 +814,7 @@ suite("MultiDiffEditorWithFileListWidget", () => {
       );
     } finally {
       setUnexpectedErrorHandler(previousErrorHandler);
-      await editor.clearInput();
+      editor.clearInput();
     }
   });
 

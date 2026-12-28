@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatPlanAwareness.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { HoverPosition } from "@vswork/core/browser/ui/hover/hoverWidget.js";
@@ -481,8 +481,10 @@ export class ChatPlanWelcome
           ),
         );
         store.add(
-          dom.addDisposableListener(button, dom.EventType.CLICK, () =>
-            this.showCopilotDashboard(button),
+          dom.addDisposableListener(
+            button,
+            dom.EventType.CLICK,
+            handleAsync(() => this.showCopilotDashboard(button)),
           ),
         );
         buttons.push(button);

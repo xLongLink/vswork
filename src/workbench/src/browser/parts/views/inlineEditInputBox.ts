@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { isContextViewFocused } from "@vswork/core/browser/ui/contextview/contextview.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -130,7 +130,7 @@ export class InlineEditInputBox extends Disposable {
       DOM.addDisposableListener(
         inputBox.inputElement,
         DOM.EventType.BLUR,
-        async () => {
+        handleAsync(async () => {
           while (true) {
             await timeout(0);
             if (this._store.isDisposed) {
@@ -163,7 +163,7 @@ export class InlineEditInputBox extends Disposable {
           }
 
           this._finish(inputBox.isInputValid());
-        },
+        }),
       ),
     );
   }

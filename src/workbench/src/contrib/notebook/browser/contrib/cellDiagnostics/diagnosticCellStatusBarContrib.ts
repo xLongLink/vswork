@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { autorun } from "@vswork/core/common/observable.js";
 import { localize } from "@vswork/core/nls.js";
@@ -65,9 +66,11 @@ class DiagnosticCellStatusBarItem extends Disposable {
   ) {
     super();
     this._register(
-      autorun((reader) =>
-        this.updateSparkleItem(
-          reader.readObservable(cell.executionErrorDiagnostic),
+      autorun(
+        handleAsync((reader) =>
+          this.updateSparkleItem(
+            reader.readObservable(cell.executionErrorDiagnostic),
+          ),
         ),
       ),
     );

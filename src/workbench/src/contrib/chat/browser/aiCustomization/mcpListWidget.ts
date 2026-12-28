@@ -194,6 +194,7 @@ import {
 } from "../agentPluginActions.js";
 import { INotificationService } from "@vswork/platform/notification/common/notification.js";
 import {
+  handleAsync,
   onUnexpectedError,
   getErrorMessage,
   isCancellationError,
@@ -2258,11 +2259,12 @@ function getMcpEntrySource(
         "Open extension details for {0}",
         name,
       ),
-      open: () =>
+      open: handleAsync(() =>
         extensionsWorkbenchService.open(extensionId.value, {
           tab: ExtensionEditorTab.Features,
           feature: "mcp",
         }),
+      ),
     };
   }
   if (origin?.kind === "account" && origin.label) {
@@ -2293,11 +2295,12 @@ function getMcpEntrySource(
           "Open extension details for {0}",
           extensionName,
         ),
-        open: () =>
+        open: handleAsync(() =>
           extensionsWorkbenchService.open(extensionId.value, {
             tab: ExtensionEditorTab.Features,
             feature: "mcp",
           }),
+        ),
       };
     }
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import "./media/chatEditingExplanationWidget.css";
 
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -421,23 +422,35 @@ export class ChatEditingExplanationWidget
 
       // Reply button click handler
       this._eventStore.add(
-        addDisposableListener(replyButton, "click", async (e) => {
-          e.stopPropagation();
-          const range = new Range(exp.startLineNumber, 1, exp.endLineNumber, 1);
-          let chatWidget: IChatWidget | undefined;
-          if (this._chatSessionResource) {
-            chatWidget = await this._chatWidgetService.openSession(
-              this._chatSessionResource,
+        addDisposableListener(
+          replyButton,
+          "click",
+          handleAsync(async (e) => {
+            e.stopPropagation();
+            const range = new Range(
+              exp.startLineNumber,
+              1,
+              exp.endLineNumber,
+              1,
             );
-          } else {
-            chatWidget = await this._chatWidgetService.revealChatView(false);
-          }
-          if (chatWidget) {
-            chatWidget.attachmentModel.addContext(
-              chatWidget.attachmentModel.asFileVariableEntry(this._uri, range),
-            );
-          }
-        }),
+            let chatWidget: IChatWidget | undefined;
+            if (this._chatSessionResource) {
+              chatWidget = await this._chatWidgetService.openSession(
+                this._chatSessionResource,
+              );
+            } else {
+              chatWidget = await this._chatWidgetService.revealChatView(false);
+            }
+            if (chatWidget) {
+              chatWidget.attachmentModel.addContext(
+                chatWidget.attachmentModel.asFileVariableEntry(
+                  this._uri,
+                  range,
+                ),
+              );
+            }
+          }),
+        ),
       );
 
       // Click on item to mark as read

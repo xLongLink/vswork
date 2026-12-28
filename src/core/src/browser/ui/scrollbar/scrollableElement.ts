@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "../../../common/errors.js";
+import { handleAsync, onUnexpectedError } from "../../../common/errors.js";
 import { getZoomFactor, isChrome } from "../../browser.js";
 import * as dom from "../../dom.js";
 import { FastDomNode, createFastDomNode } from "../../fastDomNode.js";
@@ -520,7 +520,10 @@ export abstract class AbstractScrollableElement extends Widget {
       if (!this._inertialTimeout) {
         this._inertialTimeout = new TimeoutTimer();
       }
-      this._inertialTimeout.cancelAndSet(() => this._periodicSync(), 1000 / 60);
+      this._inertialTimeout.cancelAndSet(
+        handleAsync(() => this._periodicSync()),
+        1000 / 60,
+      );
     } else {
       this._inertialTimeout?.dispose();
       this._inertialTimeout = null;

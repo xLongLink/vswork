@@ -8,6 +8,7 @@ import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import {
+  handleAsync,
   onUnexpectedError,
   CancellationError,
   getErrorMessage,
@@ -2674,7 +2675,9 @@ export class LanguageModelsService implements ILanguageModelsService {
     return createModelConfigurationActions(
       metadata?.configurationSchema,
       currentConfig,
-      (key, value) => this.setModelConfiguration(modelId, { [key]: value }),
+      handleAsync((key, value) =>
+        this.setModelConfiguration(modelId, { [key]: value }),
+      ),
     );
   }
 

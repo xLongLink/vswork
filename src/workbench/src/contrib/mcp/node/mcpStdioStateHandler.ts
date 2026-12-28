@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChildProcessWithoutNullStreams } from "child_process";
 import { TimeoutTimer } from "@vswork/core/common/async.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -57,7 +57,10 @@ export class McpStdioStateHandler implements IDisposable {
         graceTime = 1;
       }
       this._procState = McpProcessState.StdinEnded;
-      this._nextTimeout = new TimeoutTimer(() => this.killPolite(), graceTime);
+      this._nextTimeout = new TimeoutTimer(
+        handleAsync(() => this.killPolite()),
+        graceTime,
+      );
     } else {
       this._nextTimeout?.dispose();
       this.killForceful()?.catch(onUnexpectedError);
@@ -67,7 +70,7 @@ export class McpStdioStateHandler implements IDisposable {
   private async killPolite() {
     this._procState = McpProcessState.KilledPolite;
     this._nextTimeout = new TimeoutTimer(
-      () => this.killForceful(),
+      handleAsync(() => this.killForceful()),
       this._graceTimeMs,
     );
 

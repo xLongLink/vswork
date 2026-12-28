@@ -3001,7 +3001,9 @@ registerAction2(
       const debugService = accessor.get(IDebugService);
       const viewService = accessor.get(IViewsService);
       await viewService.openView(BREAKPOINTS_VIEW_ID);
-      debugService.addFunctionBreakpoint();
+      Promise.resolve(debugService.addFunctionBreakpoint()).catch(
+        onUnexpectedError,
+      );
     }
   },
 );

@@ -641,7 +641,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     // If we don't wait for the key up here, then the dialog will consume it and immediately close
     await keybindingService.enableKeybindingHoldMode(CommentCommandId.Hide);
     if (activeCodeEditor instanceof SimpleCommentEditor) {
-      activeCodeEditor.getParentThread().collapse();
+      Promise.resolve(activeCodeEditor.getParentThread().collapse()).catch(
+        onUnexpectedError,
+      );
     } else if (activeCodeEditor) {
       const controller = CommentController.get(activeCodeEditor);
       if (!controller) {

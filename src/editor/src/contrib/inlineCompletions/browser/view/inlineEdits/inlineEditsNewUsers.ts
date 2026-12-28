@@ -5,6 +5,7 @@
 
 import { timeout } from "@vswork/core/common/async.js";
 import {
+  handleAsync,
   onUnexpectedError,
   BugIndicatingError,
 } from "@vswork/core/common/errors.js";
@@ -168,11 +169,14 @@ export class InlineEditsOnboardingExperience extends Disposable {
           return;
         }
         reader.store.add(
-          runOnChange(indicator.isHoveredOverIcon, async (isHovered) => {
-            if (isHovered) {
-              userHasHoveredOverIcon = true;
-            }
-          }),
+          runOnChange(
+            indicator.isHoveredOverIcon,
+            handleAsync(async (isHovered) => {
+              if (isHovered) {
+                userHasHoveredOverIcon = true;
+              }
+            }),
+          ),
         );
       }),
     );

@@ -119,5 +119,7 @@ async function init() {
   diagramManager.retainStates(activeIds);
 }
 
-window.addEventListener("vscode.markdown.updateContent", init);
+window.addEventListener("vscode.markdown.updateContent", () => {
+  init().catch(console.error);
+});
 init().catch(console.error);

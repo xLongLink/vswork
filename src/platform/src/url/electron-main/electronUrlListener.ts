@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { app, Event as ElectronEvent } from "electron";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -160,6 +160,10 @@ export class ElectronURLListener extends Disposable {
     }
 
     this.uris = uris;
-    disposableTimeout(() => this.flush(), 500, this._store);
+    disposableTimeout(
+      handleAsync(() => this.flush()),
+      500,
+      this._store,
+    );
   }
 }

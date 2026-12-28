@@ -36,7 +36,11 @@ import {
   renderScheduledRequestTime,
 } from "./chatScheduledRequestTime.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { onUnexpectedError, canceledName } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  onUnexpectedError,
+  canceledName,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { FuzzyScore } from "@vswork/core/common/filters.js";
 import {
@@ -3047,10 +3051,11 @@ export class ChatListItemRenderer
                   onClickAnimation: animation,
                   onDidTriggerClickAnimation:
                     animation === ClickAnimation.Confetti
-                      ? () =>
+                      ? handleAsync(() =>
                           this.accessibilitySignalService.playSignal(
                             AccessibilitySignal.confetti,
-                          )
+                          ),
+                        )
                       : undefined,
                 },
               );

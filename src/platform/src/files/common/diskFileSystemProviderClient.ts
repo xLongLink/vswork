@@ -6,7 +6,11 @@
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { onUnexpectedError, canceled } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  onUnexpectedError,
+  canceled,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -366,8 +370,8 @@ export class DiskFileSystemProviderClient
       .call("watch", [this.sessionId, req, resource, opts])
       ?.catch(onUnexpectedError);
 
-    return toDisposable(() =>
-      this.channel.call("unwatch", [this.sessionId, req]),
+    return toDisposable(
+      handleAsync(() => this.channel.call("unwatch", [this.sessionId, req])),
     );
   }
 

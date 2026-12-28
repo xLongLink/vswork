@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/scm.css";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -760,7 +760,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
             this.visibilityDisposables.add(
               runOnChange(
                 this.scmViewService.explorerEnabledConfig,
-                async () => {
+                handleAsync(async () => {
                   await this.updateChildren();
                   this.updateBodySize(this.tree.contentHeight);
 
@@ -770,7 +770,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
                       this.tree.expand(this.scmViewService.repositories[0]),
                     );
                   }
-                },
+                }),
               ),
             );
 
@@ -782,12 +782,14 @@ export class SCMRepositoriesViewPane extends ViewPane {
               );
 
             this.visibilityDisposables.add(
-              autorun(async (reader) => {
-                onDidChangeVisibleRepositoriesSignal.read(reader);
-                await this.treeOperationSequencer.queue(() =>
-                  this.updateTreeSelection(),
-                );
-              }),
+              autorun(
+                handleAsync(async (reader) => {
+                  onDidChangeVisibleRepositoriesSignal.read(reader);
+                  await this.treeOperationSequencer.queue(() =>
+                    this.updateTreeSelection(),
+                  );
+                }),
+              ),
             );
 
             // Add/Remove event handlers
@@ -807,23 +809,27 @@ export class SCMRepositoriesViewPane extends ViewPane {
 
             // Expand repository if there is only one
             this.visibilityDisposables.add(
-              autorun(async (reader) => {
-                const explorerEnabledConfig =
-                  this.scmViewService.explorerEnabledConfig.read(reader);
-                const didFinishLoadingRepositories =
-                  this.scmViewService.didFinishLoadingRepositories.read(reader);
+              autorun(
+                handleAsync(async (reader) => {
+                  const explorerEnabledConfig =
+                    this.scmViewService.explorerEnabledConfig.read(reader);
+                  const didFinishLoadingRepositories =
+                    this.scmViewService.didFinishLoadingRepositories.read(
+                      reader,
+                    );
 
-                if (
-                  viewState === undefined &&
-                  explorerEnabledConfig &&
-                  didFinishLoadingRepositories &&
-                  this.scmViewService.repositories.length === 1
-                ) {
-                  await this.treeOperationSequencer.queue(() =>
-                    this.tree.expand(this.scmViewService.repositories[0]),
-                  );
-                }
-              }),
+                  if (
+                    viewState === undefined &&
+                    explorerEnabledConfig &&
+                    didFinishLoadingRepositories &&
+                    this.scmViewService.repositories.length === 1
+                  ) {
+                    await this.treeOperationSequencer.queue(() =>
+                      this.tree.expand(this.scmViewService.repositories[0]),
+                    );
+                  }
+                }),
+              ),
             );
           })
           ?.catch(onUnexpectedError);
@@ -961,38 +967,45 @@ export class SCMRepositoriesViewPane extends ViewPane {
 
     // Artifact group changed
     disposables.add(
-      autorun(async (reader) => {
-        const explorerEnabled =
-          this.scmViewService.explorerEnabledConfig.read(reader);
-        const artifactsProvider =
-          repository.provider.artifactProvider.read(reader);
-        if (!explorerEnabled || !artifactsProvider) {
-          return;
-        }
+      autorun(
+        handleAsync(async (reader) => {
+          const explorerEnabled =
+            this.scmViewService.explorerEnabledConfig.read(reader);
+          const artifactsProvider =
+            repository.provider.artifactProvider.read(reader);
+          if (!explorerEnabled || !artifactsProvider) {
+            return;
+          }
 
-        reader.store.add(
-          artifactsProvider.onDidChangeArtifacts(async (groups) => {
-            await this.updateRepository(repository);
-          }),
-        );
-      }),
+          reader.store.add(
+            artifactsProvider.onDidChangeArtifacts(async (groups) => {
+              await this.updateRepository(repository);
+            }),
+          );
+        }),
+      ),
     );
 
     // HistoryItemRef changed
     disposables.add(
-      autorun(async (reader) => {
-        const historyProvider =
-          repository.provider.historyProvider.read(reader);
-        if (!historyProvider) {
-          return;
-        }
+      autorun(
+        handleAsync(async (reader) => {
+          const historyProvider =
+            repository.provider.historyProvider.read(reader);
+          if (!historyProvider) {
+            return;
+          }
 
-        reader.store.add(
-          runOnChange(historyProvider.historyItemRef, async () => {
-            await this.updateRepository(repository);
-          }),
-        );
-      }),
+          reader.store.add(
+            runOnChange(
+              historyProvider.historyItemRef,
+              handleAsync(async () => {
+                await this.updateRepository(repository);
+              }),
+            ),
+          );
+        }),
+      ),
     );
 
     await this.updateRepository(repository);

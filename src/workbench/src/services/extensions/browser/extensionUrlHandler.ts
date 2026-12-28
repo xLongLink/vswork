@@ -59,6 +59,7 @@ import {
   ICommandService,
 } from "@vswork/platform/commands/common/commands.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -211,7 +212,9 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
 
     const cache = ExtensionUrlBootstrapHandler.cache;
     const drainTimeout = setTimeout(() =>
-      cache.forEach(([uri, option]) => this.handleURL(uri, option)),
+      cache.forEach(
+        handleAsync(([uri, option]) => this.handleURL(uri, option)),
+      ),
     );
 
     this.disposable = combinedDisposable(

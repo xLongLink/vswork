@@ -2347,7 +2347,9 @@ suite("ChatSessionsService - session resolution", () => {
             sessionResource,
             history: [],
             onWillDispose: Event.None,
-            dispose: () => sessionDisposed.complete(),
+            dispose: () => {
+              void sessionDisposed.complete();
+            },
           };
         },
       }),

@@ -22,6 +22,7 @@ import {
 import { Action, Separator } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
+  handleAsync,
   getErrorMessage,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -549,9 +550,12 @@ export class ModelRoutersWidget extends Disposable {
     const routerRenderer = (this.routerRenderer = new ModelRouterRenderer(
       {
         canSetSwitching: (item) => this.viewModel.canSetSwitching(item),
-        setSwitching: (item, switching) => this.setSwitching(item, switching),
-        showMenu: (item, anchor) =>
+        setSwitching: handleAsync((item, switching) =>
+          this.setSwitching(item, switching),
+        ),
+        showMenu: handleAsync((item, anchor) =>
           this.showRouterMenu(item, anchor).catch(onUnexpectedError),
+        ),
       },
       hoverService,
     ));

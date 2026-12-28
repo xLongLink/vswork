@@ -106,7 +106,11 @@ import { IUserDataProfilesMainService } from "../../userDataProfile/electron-mai
 import { ILoggerMainService } from "../../log/electron-main/loggerService.js";
 import { IInstantiationService } from "../../instantiation/common/instantiation.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { errorHandler, onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  errorHandler,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { FocusMode, IApplicationBadge } from "../../native/common/native.js";
 import { Color } from "@vswork/core/common/color.js";
 
@@ -1395,14 +1399,14 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
     }
     this._win.webContents.session.webRequest.onBeforeSendHeaders(
       { urls },
-      async (details, cb) => {
+      handleAsync(async (details, cb) => {
         const headers = await this.getMarketplaceHeaders();
 
         cb({
           cancel: false,
           requestHeaders: Object.assign(details.requestHeaders, headers),
         });
-      },
+      }),
     );
   }
 
@@ -1670,7 +1674,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         const workspaceStorage =
           this.storageMainService.workspaceStorage(workspace);
         await workspaceStorage.init();
-        workspaceStorage.delete("memento/workbench.parts.editor");
+        Promise.resolve(
+          workspaceStorage.delete("memento/workbench.parts.editor"),
+        ).catch(onUnexpectedError);
         await workspaceStorage.close();
       } catch (error) {
         this.logService.error(error);

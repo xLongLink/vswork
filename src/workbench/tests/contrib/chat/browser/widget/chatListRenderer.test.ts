@@ -19307,7 +19307,9 @@ suite("ChatListRenderer", () => {
         progress: [],
         onDidAddProgress: Event.None,
         add: () => {},
-        complete: (result) => deferred.complete(result),
+        complete: (result) => {
+          void deferred.complete(result);
+        },
         task: () => deferred.p,
         isSettled: () => deferred.isSettled,
         toJSON: () => ({
@@ -19777,7 +19779,9 @@ suite("ChatListRenderer", () => {
         progress: [],
         onDidAddProgress: Event.None,
         add: () => {},
-        complete: (result) => deferred.complete(result),
+        complete: (result) => {
+          void deferred.complete(result);
+        },
         task: () => deferred.p,
         isSettled: () => deferred.isSettled,
         toJSON: () => ({
@@ -19851,7 +19855,9 @@ suite("ChatListRenderer", () => {
       progress: [],
       onDidAddProgress: Event.None,
       add: () => {},
-      complete: (result) => deferred.complete(result),
+      complete: (result) => {
+        void deferred.complete(result);
+      },
       task: () => deferred.p,
       isSettled: () => deferred.isSettled,
       toJSON: () => ({

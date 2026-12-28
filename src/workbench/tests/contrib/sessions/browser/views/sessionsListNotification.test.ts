@@ -152,7 +152,9 @@ suite("Sessions - List notification", () => {
     };
     const finished = new DeferredPromise<void>();
     store.add(
-      DOM.addDisposableListener(exit, "finish", () => finished.complete()),
+      DOM.addDisposableListener(exit, "finish", () => {
+        void finished.complete();
+      }),
     );
     exit.finish();
     await finished.p;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { getWindow, runWhenWindowIdle } from "@vswork/core/browser/dom.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import {
@@ -69,22 +70,28 @@ export class TerminalResizeDebouncer extends Disposable {
     const win = getWindow(this._getXterm()!.raw.element);
     if (win && !this._isVisible()) {
       if (!this._resizeXJob.value) {
-        this._resizeXJob.value = runWhenWindowIdle(win, async () => {
-          if (this._store.isDisposed) {
-            return;
-          }
-          this._resizeXCallback(this._latestX);
-          this._resizeXJob.clear();
-        });
+        this._resizeXJob.value = runWhenWindowIdle(
+          win,
+          handleAsync(async () => {
+            if (this._store.isDisposed) {
+              return;
+            }
+            this._resizeXCallback(this._latestX);
+            this._resizeXJob.clear();
+          }),
+        );
       }
       if (!this._resizeYJob.value) {
-        this._resizeYJob.value = runWhenWindowIdle(win, async () => {
-          if (this._store.isDisposed) {
-            return;
-          }
-          this._resizeYCallback(this._latestY);
-          this._resizeYJob.clear();
-        });
+        this._resizeYJob.value = runWhenWindowIdle(
+          win,
+          handleAsync(async () => {
+            if (this._store.isDisposed) {
+              return;
+            }
+            this._resizeYCallback(this._latestY);
+            this._resizeYJob.clear();
+          }),
+        );
       }
       return;
     }

@@ -57,7 +57,10 @@ import {
 import { registerIcon } from "@vswork/platform/theme/common/iconRegistry.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { onUnexpectedExternalError } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  onUnexpectedExternalError,
+} from "@vswork/core/common/errors.js";
 import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
 import {
   ClickAction,
@@ -603,9 +606,9 @@ class MarkdownRenderedHoverParts implements IRenderedHoverParts<MarkdownHover> {
           : DECREASE_HOVER_VERBOSITY_ACTION_ID,
         { focus: true },
       );
-    store.add(new ClickAction(actionElement, actionFunction));
+    store.add(new ClickAction(actionElement, handleAsync(actionFunction)));
     store.add(
-      new KeyDownAction(actionElement, actionFunction, [
+      new KeyDownAction(actionElement, handleAsync(actionFunction), [
         KeyCode.Enter,
         KeyCode.Space,
       ]),

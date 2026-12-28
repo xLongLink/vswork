@@ -9,7 +9,7 @@ import {
   createPixelSpinner,
   IPixelSpinner,
 } from "@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   appendEscapedMarkdownInlineCode,
   MarkdownString,
@@ -155,7 +155,7 @@ export class ChatMcpServersStartingContentPart
     const rendered = (this.rendered.value = this.markdownRendererService.render(
       new MarkdownString(content),
       {
-        actionHandler: async (href) => {
+        actionHandler: handleAsync(async (href) => {
           if (href !== "#skip" || skipping) {
             return;
           }
@@ -182,7 +182,7 @@ export class ChatMcpServersStartingContentPart
           if (failed && !this._store.isDisposed) {
             this.render(this.data.servers.get());
           }
-        },
+        }),
       },
     ));
     messageContainer.appendChild(rendered.element);

@@ -161,7 +161,7 @@ export function getHTMLMode(
         htmlDocument,
       );
     },
-    async onDocumentRemoved(document: TextDocument) {
+    onDocumentRemoved(document: TextDocument) {
       htmlDocuments.onDocumentRemoved(document);
     },
     async findMatchingTagPosition(document: TextDocument, position: Position) {

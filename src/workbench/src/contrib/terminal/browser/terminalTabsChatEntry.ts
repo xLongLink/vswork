@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -104,11 +105,11 @@ export class TerminalTabsChatEntry extends Disposable {
       dom.addDisposableListener(
         this._deleteButton,
         dom.EventType.CLICK,
-        async (e) => {
+        handleAsync(async (e) => {
           e.preventDefault();
           e.stopPropagation();
           await this._deleteAllHiddenTerminals();
-        },
+        }),
       ),
     );
 
@@ -117,13 +118,13 @@ export class TerminalTabsChatEntry extends Disposable {
       dom.addDisposableListener(
         this._deleteButton,
         dom.EventType.KEY_DOWN,
-        async (e) => {
+        handleAsync(async (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             e.stopPropagation();
             await this._deleteAllHiddenTerminals();
           }
-        },
+        }),
       ),
     );
 

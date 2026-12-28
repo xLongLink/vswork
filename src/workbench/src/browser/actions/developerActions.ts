@@ -684,7 +684,7 @@ class LogStorageAction extends Action2 {
     const storageService = accessor.get(IStorageService);
     const dialogService = accessor.get(IDialogService);
 
-    storageService.log();
+    Promise.resolve(storageService.log()).catch(onUnexpectedError);
 
     dialogService
       .info(

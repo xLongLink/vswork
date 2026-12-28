@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as net from "net";
 import * as os from "os";
 import {
@@ -76,7 +76,7 @@ async function createRemoteTunnel(
   return readyTunnel!;
 }
 
-export class NodeRemoteTunnel extends Disposable implements RemoteTunnel {
+export class NodeRemoteTunnel implements RemoteTunnel {
   public readonly tunnelRemotePort: number;
   public tunnelLocalPort!: number;
   public tunnelRemoteHost: string;
@@ -99,11 +99,12 @@ export class NodeRemoteTunnel extends Disposable implements RemoteTunnel {
     private readonly suggestedLocalPort?: number,
     private readonly findFreePort: typeof findFreePortFaster = findFreePortFaster,
   ) {
-    super();
     this._options = options;
     this._server = net.createServer();
 
-    this._connectionListener = (socket) => this._onConnection(socket);
+    this._connectionListener = handleAsync((socket) =>
+      this._onConnection(socket),
+    );
     this._server.on("connection", this._connectionListener);
 
     // If there is no error listener and there is an error it will crash the whole window
@@ -114,8 +115,7 @@ export class NodeRemoteTunnel extends Disposable implements RemoteTunnel {
     this.tunnelRemoteHost = tunnelRemoteHost;
   }
 
-  public override async dispose(): Promise<void> {
-    super.dispose();
+  public async dispose(): Promise<void> {
     this._server.removeListener("connection", this._connectionListener);
     this._server.removeListener("error", this._errorListener);
     this._server.close();

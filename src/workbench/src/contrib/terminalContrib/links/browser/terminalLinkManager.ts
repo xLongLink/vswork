@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { EventType } from "@vswork/core/browser/dom.js";
 import {
   IMarkdownString,
@@ -247,7 +247,7 @@ export class TerminalLinkManager extends DisposableStore {
     );
     this._xterm.options.linkHandler = {
       allowNonHttpProtocols: true,
-      activate: async (event, text) => {
+      activate: handleAsync(async (event, text) => {
         if (
           this._isIntegratedMiddleClick(event) ||
           !this._isLinkActivationModifierDown(event)
@@ -309,7 +309,7 @@ export class TerminalLinkManager extends DisposableStore {
             uri: URI.parse(text),
           })
           .catch((error) => notificationService.error(error));
-      },
+      }),
       hover: (e, text, range) => {
         clearActiveLinkHover();
         activeTooltipScheduler = new RunOnceScheduler(() => {

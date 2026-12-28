@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { AutomationDisableConditionKind } from "@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js";
@@ -4439,11 +4440,12 @@ suite("AutomationTools", () => {
       false,
       [providerSessionType("local-agent-host", "copilot")],
     );
-    sessionsManagementService.beforeGetFolderSessionTypes = () =>
+    sessionsManagementService.beforeGetFolderSessionTypes = handleAsync(() =>
       configurationService.setUserConfiguration(
         CHAT_AUTOMATIONS_ENABLED_SETTING,
         false,
-      );
+      ),
+    );
     const tool = createConfigureAutomationTool(
       automationService,
       sessionsManagementService,

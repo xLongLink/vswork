@@ -412,7 +412,9 @@ export class ChatSlashCommandsContribution extends Disposable {
         async (prompt, _progress, _history, _location, sessionResource) => {
           const title = prompt.trim();
           if (title) {
-            chatService.setChatSessionTitle(sessionResource, title);
+            Promise.resolve(
+              chatService.setChatSessionTitle(sessionResource, title),
+            ).catch(onUnexpectedError);
           }
         },
       ),

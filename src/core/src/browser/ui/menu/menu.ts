@@ -393,7 +393,7 @@ export class Menu extends ActionBar {
                 this.focusItemByElement(actions[0].container);
               }
 
-              actions[0].onClick(e);
+              Promise.resolve(actions[0].onClick(e)).catch(onUnexpectedError);
             }
 
             if (actions.length > 1) {
@@ -1030,7 +1030,7 @@ class BaseMenuActionViewItem extends BaseActionViewItem {
               return;
             }
 
-            this.onClick(e);
+            Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
           }
 
           // In all other cases, set timeout to allow context menu cancellation to trigger
@@ -1038,7 +1038,7 @@ class BaseMenuActionViewItem extends BaseActionViewItem {
           // will still trigger for right click.
           else {
             setTimeout(() => {
-              this.onClick(e);
+              Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
             }, 0);
           }
         }),

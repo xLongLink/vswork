@@ -281,9 +281,9 @@ suite("MarkdownRenderer", () => {
       const image = result.element.querySelector("img")!;
       const failed = new DeferredPromise<Event>();
       store.add(
-        addDisposableListener(image, "error", (event) =>
-          failed.complete(event),
-        ),
+        addDisposableListener(image, "error", (event) => {
+          void failed.complete(event);
+        }),
       );
       const event = await failed.p;
       assert.deepStrictEqual(

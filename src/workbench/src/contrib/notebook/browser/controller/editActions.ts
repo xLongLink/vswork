@@ -1039,56 +1039,58 @@ registerAction2(
         ILanguageConfigurationService,
       );
 
-      context.selectedCells.forEach(async (cellViewModel) => {
-        const textModel = await cellViewModel.resolveTextModel();
+      await Promise.all(
+        context.selectedCells.map(async (cellViewModel) => {
+          const textModel = await cellViewModel.resolveTextModel();
 
-        const commentsOptions = cellViewModel.commentOptions;
-        const cellCommentCommand = new LineCommentCommand(
-          languageConfigurationService,
-          new Selection(
-            1,
-            1,
-            textModel.getLineCount(),
-            textModel.getLineMaxColumn(textModel.getLineCount()),
-          ), // comment the entire cell
-          textModel.getOptions().tabSize,
-          Type.Toggle,
-          commentsOptions.insertSpace ?? true,
-          commentsOptions.ignoreEmptyLines ?? true,
-          false,
-        );
+          const commentsOptions = cellViewModel.commentOptions;
+          const cellCommentCommand = new LineCommentCommand(
+            languageConfigurationService,
+            new Selection(
+              1,
+              1,
+              textModel.getLineCount(),
+              textModel.getLineMaxColumn(textModel.getLineCount()),
+            ), // comment the entire cell
+            textModel.getOptions().tabSize,
+            Type.Toggle,
+            commentsOptions.insertSpace ?? true,
+            commentsOptions.ignoreEmptyLines ?? true,
+            false,
+          );
 
-        // store any selections that are in the cell, allows them to be shifted by comments and preserved
-        const cellEditorSelections = cellViewModel.getSelections();
-        const initialTrackedRangesIDs: string[] = cellEditorSelections.map(
-          (selection) => {
-            return textModel._setTrackedRange(
-              null,
-              selection,
-              TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
-            );
-          },
-        );
+          // store any selections that are in the cell, allows them to be shifted by comments and preserved
+          const cellEditorSelections = cellViewModel.getSelections();
+          const initialTrackedRangesIDs: string[] = cellEditorSelections.map(
+            (selection) => {
+              return textModel._setTrackedRange(
+                null,
+                selection,
+                TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+              );
+            },
+          );
 
-        CommandExecutor.executeCommands(textModel, cellEditorSelections, [
-          cellCommentCommand,
-        ]);
+          CommandExecutor.executeCommands(textModel, cellEditorSelections, [
+            cellCommentCommand,
+          ]);
 
-        const newTrackedSelections = initialTrackedRangesIDs
-          .map((i) => {
-            return textModel._getTrackedRange(i);
-          })
-          .filter((r) => !!r)
-          .map((range) => {
-            return new Selection(
-              range.startLineNumber,
-              range.startColumn,
-              range.endLineNumber,
-              range.endColumn,
-            );
-          });
-        cellViewModel.setSelections(newTrackedSelections ?? []);
-      }); // end of cells forEach
+          const newTrackedSelections = initialTrackedRangesIDs
+            .map((i) => {
+              return textModel._getTrackedRange(i);
+            })
+            .filter((r) => !!r)
+            .map((range) => {
+              return new Selection(
+                range.startLineNumber,
+                range.startColumn,
+                range.endLineNumber,
+                range.endColumn,
+              );
+            });
+          cellViewModel.setSelections(newTrackedSelections ?? []);
+        }),
+      );
     }
   },
 );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 
 import "./media/sessionView.css";
@@ -904,9 +905,11 @@ export class SessionView
 
   sendQuery(text: string): void {
     const standaloneView = this._visibleStandaloneView;
-    standaloneView
-      ? standaloneView.sendQuery(text)
-      : this._groupsView.sendQuery(text);
+    Promise.resolve(
+      standaloneView
+        ? standaloneView.sendQuery(text)
+        : this._groupsView.sendQuery(text),
+    ).catch(onUnexpectedError);
   }
 
   submitInput(): Promise<boolean> {

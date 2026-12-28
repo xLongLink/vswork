@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Selection } from "@vswork/editor/common/core/selection.js";
@@ -42,7 +43,9 @@ export function registerQuickChatActions() {
 
       run(accessor: ServicesAccessor) {
         const quickChatService = accessor.get(IQuickChatService);
-        quickChatService.openInChatView();
+        Promise.resolve(quickChatService.openInChatView()).catch(
+          onUnexpectedError,
+        );
       }
     },
   );

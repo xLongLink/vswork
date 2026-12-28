@@ -6,7 +6,7 @@
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { IDisposable, Disposable } from "@vswork/core/common/lifecycle.js";
+import { IDisposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IConfigurationService } from "../../configuration/common/configuration.js";
@@ -287,20 +287,18 @@ export class DisposableTunnel {
   }
 }
 
-export abstract class AbstractTunnelService
-  extends Disposable
-  implements ITunnelService
-{
+export abstract class AbstractTunnelService implements ITunnelService {
   declare readonly _serviceBrand: undefined;
 
-  private _onTunnelOpened = this._register(new Emitter<RemoteTunnel>());
+  protected readonly disposables = new DisposableStore();
+  private _onTunnelOpened = this.disposables.add(new Emitter<RemoteTunnel>());
   public onTunnelOpened: Event<RemoteTunnel> = this._onTunnelOpened.event;
-  private _onTunnelClosed = this._register(
+  private _onTunnelClosed = this.disposables.add(
     new Emitter<{ host: string; port: number }>(),
   );
   public onTunnelClosed: Event<{ host: string; port: number }> =
     this._onTunnelClosed.event;
-  private _onAddedTunnelProvider = this._register(new Emitter<void>());
+  private _onAddedTunnelProvider = this.disposables.add(new Emitter<void>());
   public onAddedTunnelProvider: Event<void> = this._onAddedTunnelProvider.event;
   protected readonly _tunnels = new Map<
     /*host*/ string,
@@ -322,9 +320,7 @@ export abstract class AbstractTunnelService
     @ILogService protected readonly logService: ILogService,
     @IConfigurationService
     protected readonly configurationService: IConfigurationService,
-  ) {
-    super();
-  }
+  ) {}
 
   get hasTunnelProvider(): boolean {
     return !!this._tunnelProvider;
@@ -402,8 +398,8 @@ export abstract class AbstractTunnelService
     return tunnels;
   }
 
-  override async dispose(): Promise<void> {
-    super.dispose();
+  async dispose(): Promise<void> {
+    this.disposables.dispose();
     for (const portMap of this._tunnels.values()) {
       for (const { value } of portMap.values()) {
         await value.then((tunnel) =>

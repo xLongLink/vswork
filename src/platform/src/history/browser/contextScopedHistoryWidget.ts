@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IHistoryNavigationWidget } from "@vswork/core/browser/history.js";
 import { IContextViewProvider } from "@vswork/core/browser/ui/contextview/contextview.js";
 import {
@@ -183,7 +184,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   primary: KeyCode.UpArrow,
   secondary: [KeyMod.Alt | KeyCode.UpArrow],
   handler: (accessor) => {
-    lastFocusedWidget?.showPreviousValue();
+    Promise.resolve(lastFocusedWidget?.showPreviousValue()).catch(
+      onUnexpectedError,
+    );
   },
 });
 
@@ -198,6 +201,8 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   primary: KeyCode.DownArrow,
   secondary: [KeyMod.Alt | KeyCode.DownArrow],
   handler: (accessor) => {
-    lastFocusedWidget?.showNextValue();
+    Promise.resolve(lastFocusedWidget?.showNextValue()).catch(
+      onUnexpectedError,
+    );
   },
 });

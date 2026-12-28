@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import {
@@ -351,10 +352,12 @@ export class TestExtensionEnablementService extends ExtensionEnablementService {
         (r) => !workspaceEnabledExtensions.some((e) => areSameExtensions(e, r)),
       );
     }
-    extensions.forEach((d) =>
-      this.setEnablement(
-        [aLocalExtension(d.id)],
-        EnablementState.EnabledGlobally,
+    extensions.forEach(
+      handleAsync((d) =>
+        this.setEnablement(
+          [aLocalExtension(d.id)],
+          EnablementState.EnabledGlobally,
+        ),
       ),
     );
   }

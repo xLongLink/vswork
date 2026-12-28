@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkingCopyBackupService } from "./workingCopyBackup.js";
 import {
   Disposable,
@@ -246,51 +246,54 @@ export abstract class WorkingCopyBackupTracker extends Disposable {
       typeId: workingCopy.typeId,
     };
     const cts = new CancellationTokenSource();
-    const handle = setTimeout(async () => {
-      if (cts.token.isCancellationRequested) {
-        return;
-      }
-
-      // Backup if modified
-      if (workingCopy.isModified()) {
-        this.logService.trace(
-          `[backup tracker] creating backup`,
-          workingCopy.resource.toString(),
-          workingCopy.typeId,
-        );
-
-        try {
-          const backup = await workingCopy.backup(cts.token);
-          if (cts.token.isCancellationRequested) {
-            return;
-          }
-
-          if (workingCopy.isModified()) {
-            this.logService.trace(
-              `[backup tracker] storing backup`,
-              workingCopy.resource.toString(),
-              workingCopy.typeId,
-            );
-
-            await this.workingCopyBackupService.backup(
-              workingCopy,
-              backup.content,
-              this.getContentVersion(workingCopy),
-              backup.meta,
-              cts.token,
-            );
-          }
-        } catch (error) {
-          this.logService.error(error);
+    const handle = setTimeout(
+      handleAsync(async () => {
+        if (cts.token.isCancellationRequested) {
+          return;
         }
-      }
 
-      // Clear disposable unless we got canceled which would
-      // indicate another operation has started meanwhile
-      if (!cts.token.isCancellationRequested) {
-        this.doClearPendingBackupOperation(workingCopyIdentifier);
-      }
-    }, this.getBackupScheduleDelay(workingCopy));
+        // Backup if modified
+        if (workingCopy.isModified()) {
+          this.logService.trace(
+            `[backup tracker] creating backup`,
+            workingCopy.resource.toString(),
+            workingCopy.typeId,
+          );
+
+          try {
+            const backup = await workingCopy.backup(cts.token);
+            if (cts.token.isCancellationRequested) {
+              return;
+            }
+
+            if (workingCopy.isModified()) {
+              this.logService.trace(
+                `[backup tracker] storing backup`,
+                workingCopy.resource.toString(),
+                workingCopy.typeId,
+              );
+
+              await this.workingCopyBackupService.backup(
+                workingCopy,
+                backup.content,
+                this.getContentVersion(workingCopy),
+                backup.meta,
+                cts.token,
+              );
+            }
+          } catch (error) {
+            this.logService.error(error);
+          }
+        }
+
+        // Clear disposable unless we got canceled which would
+        // indicate another operation has started meanwhile
+        if (!cts.token.isCancellationRequested) {
+          this.doClearPendingBackupOperation(workingCopyIdentifier);
+        }
+      }),
+      this.getBackupScheduleDelay(workingCopy),
+    );
 
     // Keep in map for disposal as needed
     this.pendingBackupOperations.set(workingCopyIdentifier, {

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   EventHelper,
   getDomNodePagePosition,
@@ -149,8 +149,10 @@ export class UserSettingsRenderer
     this._register(
       this.editor
         .getModel()!
-        .onDidChangeContent(() =>
-          this.modelChangeDelayer.trigger(() => this.onModelChanged()),
+        .onDidChangeContent(
+          handleAsync(() =>
+            this.modelChangeDelayer.trigger(() => this.onModelChanged()),
+          ),
         ),
     );
     this.unsupportedSettingsRenderer = this._register(
@@ -1550,8 +1552,8 @@ class WorkspaceConfigurationRenderer extends Disposable {
     this._register(
       this.editor
         .getModel()!
-        .onDidChangeContent(() =>
-          this.renderingDelayer.trigger(() => this.render()),
+        .onDidChangeContent(
+          handleAsync(() => this.renderingDelayer.trigger(() => this.render())),
         ),
     );
   }

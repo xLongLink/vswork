@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -276,7 +276,9 @@ export class WorkPresentationMediaView extends Disposable {
         toolbar,
         Codicon.linkExternal,
         localize("chat.workPresentation.openMedia", "Open {0}", this.label),
-        () => this.openerService.open(uri, { fromUserGesture: true }),
+        handleAsync(() =>
+          this.openerService.open(uri, { fromUserGesture: true }),
+        ),
       );
     }
   }

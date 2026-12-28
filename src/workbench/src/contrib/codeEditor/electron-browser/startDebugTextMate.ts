@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Range } from "@vswork/editor/common/core/range.js";
 import {
@@ -86,7 +87,7 @@ class StartDebugTextMate extends Action2 {
       this._append(model, str + "\n");
       scrollEditor();
       logger.info(str);
-      logger.flush();
+      Promise.resolve(logger.flush()).catch(onUnexpectedError);
     };
     await hostService.openWindow([{ fileUri: pathInTemp }], {
       forceNewWindow: true,
@@ -120,7 +121,7 @@ class StartDebugTextMate extends Action2 {
         this._append(model, str + "\n");
         scrollEditor();
         logger.info(str);
-        logger.flush();
+        Promise.resolve(logger.flush()).catch(onUnexpectedError);
       },
       () => {},
     );

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -3032,13 +3032,14 @@ suite("Workspace Trust", () => {
             ? (answers.length - shown.length) * 10
             : 0;
           setTimeout(
-            () =>
+            handleAsync(() =>
               service.completeResourcesTrustRequest(
                 options.uri,
                 answer !== false
                   ? WorkspaceTrustUriResponse.Open
                   : WorkspaceTrustUriResponse.Cancel,
               ),
+            ),
             delay,
           );
         }),

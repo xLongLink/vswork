@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -1699,7 +1699,7 @@ export class ChatSpeechToTextService
         ?.catch(onUnexpectedError);
       this._downloadNotification = {
         report,
-        complete: () => deferred.complete(),
+        complete: handleAsync(() => deferred.complete()),
         lastReported: 0,
       };
     }

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
@@ -198,8 +198,8 @@ export class ChatArtifactsWidget extends Disposable {
             new ChatArtifactsTreeDelegate(),
             [
               new ChatArtifactGroupRenderer(),
-              new ChatArtifactLeafRenderer((artifact) =>
-                this._saveArtifact(artifact),
+              new ChatArtifactLeafRenderer(
+                handleAsync((artifact) => this._saveArtifact(artifact)),
               ),
             ],
             {

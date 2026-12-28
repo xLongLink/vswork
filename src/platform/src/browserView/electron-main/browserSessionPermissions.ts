@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -629,7 +630,7 @@ export class BrowserSessionPermissions
     this._pending.add(pending);
 
     const timer = setTimeout(
-      () => pending.deferred.complete(),
+      handleAsync(() => pending.deferred.complete()),
       PROMPT_TIMEOUT_MS,
     );
     return pending.deferred.p.finally(() => {

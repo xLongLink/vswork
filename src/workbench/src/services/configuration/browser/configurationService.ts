@@ -187,6 +187,7 @@ import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { fixSettingLinks } from "../../preferences/common/preferencesModels.js";
 import { IExperimentalSettingsService } from "../common/experimentalSettings.js";
 import {
+  handleAsync,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -1468,10 +1469,13 @@ export class WorkspaceService
     if (!this.localUserConfiguration.hasTasksLoaded) {
       // Reload local user configuration again to load user tasks
       this._register(
-        runWhenWindowIdle(mainWindow, () =>
-          this.reloadLocalUserConfiguration(
-            false,
-            this._configuration.localUserConfiguration,
+        runWhenWindowIdle(
+          mainWindow,
+          handleAsync(() =>
+            this.reloadLocalUserConfiguration(
+              false,
+              this._configuration.localUserConfiguration,
+            ),
           ),
         ),
       );

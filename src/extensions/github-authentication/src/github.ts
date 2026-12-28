@@ -330,7 +330,15 @@ export class GitHubSessionEngine
     // Contains the current state of the sessions we have available.
     this._persistedSessionsPromise = this.readSessions().then((sessions) => {
       // fire telemetry after a second to allow the workbench to focus on loading
-      setTimeout(() => sessions.forEach((s) => this.afterSessionLoad(s)), 1000);
+      setTimeout(() => {
+        for (const session of sessions) {
+          this.afterSessionLoad(session).catch(() =>
+            this._logger.error(
+              "github-authentication: afterSessionLoad failed",
+            ),
+          );
+        }
+      }, 1000);
       return sessions;
     });
 

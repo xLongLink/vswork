@@ -112,7 +112,9 @@ suite("Request Service - Electron redirects", () => {
               return;
             case "/stall":
               // The rest of the body never arrives. Chromium holds back a body until it has enough to sniff its type.
-              res.on("close", () => stalledResponseClosed.complete());
+              res.on("close", () => {
+                void stalledResponseClosed.complete();
+              });
               res.writeHead(200, {
                 "Content-Type": "application/octet-stream",
               });

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -175,10 +176,10 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
           type: QueryType.aiText,
         },
         tokenSource.token,
-        async (p: ISearchProgressItem) => {
+        handleAsync(async (p: ISearchProgressItem) => {
           onResult(p);
           this.onSearchProgress(p, searchInstanceID, false, true);
-        },
+        }),
       )
       .finally(() => {
         tokenSource.dispose(true);
@@ -234,12 +235,12 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
       query,
       tokenSource.token,
       searchInstanceID,
-      asyncGenerateOnProgress,
+      handleAsync(asyncGenerateOnProgress),
     );
     const textResult = this.searchService.textSearchSplitSyncAsync(
       searchQuery,
       tokenSource.token,
-      asyncGenerateOnProgress,
+      handleAsync(asyncGenerateOnProgress),
       notebookResult.openFilesToScan,
       notebookResult.allScannedFiles,
     );

@@ -22,7 +22,7 @@ const suppressPromptWorkspaceTsdkStorageKey =
   "typescript.suppressPromptWorkspaceTsdk";
 
 interface QuickPickItem extends vscode.QuickPickItem {
-  run(): void;
+  run(): void | Promise<void>;
 }
 
 export class TypeScriptVersionManager extends Disposable {

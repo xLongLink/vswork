@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { watch, promises } from "fs";
 import { RunOnceWorker, ThrottledWorker } from "@vswork/core/common/async.js";
 import {
@@ -239,7 +239,7 @@ export class NodeJSFileWatcherLibrary extends Disposable {
     const resource = URI.file(this.request.path);
     const subscription = this.recursiveWatcher?.subscribe(
       this.request.path,
-      async (error, change) => {
+      handleAsync(async (error, change) => {
         if (disposables.isDisposed) {
           return; // return early if already disposed
         }
@@ -261,7 +261,7 @@ export class NodeJSFileWatcherLibrary extends Disposable {
             );
           }
         }
-      },
+      }),
     );
 
     if (subscription) {
@@ -399,86 +399,89 @@ export class NodeJSFileWatcherLibrary extends Disposable {
 
             // Wait a bit and try see if the file still exists on disk
             // to decide on the resulting event
-            const timeoutHandle = setTimeout(async () => {
-              mapPathToStatDisposable.delete(changedFileName);
+            const timeoutHandle = setTimeout(
+              handleAsync(async () => {
+                mapPathToStatDisposable.delete(changedFileName);
 
-              // Depending on the OS the watcher runs on, there
-              // is different behaviour for when the watched
-              // folder path is being deleted:
-              //
-              // -   macOS: not reported but events continue to
-              //            work even when the folder is brought
-              //            back, though it seems every change
-              //            to a file is reported as "rename"
-              // -   Linux: "rename" event is reported with the
-              //            name of the folder and events stop
-              //            working
-              // - Windows: repeated "rename" events report the
-              //            full watched path
-              //
-              if (isAbsoluteWatchedPathChange) {
-                activeWatch.clear();
-                const watchedPathExists = await Promises.exists(realPath);
-                if (this.cts.token.isCancellationRequested) {
+                // Depending on the OS the watcher runs on, there
+                // is different behaviour for when the watched
+                // folder path is being deleted:
+                //
+                // -   macOS: not reported but events continue to
+                //            work even when the folder is brought
+                //            back, though it seems every change
+                //            to a file is reported as "rename"
+                // -   Linux: "rename" event is reported with the
+                //            name of the folder and events stop
+                //            working
+                // - Windows: repeated "rename" events report the
+                //            full watched path
+                //
+                if (isAbsoluteWatchedPathChange) {
+                  activeWatch.clear();
+                  const watchedPathExists = await Promises.exists(realPath);
+                  if (this.cts.token.isCancellationRequested) {
+                    return;
+                  }
+                  if (watchedPathExists) {
+                    await this.doWatchGeneration(true, activeWatch);
+                  } else {
+                    this.onWatchedPathDeleted(requestResource);
+                  }
+
                   return;
                 }
-                if (watchedPathExists) {
-                  await this.doWatchGeneration(true, activeWatch);
-                } else {
+
+                if (
+                  isEqual(changedFileName, pathBasename, !isLinux) &&
+                  !(await Promises.exists(realPath))
+                ) {
+                  activeWatch.clear();
                   this.onWatchedPathDeleted(requestResource);
+
+                  return;
                 }
 
-                return;
-              }
+                if (cts.token.isCancellationRequested) {
+                  return;
+                }
 
-              if (
-                isEqual(changedFileName, pathBasename, !isLinux) &&
-                !(await Promises.exists(realPath))
-              ) {
-                activeWatch.clear();
-                this.onWatchedPathDeleted(requestResource);
+                // In order to properly detect renames on a case-insensitive
+                // file system, we need to use `existsChildStrictCase` helper
+                // because otherwise we would wrongly assume a file exists
+                // when it was renamed to same name but different case.
+                const fileExists = await this.existsChildStrictCase(
+                  join(realPath, changedFileName),
+                );
 
-                return;
-              }
+                if (cts.token.isCancellationRequested) {
+                  return; // ignore if disposed by now
+                }
 
-              if (cts.token.isCancellationRequested) {
-                return;
-              }
-
-              // In order to properly detect renames on a case-insensitive
-              // file system, we need to use `existsChildStrictCase` helper
-              // because otherwise we would wrongly assume a file exists
-              // when it was renamed to same name but different case.
-              const fileExists = await this.existsChildStrictCase(
-                join(realPath, changedFileName),
-              );
-
-              if (cts.token.isCancellationRequested) {
-                return; // ignore if disposed by now
-              }
-
-              // Figure out the correct event type:
-              // File Exists: either 'added' or 'updated' if known before
-              // File Does not Exist: always 'deleted'
-              let type: FileChangeType;
-              if (fileExists) {
-                if (folderChildren.has(changedFileName)) {
-                  type = FileChangeType.UPDATED;
+                // Figure out the correct event type:
+                // File Exists: either 'added' or 'updated' if known before
+                // File Does not Exist: always 'deleted'
+                let type: FileChangeType;
+                if (fileExists) {
+                  if (folderChildren.has(changedFileName)) {
+                    type = FileChangeType.UPDATED;
+                  } else {
+                    type = FileChangeType.ADDED;
+                    folderChildren.add(changedFileName);
+                  }
                 } else {
-                  type = FileChangeType.ADDED;
-                  folderChildren.add(changedFileName);
+                  folderChildren.delete(changedFileName);
+                  type = FileChangeType.DELETED;
                 }
-              } else {
-                folderChildren.delete(changedFileName);
-                type = FileChangeType.DELETED;
-              }
 
-              this.onFileChange({
-                resource: joinPath(requestResource, changedFileName),
-                type,
-                cId: this.request.correlationId,
-              });
-            }, NodeJSFileWatcherLibrary.FILE_DELETE_HANDLER_DELAY);
+                this.onFileChange({
+                  resource: joinPath(requestResource, changedFileName),
+                  type,
+                  cId: this.request.correlationId,
+                });
+              }),
+              NodeJSFileWatcherLibrary.FILE_DELETE_HANDLER_DELAY,
+            );
 
             mapPathToStatDisposable.set(
               changedFileName,
@@ -533,34 +536,37 @@ export class NodeJSFileWatcherLibrary extends Disposable {
             // though we never detect when the file is brought back
             // because the watcher is disposed then.
 
-            const timeoutHandle = setTimeout(async () => {
-              const fileExists = await Promises.exists(realPath);
+            const timeoutHandle = setTimeout(
+              handleAsync(async () => {
+                const fileExists = await Promises.exists(realPath);
 
-              if (cts.token.isCancellationRequested) {
-                return; // ignore if disposed by now
-              }
+                if (cts.token.isCancellationRequested) {
+                  return; // ignore if disposed by now
+                }
 
-              // File still exists, so emit as change event and reapply the watcher
-              if (fileExists) {
-                activeWatch.clear();
-                this.onFileChange(
-                  {
-                    resource: requestResource,
-                    type: FileChangeType.UPDATED,
-                    cId: this.request.correlationId,
-                  },
-                  true /* skip excludes/includes (file is explicitly watched) */,
-                );
+                // File still exists, so emit as change event and reapply the watcher
+                if (fileExists) {
+                  activeWatch.clear();
+                  this.onFileChange(
+                    {
+                      resource: requestResource,
+                      type: FileChangeType.UPDATED,
+                      cId: this.request.correlationId,
+                    },
+                    true /* skip excludes/includes (file is explicitly watched) */,
+                  );
 
-                await this.doWatchGeneration(false, activeWatch);
-              }
+                  await this.doWatchGeneration(false, activeWatch);
+                }
 
-              // File seems to be really gone, so emit a deleted and failed event
-              else {
-                activeWatch.clear();
-                this.onWatchedPathDeleted(requestResource);
-              }
-            }, NodeJSFileWatcherLibrary.FILE_DELETE_HANDLER_DELAY);
+                // File seems to be really gone, so emit a deleted and failed event
+                else {
+                  activeWatch.clear();
+                  this.onWatchedPathDeleted(requestResource);
+                }
+              }),
+              NodeJSFileWatcherLibrary.FILE_DELETE_HANDLER_DELAY,
+            );
 
             // Very important to dispose the watcher which now points to a stale inode
             // and wire in a new disposable that tracks our timeout that is installed

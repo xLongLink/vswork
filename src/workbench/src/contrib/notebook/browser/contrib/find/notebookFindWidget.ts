@@ -377,7 +377,7 @@ class NotebookFindWidget
     options?: IShowNotebookFindWidgetOptions,
   ): Promise<void> {
     const searchStringUpdate = this._state.searchString !== initialInput;
-    super.show(initialInput, options);
+    void super.show(initialInput, options);
     this._state.change(
       {
         searchString: initialInput ?? this._state.searchString,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { isFalsyOrEmpty } from "@vswork/core/common/arrays.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -298,118 +299,121 @@ export class UserToolSetsContributions
     };
 
     this._store.add(
-      autorun(async (r) => {
-        store.clear();
+      autorun(
+        handleAsync(async (r) => {
+          store.clear();
 
-        toolsSig.read(r); // SIGNALS
-        fileEventSig.read(r);
+          toolsSig.read(r); // SIGNALS
+          fileEventSig.read(r);
 
-        const uri = promptFolder.read(r);
+          const uri = promptFolder.read(r);
 
-        const cts = new CancellationTokenSource();
-        store.add(toDisposable(() => cts.dispose(true)));
+          const cts = new CancellationTokenSource();
+          store.add(toDisposable(() => cts.dispose(true)));
 
-        const entries = await getFilesInFolder(uri);
-
-        if (cts.token.isCancellationRequested) {
-          return;
-        }
-
-        for (const entry of entries) {
-          if (
-            !entry.isFile ||
-            !RawToolSetsShape.isToolSetFileName(entry.resource)
-          ) {
-            // not interesting
-            continue;
-          }
-
-          // watch this file
-          store.add(this._fileService.watch(entry.resource));
-
-          let data: RawToolSetsShape | undefined;
-          try {
-            const content = await this._fileService.readFile(
-              entry.resource,
-              undefined,
-              cts.token,
-            );
-            const rawObj = parse(content.value.toString());
-            data = RawToolSetsShape.from(rawObj, this._logService);
-          } catch (err) {
-            this._logService.error(
-              `Error reading tool set file ${entry.resource.toString()}:`,
-              err,
-            );
-            continue;
-          }
+          const entries = await getFilesInFolder(uri);
 
           if (cts.token.isCancellationRequested) {
             return;
           }
 
-          for (const [name, value] of data.entries) {
-            const tools: IToolData[] = [];
-            const toolSets: IToolSet[] = [];
-            value.tools.forEach((name) => {
-              // Resolve by full reference name first. This handles qualified names
-              // (e.g. `vscode/memory`, `github/*`) as well as unqualified names
-              // (e.g. `memory`) via their aliases.
-              const toolOrToolSet =
-                this._languageModelToolsService.getToolByFullReferenceName(
-                  name,
-                );
-              if (isToolSet(toolOrToolSet)) {
-                toolSets.push(toolOrToolSet);
-                return;
-              } else if (toolOrToolSet) {
-                tools.push(toolOrToolSet);
-                return;
-              }
-              // Fall back to legacy lookup by unqualified reference name.
-              const tool = this._languageModelToolsService.getToolByName(name);
-              if (tool) {
-                tools.push(tool);
-                return;
-              }
-              const toolSet =
-                this._languageModelToolsService.getToolSetByName(name);
-              if (toolSet) {
-                toolSets.push(toolSet);
-              }
-            });
-
-            if (tools.length === 0 && toolSets.length === 0) {
-              // NO tools in this set
+          for (const entry of entries) {
+            if (
+              !entry.isFile ||
+              !RawToolSetsShape.isToolSetFileName(entry.resource)
+            ) {
+              // not interesting
               continue;
             }
 
-            const toolset = this._languageModelToolsService.createToolSet(
-              {
-                type: "user",
-                file: entry.resource,
-                label: basename(entry.resource),
-              },
-              `user/${entry.resource.toString()}/${name}`,
-              name,
-              {
-                // toolReferenceName: value.referenceName,
-                icon: value.icon ? ThemeIcon.fromId(value.icon) : undefined,
-                description: value.description,
-                deprecated: true,
-              },
-            );
+            // watch this file
+            store.add(this._fileService.watch(entry.resource));
 
-            transaction((tx) => {
-              store.add(toolset);
-              tools.forEach((tool) => store.add(toolset.addTool(tool, tx)));
-              toolSets.forEach((toolSet) =>
-                store.add(toolset.addToolSet(toolSet, tx)),
+            let data: RawToolSetsShape | undefined;
+            try {
+              const content = await this._fileService.readFile(
+                entry.resource,
+                undefined,
+                cts.token,
               );
-            });
+              const rawObj = parse(content.value.toString());
+              data = RawToolSetsShape.from(rawObj, this._logService);
+            } catch (err) {
+              this._logService.error(
+                `Error reading tool set file ${entry.resource.toString()}:`,
+                err,
+              );
+              continue;
+            }
+
+            if (cts.token.isCancellationRequested) {
+              return;
+            }
+
+            for (const [name, value] of data.entries) {
+              const tools: IToolData[] = [];
+              const toolSets: IToolSet[] = [];
+              value.tools.forEach((name) => {
+                // Resolve by full reference name first. This handles qualified names
+                // (e.g. `vscode/memory`, `github/*`) as well as unqualified names
+                // (e.g. `memory`) via their aliases.
+                const toolOrToolSet =
+                  this._languageModelToolsService.getToolByFullReferenceName(
+                    name,
+                  );
+                if (isToolSet(toolOrToolSet)) {
+                  toolSets.push(toolOrToolSet);
+                  return;
+                } else if (toolOrToolSet) {
+                  tools.push(toolOrToolSet);
+                  return;
+                }
+                // Fall back to legacy lookup by unqualified reference name.
+                const tool =
+                  this._languageModelToolsService.getToolByName(name);
+                if (tool) {
+                  tools.push(tool);
+                  return;
+                }
+                const toolSet =
+                  this._languageModelToolsService.getToolSetByName(name);
+                if (toolSet) {
+                  toolSets.push(toolSet);
+                }
+              });
+
+              if (tools.length === 0 && toolSets.length === 0) {
+                // NO tools in this set
+                continue;
+              }
+
+              const toolset = this._languageModelToolsService.createToolSet(
+                {
+                  type: "user",
+                  file: entry.resource,
+                  label: basename(entry.resource),
+                },
+                `user/${entry.resource.toString()}/${name}`,
+                name,
+                {
+                  // toolReferenceName: value.referenceName,
+                  icon: value.icon ? ThemeIcon.fromId(value.icon) : undefined,
+                  description: value.description,
+                  deprecated: true,
+                },
+              );
+
+              transaction((tx) => {
+                store.add(toolset);
+                tools.forEach((tool) => store.add(toolset.addTool(tool, tx)));
+                toolSets.forEach((toolSet) =>
+                  store.add(toolset.addToolSet(toolSet, tx)),
+                );
+              });
+            }
           }
-        }
-      }),
+        }),
+      ),
     );
   }
 }

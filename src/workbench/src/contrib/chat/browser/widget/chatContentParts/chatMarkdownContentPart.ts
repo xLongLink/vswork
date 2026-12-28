@@ -17,6 +17,7 @@ import { findLast } from "@vswork/core/common/arraysFind.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1022,28 +1023,31 @@ export class ChatMarkdownContentPart
         ),
       );
       store.add(
-        registerOpenEditorListeners(image, async (options) => {
-          if (
-            this.configurationService.getValue<boolean>(
-              ChatConfiguration.ImageCarouselEnabled,
-            )
-          ) {
-            await this.chatImageCarouselService.openCarouselAtResource(
-              resource,
-              undefined,
-              {
-                sessionResource,
-                imageId: getChatMarkdownImageId(responseId, resource),
-              },
-            );
-          } else {
-            await this.openerService.open(resource, {
-              fromUserGesture: true,
-              editorOptions: options.editorOptions,
-              openToSide: options.openToSide,
-            });
-          }
-        }),
+        registerOpenEditorListeners(
+          image,
+          handleAsync(async (options) => {
+            if (
+              this.configurationService.getValue<boolean>(
+                ChatConfiguration.ImageCarouselEnabled,
+              )
+            ) {
+              await this.chatImageCarouselService.openCarouselAtResource(
+                resource,
+                undefined,
+                {
+                  sessionResource,
+                  imageId: getChatMarkdownImageId(responseId, resource),
+                },
+              );
+            } else {
+              await this.openerService.open(resource, {
+                fromUserGesture: true,
+                editorOptions: options.editorOptions,
+                openToSide: options.openToSide,
+              });
+            }
+          }),
+        ),
       );
       store.add(
         dom.addDisposableListener(image, dom.EventType.DRAG_START, (e) => {

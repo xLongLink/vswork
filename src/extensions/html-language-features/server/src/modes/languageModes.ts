@@ -276,9 +276,7 @@ export function getLanguageModes(
     );
   }
   return {
-    async updateDataProviders(
-      dataProviders: IHTMLDataProvider[],
-    ): Promise<void> {
+    updateDataProviders(dataProviders: IHTMLDataProvider[]): void {
       htmlLanguageService.setDataProviders(true, dataProviders);
     },
     getModeAtPosition(

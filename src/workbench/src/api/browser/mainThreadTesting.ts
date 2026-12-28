@@ -142,7 +142,9 @@ export class MainThreadTesting
         } else if ("removed" in evt) {
           evt.removed.forEach((r) => {
             if (r instanceof LiveTestResult) {
-              this.proxy.$disposeRun(r.id);
+              Promise.resolve(this.proxy.$disposeRun(r.id)).catch(
+                onUnexpectedError,
+              );
             }
           });
         }

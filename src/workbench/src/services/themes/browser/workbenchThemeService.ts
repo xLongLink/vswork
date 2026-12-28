@@ -1375,7 +1375,7 @@ class ThemeFileWatcher {
   constructor(
     private readonly fileService: IFileService,
     private readonly environmentService: IBrowserWorkbenchEnvironmentService,
-    private readonly onUpdate: () => void,
+    private readonly onUpdate: () => Promise<unknown>,
   ) {}
 
   update(theme: { location?: URI; watch?: boolean }) {
@@ -1395,7 +1395,7 @@ class ThemeFileWatcher {
               this.watchedLocation &&
               e.contains(this.watchedLocation, FileChangeType.UPDATED)
             ) {
-              this.onUpdate();
+              this.onUpdate().catch(errors.onUnexpectedError);
             }
           }),
         );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/paneCompositePart.css";
 import { localize } from "@vswork/core/nls.js";
 import { Action, IAction, Separator } from "@vswork/core/common/actions.js";
@@ -82,7 +83,7 @@ export interface ICompositeBar {
   /**
    * Pin a composite inside the composite bar.
    */
-  pin(compositeId: string): void;
+  pin(compositeId: string): void | Promise<void>;
 
   /**
    * Find out if a composite is pinned in the composite bar.
@@ -1002,7 +1003,7 @@ export class ToggleCompositePinnedAction extends Action {
     if (this.compositeBar.isPinned(id)) {
       this.compositeBar.unpin(id);
     } else {
-      this.compositeBar.pin(id);
+      Promise.resolve(this.compositeBar.pin(id)).catch(onUnexpectedError);
     }
   }
 }

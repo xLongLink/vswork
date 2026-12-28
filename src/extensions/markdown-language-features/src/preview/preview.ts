@@ -66,7 +66,7 @@ interface MarkdownPreviewDelegate {
   openPreviewLinkToMarkdownFile(
     markdownLink: vscode.Uri,
     fragment: string | undefined,
-  ): void;
+  ): void | Thenable<unknown>;
 }
 
 export function getStylesLoadErrorMessage(
@@ -346,10 +346,9 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
       if (this.#firstUpdate) {
         this.#updatePreview(true).catch(console.error);
       } else {
-        this.#throttleTimer = setTimeout(
-          () => this.#updatePreview(this.#forceNextUpdate),
-          this.#delay,
-        );
+        this.#throttleTimer = setTimeout(() => {
+          this.#updatePreview(this.#forceNextUpdate).catch(console.error);
+        }, this.#delay);
       }
     }
 

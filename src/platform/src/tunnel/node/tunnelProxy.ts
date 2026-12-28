@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as net from "net";
 import { Duplex } from "stream";
 import type * as http from "http";
@@ -149,11 +150,17 @@ export class TunnelProxy extends Disposable {
 
     // HTTPS server: handles plain HTTP requests (absolute-form URLs from
     // Chromium when configured as a proxy) and CONNECT tunnels for HTTPS.
-    const server = https.createServer({ key, cert }, (req, res) =>
-      this._onRequest(req, res),
+    const server = https.createServer(
+      { key, cert },
+      handleAsync((req: http.IncomingMessage, res: http.ServerResponse) =>
+        this._onRequest(req, res),
+      ),
     );
-    server.on("connect", (req, socket, head) =>
-      this._onConnect(req, socket as net.Socket, head),
+    server.on(
+      "connect",
+      handleAsync((req, socket, head) =>
+        this._onConnect(req, socket as net.Socket, head),
+      ),
     );
     server.on("error", (err) => {
       this._logService.error("[TunnelProxy] Server error:", err);

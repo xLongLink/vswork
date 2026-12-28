@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { Action } from "@vswork/core/common/actions.js";
@@ -385,12 +385,13 @@ export class ChatAgentMergeContentPart extends Disposable {
       this._registerLink(
         file,
         localize("chat.agentMerge.revealComment", "Reveal Comment in Editor"),
-        () =>
+        handleAsync(() =>
           this._commandService.executeCommand(
             AgentFeedbackReviewCommandId.Reveal,
             this._sessionResource,
             link.commentId,
           ),
+        ),
       );
     }
   }
@@ -442,7 +443,7 @@ export class ChatAgentMergeContentPart extends Disposable {
       this._registerLink(
         link,
         localize("chat.agentMerge.openCheck", "Open Checks on GitHub"),
-        () => this._openerService.open(URI.parse(checksUrl)),
+        handleAsync(() => this._openerService.open(URI.parse(checksUrl))),
       );
     }
   }

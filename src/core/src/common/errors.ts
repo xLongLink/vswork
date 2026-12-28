@@ -113,6 +113,14 @@ export function onUnexpectedError(e: any): undefined {
   return undefined;
 }
 
+export function handleAsync<T extends unknown[]>(
+  callback: (...args: T) => PromiseLike<unknown> | void,
+): (...args: T) => void {
+  return function (this: unknown, ...args) {
+    Promise.resolve(callback.apply(this, args)).catch(onUnexpectedError);
+  };
+}
+
 export function onUnexpectedExternalError(e: any): undefined {
   // ignore errors from cancelled promises
   if (!isCancellationError(e)) {

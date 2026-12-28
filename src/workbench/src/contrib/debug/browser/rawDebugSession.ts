@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import * as objects from "@vswork/core/common/objects.js";
@@ -232,7 +233,9 @@ export class RawDebugSession implements IDisposable {
       this._onDidEvent.fire(event);
     });
 
-    this.debugAdapter.onRequest((request) => this.dispatchRequest(request));
+    this.debugAdapter.onRequest(
+      handleAsync((request) => this.dispatchRequest(request)),
+    );
   }
 
   get isInShutdown() {

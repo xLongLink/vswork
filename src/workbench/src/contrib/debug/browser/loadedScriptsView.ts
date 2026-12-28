@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IListVirtualDelegate } from "@vswork/core/browser/ui/list/list.js";
 import { IListAccessibilityProvider } from "@vswork/core/browser/ui/list/listWidget.js";
 import { TreeFindMode } from "@vswork/core/browser/ui/tree/abstractTree.js";
@@ -781,7 +781,7 @@ export class LoadedScriptsView extends ViewPane {
     this.debugService
       .getModel()
       .getSessions()
-      .forEach((session) => addSourcePathsToSession(session));
+      .forEach(handleAsync((session) => addSourcePathsToSession(session)));
   }
 
   protected override layoutBody(height: number, width: number): void {

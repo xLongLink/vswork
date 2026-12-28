@@ -6,6 +6,7 @@
 import { isAsyncIterable } from "./types.js";
 import { CancellationToken, CancellationTokenSource } from "./cancellation.js";
 import {
+  handleAsync,
   onUnexpectedError,
   BugIndicatingError,
   CancellationError,
@@ -2109,13 +2110,8 @@ export namespace Promises {
       reject: (error: E) => unknown,
     ) => Promise<unknown>,
   ): Promise<T> {
-    // eslint-disable-next-line no-async-promise-executor
-    return new Promise<T>(async (resolve, reject) => {
-      try {
-        await bodyFn(resolve, reject);
-      } catch (error) {
-        reject(error);
-      }
+    return new Promise<T>((resolve, reject) => {
+      bodyFn(resolve, reject).catch(reject);
     });
   }
 }
@@ -2300,25 +2296,27 @@ export class AsyncIterableObject<T> implements AsyncIterable<T> {
     this._onReturn = onReturn;
     this._onStateChanged = new Emitter<void>();
 
-    queueMicrotask(async () => {
-      const writer: AsyncIterableEmitter<T> = {
-        emitOne: (item) => this.emitOne(item),
-        emitMany: (items) => this.emitMany(items),
-        reject: (error) => this.reject(error),
-      };
-      try {
-        await Promise.resolve(executor(writer));
-        this.resolve();
-      } catch (err) {
-        this.reject(err);
-      } finally {
-        // The executor has settled; emitting afterwards must be a no-op per the
-        // documented "no effect after resolve()/reject()" contract (see emitOne).
-        writer.emitOne = () => {};
-        writer.emitMany = () => {};
-        writer.reject = () => {};
-      }
-    });
+    queueMicrotask(
+      handleAsync(async () => {
+        const writer: AsyncIterableEmitter<T> = {
+          emitOne: (item) => this.emitOne(item),
+          emitMany: (items) => this.emitMany(items),
+          reject: (error) => this.reject(error),
+        };
+        try {
+          await Promise.resolve(executor(writer));
+          this.resolve();
+        } catch (err) {
+          this.reject(err);
+        } finally {
+          // The executor has settled; emitting afterwards must be a no-op per the
+          // documented "no effect after resolve()/reject()" contract (see emitOne).
+          writer.emitOne = () => {};
+          writer.emitMany = () => {};
+          writer.reject = () => {};
+        }
+      }),
+    );
   }
 
   [Symbol.asyncIterator](): AsyncIterator<T, undefined, undefined> {
@@ -2684,31 +2682,33 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
     executor: AsyncIterableExecutor<T>,
     private readonly _onReturn?: () => void,
   ) {
-    queueMicrotask(async () => {
-      const writer: AsyncIterableEmitter<T> = {
-        emitOne: (value) =>
-          this._producerConsumer.produce({
-            ok: true,
-            value: { done: false, value: value },
-          }),
-        emitMany: (values) => {
-          for (const value of values) {
+    queueMicrotask(
+      handleAsync(async () => {
+        const writer: AsyncIterableEmitter<T> = {
+          emitOne: (value) =>
             this._producerConsumer.produce({
               ok: true,
               value: { done: false, value: value },
-            });
-          }
-        },
-        reject: (error) => this._finishError(error),
-      };
+            }),
+          emitMany: (values) => {
+            for (const value of values) {
+              this._producerConsumer.produce({
+                ok: true,
+                value: { done: false, value: value },
+              });
+            }
+          },
+          reject: (error) => this._finishError(error),
+        };
 
-      try {
-        await executor(writer);
-        this._finishOk();
-      } catch (error) {
-        this._finishError(error);
-      }
-    });
+        try {
+          await executor(writer);
+          this._finishOk();
+        } catch (error) {
+          this._finishError(error);
+        }
+      }),
+    );
   }
 
   public static fromArray<T>(items: T[]): AsyncIterableProducer<T> {

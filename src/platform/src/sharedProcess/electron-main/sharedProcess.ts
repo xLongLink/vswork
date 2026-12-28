@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { IpcMainEvent, MessagePortMain } from "electron";
 import { validatedIpcMain } from "@vswork/core/parts/ipc/electron-main/ipcMain.js";
 import { Barrier, DeferredPromise } from "@vswork/core/common/async.js";
@@ -57,19 +58,21 @@ export class SharedProcess extends Disposable {
     // Shared process channel connections from workbench windows
     validatedIpcMain.on(
       SharedProcessChannelConnection.request,
-      (e, nonce: string) =>
+      handleAsync((e, nonce: string) =>
         this.onWindowConnection(
           e,
           nonce,
           SharedProcessChannelConnection.response,
         ),
+      ),
     );
 
     // Shared process raw connections from workbench windows
     validatedIpcMain.on(
       SharedProcessRawConnection.request,
-      (e, nonce: string) =>
+      handleAsync((e, nonce: string) =>
         this.onWindowConnection(e, nonce, SharedProcessRawConnection.response),
+      ),
     );
 
     // Lifecycle
@@ -134,8 +137,9 @@ export class SharedProcess extends Disposable {
         // all services within have been created.
 
         const whenReady = new DeferredPromise<void>();
-        this.utilityProcess?.once(SharedProcessLifecycle.initDone, () =>
-          whenReady.complete(),
+        this.utilityProcess?.once(
+          SharedProcessLifecycle.initDone,
+          handleAsync(() => whenReady.complete()),
         );
 
         await whenReady.p;
@@ -159,8 +163,9 @@ export class SharedProcess extends Disposable {
 
         // Wait for shared process indicating that IPC connections are accepted
         const sharedProcessIpcReady = new DeferredPromise<void>();
-        this.utilityProcess?.once(SharedProcessLifecycle.ipcReady, () =>
-          sharedProcessIpcReady.complete(),
+        this.utilityProcess?.once(
+          SharedProcessLifecycle.ipcReady,
+          handleAsync(() => sharedProcessIpcReady.complete()),
         );
 
         await sharedProcessIpcReady.p;

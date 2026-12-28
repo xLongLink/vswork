@@ -10,7 +10,10 @@ import { raceCancellationError } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -292,7 +295,12 @@ export class PostEditWidgetManager<
 
       this._notificationService.error(message);
       if (canShowWidget) {
-        this.show(ranges[0], edits, onDidSelectEdit, editSessionOwner);
+        this.show(
+          ranges[0],
+          edits,
+          handleAsync(onDidSelectEdit),
+          editSessionOwner,
+        );
       }
       return false;
     };
@@ -379,7 +387,7 @@ export class PostEditWidgetManager<
       this.show(
         editRange ?? primaryRange,
         edits,
-        onDidSelectEdit,
+        handleAsync(onDidSelectEdit),
         editSessionOwner,
       );
     }

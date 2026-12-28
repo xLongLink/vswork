@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { getZoomFactor } from "@vswork/core/browser/browser.js";
 import {
@@ -306,7 +306,7 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
         addDisposableListener(
           this.maxRestoreControl,
           EventType.CLICK,
-          async () => {
+          handleAsync(async () => {
             const maximized = await this.nativeHostService.isMaximized({
               targetWindowId,
             });
@@ -317,7 +317,7 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
             }
 
             return this.nativeHostService.maximizeWindow({ targetWindowId });
-          },
+          }),
         ),
       );
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import "./nativeEditContext.css";
 import { isFirefox } from "@vswork/core/browser/browser.js";
 import {
@@ -231,8 +232,10 @@ export class NativeEditContext extends AbstractEditContext {
       ),
     );
     this._register(
-      addDisposableListener(this.domNode.domNode, "keydown", async (e) =>
-        this._onKeyDown(e),
+      addDisposableListener(
+        this.domNode.domNode,
+        "keydown",
+        handleAsync(async (e) => this._onKeyDown(e)),
       ),
     );
     this._register(
@@ -241,25 +244,31 @@ export class NativeEditContext extends AbstractEditContext {
       ),
     );
     this._register(
-      addDisposableListener(this._imeTextArea.domNode, "keydown", async (e) =>
-        this._onKeyDown(e),
+      addDisposableListener(
+        this._imeTextArea.domNode,
+        "keydown",
+        handleAsync(async (e) => this._onKeyDown(e)),
       ),
     );
     this._register(
-      addDisposableListener(this.domNode.domNode, "beforeinput", async (e) => {
-        inputLatency.onBeforeInput();
-        if (
-          e.inputType === "insertParagraph" ||
-          e.inputType === "insertLineBreak"
-        ) {
-          this._onType(this._viewController, {
-            text: "\n",
-            replacePrevCharCnt: 0,
-            replaceNextCharCnt: 0,
-            positionDelta: 0,
-          });
-        }
-      }),
+      addDisposableListener(
+        this.domNode.domNode,
+        "beforeinput",
+        handleAsync(async (e) => {
+          inputLatency.onBeforeInput();
+          if (
+            e.inputType === "insertParagraph" ||
+            e.inputType === "insertLineBreak"
+          ) {
+            this._onType(this._viewController, {
+              text: "\n",
+              replacePrevCharCnt: 0,
+              replaceNextCharCnt: 0,
+              positionDelta: 0,
+            });
+          }
+        }),
+      ),
     );
     this._register(
       addDisposableListener(this.domNode.domNode, "paste", (e) => {

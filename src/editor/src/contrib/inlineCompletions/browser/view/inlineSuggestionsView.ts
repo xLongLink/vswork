@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { createStyleSheetFromObservable } from "@vswork/core/browser/domStylesheets.js";
 import { createHotClass } from "@vswork/core/common/hotReloadHelpers.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -226,13 +227,14 @@ export class InlineSuggestionsView extends Disposable {
         }
         return {
           ghostText: ghostText.read(reader),
-          handleInlineCompletionShown: (viewData) =>
+          handleInlineCompletionShown: handleAsync((viewData) =>
             model.handleInlineSuggestionShown(
               inlineCompletion,
               InlineCompletionViewKind.GhostText,
               viewData,
               Date.now(),
             ),
+          ),
           warning: GhostTextWidgetWarning.from(model?.warning.read(reader)),
         } satisfies IGhostTextWidgetData;
       }),

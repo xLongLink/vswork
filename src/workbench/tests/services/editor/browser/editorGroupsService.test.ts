@@ -228,7 +228,11 @@ suite("EditorGroupsService", () => {
   function createPendingToolbarInput(name: string) {
     const started = new DeferredPromise<void>();
     const resolved = new DeferredPromise<void>();
-    disposables.add(toDisposable(() => resolved.complete()));
+    disposables.add(
+      toDisposable(() => {
+        void resolved.complete();
+      }),
+    );
     const input = disposables.add(
       new (class extends TestFileEditorInput {
         override async resolve() {

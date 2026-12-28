@@ -41,7 +41,10 @@ import { IExtensionDescription } from "@vswork/platform/extensions/common/extens
 import { TelemetryTrustedValue } from "@vswork/platform/telemetry/common/telemetryUtils.js";
 import { IExtHostTelemetry } from "./extHostTelemetry.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 
 interface CommandHandler {
   callback: Function;
@@ -205,7 +208,9 @@ export class ExtHostCommands implements ExtHostCommandsShape {
 
     this._commands.set(id, { callback, thisArg, metadata, extension });
     if (global) {
-      this.#proxy.$registerCommand(id);
+      Promise.resolve(this.#proxy.$registerCommand(id)).catch(
+        onUnexpectedError,
+      );
     }
 
     return new extHostTypes.Disposable(() => {
@@ -236,7 +241,9 @@ export class ExtHostCommands implements ExtHostCommandsShape {
       // 	 to pass any kind of parameters around.
       // - We still emit the corresponding activation event
       //   BUT we don't await that event
-      this.#proxy.$fireCommandActivationEvent(id);
+      Promise.resolve(this.#proxy.$fireCommandActivationEvent(id)).catch(
+        onUnexpectedError,
+      );
       return this._executeContributedCommand<T>(id, args, false);
     } else {
       // automagically convert some argument types

@@ -67,25 +67,27 @@ export function registerDiagnosticsPushSupport(
   function triggerValidation(textDocument: TextDocument): void {
     cleanPendingValidation(textDocument);
     const request = (pendingValidationRequests[textDocument.uri] =
-      runtime.timer.setTimeout(async () => {
-        if (request === pendingValidationRequests[textDocument.uri]) {
-          try {
-            const diagnostics = await validate(textDocument);
-            if (request === pendingValidationRequests[textDocument.uri]) {
-              connection
-                .sendDiagnostics({
-                  uri: textDocument.uri,
-                  diagnostics,
-                })
-                .catch((error) => connection.console.error(String(error)));
+      runtime.timer.setTimeout(() => {
+        (async () => {
+          if (request === pendingValidationRequests[textDocument.uri]) {
+            try {
+              const diagnostics = await validate(textDocument);
+              if (request === pendingValidationRequests[textDocument.uri]) {
+                connection
+                  .sendDiagnostics({
+                    uri: textDocument.uri,
+                    diagnostics,
+                  })
+                  .catch((error) => connection.console.error(String(error)));
+              }
+              delete pendingValidationRequests[textDocument.uri];
+            } catch (e) {
+              connection.console.error(
+                formatError(`Error while validating ${textDocument.uri}`, e),
+              );
             }
-            delete pendingValidationRequests[textDocument.uri];
-          } catch (e) {
-            connection.console.error(
-              formatError(`Error while validating ${textDocument.uri}`, e),
-            );
           }
-        }
+        })().catch((error) => connection.console.error(String(error)));
       }, validationDelayMs));
   }
 

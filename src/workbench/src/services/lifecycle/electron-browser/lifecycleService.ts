@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { handleVetos } from "@vswork/platform/lifecycle/common/lifecycle.js";
 import {
   ShutdownReason,
@@ -47,7 +48,7 @@ export class NativeLifecycleService extends AbstractLifecycleService {
     // Main side indicates that window is about to unload, check for vetos
     ipcRenderer.on(
       "vscode:onBeforeUnload",
-      async (event: unknown, ...args: unknown[]) => {
+      handleAsync(async (event: unknown, ...args: unknown[]) => {
         const reply = args[0] as {
           okChannel: string;
           cancelChannel: string;
@@ -85,13 +86,13 @@ export class NativeLifecycleService extends AbstractLifecycleService {
           this.shutdownReason = reply.reason;
           ipcRenderer.send(reply.okChannel, windowId);
         }
-      },
+      }),
     );
 
     // Main side indicates that we will indeed shutdown
     ipcRenderer.on(
       "vscode:onWillUnload",
-      async (event: unknown, ...args: unknown[]) => {
+      handleAsync(async (event: unknown, ...args: unknown[]) => {
         const reply = args[0] as {
           replyChannel: string;
           reason: ShutdownReason;
@@ -108,7 +109,7 @@ export class NativeLifecycleService extends AbstractLifecycleService {
 
         // acknowledge to main side
         ipcRenderer.send(reply.replyChannel, windowId);
-      },
+      }),
     );
   }
 

@@ -426,7 +426,7 @@ export abstract class AbstractExtHostExtensionService
     }
     this._isTerminating = true;
     this._logService.info(`Extension host terminating: ${reason}`);
-    this._logService.flush();
+    Promise.resolve(this._logService.flush()).catch(errors.onUnexpectedError);
 
     this._extHostTerminalService.dispose();
     this._activator.dispose();
@@ -454,7 +454,9 @@ export abstract class AbstractExtHostExtensionService
         } else {
           this._logService.info(`Extension host exiting with code ${code}`);
         }
-        this._logService.flush();
+        Promise.resolve(this._logService.flush()).catch(
+          errors.onUnexpectedError,
+        );
         this._logService.dispose();
         this._hostUtils.exit(code);
       })
@@ -760,7 +762,7 @@ export abstract class AbstractExtHostExtensionService
     this._logService.info(
       `ExtensionService#_doActivateExtension ${extensionDescription.identifier.value}, startup: ${reason.startup}, activationEvent: '${reason.activationEvent}'${extensionDescription.identifier.value !== reason.extensionId.value ? `, root cause: ${reason.extensionId.value}` : ``}`,
     );
-    this._logService.flush();
+    Promise.resolve(this._logService.flush()).catch(errors.onUnexpectedError);
 
     const isESM = this._isESM(extensionDescription);
 

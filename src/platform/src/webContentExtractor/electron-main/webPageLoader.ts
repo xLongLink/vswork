@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import type {
   BeforeSendResponse,
   BrowserWindow,
@@ -531,23 +531,26 @@ export class WebPageLoader extends Disposable {
       return;
     }
 
-    this._idleDebounceTimer.cancelAndSet(async () => {
-      if (this._store.isDisposed) {
-        return;
-      }
+    this._idleDebounceTimer.cancelAndSet(
+      handleAsync(async () => {
+        if (this._store.isDisposed) {
+          return;
+        }
 
-      await this.nextFrame();
+        await this.nextFrame();
 
-      if (this._requests.size === 0) {
-        this._queue
-          .queue(() => this.extractContent())
-          ?.catch(onUnexpectedError);
-      } else {
-        this.trace(
-          `New network requests detected, deferring content extraction`,
-        );
-      }
-    }, WebPageLoader.IDLE_DEBOUNCE_TIME);
+        if (this._requests.size === 0) {
+          this._queue
+            .queue(() => this.extractContent())
+            ?.catch(onUnexpectedError);
+        } else {
+          this.trace(
+            `New network requests detected, deferring content extraction`,
+          );
+        }
+      }),
+      WebPageLoader.IDLE_DEBOUNCE_TIME,
+    );
   }
 
   /**

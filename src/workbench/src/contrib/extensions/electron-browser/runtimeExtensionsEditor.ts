@@ -90,7 +90,7 @@ export interface IExtensionHostProfileService {
   readonly lastProfile: IExtensionHostProfile | null;
   lastProfileSavedTo: URI | undefined;
 
-  startProfiling(): void;
+  startProfiling(): void | Promise<unknown>;
   stopProfiling(): void;
 
   getUnresponsiveProfile(
@@ -245,7 +245,9 @@ export class StartExtensionHostProfileAction extends Action2 {
     const extensionHostProfileService = accessor.get(
       IExtensionHostProfileService,
     );
-    extensionHostProfileService.startProfiling();
+    Promise.resolve(extensionHostProfileService.startProfiling()).catch(
+      onUnexpectedError,
+    );
     return Promise.resolve();
   }
 }

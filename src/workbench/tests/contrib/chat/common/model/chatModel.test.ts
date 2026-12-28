@@ -3430,7 +3430,9 @@ suite("Response", () => {
       progress: [],
       onDidAddProgress: Event.None,
       add: () => {},
-      complete: (result) => deferred.complete(result),
+      complete: (result) => {
+        void deferred.complete(result);
+      },
       task: () => deferred.p,
       isSettled: () => deferred.isSettled,
       toJSON: () => ({

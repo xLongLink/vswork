@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as resources from "@vswork/core/common/resources.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import {
@@ -132,12 +133,15 @@ async function _activateIfGlobPatterns(
     tokenSource.token,
   );
 
-  const timer = setTimeout(async () => {
-    tokenSource.cancel();
-    host.logService.info(
-      `Not activating extension '${extensionId.value}': Timed out while searching for 'workspaceContains' pattern ${globPatterns.join(",")}`,
-    );
-  }, WORKSPACE_CONTAINS_TIMEOUT);
+  const timer = setTimeout(
+    handleAsync(async () => {
+      tokenSource.cancel();
+      host.logService.info(
+        `Not activating extension '${extensionId.value}': Timed out while searching for 'workspaceContains' pattern ${globPatterns.join(",")}`,
+      );
+    }),
+    WORKSPACE_CONTAINS_TIMEOUT,
+  );
 
   let exists: boolean = false;
   try {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -1916,7 +1917,7 @@ export class ChatListWidget extends Disposable {
     // Check after native list navigation, including gestures at the edge that emit no scroll event.
     this._historyNavigationFrame.value = dom.scheduleAtNextAnimationFrame(
       dom.getWindow(this._container),
-      async () => {
+      handleAsync(async () => {
         this._historyNavigationFrame.clear();
         if (
           !this._visible ||
@@ -1945,7 +1946,7 @@ export class ChatListWidget extends Disposable {
             this._loadingHistoryFor = undefined;
           }
         }
-      },
+      }),
     );
   }
 

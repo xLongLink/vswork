@@ -214,7 +214,7 @@ suite("ContextKeyService", () => {
           [
             ITelemetryService,
             new (class extends mock<ITelemetryService>() {
-              override async publicLog2() {
+              override publicLog2() {
                 //
               }
             })(),

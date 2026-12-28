@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IDragAndDropData } from "@vswork/core/browser/dnd.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IHighlight } from "@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js";
@@ -356,7 +356,9 @@ export class WatchExpressionsView
       this.debugService.getViewModel().setSelectedExpression(element, false);
     } else if (!element) {
       // Double click in watch panel triggers to add a new watch expression
-      this.debugService.addWatchExpression();
+      Promise.resolve(this.debugService.addWatchExpression()).catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -548,7 +550,7 @@ export class WatchExpressionsRenderer extends AbstractExpressionsRenderer {
       return {
         initialValue: expression.value,
         ariaLabel: localize("typeNewValue", "Type new value"),
-        onFinish: async (value: string, success: boolean) => {
+        onFinish: handleAsync(async (value: string, success: boolean) => {
           if (success && value) {
             const focusedFrame =
               this.debugService.getViewModel().focusedStackFrame;
@@ -561,7 +563,7 @@ export class WatchExpressionsRenderer extends AbstractExpressionsRenderer {
               this.debugService.getViewModel().updateViews();
             }
           }
-        },
+        }),
       };
     }
 
@@ -577,7 +579,9 @@ export class WatchExpressionsRenderer extends AbstractExpressionsRenderer {
       ),
       onFinish: (value: string, success: boolean) => {
         if (success && value) {
-          this.debugService.renameWatchExpression(expression.getId(), value);
+          Promise.resolve(
+            this.debugService.renameWatchExpression(expression.getId(), value),
+          ).catch(onUnexpectedError);
           ignoreViewUpdates = true;
           this.debugService.getViewModel().updateViews();
           ignoreViewUpdates = false;
@@ -937,7 +941,9 @@ registerAction2(
 
     run(accessor: ServicesAccessor): void {
       const debugService = accessor.get(IDebugService);
-      debugService.addWatchExpression();
+      Promise.resolve(debugService.addWatchExpression()).catch(
+        onUnexpectedError,
+      );
     }
   },
 );

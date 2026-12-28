@@ -382,7 +382,7 @@ export class SessionsWatermarkActionViewItem extends BaseActionViewItem {
       return;
     }
 
-    super.onClick(event);
+    void super.onClick(event);
   }
 
   protected override updateEnabled(): void {

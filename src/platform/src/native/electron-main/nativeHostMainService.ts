@@ -161,6 +161,7 @@ import { IV8Profile } from "../../profiling/common/profiling.js";
 import { IAuxiliaryWindowsMainService } from "../../auxiliaryWindow/electron-main/auxiliaryWindows.js";
 import { IAuxiliaryWindow } from "../../auxiliaryWindow/electron-main/auxiliaryWindow.js";
 import {
+  handleAsync,
   onUnexpectedError,
   CancellationError,
   getErrorMessage,
@@ -1389,12 +1390,15 @@ export class NativeHostMainService
         // On Windows, unfortunately PowerShell seems to always write
         // to stderr so we cannot use it there
         // (see also https://github.com/microsoft/vscode/issues/230636)
-        res.stderr?.once("data", (data: Buffer) => {
-          this.logService.error(
-            `Error opening external URL '${url}' using browser '${configuredBrowser}': ${data.toString()}`,
-          );
-          return this.doOpenShellExternal(windowId, url);
-        });
+        res.stderr?.once(
+          "data",
+          handleAsync((data: Buffer) => {
+            this.logService.error(
+              `Error opening external URL '${url}' using browser '${configuredBrowser}': ${data.toString()}`,
+            );
+            return this.doOpenShellExternal(windowId, url);
+          }),
+        );
       }
     } catch (error) {
       this.logService.error(
@@ -2394,17 +2398,20 @@ export class NativeHostMainService
           },
         },
       );
-      contentTracingWindow.webContents.once("did-finish-load", async () => {
-        // Mock window.prompt to support save action from the tracing UI
-        // since Electron by default doesn't provide the api.
-        // See requestFilename_ implementation under
-        // https://source.chromium.org/chromium/chromium/src/+/main:third_party/catapult/tracing/tracing/ui/extras/about_tracing/profiling_view.html;l=334-379
-        await contentTracingWindow.webContents.executeJavaScript(`
+      contentTracingWindow.webContents.once(
+        "did-finish-load",
+        handleAsync(async () => {
+          // Mock window.prompt to support save action from the tracing UI
+          // since Electron by default doesn't provide the api.
+          // See requestFilename_ implementation under
+          // https://source.chromium.org/chromium/chromium/src/+/main:third_party/catapult/tracing/tracing/ui/extras/about_tracing/profiling_view.html;l=334-379
+          await contentTracingWindow.webContents.executeJavaScript(`
 					window.prompt = () => '';
 					null
 				`);
-        contentTracingWindow.show();
-      });
+          contentTracingWindow.show();
+        }),
+      );
       contentTracingWindow.once(
         "close",
         () => (this.contentTracingWindowId = undefined),

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/modalEditorPart.css";
 import {
   $,
@@ -924,49 +924,55 @@ export class ModalEditorPart {
       }
 
       editorTabDisposables.add(
-        addDisposableListener(element, EventType.CLICK, () =>
-          editorPart.activeGroup.openEditor(editor),
+        addDisposableListener(
+          element,
+          EventType.CLICK,
+          handleAsync(() => editorPart.activeGroup.openEditor(editor)),
         ),
       );
 
       // Keyboard, as for the tabs of an editor group: Enter and Space show
       // the editor, the arrow keys move to its neighbours and keep the focus
       editorTabDisposables.add(
-        addDisposableListener(element, EventType.KEY_UP, async (e) => {
-          if (e.target !== element) {
-            return; // the keys of its close action are for that action
-          }
-          const event = new StandardKeyboardEvent(e);
-          const group = editorPart.activeGroup;
-          if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-            EventHelper.stop(e, true);
-            await group.openEditor(editor);
-            return;
-          }
+        addDisposableListener(
+          element,
+          EventType.KEY_UP,
+          handleAsync(async (e) => {
+            if (e.target !== element) {
+              return; // the keys of its close action are for that action
+            }
+            const event = new StandardKeyboardEvent(e);
+            const group = editorPart.activeGroup;
+            if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+              EventHelper.stop(e, true);
+              await group.openEditor(editor);
+              return;
+            }
 
-          const index = group.getIndexOfEditor(editor);
-          let target: EditorInput | undefined;
-          if (
-            event.equals(KeyCode.LeftArrow) ||
-            event.equals(KeyCode.UpArrow)
-          ) {
-            target = group.getEditorByIndex(index - 1);
-          } else if (
-            event.equals(KeyCode.RightArrow) ||
-            event.equals(KeyCode.DownArrow)
-          ) {
-            target = group.getEditorByIndex(index + 1);
-          } else if (event.equals(KeyCode.Home)) {
-            target = group.getEditorByIndex(0);
-          } else if (event.equals(KeyCode.End)) {
-            target = group.getEditorByIndex(group.count - 1);
-          }
-          if (target) {
-            EventHelper.stop(e, true);
-            await group.openEditor(target, { preserveFocus: true });
-            editorTabs.get(target)?.element.focus();
-          }
-        }),
+            const index = group.getIndexOfEditor(editor);
+            let target: EditorInput | undefined;
+            if (
+              event.equals(KeyCode.LeftArrow) ||
+              event.equals(KeyCode.UpArrow)
+            ) {
+              target = group.getEditorByIndex(index - 1);
+            } else if (
+              event.equals(KeyCode.RightArrow) ||
+              event.equals(KeyCode.DownArrow)
+            ) {
+              target = group.getEditorByIndex(index + 1);
+            } else if (event.equals(KeyCode.Home)) {
+              target = group.getEditorByIndex(0);
+            } else if (event.equals(KeyCode.End)) {
+              target = group.getEditorByIndex(group.count - 1);
+            }
+            if (target) {
+              EventHelper.stop(e, true);
+              await group.openEditor(target, { preserveFocus: true });
+              editorTabs.get(target)?.element.focus();
+            }
+          }),
+        ),
       );
 
       return { element, label, actions };
@@ -1610,7 +1616,9 @@ export class ModalEditorPart {
       .setWindowDimmed(mainWindow, true)
       ?.catch(onUnexpectedError);
     disposables.add(
-      toDisposable(() => this.hostService.setWindowDimmed(mainWindow, false)),
+      toDisposable(
+        handleAsync(() => this.hostService.setWindowDimmed(mainWindow, false)),
+      ),
     );
 
     // Focus

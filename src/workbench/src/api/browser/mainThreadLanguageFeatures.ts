@@ -11,6 +11,7 @@ import {
   VSDataTransfer,
 } from "@vswork/core/common/dataTransfer.js";
 import {
+  handleAsync,
   CancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -370,9 +371,11 @@ export class MainThreadLanguageFeatures
         }
         return {
           lenses: listDto.lenses,
-          dispose: () =>
-            listDto.cacheId &&
-            this._proxy.$releaseCodeLenses(handle, listDto.cacheId),
+          dispose: handleAsync(() =>
+            listDto.cacheId !== undefined
+              ? this._proxy.$releaseCodeLenses(handle, listDto.cacheId)
+              : undefined,
+          ),
         };
       },
       resolveCodeLens: async (

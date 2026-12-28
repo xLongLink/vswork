@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -406,7 +406,7 @@ export async function showToolsPicker(
               "Configure {0}",
               collection.label,
             ),
-            action: () =>
+            action: handleAsync(() =>
               collection.source
                 ? collection.source instanceof ExtensionIdentifier
                   ? extensionsWorkbenchService.open(collection.source.value, {
@@ -417,6 +417,7 @@ export async function showToolsPicker(
                       tab: McpServerEditorTab.Configuration,
                     })
                 : undefined,
+            ),
           });
         } else if (collection?.presentation?.origin) {
           buttons.push({
@@ -426,10 +427,11 @@ export async function showToolsPicker(
               "Configure {0}",
               collection.label,
             ),
-            action: () =>
+            action: handleAsync(() =>
               editorService.openEditor({
                 resource: collection!.presentation!.origin,
               }),
+            ),
           });
         }
         if (
@@ -439,7 +441,7 @@ export async function showToolsPicker(
           buttons.push({
             iconClass: ThemeIcon.asClassName(Codicon.warning),
             tooltip: localize("mcpShowOutput", "Show Output"),
-            action: () => mcpServer.showOutput(),
+            action: handleAsync(() => mcpServer.showOutput()),
           });
         }
         const cacheState = mcpServer.cacheState.get();

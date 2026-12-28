@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IDisposable, dispose } from "@vswork/core/common/lifecycle.js";
 import {
@@ -98,7 +98,9 @@ export class DebugProgressContribution implements IWorkbenchContribution {
 
                   return promise.then(() => progressUpdateListener.dispose());
                 },
-                () => session.cancel(progressStartEvent.body.progressId),
+                handleAsync(() =>
+                  session.cancel(progressStartEvent.body.progressId),
+                ),
               )
               ?.catch(onUnexpectedError);
           },

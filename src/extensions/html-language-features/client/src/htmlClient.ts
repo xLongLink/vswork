@@ -198,22 +198,24 @@ export async function startClient(
     if (restartTrigger) {
       restartTrigger.dispose();
     }
-    restartTrigger = runtime.timer.setTimeout(async () => {
-      if (client) {
-        logOutputChannel.info(
-          "Extensions have changed, restarting HTML server...",
-        );
-        logOutputChannel.info("");
-        const oldClient = client;
-        client = undefined;
-        await oldClient.dispose();
-        client = await startClientWithParticipants(
-          languageParticipants,
-          newLanguageClient,
-          logOutputChannel,
-          runtime,
-        );
-      }
+    restartTrigger = runtime.timer.setTimeout(() => {
+      (async () => {
+        if (client) {
+          logOutputChannel.info(
+            "Extensions have changed, restarting HTML server...",
+          );
+          logOutputChannel.info("");
+          const oldClient = client;
+          client = undefined;
+          await oldClient.dispose();
+          client = await startClientWithParticipants(
+            languageParticipants,
+            newLanguageClient,
+            logOutputChannel,
+            runtime,
+          );
+        }
+      })().catch(console.error);
     }, 2000);
   });
 

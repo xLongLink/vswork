@@ -16,7 +16,7 @@ import {
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { IAnchor } from "@vswork/core/browser/ui/contextview/contextview.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -763,14 +763,17 @@ function encodeOnMainThread(bitmap: ImageBitmap): Promise<Uint8Array> {
       return;
     }
     context.drawImage(bitmap, 0, 0);
-    canvas.toBlob(async (blob) => {
-      canvas.width = canvas.height = 0;
-      if (blob) {
-        resolve(new Uint8Array(await blob.arrayBuffer()));
-      } else {
-        reject(new Error("Failed to encode image"));
-      }
-    }, "image/png");
+    canvas.toBlob(
+      handleAsync(async (blob) => {
+        canvas.width = canvas.height = 0;
+        if (blob) {
+          resolve(new Uint8Array(await blob.arrayBuffer()));
+        } else {
+          reject(new Error("Failed to encode image"));
+        }
+      }),
+      "image/png",
+    );
   });
 }
 

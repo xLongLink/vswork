@@ -1690,7 +1690,11 @@ suite("ChatAttachmentsContentPart", () => {
 
         // The bytes of the image that is rendered again stay pending, unlike those read for its copy.
         const pendingBytes = new DeferredPromise<void>();
-        disposables.add(toDisposable(() => pendingBytes.complete()));
+        disposables.add(
+          toDisposable(() => {
+            void pendingBytes.complete();
+          }),
+        );
         heldReads.push(pendingBytes.p);
         const second = render(image);
         const shownWidth = (await waitForThumbnail(second)).naturalWidth;

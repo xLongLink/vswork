@@ -959,7 +959,7 @@ export interface INotebookEditorDelegate extends INotebookEditor {
   /**
    * Remove the output from the webview layer
    */
-  removeInset(output: IDisplayOutputViewModel): void;
+  removeInset(output: IDisplayOutputViewModel): void | Promise<void>;
 
   /**
    * Hide the inset in the webview layer without removing it

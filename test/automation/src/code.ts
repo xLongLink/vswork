@@ -92,16 +92,16 @@ function registerInstance(
   return { safeToKill };
 }
 
-async function teardownAll(signal?: number) {
+function teardownAll(signal?: number) {
   stopped = true;
-
-  for (const instance of instances) {
-    await instance.kill();
-  }
-
-  if (typeof signal === "number") {
-    process.exit(signal);
-  }
+  Promise.allSettled(Array.from(instances, (instance) => instance.kill()))
+    .then((results) => {
+      for (const result of results) {
+        if (result.status === "rejected") console.error(result.reason);
+      }
+      if (signal !== undefined) process.exit(signal);
+    })
+    .catch(console.error);
 }
 
 let stopped = false;

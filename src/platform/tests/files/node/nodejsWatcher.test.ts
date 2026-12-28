@@ -798,8 +798,12 @@ suite.skip("File Watcher (node.js)", function () {
     const chunkPromise = new DeferredPromise<void>();
     const watchPromise = watchFileContents(
       watchedPath,
-      () => chunkPromise.complete(),
-      () => readyPromise.complete(),
+      () => {
+        void chunkPromise.complete();
+      },
+      () => {
+        void readyPromise.complete();
+      },
       cts.token,
     );
 

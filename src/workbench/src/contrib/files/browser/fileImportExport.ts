@@ -67,7 +67,11 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { createSingleCallFunction } from "@vswork/core/common/functional.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
-import { onUnexpectedError, canceled } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  onUnexpectedError,
+  canceled,
+} from "@vswork/core/common/errors.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { WebFileSystemAccess } from "@vswork/platform/files/browser/webFileSystemAccess.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -1105,7 +1109,7 @@ export class FileDownload {
       const sourceStream = contents.value;
 
       const disposables = new DisposableStore();
-      disposables.add(toDisposable(() => target.close()));
+      disposables.add(toDisposable(handleAsync(() => target.close())));
 
       disposables.add(
         createSingleCallFunction(token.onCancellationRequested)(() => {

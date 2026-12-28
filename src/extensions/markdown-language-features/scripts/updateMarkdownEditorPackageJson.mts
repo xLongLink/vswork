@@ -411,14 +411,10 @@ export function debounceAsync<T>(
       clearTimeout(timeout);
     }
     const current = pending;
-    timeout = setTimeout(async () => {
+    timeout = setTimeout(() => {
       timeout = undefined;
       pending = undefined;
-      try {
-        current.resolve(await callback());
-      } catch (error) {
-        current.reject(error);
-      }
+      Promise.resolve().then(callback).then(current.resolve, current.reject);
     }, delay);
     return current.promise;
   };

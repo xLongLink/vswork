@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
@@ -452,10 +452,10 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
         DOM.addDisposableListener(
           runAgainLink,
           DOM.EventType.CLICK,
-          async () => {
+          handleAsync(async () => {
             await this.triggerSearch();
             this.searchResultEditor.focus();
-          },
+          }),
         ),
       );
     }
@@ -1027,7 +1027,7 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
         this.openerService,
         this.commandService,
         this.messageDisposables,
-        () => this.triggerSearch(),
+        handleAsync(() => this.triggerSearch()),
       ),
     );
   }

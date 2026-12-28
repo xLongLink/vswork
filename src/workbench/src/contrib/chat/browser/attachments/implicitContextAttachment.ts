@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -246,11 +246,11 @@ export class ImplicitContextAttachmentWidget extends Disposable {
         dom.addDisposableListener(
           contextNode,
           dom.EventType.CLICK,
-          async (e) => {
+          handleAsync(async (e) => {
             if (!context.enabled && !isSelection) {
               await this.convertToRegularAttachment(context);
             }
-          },
+          }),
         ),
       );
 
@@ -258,7 +258,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
         dom.addDisposableListener(
           contextNode,
           dom.EventType.KEY_DOWN,
-          async (e) => {
+          handleAsync(async (e) => {
             const event = new StandardKeyboardEvent(e);
             if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
               if (!context.enabled && !isSelection) {
@@ -267,7 +267,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
                 await this.convertToRegularAttachment(context);
               }
             }
-          },
+          }),
         ),
       );
     } else {
@@ -345,7 +345,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
       dom.addDisposableListener(
         contextNode,
         dom.EventType.CONTEXT_MENU,
-        async (domEvent) => {
+        handleAsync(async (domEvent) => {
           const event = new StandardMouseEvent(
             dom.getWindow(domEvent),
             domEvent,
@@ -364,7 +364,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
               return getFlatContextMenuActions(menu);
             },
           });
-        },
+        }),
       ),
     );
   }

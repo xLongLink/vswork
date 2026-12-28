@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   reverseOrder,
   compareBy,
@@ -63,21 +64,23 @@ class DiffEditorBreadcrumbsSource
     );
 
     this._register(
-      autorunWithStore(async (reader, store) => {
-        documentSymbolProviderChanged.read(reader);
-        textModelChanged.read(reader);
+      autorunWithStore(
+        handleAsync(async (reader, store) => {
+          documentSymbolProviderChanged.read(reader);
+          textModelChanged.read(reader);
 
-        const src = store.add(new DisposableCancellationTokenSource());
-        const model = await this._outlineModelService.getOrCreate(
-          this._textModel,
-          src.token,
-        );
-        if (store.isDisposed) {
-          return;
-        }
+          const src = store.add(new DisposableCancellationTokenSource());
+          const model = await this._outlineModelService.getOrCreate(
+            this._textModel,
+            src.token,
+          );
+          if (store.isDisposed) {
+            return;
+          }
 
-        this._currentModel.set(model, undefined);
-      }),
+          this._currentModel.set(model, undefined);
+        }),
+      ),
     );
   }
 

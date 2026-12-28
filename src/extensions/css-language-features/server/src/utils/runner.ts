@@ -29,25 +29,28 @@ export function runSafeAsync<T>(
   errorMessage: string,
   token: CancellationToken,
 ): Thenable<T | ResponseError<any>> {
-  return new Promise<T | ResponseError<any>>((resolve) => {
+  return new Promise<T | ResponseError<any>>((resolve, reject) => {
     runtime.timer.setImmediate(() => {
       if (token.isCancellationRequested) {
         resolve(cancelValue());
         return;
       }
-      return func().then(
-        (result) => {
-          if (token.isCancellationRequested) {
-            resolve(cancelValue());
-          } else {
-            resolve(result);
-          }
-        },
-        (e) => {
-          console.error(formatError(errorMessage, e));
-          resolve(errorVal);
-        },
-      );
+      Promise.resolve()
+        .then(func)
+        .then(
+          (result) => {
+            if (token.isCancellationRequested) {
+              resolve(cancelValue());
+            } else {
+              resolve(result);
+            }
+          },
+          (e) => {
+            console.error(formatError(errorMessage, e));
+            resolve(errorVal);
+          },
+        )
+        .catch(reject);
     });
   });
 }

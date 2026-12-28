@@ -5062,10 +5062,10 @@ export abstract class AbstractTaskService
       notFoundConfigure: string;
     },
     configure: () => void,
-    legacyCommand: () => void,
+    legacyCommand: () => Promise<ITaskSummary>,
   ): void {
     if (this.schemaVersion === JsonSchemaVersion.V0_1_0) {
-      legacyCommand();
+      legacyCommand.call(this).catch(onUnexpectedError);
       return;
     }
     const options: IProgressOptions = {

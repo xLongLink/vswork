@@ -8,7 +8,7 @@ import type { FileHandle } from "fs/promises";
 import { Readable, Transform } from "stream";
 import { createCancelablePromise, Sequencer } from "../common/async.js";
 import { CancellationToken } from "../common/cancellation.js";
-import { CancellationError } from "../common/errors.js";
+import { handleAsync, CancellationError } from "../common/errors.js";
 import * as path from "../common/path.js";
 import { assertReturnsDefined } from "../common/types.js";
 import { Promises } from "./pfs.js";
@@ -154,29 +154,32 @@ function extractZip(
     };
 
     zipfile.once("error", e);
-    zipfile.once("close", () =>
-      last.then(() => {
-        if (
-          token.isCancellationRequested ||
-          zipfile.entryCount === extractedEntriesCount
-        ) {
-          c();
-        } else {
-          e(
-            new ExtractError(
-              "Incomplete",
-              new Error(
-                nls.localize(
-                  "incompleteExtract",
-                  "Incomplete. Found {0} of {1} entries",
-                  extractedEntriesCount,
-                  zipfile.entryCount,
+    zipfile.once(
+      "close",
+      handleAsync(() =>
+        last.then(() => {
+          if (
+            token.isCancellationRequested ||
+            zipfile.entryCount === extractedEntriesCount
+          ) {
+            c();
+          } else {
+            e(
+              new ExtractError(
+                "Incomplete",
+                new Error(
+                  nls.localize(
+                    "incompleteExtract",
+                    "Incomplete. Found {0} of {1} entries",
+                    extractedEntriesCount,
+                    zipfile.entryCount,
+                  ),
                 ),
               ),
-            ),
-          );
-        }
-      }, e),
+            );
+          }
+        }, e),
+      ),
     );
     zipfile.readEntry();
     zipfile.on("entry", (entry: Entry) => {

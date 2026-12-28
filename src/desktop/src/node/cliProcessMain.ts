@@ -332,7 +332,7 @@ class CliMain extends Disposable {
     const devDeviceId = await resolveDevDeviceId(stateService, logService);
 
     // Initialize user data profiles after initializing the state
-    userDataProfilesService.init();
+    await userDataProfilesService.init();
 
     // URI Identity
     services.set(IUriIdentityService, new UriIdentityService(fileService));

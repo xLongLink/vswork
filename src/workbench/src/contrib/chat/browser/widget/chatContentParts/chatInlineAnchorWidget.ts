@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatInlineAnchorWidget.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -373,7 +373,7 @@ export class InlineAnchorWidget extends Disposable {
         dom.addDisposableListener(
           element,
           dom.EventType.CONTEXT_MENU,
-          async (domEvent) => {
+          handleAsync(async (domEvent) => {
             const event = new StandardMouseEvent(
               dom.getWindow(domEvent),
               domEvent,
@@ -410,7 +410,7 @@ export class InlineAnchorWidget extends Disposable {
                 return getFlatContextMenuActions(menu);
               },
             });
-          },
+          }),
         ),
       );
 
@@ -567,7 +567,9 @@ export class InlineAnchorWidget extends Disposable {
         }
       }),
     );
-    this._register(dom.addDisposableListener(element, "click", handleActivate));
+    this._register(
+      dom.addDisposableListener(element, "click", handleAsync(handleActivate)),
+    );
     this._register(
       dom.addDisposableListener(element, "auxclick", (e) => {
         if (e.button === 1) {

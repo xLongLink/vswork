@@ -19,6 +19,7 @@ import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { groupBy } from "@vswork/core/common/collections.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1488,8 +1489,10 @@ export class MCPServerActionRendering
                   const interaction = new McpStartServerInteraction();
                   servers
                     .filter(isServer)
-                    .forEach((server) =>
-                      server.stop().then(() => server.start({ interaction })),
+                    .forEach(
+                      handleAsync((server) =>
+                        server.stop().then(() => server.start({ interaction })),
+                      ),
                     );
                   mcpService.activateCollections()?.catch(onUnexpectedError);
                 } else if (state === DisplayedState.Refreshing) {

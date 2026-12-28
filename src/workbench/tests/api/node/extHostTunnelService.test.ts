@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { once } from "events";
 import * as net from "net";
@@ -384,8 +385,10 @@ suite("NodeExtHostTunnelService", () => {
       { elevationRequired: false },
     );
     store.add(
-      toDisposable(() =>
-        service.$closeTunnel({ host: "localhost", port: 3000 }, true),
+      toDisposable(
+        handleAsync(() =>
+          service.$closeTunnel({ host: "localhost", port: 3000 }, true),
+        ),
       ),
     );
     assert.ok(

@@ -33,7 +33,11 @@ async function main() {
   startServer(
     entryPoint,
     forwarded,
-    enabled ? (address) => open(address) : undefined,
+    enabled
+      ? (address) => {
+          open(address).catch(console.error);
+        }
+      : undefined,
   );
 }
 

@@ -1027,7 +1027,7 @@ export interface InlineCompletionsProvider<
     item: T["items"][number],
     updatedInsertText: string,
     editDeltaInfo: EditDeltaInfo,
-  ): void;
+  ): void | Promise<void>;
 
   /**
    * Will be called when an item is partially accepted. TODO: also handle full acceptance here!
@@ -1038,12 +1038,15 @@ export interface InlineCompletionsProvider<
     item: T["items"][number],
     acceptedCharacters: number,
     info: PartialAcceptInfo,
-  ): void;
+  ): void | Promise<void>;
 
   /**
    * @deprecated Use `handleEndOfLifetime` instead.
    */
-  handleRejection?(completions: T, item: T["items"][number]): void;
+  handleRejection?(
+    completions: T,
+    item: T["items"][number],
+  ): void | Promise<void>;
 
   /**
    * Is called when an inline completion item is no longer being used.
@@ -1054,7 +1057,7 @@ export interface InlineCompletionsProvider<
     item: T["items"][number],
     reason: InlineCompletionEndOfLifeReason<T["items"][number]>,
     lifetimeSummary: LifetimeSummary,
-  ): void;
+  ): void | Promise<void>;
 
   /**
    * Will be called when a completions list is no longer in use and can be garbage-collected.

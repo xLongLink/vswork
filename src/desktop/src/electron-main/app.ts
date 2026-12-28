@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   app,
   BrowserWindow,
@@ -639,7 +639,7 @@ export class CodeApplication extends Disposable {
       }),
     );
     session.defaultSession.setDisplayMediaRequestHandler(
-      async (request, callback) => {
+      handleAsync(async (request, callback) => {
         try {
           const frame = request.frame;
           const win = frame
@@ -689,7 +689,7 @@ export class CodeApplication extends Disposable {
         } catch {
           callback({});
         }
-      },
+      }),
     );
 
     //#endregion
@@ -952,21 +952,24 @@ export class CodeApplication extends Disposable {
     );
 
     // macOS dock activate
-    app.on("activate", async (event, hasVisibleWindows) => {
-      this.logService.trace("app#activate");
+    app.on(
+      "activate",
+      handleAsync(async (event, hasVisibleWindows) => {
+        this.logService.trace("app#activate");
 
-      // Mac only event: open new window when we get activated.
-      // Hidden windows never count as visible, and a new window
-      // would inherit the extension test arguments.
-      if (
-        !hasVisibleWindows &&
-        !isHiddenWindowMode(this.environmentMainService)
-      ) {
-        await this.windowsMainService?.openEmptyWindow({
-          context: OpenContext.DOCK,
-        });
-      }
-    });
+        // Mac only event: open new window when we get activated.
+        // Hidden windows never count as visible, and a new window
+        // would inherit the extension test arguments.
+        if (
+          !hasVisibleWindows &&
+          !isHiddenWindowMode(this.environmentMainService)
+        ) {
+          await this.windowsMainService?.openEmptyWindow({
+            context: OpenContext.DOCK,
+          });
+        }
+      }),
+    );
 
     //#region Security related measures (https://electronjs.org/docs/tutorial/security)
     //
@@ -1054,26 +1057,32 @@ export class CodeApplication extends Disposable {
       }
 
       // Handle paths delayed in case more are coming!
-      runningTimeout = setTimeout(async () => {
-        await this.windowsMainService?.open({
-          context:
-            OpenContext.DOCK /* can also be opening from finder while app is running */,
-          cli: this.environmentMainService.args,
-          urisToOpen: macOpenFileURIs,
-          gotoLineMode: false,
-          preferNewWindow: true /* dropping on the dock or opening from finder prefers to open in a new window */,
-        });
+      runningTimeout = setTimeout(
+        handleAsync(async () => {
+          await this.windowsMainService?.open({
+            context:
+              OpenContext.DOCK /* can also be opening from finder while app is running */,
+            cli: this.environmentMainService.args,
+            urisToOpen: macOpenFileURIs,
+            gotoLineMode: false,
+            preferNewWindow: true /* dropping on the dock or opening from finder prefers to open in a new window */,
+          });
 
-        macOpenFileURIs = [];
-        runningTimeout = undefined;
-      }, 100);
+          macOpenFileURIs = [];
+          runningTimeout = undefined;
+        }),
+        100,
+      );
     });
 
-    app.on("new-window-for-tab", async () => {
-      await this.windowsMainService?.openEmptyWindow({
-        context: OpenContext.DESKTOP,
-      }); //macOS native tab "+" button
-    });
+    app.on(
+      "new-window-for-tab",
+      handleAsync(async () => {
+        await this.windowsMainService?.openEmptyWindow({
+          context: OpenContext.DESKTOP,
+        }); //macOS native tab "+" button
+      }),
+    );
 
     //#region Bootstrap IPC Handlers
 

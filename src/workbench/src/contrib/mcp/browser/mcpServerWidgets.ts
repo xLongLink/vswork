@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
@@ -287,16 +287,20 @@ export class PublisherWidget extends McpServerWidget {
           ),
         );
         this.disposables.add(
-          onClick(verifiedPublisher, () =>
-            this.openerService.open(publisherDomainLink),
+          onClick(
+            verifiedPublisher,
+            handleAsync(() => this.openerService.open(publisherDomainLink)),
           ),
         );
       }
 
       if (this.mcpServer.gallery?.publisherUrl) {
         this.disposables.add(
-          onClick(this.element, () =>
-            this.openerService.open(this.mcpServer?.gallery?.publisherUrl!),
+          onClick(
+            this.element,
+            handleAsync(() =>
+              this.openerService.open(this.mcpServer?.gallery?.publisherUrl!),
+            ),
           ),
         );
       }

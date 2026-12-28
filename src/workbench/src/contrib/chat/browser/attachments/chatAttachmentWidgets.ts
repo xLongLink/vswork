@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { $ } from "@vswork/core/browser/dom.js";
@@ -342,13 +342,16 @@ abstract class AbstractChatAttachmentWidget extends Disposable {
     this.element.style.cursor = "pointer";
 
     this._register(
-      registerOpenEditorListeners(this.element, async (options) => {
-        if (this.attachment.kind === "directory") {
-          await this.openResource(resource, options, true);
-        } else {
-          await this.openResource(resource, options, false, range);
-        }
-      }),
+      registerOpenEditorListeners(
+        this.element,
+        handleAsync(async (options) => {
+          if (this.attachment.kind === "directory") {
+            await this.openResource(resource, options, true);
+          } else {
+            await this.openResource(resource, options, false, range);
+          }
+        }),
+      ),
     );
   }
 
@@ -723,13 +726,13 @@ export class TerminalCommandAttachmentWidget extends AbstractChatAttachmentWidge
       dom.addDisposableListener(
         this.element,
         dom.EventType.KEY_DOWN,
-        async (e: KeyboardEvent) => {
+        handleAsync(async (e: KeyboardEvent) => {
           const event = new StandardKeyboardEvent(e);
           if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
             dom.EventHelper.stop(e, true);
             await clickHandler();
           }
-        },
+        }),
       ),
     );
 
@@ -1051,7 +1054,7 @@ export class ImageAttachmentWidget extends AbstractChatAttachmentWidget {
           this.hoverService,
           ariaLabel,
           currentLanguageModelName,
-          clickHandler,
+          handleAsync(clickHandler),
           this.currentLanguageModel,
           omittedState,
           options.isCurrentInput === true,
@@ -1110,9 +1113,12 @@ export class ImageAttachmentWidget extends AbstractChatAttachmentWidget {
     if (clickMarksUp || canOpenCarousel || resource) {
       this.element.style.cursor = "pointer";
       this._register(
-        registerOpenEditorListeners(this.element, async () => {
-          await clickHandler();
-        }),
+        registerOpenEditorListeners(
+          this.element,
+          handleAsync(async () => {
+            await clickHandler();
+          }),
+        ),
       );
     }
 
@@ -1744,12 +1750,15 @@ export class PasteAttachmentWidget extends AbstractChatAttachmentWidget {
     } else if (isPastedTextArtifact(attachment)) {
       this.element.style.cursor = "pointer";
       this._register(
-        registerOpenEditorListeners(this.element, async () => {
-          await this.instantiationService.invokeFunction(
-            openPastedTextArtifact,
-            attachment,
-          );
-        }),
+        registerOpenEditorListeners(
+          this.element,
+          handleAsync(async () => {
+            await this.instantiationService.invokeFunction(
+              openPastedTextArtifact,
+              attachment,
+            );
+          }),
+        ),
       );
     }
   }
@@ -1871,14 +1880,14 @@ export class DefaultChatAttachmentWidget extends AbstractChatAttachmentWidget {
         dom.addDisposableListener(
           this.element,
           dom.EventType.CLICK,
-          async () => {
+          handleAsync(async () => {
             const chatContextService = this.instantiationService.invokeFunction(
               (accessor) => accessor.get(IChatContextService),
             );
             await chatContextService.executeChatContextItemCommand(
               contextItemHandle,
             );
-          },
+          }),
         ),
       );
     }
@@ -2190,10 +2199,10 @@ export class PromptTextAttachmentWidget extends AbstractChatAttachmentWidget {
         dom.addDisposableListener(
           this.element,
           dom.EventType.CLICK,
-          async (e: MouseEvent) => {
+          handleAsync(async (e: MouseEvent) => {
             dom.EventHelper.stop(e, true);
             openSettings()?.catch(onUnexpectedError);
-          },
+          }),
         ),
       );
 
@@ -2201,13 +2210,13 @@ export class PromptTextAttachmentWidget extends AbstractChatAttachmentWidget {
         dom.addDisposableListener(
           this.element,
           dom.EventType.KEY_DOWN,
-          async (e: KeyboardEvent) => {
+          handleAsync(async (e: KeyboardEvent) => {
             const event = new StandardKeyboardEvent(e);
             if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
               dom.EventHelper.stop(e, true);
               openSettings()?.catch(onUnexpectedError);
             }
-          },
+          }),
         ),
       );
     }
@@ -2405,9 +2414,12 @@ export class TranscriptContextAttachmentWidget extends AbstractChatAttachmentWid
       ),
     );
     this._register(
-      registerOpenEditorListeners(this.element, async () => {
-        await openTranscriptContextAttachment(this.openerService, attachment);
-      }),
+      registerOpenEditorListeners(
+        this.element,
+        handleAsync(async () => {
+          await openTranscriptContextAttachment(this.openerService, attachment);
+        }),
+      ),
     );
   }
 }
@@ -2578,7 +2590,7 @@ export class NotebookCellOutputChatAttachmentWidget extends AbstractChatAttachme
         this.hoverService,
         ariaLabel,
         currentLanguageModelName,
-        clickHandler,
+        handleAsync(clickHandler),
         this.currentLanguageModel,
         attachment.omittedState,
         useCompactWarningIcon,
@@ -2698,9 +2710,12 @@ export class ElementChatAttachmentWidget extends AbstractChatAttachmentWidget {
     );
 
     this._register(
-      registerOpenEditorListeners(this.element, async () => {
-        await this.openElementAttachment(attachment);
-      }),
+      registerOpenEditorListeners(
+        this.element,
+        handleAsync(async () => {
+          await this.openElementAttachment(attachment);
+        }),
+      ),
     );
   }
 
@@ -2788,10 +2803,10 @@ export class ElementChatAttachmentWidget extends AbstractChatAttachmentWidget {
         dom.addDisposableListener(
           showMoreButton,
           dom.EventType.CLICK,
-          async (e) => {
+          handleAsync(async (e) => {
             dom.EventHelper.stop(e, true);
             await this.openElementAttachment(attachment);
-          },
+          }),
         ),
       );
       section.appendChild(showMoreButton);
@@ -2987,7 +3002,7 @@ export class ElementChatAttachmentWidget extends AbstractChatAttachmentWidget {
         data,
         `${attachment.id}:screenshot`,
         onContentsChanged,
-        clickHandler,
+        clickHandler && handleAsync(clickHandler),
         undefined,
         localize(
           "chat.elementHover.screenshotAlt",
@@ -4244,7 +4259,7 @@ export function hookUpSymbolAttachmentDragAndContextMenu(
     dom.addDisposableListener(
       widget,
       dom.EventType.CONTEXT_MENU,
-      async (domEvent) => {
+      handleAsync(async (domEvent) => {
         const event = new StandardMouseEvent(dom.getWindow(domEvent), domEvent);
         dom.EventHelper.stop(domEvent, true);
 
@@ -4266,7 +4281,7 @@ export function hookUpSymbolAttachmentDragAndContextMenu(
             return getFlatContextMenuActions(menu);
           },
         });
-      },
+      }),
     ),
   );
 

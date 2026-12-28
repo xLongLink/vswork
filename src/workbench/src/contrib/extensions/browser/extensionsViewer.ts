@@ -89,6 +89,7 @@ import { DelayedPagedModel, IPagedModel } from "@vswork/core/common/paging.js";
 import { ExtensionIconWidget } from "./extensionsWidgets.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -250,11 +251,12 @@ export class ExtensionsList extends Disposable {
               () => this.list.model,
               (extA, extB) =>
                 areSameExtensions(extA.identifier, extB.identifier),
-              (ext, modal) =>
+              handleAsync((ext, modal) =>
                 this.extensionsWorkbenchService.open(ext, {
                   pinned: false,
                   modal,
                 }),
+              ),
               this.modalNavigationDisposable,
               this.logService,
             ),

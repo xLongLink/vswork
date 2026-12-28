@@ -78,7 +78,7 @@ import {
   focusChatInputIfElsewhere,
   retargetVoiceToInput,
 } from "../voiceClient/voiceInputUtils.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 
 /** Built-in on-device dictation toggle (start/stop). */
 const DICTATION_TOGGLE_COMMAND_ID = "workbench.action.chat.toggleSpeechToText";
@@ -679,8 +679,11 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
         this._onClickVoicePowerToggle().catch(onUnexpectedError);
       }),
     );
-    this._registerActivationKeys(this._voiceCell, () =>
-      this._onClickVoicePowerToggle().catch(onUnexpectedError),
+    this._registerActivationKeys(
+      this._voiceCell,
+      handleAsync(() =>
+        this._onClickVoicePowerToggle().catch(onUnexpectedError),
+      ),
     );
     this._register(
       addMicButtonContextMenuListener(

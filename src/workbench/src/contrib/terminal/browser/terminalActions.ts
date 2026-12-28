@@ -2242,7 +2242,7 @@ export function registerTerminalActions() {
         disposePromises.push(c.service.safeDisposeTerminal(terminal));
       }
       await Promise.all(disposePromises);
-      c.groupService.focusTabs();
+      Promise.resolve(c.groupService.focusTabs()).catch(onUnexpectedError);
     },
   });
 

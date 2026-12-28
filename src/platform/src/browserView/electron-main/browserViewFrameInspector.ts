@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -239,27 +240,29 @@ export class BrowserViewFrameInspector extends Disposable {
     );
 
     // Listen for element-picked IPC from this frame's preload
-    const onPicked = async (
-      event: Electron.IpcMainEvent,
-      result: { elementId?: string; comment?: string },
-    ) => {
-      if (!result?.elementId || event.senderFrame !== this.frame) {
-        return;
-      }
-      try {
-        const nodeData = await this.extractNodeDataById(result.elementId);
-        this._onDidInspectElement.fire({
-          ...nodeData,
-          elementId: result.elementId,
-          comment: result.comment,
-        });
-      } catch {
-        this._updateElementComments({
-          pendingCommentIdsToDiscard: [result.elementId],
-        });
-        // Best effort; user can re-pick.
-      }
-    };
+    const onPicked = handleAsync(
+      async (
+        event: Electron.IpcMainEvent,
+        result: { elementId?: string; comment?: string },
+      ) => {
+        if (!result?.elementId || event.senderFrame !== this.frame) {
+          return;
+        }
+        try {
+          const nodeData = await this.extractNodeDataById(result.elementId);
+          this._onDidInspectElement.fire({
+            ...nodeData,
+            elementId: result.elementId,
+            comment: result.comment,
+          });
+        } catch {
+          this._updateElementComments({
+            pendingCommentIdsToDiscard: [result.elementId],
+          });
+          // Best effort; user can re-pick.
+        }
+      },
+    );
     frame.ipc.on("vscode:browserView:elementPicked", onPicked);
     this._register({
       dispose: () =>

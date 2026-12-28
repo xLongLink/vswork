@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import * as path from "@vswork/core/common/path.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -97,20 +97,25 @@ class Lock extends Disposable {
     super();
 
     this._timer = this._register(new IntervalTimer());
-    this._timer.cancelAndSet(async () => {
-      const contents = await readLockfileContents(logService, filename);
-      if (!contents || contents.pid !== process.pid) {
-        // we don't hold the lock anymore ...
-        logService.info(`Lock '${filename}': The lock was lost unexpectedly.`);
-        this._timer.cancel();
-      }
-      try {
-        await fs.promises.utimes(filename, new Date(), new Date());
-      } catch (err) {
-        logService.error(err);
-        logService.info(`Lock '${filename}': Could not update mtime.`);
-      }
-    }, MTIME_UPDATE_TIME);
+    this._timer.cancelAndSet(
+      handleAsync(async () => {
+        const contents = await readLockfileContents(logService, filename);
+        if (!contents || contents.pid !== process.pid) {
+          // we don't hold the lock anymore ...
+          logService.info(
+            `Lock '${filename}': The lock was lost unexpectedly.`,
+          );
+          this._timer.cancel();
+        }
+        try {
+          await fs.promises.utimes(filename, new Date(), new Date());
+        } catch (err) {
+          logService.error(err);
+          logService.info(`Lock '${filename}': Could not update mtime.`);
+        }
+      }),
+      MTIME_UPDATE_TIME,
+    );
   }
 
   public override dispose(): void {

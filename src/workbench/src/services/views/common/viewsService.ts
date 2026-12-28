@@ -31,7 +31,7 @@ export interface IViewsService {
     id: string,
     focus?: boolean,
   ): Promise<IPaneComposite | null>;
-  closeViewContainer(id: string): void;
+  closeViewContainer(id: string): void | Promise<void>;
   getVisibleViewContainer(
     location: ViewContainerLocation,
   ): ViewContainer | null;

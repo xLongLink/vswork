@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ILogger, ILogService, LogLevel, MultiplexLogger } from "./log.js";
@@ -53,6 +54,6 @@ export class LogService extends Disposable implements ILogService {
   }
 
   flush(): void {
-    this.logger.flush();
+    Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
   }
 }

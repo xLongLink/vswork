@@ -262,7 +262,7 @@ export interface IStorageService {
   /**
    * Log the contents of the storage to the console.
    */
-  log(): void;
+  log(): void | Promise<void>;
 
   /**
    * Returns true if the storage service handles the provided scope.

@@ -58,6 +58,7 @@ import {
   isSessionAttach,
 } from "../../contrib/debug/common/debugUtils.js";
 import {
+  handleAsync,
   onUnexpectedError,
   ErrorNoTelemetry,
 } from "@vswork/core/common/errors.js";
@@ -99,14 +100,18 @@ export class MainThreadDebugService
     this._toDispose.add(sessionListeners);
     this._toDispose.add(
       debugService.onDidNewSession((session) => {
-        this._proxy.$acceptDebugSessionStarted(this.getSessionDto(session));
+        Promise.resolve(
+          this._proxy.$acceptDebugSessionStarted(this.getSessionDto(session)),
+        ).catch(onUnexpectedError);
         const store = sessionListeners.get(session);
         store?.add(
           session.onDidChangeName((name) => {
-            this._proxy.$acceptDebugSessionNameChanged(
-              this.getSessionDto(session),
-              name,
-            );
+            Promise.resolve(
+              this._proxy.$acceptDebugSessionNameChanged(
+                this.getSessionDto(session),
+                name,
+              ),
+            ).catch(onUnexpectedError);
           }),
         );
       }),
@@ -131,7 +136,11 @@ export class MainThreadDebugService
     );
     this._toDispose.add(
       debugService.onDidEndSession(({ session, restart }) => {
-        this._proxy.$acceptDebugSessionTerminated(this.getSessionDto(session));
+        Promise.resolve(
+          this._proxy.$acceptDebugSessionTerminated(
+            this.getSessionDto(session),
+          ),
+        ).catch(onUnexpectedError);
         this._extHostKnownSessions.delete(session.getId());
 
         // keep the session listeners around since we still will get events after they restart
@@ -150,9 +159,11 @@ export class MainThreadDebugService
     );
     this._toDispose.add(
       debugService.getViewModel().onDidFocusSession((session) => {
-        this._proxy.$acceptDebugSessionActiveChanged(
-          this.getSessionDto(session),
-        );
+        Promise.resolve(
+          this._proxy.$acceptDebugSessionActiveChanged(
+            this.getSessionDto(session),
+          ),
+        ).catch(onUnexpectedError);
       }),
     );
     this._toDispose.add(
@@ -175,20 +186,26 @@ export class MainThreadDebugService
         const stackFrame = viewModel.focusedStackFrame;
         const thread = viewModel.focusedThread;
         if (stackFrame) {
-          this._proxy.$acceptStackFrameFocus({
-            kind: "stackFrame",
-            threadId: stackFrame.thread.threadId,
-            frameId: stackFrame.frameId,
-            sessionId: stackFrame.thread.session.getId(),
-          } satisfies IStackFrameFocusDto);
+          Promise.resolve(
+            this._proxy.$acceptStackFrameFocus({
+              kind: "stackFrame",
+              threadId: stackFrame.thread.threadId,
+              frameId: stackFrame.frameId,
+              sessionId: stackFrame.thread.session.getId(),
+            } satisfies IStackFrameFocusDto),
+          ).catch(onUnexpectedError);
         } else if (thread) {
-          this._proxy.$acceptStackFrameFocus({
-            kind: "thread",
-            threadId: thread.threadId,
-            sessionId: thread.session.getId(),
-          } satisfies IThreadFocusDto);
+          Promise.resolve(
+            this._proxy.$acceptStackFrameFocus({
+              kind: "thread",
+              threadId: thread.threadId,
+              sessionId: thread.session.getId(),
+            } satisfies IThreadFocusDto),
+          ).catch(onUnexpectedError);
         } else {
-          this._proxy.$acceptStackFrameFocus(undefined);
+          Promise.resolve(this._proxy.$acceptStackFrameFocus(undefined)).catch(
+            onUnexpectedError,
+          );
         }
       }),
     );
@@ -342,17 +359,19 @@ export class MainThreadDebugService
           .addBreakpoints(uri.revive(dto.uri), rawbps)
           ?.catch(onUnexpectedError);
       } else if (dto.type === "function") {
-        this.debugService.addFunctionBreakpoint(
-          {
-            name: dto.functionName,
-            mode: dto.mode,
-            condition: dto.condition,
-            hitCondition: dto.hitCondition,
-            enabled: dto.enabled,
-            logMessage: dto.logMessage,
-          },
-          dto.id,
-        );
+        Promise.resolve(
+          this.debugService.addFunctionBreakpoint(
+            {
+              name: dto.functionName,
+              mode: dto.mode,
+              condition: dto.condition,
+              hitCondition: dto.hitCondition,
+              enabled: dto.enabled,
+              logMessage: dto.logMessage,
+            },
+            dto.id,
+          ),
+        ).catch(onUnexpectedError);
       } else if (dto.type === "data") {
         this.debugService
           .addDataBreakpoint({
@@ -374,12 +393,14 @@ export class MainThreadDebugService
     functionBreakpointIds: string[],
     dataBreakpointIds: string[],
   ): Promise<void> {
-    breakpointIds.forEach((id) => this.debugService.removeBreakpoints(id));
-    functionBreakpointIds.forEach((id) =>
-      this.debugService.removeFunctionBreakpoints(id),
+    breakpointIds.forEach(
+      handleAsync((id) => this.debugService.removeBreakpoints(id)),
     );
-    dataBreakpointIds.forEach((id) =>
-      this.debugService.removeDataBreakpoints(id),
+    functionBreakpointIds.forEach(
+      handleAsync((id) => this.debugService.removeFunctionBreakpoints(id)),
+    );
+    dataBreakpointIds.forEach(
+      handleAsync((id) => this.debugService.removeDataBreakpoints(id)),
     );
     return Promise.resolve();
   }

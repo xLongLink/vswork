@@ -999,7 +999,7 @@ registerAction2(
 
       const editor = editorService.activeEditorPane.getControl() as
         INotebookTextDiffEditor | undefined;
-      editor?.toggleInlineView();
+      Promise.resolve(editor?.toggleInlineView()).catch(onUnexpectedError);
     }
   },
 );

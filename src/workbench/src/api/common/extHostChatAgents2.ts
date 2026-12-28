@@ -1034,7 +1034,15 @@ export class ExtHostChatAgents2
     );
     this._agents.set(handle, agent);
 
-    this._proxy.$registerAgent(handle, extension.identifier, id, {}, undefined);
+    Promise.resolve(
+      this._proxy.$registerAgent(
+        handle,
+        extension.identifier,
+        id,
+        {},
+        undefined,
+      ),
+    ).catch(onUnexpectedError);
     return agent.apiAgent;
   }
 
@@ -1055,13 +1063,15 @@ export class ExtHostChatAgents2
     );
     this._agents.set(handle, agent);
 
-    this._proxy.$registerAgent(
-      handle,
-      extension.identifier,
-      id,
-      { isSticky: true } satisfies IExtensionChatAgentMetadata,
-      dynamicProps,
-    );
+    Promise.resolve(
+      this._proxy.$registerAgent(
+        handle,
+        extension.identifier,
+        id,
+        { isSticky: true } satisfies IExtensionChatAgentMetadata,
+        dynamicProps,
+      ),
+    ).catch(onUnexpectedError);
     return agent.apiAgent;
   }
 
@@ -1102,7 +1112,13 @@ export class ExtHostChatAgents2
   ): vscode.Disposable {
     const handle = ExtHostChatAgents2._contributionsProviderIdPool++;
     this._promptFileProviders.set(handle, { extension, provider });
-    this._proxy.$registerPromptFileProvider(handle, type, extension.identifier);
+    Promise.resolve(
+      this._proxy.$registerPromptFileProvider(
+        handle,
+        type,
+        extension.identifier,
+      ),
+    ).catch(onUnexpectedError);
 
     const disposables = new DisposableStore();
 
@@ -1217,12 +1233,14 @@ export class ExtHostChatAgents2
       ),
     };
 
-    this._proxy.$registerChatSessionCustomizationProvider(
-      handle,
-      chatSessionType,
-      metadataDto,
-      extension.identifier,
-    );
+    Promise.resolve(
+      this._proxy.$registerChatSessionCustomizationProvider(
+        handle,
+        chatSessionType,
+        metadataDto,
+        extension.identifier,
+      ),
+    ).catch(onUnexpectedError);
 
     const disposables = new DisposableStore();
 
@@ -2146,39 +2164,44 @@ class ExtHostChatAgent {
       }
       updateScheduled = true;
       queueMicrotask(() => {
-        this._proxy.$updateAgent(this._handle, {
-          icon: !this._iconPath
-            ? undefined
-            : this._iconPath instanceof URI
-              ? this._iconPath
-              : "light" in this._iconPath
-                ? this._iconPath.light
+        Promise.resolve(
+          this._proxy.$updateAgent(this._handle, {
+            icon: !this._iconPath
+              ? undefined
+              : this._iconPath instanceof URI
+                ? this._iconPath
+                : "light" in this._iconPath
+                  ? this._iconPath.light
+                  : undefined,
+            iconDark: !this._iconPath
+              ? undefined
+              : "dark" in this._iconPath
+                ? this._iconPath.dark
                 : undefined,
-          iconDark: !this._iconPath
-            ? undefined
-            : "dark" in this._iconPath
-              ? this._iconPath.dark
-              : undefined,
-          themeIcon:
-            this._iconPath instanceof extHostTypes.ThemeIcon
-              ? this._iconPath
-              : undefined,
-          hasFollowups: this._followupProvider !== undefined,
-          helpTextPrefix:
-            !this._helpTextPrefix || typeof this._helpTextPrefix === "string"
-              ? this._helpTextPrefix
-              : typeConvert.MarkdownString.from(this._helpTextPrefix),
-          helpTextPostfix:
-            !this._helpTextPostfix || typeof this._helpTextPostfix === "string"
-              ? this._helpTextPostfix
-              : typeConvert.MarkdownString.from(this._helpTextPostfix),
-          supportIssueReporting: this._supportIssueReporting,
-          additionalWelcomeMessage:
-            !this._additionalWelcomeMessage ||
-            typeof this._additionalWelcomeMessage === "string"
-              ? this._additionalWelcomeMessage
-              : typeConvert.MarkdownString.from(this._additionalWelcomeMessage),
-        });
+            themeIcon:
+              this._iconPath instanceof extHostTypes.ThemeIcon
+                ? this._iconPath
+                : undefined,
+            hasFollowups: this._followupProvider !== undefined,
+            helpTextPrefix:
+              !this._helpTextPrefix || typeof this._helpTextPrefix === "string"
+                ? this._helpTextPrefix
+                : typeConvert.MarkdownString.from(this._helpTextPrefix),
+            helpTextPostfix:
+              !this._helpTextPostfix ||
+              typeof this._helpTextPostfix === "string"
+                ? this._helpTextPostfix
+                : typeConvert.MarkdownString.from(this._helpTextPostfix),
+            supportIssueReporting: this._supportIssueReporting,
+            additionalWelcomeMessage:
+              !this._additionalWelcomeMessage ||
+              typeof this._additionalWelcomeMessage === "string"
+                ? this._additionalWelcomeMessage
+                : typeConvert.MarkdownString.from(
+                    this._additionalWelcomeMessage,
+                  ),
+          }),
+        ).catch(onUnexpectedError);
         updateScheduled = false;
       });
     };

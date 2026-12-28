@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IListService,
   WorkbenchList,
@@ -688,13 +688,16 @@ class TerminalTabsRenderer implements IListRenderer<
           ThemeIcon.asClassName(Codicon.splitHorizontal),
           true,
           async () => {
-            this._runForSelectionOrInstance(instance, async (e) => {
-              this._terminalService
-                .createTerminal({
-                  location: { parentTerminal: e },
-                })
-                ?.catch(onUnexpectedError);
-            });
+            this._runForSelectionOrInstance(
+              instance,
+              handleAsync(async (e) => {
+                this._terminalService
+                  .createTerminal({
+                    location: { parentTerminal: e },
+                  })
+                  ?.catch(onUnexpectedError);
+              }),
+            );
           },
         ),
       ),
@@ -709,8 +712,11 @@ class TerminalTabsRenderer implements IListRenderer<
               action.icon ? ThemeIcon.asClassName(action.icon) : undefined,
               true,
               async () => {
-                this._runForSelectionOrInstance(instance, (e) =>
-                  this._commandService.executeCommand(action.id, instance),
+                this._runForSelectionOrInstance(
+                  instance,
+                  handleAsync((e) =>
+                    this._commandService.executeCommand(action.id, instance),
+                  ),
                 );
               },
             ),
@@ -726,8 +732,9 @@ class TerminalTabsRenderer implements IListRenderer<
           ThemeIcon.asClassName(Codicon.trashcan),
           true,
           async () => {
-            this._runForSelectionOrInstance(instance, (e) =>
-              this._terminalService.safeDisposeTerminal(e),
+            this._runForSelectionOrInstance(
+              instance,
+              handleAsync((e) => this._terminalService.safeDisposeTerminal(e)),
             );
           },
         ),
@@ -760,7 +767,9 @@ class TerminalTabsRenderer implements IListRenderer<
     } else {
       callback(instance);
     }
-    this._terminalGroupService.focusTabs();
+    Promise.resolve(this._terminalGroupService.focusTabs()).catch(
+      onUnexpectedError,
+    );
     this._listService.lastFocusedList?.focusNext();
   }
 }

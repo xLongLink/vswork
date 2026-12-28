@@ -477,19 +477,23 @@ export function activate(context: vscode.ExtensionContext) {
           connectionPausedEvent.event((_) => handleConnectionPause());
           handleConnectionPause();
 
-          proxySocket.on("data", async (data) => {
-            await maybeSlowdown();
-            remoteReady = remoteSocket.write(data);
-            if (!remoteReady) {
-              proxySocket.pause();
-            }
+          proxySocket.on("data", (data) => {
+            (async () => {
+              await maybeSlowdown();
+              remoteReady = remoteSocket.write(data);
+              if (!remoteReady) {
+                proxySocket.pause();
+              }
+            })().catch(console.error);
           });
-          remoteSocket.on("data", async (data) => {
-            await maybeSlowdown();
-            localReady = proxySocket.write(data);
-            if (!localReady) {
-              remoteSocket.pause();
-            }
+          remoteSocket.on("data", (data) => {
+            (async () => {
+              await maybeSlowdown();
+              localReady = proxySocket.write(data);
+              if (!localReady) {
+                remoteSocket.pause();
+              }
+            })().catch(console.error);
           });
           proxySocket.on("drain", () => {
             localReady = true;
@@ -624,13 +628,15 @@ export function activate(context: vscode.ExtensionContext) {
         }
         vscode.workspace.registerRemoteAuthorityResolver("test", {
           async resolve(_authority: string): Promise<vscode.ResolvedAuthority> {
-            setTimeout(async () => {
-              await vscode.window.showErrorMessage(
-                "Just a custom message.",
-                { modal: true, useCustom: true },
-                "OK",
-                "Great",
-              );
+            setTimeout(() => {
+              (async () => {
+                await vscode.window.showErrorMessage(
+                  "Just a custom message.",
+                  { modal: true, useCustom: true },
+                  "OK",
+                  "Great",
+                );
+              })().catch(console.error);
             }, 2000);
             throw vscode.RemoteAuthorityResolverError.NotAvailable(
               "Intentional Error",

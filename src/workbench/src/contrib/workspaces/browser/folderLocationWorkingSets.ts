@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Sequencer } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -349,7 +350,9 @@ export class FolderLocationWorkingSetsContribution
     this.workingSets = this.workingSets.filter((entry) => entry !== previous);
     this.workingSets.push({ key, workingSet });
     if (previous) {
-      this.editorGroupsService.deleteWorkingSet(previous.workingSet);
+      Promise.resolve(
+        this.editorGroupsService.deleteWorkingSet(previous.workingSet),
+      ).catch(onUnexpectedError);
     }
 
     // The location being entered is about to be restored, so it is the last to be evicted
@@ -358,7 +361,9 @@ export class FolderLocationWorkingSetsContribution
         (entry) => entry.key !== protectedKey,
       );
       const [evicted] = this.workingSets.splice(index, 1);
-      this.editorGroupsService.deleteWorkingSet(evicted.workingSet);
+      Promise.resolve(
+        this.editorGroupsService.deleteWorkingSet(evicted.workingSet),
+      ).catch(onUnexpectedError);
     }
 
     this.store();
@@ -374,7 +379,9 @@ export class FolderLocationWorkingSetsContribution
         workingSet.name.startsWith(FOLDER_LOCATION_WORKING_SET_NAME_PREFIX) &&
         !referenced.has(workingSet.id)
       ) {
-        this.editorGroupsService.deleteWorkingSet(workingSet);
+        Promise.resolve(
+          this.editorGroupsService.deleteWorkingSet(workingSet),
+        ).catch(onUnexpectedError);
       }
     }
   }

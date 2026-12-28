@@ -1517,7 +1517,9 @@ export interface IViewModel extends ITreeElement {
   }>;
   readonly onWillUpdateViews: Event<void>;
 
-  evaluateLazyExpression(expression: IExpressionContainer): void;
+  evaluateLazyExpression(
+    expression: IExpressionContainer,
+  ): void | Promise<void>;
 }
 
 export interface IEvaluate {
@@ -2139,7 +2141,10 @@ export interface IDebugService {
   /**
    * Adds a new function breakpoint for the given name.
    */
-  addFunctionBreakpoint(opts?: IFunctionBreakpointOptions, id?: string): void;
+  addFunctionBreakpoint(
+    opts?: IFunctionBreakpointOptions,
+    id?: string,
+  ): void | Promise<void>;
 
   /**
    * Updates an already existing function breakpoint.
@@ -2231,12 +2236,12 @@ export interface IDebugService {
   /**
    * Adds a new watch expression and evaluates it against the debug adapter.
    */
-  addWatchExpression(name?: string): void;
+  addWatchExpression(name?: string): void | Promise<void>;
 
   /**
    * Renames a watch expression and evaluates it against the debug adapter.
    */
-  renameWatchExpression(id: string, newName: string): void;
+  renameWatchExpression(id: string, newName: string): void | Promise<void>;
 
   /**
    * Moves a watch expression to a new possition. Used for reordering watch expressions.

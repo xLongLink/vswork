@@ -364,29 +364,31 @@ function addCodeBlockCopyButtons() {
       button.className = "code-block-copy-button";
       button.setAttribute("aria-label", "Copy code block");
       button.appendChild(createCopyIcon());
-      button.addEventListener("click", async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const text = code.textContent ?? "";
-        try {
-          await navigator.clipboard.writeText(text);
-          button.replaceChildren(createCheckIcon());
-          button.classList.add("copied");
-          setTimeout(() => {
-            button.replaceChildren(createCopyIcon());
-            button.classList.remove("copied");
-          }, 2000);
-        } catch {
-          const selection = window.getSelection();
-          if (selection) {
-            selection.removeAllRanges();
-            const range = document.createRange();
-            range.selectNodeContents(code);
-            selection.addRange(range);
-            document.execCommand("copy");
-            selection.removeAllRanges();
+      button.addEventListener("click", (e) => {
+        (async () => {
+          e.preventDefault();
+          e.stopPropagation();
+          const text = code.textContent ?? "";
+          try {
+            await navigator.clipboard.writeText(text);
+            button.replaceChildren(createCheckIcon());
+            button.classList.add("copied");
+            setTimeout(() => {
+              button.replaceChildren(createCopyIcon());
+              button.classList.remove("copied");
+            }, 2000);
+          } catch {
+            const selection = window.getSelection();
+            if (selection) {
+              selection.removeAllRanges();
+              const range = document.createRange();
+              range.selectNodeContents(code);
+              selection.addRange(range);
+              document.execCommand("copy");
+              selection.removeAllRanges();
+            }
           }
-        }
+        })().catch(console.error);
       });
       pre.appendChild(button);
     }
@@ -444,7 +446,7 @@ async function copyImage(image: HTMLImageElement, retries = 5) {
 
 window.addEventListener(
   "message",
-  async (event) => {
+  (event) => {
     const data = event.data as ToWebviewMessage.Type;
     switch (data.type) {
       case "copyImage": {

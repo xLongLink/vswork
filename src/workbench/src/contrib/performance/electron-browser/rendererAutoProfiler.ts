@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { joinPath } from "@vswork/core/common/resources.js";
@@ -60,65 +60,67 @@ export class RendererProfiling {
         // SLOW threshold
         const slowThreshold = perfBaseline * 10; // ~10 frames at 64fps on MY machine
 
-        const obs = new PerformanceObserver(async (list) => {
-          obs.takeRecords();
-          const maxDuration = list
-            .getEntries()
-            .map((e) => e.duration)
-            .reduce((p, c) => Math.max(p, c), 0);
+        const obs = new PerformanceObserver(
+          handleAsync(async (list) => {
+            obs.takeRecords();
+            const maxDuration = list
+              .getEntries()
+              .map((e) => e.duration)
+              .reduce((p, c) => Math.max(p, c), 0);
 
-          if (maxDuration < slowThreshold) {
-            return;
-          }
+            if (maxDuration < slowThreshold) {
+              return;
+            }
 
-          if (
-            !configService.getValue(
-              "application.experimental.rendererProfiling",
-            )
-          ) {
-            _logService.debug(
-              `[perf] SLOW task detected (${maxDuration}ms) but renderer profiling is disabled via 'application.experimental.rendererProfiling'`,
+            if (
+              !configService.getValue(
+                "application.experimental.rendererProfiling",
+              )
+            ) {
+              _logService.debug(
+                `[perf] SLOW task detected (${maxDuration}ms) but renderer profiling is disabled via 'application.experimental.rendererProfiling'`,
+              );
+              return;
+            }
+
+            const sessionId = generateUuid();
+
+            _logService.warn(
+              `[perf] Renderer reported VERY LONG TASK (${maxDuration}ms), starting profiling session '${sessionId}'`,
             );
-            return;
-          }
 
-          const sessionId = generateUuid();
+            // pause observation, we'll take a detailed look
+            obs.disconnect();
 
-          _logService.warn(
-            `[perf] Renderer reported VERY LONG TASK (${maxDuration}ms), starting profiling session '${sessionId}'`,
-          );
+            // profile renderer for 5secs, analyse, and take action depending on the result
+            for (let i = 0; i < 3; i++) {
+              try {
+                const profile = await nativeHostService.profileRenderer(
+                  sessionId,
+                  5000,
+                );
+                const output = await profileAnalysisService.analyseBottomUp(
+                  profile,
+                  (_url) => "<<renderer>>",
+                  perfBaseline,
+                  true,
+                );
+                if (output === ProfilingOutput.Interesting) {
+                  this._store(profile, sessionId)?.catch(onUnexpectedError);
+                  break;
+                }
 
-          // pause observation, we'll take a detailed look
-          obs.disconnect();
-
-          // profile renderer for 5secs, analyse, and take action depending on the result
-          for (let i = 0; i < 3; i++) {
-            try {
-              const profile = await nativeHostService.profileRenderer(
-                sessionId,
-                5000,
-              );
-              const output = await profileAnalysisService.analyseBottomUp(
-                profile,
-                (_url) => "<<renderer>>",
-                perfBaseline,
-                true,
-              );
-              if (output === ProfilingOutput.Interesting) {
-                this._store(profile, sessionId)?.catch(onUnexpectedError);
+                timeout(15000)?.catch(onUnexpectedError); // wait 15s
+              } catch (err) {
+                _logService.error(err);
                 break;
               }
-
-              timeout(15000)?.catch(onUnexpectedError); // wait 15s
-            } catch (err) {
-              _logService.error(err);
-              break;
             }
-          }
 
-          // reconnect the observer
-          obs.observe({ entryTypes: ["longtask"] });
-        });
+            // reconnect the observer
+            obs.observe({ entryTypes: ["longtask"] });
+          }),
+        );
 
         obs.observe({ entryTypes: ["longtask"] });
         this._observer = obs;

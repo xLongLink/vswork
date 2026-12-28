@@ -1203,7 +1203,9 @@ CommandsRegistry.registerCommand({
   id: ADD_TO_WATCH_ID,
   handler: async (accessor: ServicesAccessor, context: IVariablesContext) => {
     const debugService = accessor.get(IDebugService);
-    debugService.addWatchExpression(context.variable.evaluateName);
+    Promise.resolve(
+      debugService.addWatchExpression(context.variable.evaluateName),
+    ).catch(onUnexpectedError);
   },
 });
 

@@ -783,7 +783,9 @@ suite("Sessions - Bulk archive undo", () => {
     const gate = new DeferredPromise<void>();
     const firstStarted = new DeferredPromise<void>();
     test.state.gate = gate.p;
-    test.state.onStart = () => firstStarted.complete();
+    test.state.onStart = () => {
+      void firstStarted.complete();
+    };
     const run = test.run();
     await firstStarted.p;
     const startedBeforeCompletion = [...test.state.started];

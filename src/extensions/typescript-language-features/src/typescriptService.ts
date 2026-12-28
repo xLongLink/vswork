@@ -242,9 +242,9 @@ export interface ITypeScriptServiceClient {
   readonly capabilities: ClientCapabilities;
   readonly onDidChangeCapabilities: vscode.Event<void>;
 
-  onReady(f: () => void): Promise<void>;
+  onReady(f: () => void | Promise<void>): Promise<void>;
 
-  showVersionPicker(): void;
+  showVersionPicker(): Promise<void>;
 
   readonly apiVersion: API;
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/actions.css";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -464,12 +464,12 @@ abstract class BaseSwitchWindow extends Action2 {
         ? { keybindings: keybindingService.lookupKeybindings(this.desc.id) }
         : undefined,
       hideInput: this.isQuickNavigate(),
-      onDidTriggerItemButton: async (context) => {
+      onDidTriggerItemButton: handleAsync(async (context) => {
         await nativeHostService.closeWindow({
           targetWindowId: context.item.windowId,
         });
         context.removeItem();
-      },
+      }),
     });
 
     if (pick) {

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { IDecoration, ITerminalAddon, Terminal } from "@xterm/xterm";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IAction, Separator } from "@vswork/core/common/actions.js";
@@ -586,22 +586,26 @@ export class DecorationAddon
       dom.addDisposableListener(
         element,
         dom.EventType.MOUSE_DOWN,
-        async (e) => {
+        handleAsync(async (e) => {
           e.stopImmediatePropagation();
-        },
+        }),
       ),
-      dom.addDisposableListener(element, dom.EventType.CLICK, async (e) => {
-        e.stopImmediatePropagation();
-        const actions = await this._getCommandActions(command);
-        this._contextMenuService.showContextMenu({
-          getAnchor: () => element,
-          getActions: () => actions,
-        });
-      }),
+      dom.addDisposableListener(
+        element,
+        dom.EventType.CLICK,
+        handleAsync(async (e) => {
+          e.stopImmediatePropagation();
+          const actions = await this._getCommandActions(command);
+          this._contextMenuService.showContextMenu({
+            getAnchor: () => element,
+            getActions: () => actions,
+          });
+        }),
+      ),
       dom.addDisposableListener(
         element,
         dom.EventType.CONTEXT_MENU,
-        async (e) => {
+        handleAsync(async (e) => {
           e.stopImmediatePropagation();
           const chatActions = await this._getCommandActions(command);
           const actions = this._getContextMenuActions();
@@ -609,7 +613,7 @@ export class DecorationAddon
             getAnchor: () => element,
             getActions: () => [...actions, ...chatActions],
           });
-        },
+        }),
       ),
     ];
   }
