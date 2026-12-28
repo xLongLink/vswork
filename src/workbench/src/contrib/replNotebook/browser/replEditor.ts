@@ -475,16 +475,18 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
     for (const group of this._editorGroupService.getGroups(
       GroupsOrder.MOST_RECENTLY_ACTIVE,
     )) {
+      const pane = group.activeEditorPane;
       if (
-        group.activeEditorPane !== this &&
-        group.activeEditorPane === this &&
+        pane !== this &&
+        pane instanceof ReplEditor &&
+        pane._notebookWidget.value &&
+        !pane._notebookWidget.value.isDisposed &&
+        pane._codeEditorWidget &&
         group.activeEditor?.matches(input)
       ) {
-        const notebook = this._notebookWidget.value?.getEditorViewState();
-        const input = this._codeEditorWidget.saveViewState();
         return {
-          notebook,
-          input,
+          notebook: pane._notebookWidget.value.getEditorViewState(),
+          input: pane._codeEditorWidget.saveViewState(),
         };
       }
     }

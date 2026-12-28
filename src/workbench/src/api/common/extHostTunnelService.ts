@@ -57,9 +57,7 @@ export namespace TunnelDtoConverter {
         port: tunnel.tunnelRemotePort,
       },
       localAddress: tunnel.localAddress,
-      public:
-        tunnel.privacy !== TunnelPrivacyId.ConstantPrivate &&
-        tunnel.privacy !== TunnelPrivacyId.ConstantPrivate,
+      public: tunnel.privacy !== TunnelPrivacyId.ConstantPrivate,
       privacy: tunnel.privacy,
       protocol: tunnel.protocol,
     };
