@@ -6,6 +6,9 @@ on:
       component:
         required: true
         type: string
+      mode:
+        type: string
+        default: both
 
 permissions:
   contents: read
@@ -13,24 +16,37 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
+    env:
+      COMPONENT: ${{ inputs.component }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Check and test workspace
+      - name: Check and run isolated Node tests
+        if: inputs.mode != 'electron'
         env:
-          COMPONENT: ${{ inputs.component }}
           TMPDIR: ${{ runner.temp }}
-          VSWORK_ELECTRON_REPORT: ${{ runner.temp }}/reports
+        run: bun run --cwd "src/$COMPONENT" ci --workers 4
+      - name: Assemble client and run Electron and integration suites
+        if: inputs.mode != 'node'
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: |
-          mkdir -p "$VSWORK_ELECTRON_REPORT"
-          xvfb-run -a bun run --cwd "src/$COMPONENT" ci --workers 4
+          bun run transpile-client
+          read -ra components <<< "$COMPONENT"
+          failed=0
+          for name in "${components[@]}"; do
+            mkdir -p "$RUNNER_TEMP/reports/$name"
+            VSWORK_ELECTRON_REPORT="$RUNNER_TEMP/reports/$name" \
+              xvfb-run -a bun run --cwd "src/$name" ci:electron --workers 4 || failed=1
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: electron-${{ inputs.component }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/reports/*.json
+          name: electron-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reports/**/*.json
           if-no-files-found: ignore
           retention-days: 7
