@@ -1354,7 +1354,11 @@ export class NotebookCellList
 
       const editorAttachedPromise = new Promise<void>((resolve, reject) => {
         Event.once(element.onDidChangeEditorAttachState)(() => {
-          element.editorAttached ? resolve() : reject();
+          if (element.editorAttached) {
+            resolve();
+          } else {
+            reject();
+          }
         });
       });
 

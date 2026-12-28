@@ -409,22 +409,16 @@ suite("DecorationsService", function () {
       data = service.getDecoration(uri2, true)!;
       assert.ok(data.tooltip); // emphazied items...
 
-      return new Promise<void>((resolve, reject) => {
-        const l = service.onDidChangeDecorations((e) => {
-          l.dispose();
-          try {
-            assert.ok(e.affectsResource(uri));
-            assert.ok(e.affectsResource(uri2));
-            resolve();
-            reg.dispose();
-          } catch (err) {
-            reject(err);
-            reg.dispose();
-          }
-        });
+      try {
+        const changed = Event.toPromise(service.onDidChangeDecorations);
         gone = true;
         emitter.fire([uri]);
-      });
+        const e = await changed;
+        assert.ok(e.affectsResource(uri));
+        assert.ok(e.affectsResource(uri2));
+      } finally {
+        reg.dispose();
+      }
     });
   });
 
