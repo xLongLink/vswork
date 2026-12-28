@@ -275,15 +275,22 @@ function importedPackage(specifier: string, config: RunnerConfig) {
 	return name !== undefined && !(config.builtins?.includes(name) ?? isBuiltin(name)) ? name : undefined;
 }
 
-type GraphSpec = string | [specifier: string, root: boolean, data: [string, string] | null];
+export interface GraphSpec {
+	specifier: string;
+	root: boolean;
+	type_only: boolean;
+	data: [string, string] | null;
+}
 
 interface GraphSnapshot {
 	aliases: Aliases;
 	builtins: string[];
-	entries: [path: string, specs: GraphSpec[] | null][];
+	entries: [path: string, module: { specs: GraphSpec[] } | null][];
 }
 
-function resolveGraph({ aliases, builtins, entries }: GraphSnapshot) {
+type Resolution = { File?: number; Pkg?: number; Read?: number; DataDir?: number };
+
+export function resolveGraph({ aliases, builtins, entries }: GraphSnapshot) {
 	const files = new Map<string, number>();
 	const directories = new Map<string, number[]>();
 	for (const [index, [path]] of entries.entries()) {
@@ -300,12 +307,12 @@ function resolveGraph({ aliases, builtins, entries }: GraphSnapshot) {
 	const packages: string[] = [];
 	const read = (path: string) => ({ Read: reads.push(path) - 1 });
 
-	function resolve(from: string, spec: string, root = false, data: [string, string] | null = null) {
+	function resolve(from: string, { specifier: spec, root, data }: GraphSpec): Resolution {
 		const relative = spec.startsWith('./') || spec.startsWith('../') || (data && (spec === '.' || spec === '..'));
 		const path = root ? spec : relative ? relativePath(from, spec) : resolveAlias(data ? `${spec}/` : spec, aliases);
 		if (path === undefined) {
 			const name = data || relative ? undefined : importedPackage(spec, { builtins });
-			return name === undefined ? 'None' : { Pkg: packages.push(name) - 1 };
+			return name === undefined ? {} : { Pkg: packages.push(name) - 1 };
 		}
 		if (!data) {
 			const file = resolveFile(path, files);
@@ -317,7 +324,7 @@ function resolveGraph({ aliases, builtins, entries }: GraphSnapshot) {
 		const dir = path.replace(/\/+$/, '');
 		const children = directories.get(dir);
 		if (!children) {
-			return 'None';
+			return {};
 		}
 		if (data) {
 			const [start, end] = data;
@@ -325,16 +332,16 @@ function resolveGraph({ aliases, builtins, entries }: GraphSnapshot) {
 				const name = entries[index][0].slice(dir.length + 1);
 				return entries[index][1] === null && name.length >= start.length + end.length && name.startsWith(start) && name.endsWith(end);
 			};
-			return dir.split('/').length >= 3 && children.some(matches) ? { DataDir: dataDirs.push([dir, start, end]) - 1 } : 'None';
+			return dir.split('/').length >= 3 && children.some(matches) ? { DataDir: dataDirs.push([dir, start, end]) - 1 } : {};
 		}
 		// Large folders dominated by source files are usually path manipulation, not fixture reads.
 		if (children.length > 30 && children.filter(i => entries[i][1] !== null).length * 2 > children.length) {
-			return 'None';
+			return {};
 		}
 		return read(dir);
 	}
 
-	const resolutions = entries.map(([path, specs]) => specs?.map(spec => (typeof spec === 'string' ? resolve(path, spec) : resolve(path, ...spec))) ?? []);
+	const resolutions = entries.map(([path, module]) => module?.specs.map(spec => resolve(path, spec)) ?? []);
 	return { resolutions, packages, reads, dataDirs };
 }
 
@@ -388,10 +395,8 @@ if (import.meta.main) {
 		}
 		return JSON.parse(line.value);
 	};
-	const { config, files, snapshot, changed, harness, graph } = await read();
-	if (graph) {
-		console.log(JSON.stringify(resolveGraph(graph)));
-	} else if (harness) {
+	const { config, files, snapshot, changed, harness } = await read();
+	if (harness) {
 		console.log(JSON.stringify(harnessModules(harness)));
 	} else {
 		const impact = dependencyImpact(config, files);

@@ -190,9 +190,9 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 		graph.node_count(),
 		decls,
 		pinned,
-		graph.packages.len(),
-		graph.edges,
-		graph.unresolved
+		graph.summary.packages.len(),
+		graph.summary.edges,
+		graph.summary.unresolved
 	);
 	println!(
 		"read + analyze: {analyze_ms} ms, link: {link_ms} ms ({} threads)",
@@ -203,7 +203,7 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 		.iter()
 		.filter(|e| e.facts.as_ref().is_some_and(|f| f.global_effects))
 		.count();
-	let closure = graph.effectful.iter().filter(|e| **e).count();
+	let closure = graph.summary.effectful.iter().filter(|e| **e).count();
 	println!(
 		"modules with global load-time effects: {roots}, modules that load one (transitively): {closure} of {code}"
 	);
@@ -214,7 +214,7 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 				println!(
 					"  {p}: global_effects={} effectful={}",
 					e.facts.as_ref().is_some_and(|f| f.global_effects),
-					graph.effectful[i as usize]
+					graph.summary.effectful[i as usize]
 				);
 				// Follow effectful loads down to a module with its own global effects.
 				let mut cur = i;
@@ -225,9 +225,9 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 					.is_some_and(|f| !f.global_effects)
 					&& chain.len() < 20
 				{
-					let Some(&next) = graph.loads[cur as usize]
+					let Some(&next) = graph.summary.loads[cur as usize]
 						.iter()
-						.find(|&&t| graph.effectful[t as usize])
+						.find(|&&t| graph.summary.effectful[t as usize])
 					else {
 						break;
 					};
@@ -551,12 +551,8 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 		let Some(f) = snap.find(test) else {
 			continue;
 		};
-		let mut targets = vec![false; graph.node_count()];
-		for &s in seeds {
-			targets[s as usize] = true;
-		}
 		let roots: Vec<u32> = graph.file_nodes(f as usize).collect();
-		let Some(path) = graph.path_from(&roots, &[], &targets) else {
+		let Some(path) = graph.path_from(&roots, seeds)? else {
 			continue;
 		};
 		let seed = path[path.len() - 1].0;
@@ -658,23 +654,22 @@ fn replay(
 		rows.push(row);
 		if hubs && sel.run_all.is_none() && row[3] > 0.05 {
 			let paths: Vec<&str> = changes.iter().map(|c| c.path.as_str()).collect();
-			let (seeds, _) = changed_nodes(&base, &bg, &head, &hg, &paths);
+			let (seeds, _) = changed_nodes(&base, &bg, &head, &hg, &paths)?;
 			let unit_tests = all_tests.len() as f64;
 			let mut widest: Option<(String, f64)> = None;
 			for seed in seeds {
-				let f = hg.node_file[seed as usize];
+				let f = hg.summary.node_file[seed as usize];
 				if f == u32::MAX {
 					continue;
 				}
 				let reached = hg
-					.dependent_files([seed])
-					.0
+					.dependent_files(&[seed])?
 					.iter()
 					.enumerate()
 					.filter(|(i, r)| **r && head.entries[*i].role == Role::UnitTest)
 					.count() as f64 / unit_tests;
 				let entry = &head.entries[f as usize];
-				let local = (seed - hg.base[f as usize]) as usize;
+				let local = (seed - hg.summary.base[f as usize]) as usize;
 				let key = entry
 					.facts
 					.as_ref()

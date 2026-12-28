@@ -20,6 +20,7 @@ use oxc_syntax::{
 	scope::ScopeId,
 	symbol::{SymbolFlags, SymbolId},
 };
+use serde::{Serialize, Serializer};
 use xxhash_rust::xxh3::{Xxh3, xxh3_64};
 
 use crate::config::Config;
@@ -27,7 +28,7 @@ use crate::config::Config;
 /// A module specifier: from an import or export, a dynamic import, `require`, or a string literal
 /// that looks like a module or file path (a relative path or one starting with a path alias, such
 /// as a worker entry point or a fixture folder).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ImportSpec {
 	pub specifier: String,
 	/// True when the module is not loaded at runtime because only types are used from it.
@@ -42,21 +43,22 @@ pub struct ImportSpec {
 	pub data: Option<(String, String)>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub enum Imported {
 	Named(String),
 	Default,
 	Namespace,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ImportBinding {
 	pub spec: u32,
 	pub imported: Imported,
+	#[serde(skip)]
 	pub value_used: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
 pub enum Ref {
 	/// Another declaration (or member) of the same module.
 	Local(u32),
@@ -72,7 +74,7 @@ pub enum Ref {
 }
 
 /// What a class extends or implements, when code outside the analysis may call its methods.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub enum Heritage {
 	/// A class or interface that is not analyzed, such as Node.js's `Transform`, the DOM's
 	/// `HTMLElement` or an interface of an npm package. Its code calls the class's methods by
@@ -87,7 +89,7 @@ pub enum Heritage {
 }
 
 /// Where a type comes from, for the types that classes implement (see `FileFacts::type_decls`).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub enum TypeOrigin {
 	/// A global type, or a type of an npm package or a Node.js module.
 	External,
@@ -97,7 +99,7 @@ pub enum TypeOrigin {
 	Local(String),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub enum ExportTarget {
 	Local(u32),
 	Binding(u32),
@@ -107,28 +109,39 @@ pub enum ExportTarget {
 
 /// A runtime declaration of a module, or a member of one. Index 0 is the module initializer,
 /// which holds the statements that run when the module is loaded.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct Decl {
+	#[serde(skip)]
 	pub key: String,
+	#[serde(skip)]
 	pub hash: u64,
+	#[serde(skip_serializing_if = "Vec::is_empty")]
 	pub refs: Vec<Ref>,
 	/// The declaration has load-time side effects, so the module initializer depends on it.
 	pub pinned: bool,
 	/// Members reachable as `X.member` (enum members, object literal properties, namespace
 	/// exports, static class members), sorted by name.
+	#[serde(skip_serializing_if = "Vec::is_empty")]
 	pub members: Vec<(Box<str>, u32)>,
 	/// Every member declaration, including instance methods.
+	#[serde(skip_serializing_if = "Vec::is_empty")]
 	pub children: Vec<u32>,
 	/// For instance methods: the method name (as a name id). Code only reaches the method if
 	/// it uses that property name somewhere.
+	#[serde(serialize_with = "serialize_gate", skip_serializing_if = "is_zero")]
 	pub gate: u64,
 	/// Property names (as name ids) this declaration accesses: `x.name`, `{ name } = x`, 'name'.
+	#[serde(
+		serialize_with = "serialize_names",
+		skip_serializing_if = "Vec::is_empty"
+	)]
 	pub uses: Vec<u64>,
 	/// For classes: what they extend or implement that may call their methods.
+	#[serde(skip_serializing_if = "Vec::is_empty")]
 	pub heritage: Vec<Heritage>,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct FileFacts {
 	pub decls: Vec<Decl>,
 	pub specs: Vec<ImportSpec>,
@@ -139,43 +152,42 @@ pub struct FileFacts {
 	/// Specs loaded when the module is evaluated, in source order.
 	pub loads: Vec<u32>,
 	/// Number of `test(...)` calls, used as a cost estimate for test files.
+	#[serde(skip)]
 	pub tests: u32,
 	/// The path segments in the module's strings and template literal parts (as name ids, sorted):
 	/// the names of the folders it may compute paths to, such as the `'__snapshots__'` of a
 	/// snapshot helper or the `test-cases` of `${dir}${sep}test-cases${sep}${name}`.
+	#[serde(skip)]
 	pub path_segments: Vec<u64>,
 	/// Loading the module has effects outside of it, such as registering with a registry.
 	pub global_effects: bool,
 	/// The top-level statements whose relative order affects module evaluation, in source
 	/// order: initializer statements and declarations whose load-time code has effects or reads
 	/// mutable module state, as (identity, declaration).
+	#[serde(skip)]
 	pub order: Vec<(u64, u32)>,
-	/// The node of each exported name (see `export_decl`), sorted by name.
+	/// The node of each exported name, so retargeting an export changes its consumers.
 	pub export_decls: Vec<(String, u32)>,
 	/// The node standing for the `export * from` list, if any.
 	pub star_decl: Option<u32>,
 	/// The types that the module declares or exports (interfaces, type aliases, classes and
 	/// re-exports), with the types they extend, are aliases of or re-export, sorted by name.
 	pub type_decls: Vec<(String, Vec<TypeOrigin>)>,
+	#[serde(skip)]
 	pub error: bool,
 }
 
-impl FileFacts {
-	/// All targets of an exported name. Declaration merging can give one name several targets.
-	pub fn exports_named(&self, name: &str) -> &[(String, ExportTarget)] {
-		let start = self.exports.partition_point(|(n, _)| n.as_str() < name);
-		let end = start + self.exports[start..].partition_point(|(n, _)| n.as_str() == name);
-		&self.exports[start..end]
-	}
+fn is_zero(id: &u64) -> bool {
+	*id == 0
+}
 
-	/// The node of an exported name. Its content is what the name is bound to, so retargeting an
-	/// export changes it even when no declaration changes.
-	pub fn export_decl(&self, name: &str) -> Option<u32> {
-		self.export_decls
-			.binary_search_by(|(n, _)| n.as_str().cmp(name))
-			.ok()
-			.map(|i| self.export_decls[i].1)
-	}
+// Preserve 64-bit name identities across JSON and JavaScript.
+fn serialize_gate<S: Serializer>(id: &u64, serializer: S) -> Result<S::Ok, S::Error> {
+	serializer.collect_str(id)
+}
+
+fn serialize_names<S: Serializer>(ids: &[u64], serializer: S) -> Result<S::Ok, S::Error> {
+	serializer.collect_seq(ids.iter().map(u64::to_string))
 }
 
 /// Stable id of a property name.
