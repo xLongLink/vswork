@@ -52,7 +52,7 @@ export async function runTypeScript(
     .cwd(root)
     .quiet()
     .nothrow();
-  const lines = stripANSI(`${result.stdout}\n${result.stderr}`)
+  const lines = stripANSI(`${result.text()}\n${result.stderr.toString()}`)
     .split(/\r?\n/)
     .map((line) => line.trim().replace(timestampRegex, ""))
     .filter((line) => line && !line.startsWith("✓ No type errors"));

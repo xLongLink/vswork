@@ -443,7 +443,9 @@ async function removeProfileData(
         maxRetries: 10,
       });
     } catch (error) {
-      logger.log(`Failed to remove test profile '${profilePath}': ${error}`);
+      logger.log(
+        `Failed to remove test profile '${profilePath}': ${String(error)}`,
+      );
     }
   }
 }

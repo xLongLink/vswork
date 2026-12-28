@@ -194,7 +194,7 @@ async function launchBrowser(options: LaunchOptions, endpoint: string) {
       );
     } catch (error) {
       logger.log(
-        `Playwright (Browser): Failed to start playwright tracing (${error})`,
+        `Playwright (Browser): Failed to start playwright tracing (${String(error)})`,
       ); // do not fail the build when this fails
     }
   }

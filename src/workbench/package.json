@@ -4,14 +4,14 @@
 	"type": "module",
 	"exports": {
 		"./tests/*.js": "./tests/*.ts",
-		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
-		"./*": "./src/*"
+		"./*.css": "./src/*.css"
 	},
 	"scripts": {
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
+		"lint": "bun run --cwd ../.. lint src/workbench",
 		"ci": "bun build/index.ts ci",
 		"clean": "bun build/index.ts clean"
 	},
@@ -51,6 +51,7 @@
 		"@vscode/component-explorer": "^0.2.1-161",
 		"@vswork/build": "workspace:*",
 		"@vswork/sessions": "workspace:*",
+		"electron": "43.8.13",
 		"events": "^3.3.0",
 		"sinon": "^12.0.1",
 		"source-map-support": "^0.5.21"

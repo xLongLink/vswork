@@ -78,8 +78,8 @@ interface TextUpdateEventInit extends EventInit {
 	compositionEnd: number;
 }
 
-interface TextFormat {
-	new(options?: TextFormatInit): TextFormat;
+declare class TextFormat {
+	constructor(options?: TextFormatInit);
 
 	readonly rangeStart: number;
 	readonly rangeEnd: number;
@@ -97,8 +97,8 @@ interface TextFormatInit {
 type UnderlineStyle = 'none' | 'solid' | 'dotted' | 'dashed' | 'wavy';
 type UnderlineThickness = 'none' | 'thin' | 'thick';
 
-interface TextFormatUpdateEvent extends Event {
-	new(type: DOMString, options?: TextFormatUpdateEventInit): TextFormatUpdateEvent;
+declare class TextFormatUpdateEvent extends Event {
+	constructor(type: DOMString, options?: TextFormatUpdateEventInit);
 	getTextFormats(): TextFormat[];
 }
 
@@ -106,8 +106,8 @@ interface TextFormatUpdateEventInit extends EventInit {
 	textFormats: TextFormat[];
 }
 
-interface CharacterBoundsUpdateEvent extends Event {
-	new(type: DOMString, options?: CharacterBoundsUpdateEventInit): CharacterBoundsUpdateEvent;
+declare class CharacterBoundsUpdateEvent extends Event {
+	constructor(type: DOMString, options?: CharacterBoundsUpdateEventInit);
 
 	readonly rangeStart: number;
 	readonly rangeEnd: number;

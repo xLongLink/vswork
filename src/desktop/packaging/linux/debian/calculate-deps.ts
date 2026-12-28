@@ -101,7 +101,7 @@ function calculatePackageDeps(
   const dpkgShlibdepsResult = spawnSync("perl", cmd, { cwd: chromiumSysroot });
   if (dpkgShlibdepsResult.status !== 0) {
     throw new Error(
-      `dpkg-shlibdeps failed with exit code ${dpkgShlibdepsResult.status}. stderr:\n${dpkgShlibdepsResult.stderr} `,
+      `dpkg-shlibdeps failed with exit code ${dpkgShlibdepsResult.status}. stderr:\n${String(dpkgShlibdepsResult.stderr)} `,
     );
   }
 

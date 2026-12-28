@@ -12,14 +12,15 @@
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
+		"lint": "bun run --cwd ../.. lint --max-warnings 0 src/server",
 		"ci": "bun build/index.ts ci",
 		"clean": "bun build/index.ts clean",
 		"dev": "bun build/dev.mts",
 		"bundle": "bun build/index.ts bundle",
 		"bundle:web": "bun build/index.ts bundle:web",
-		"package": "bun build/index.ts package",
-		"package:web": "bun build/index.ts package:web",
-		"node": "bun build/index.ts node"
+		"package": "bun ../../build/server/index.ts",
+		"package:web": "bun ../../build/server/index.ts --web",
+		"node": "bun ../../build/server/node.ts"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",

@@ -124,7 +124,7 @@ export class QuickAccess {
         });
       } catch (error) {
         this.code.logger.log(
-          `QuickAccess: file search waitForQuickInputElements threw an error ${error}, will retry...`,
+          `QuickAccess: file search waitForQuickInputElements threw an error ${String(error)}, will retry...`,
         );
 
         retry = true;
@@ -217,7 +217,7 @@ export class QuickAccess {
       } catch (err) {
         if (++retries > 5) {
           throw new Error(
-            `QuickAccess.openQuickAccessWithRetry(kind: ${kind}) failed: ${err}`,
+            `QuickAccess.openQuickAccessWithRetry(kind: ${kind}) failed: ${String(err)}`,
           );
         }
 
@@ -265,7 +265,7 @@ export class QuickAccess {
         return element.id === commandId;
       } catch (error) {
         this.code.logger.log(
-          `QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): waiting for a focused command failed (${error}), will retry...`,
+          `QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): waiting for a focused command failed (${String(error)}), will retry...`,
         );
         return false;
       }
@@ -315,7 +315,7 @@ export class QuickAccess {
           throw err;
         }
         this.code.logger.log(
-          `QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): selectQuickInputElement failed (${err}), will retry...`,
+          `QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): selectQuickInputElement failed (${String(err)}), will retry...`,
         );
         try {
           await this.quickInput.closeQuickInput();

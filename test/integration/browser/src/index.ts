@@ -140,7 +140,7 @@ async function runTestsInBrowser(
           await promises.writeFile(absoluteLogsPath, log.contents);
         }
       } catch (error) {
-        console.error(`Error saving web client logs (${error})`);
+        console.error(`Error saving web client logs (${String(error)})`);
       }
 
       if (debug) {
@@ -150,7 +150,7 @@ async function runTestsInBrowser(
       try {
         await browser.close();
       } catch (error) {
-        console.error(`Error when closing browser: ${error}`);
+        console.error(`Error when closing browser: ${String(error)}`);
       }
 
       try {
@@ -158,7 +158,7 @@ async function runTestsInBrowser(
         await promisify(kill)(server.pid!);
       } catch (error) {
         console.error(
-          `Error when killing server process tree (pid: ${server.pid}): ${error}`,
+          `Error when killing server process tree (pid: ${server.pid}): ${String(error)}`,
         );
       }
 
@@ -226,9 +226,8 @@ async function gotoWithRetry(
 
 function consoleLogFn(msg: playwright.ConsoleMessage) {
   const type = msg.type();
-  const candidate = console[type];
-  if (candidate) {
-    return candidate;
+  if (typeof console[type as keyof Console] === "function") {
+    return (console[type as keyof Console] as typeof console.log).bind(console);
   }
 
   if (type === "warning") {

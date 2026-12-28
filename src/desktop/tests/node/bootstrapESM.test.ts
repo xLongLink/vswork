@@ -16,8 +16,8 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 const execFileAsync = promisify(execFile);
 const nodeRequire = createRequire(import.meta.url);
 const { createPackage, uncache } = nodeRequire("asar") as {
-  createPackage(source: string, destination: string): Promise<void>;
-  uncache(archive: string): boolean;
+  createPackage: (source: string, destination: string) => Promise<void>;
+  uncache: (archive: string) => boolean;
 };
 
 (process.versions.electron ? suite : suite.skip)("bootstrap ESM", () => {

@@ -4,14 +4,13 @@
 	"type": "module",
 	"exports": {
 		"./tests/*.js": "./tests/*.ts",
-		"./tests/*": "./tests/*",
-		"./*.js": "./src/*.ts",
-		"./*": "./src/*"
+		"./*.js": "./src/*.ts"
 	},
 	"scripts": {
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
+		"lint": "bun run --cwd ../.. lint src/desktop",
 		"ci": "bun build/index.ts ci",
 		"clean": "bun build/index.ts clean",
 		"dev": "bun build/dev.ts",
@@ -28,6 +27,7 @@
 	"devDependencies": {
 		"@electron/osx-sign": "^2.0.0",
 		"@vswork/build": "workspace:*",
+		"electron": "43.8.13",
 		"innosetup": "^6.4.1",
 		"tar": "^7.5.24",
 		"vscode-universal-bundler": "^0.1.3"

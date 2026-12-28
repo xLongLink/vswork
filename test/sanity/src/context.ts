@@ -386,7 +386,7 @@ export class TestContext {
         fs.rmSync(dir, { recursive: true, force: true });
         this.log(`Deleted temp directory: ${dir}`);
       } catch (error) {
-        this.warn(`Failed to delete temp directory: ${dir}: ${error}`);
+        this.warn(`Failed to delete temp directory: ${dir}: ${String(error)}`);
       }
     }
     this.tempDirs.clear();
@@ -395,7 +395,9 @@ export class TestContext {
       try {
         this.deleteWslDir(dir);
       } catch (error) {
-        this.warn(`Failed to delete WSL temp directory: ${dir}: ${error}`);
+        this.warn(
+          `Failed to delete WSL temp directory: ${dir}: ${String(error)}`,
+        );
       }
     }
     this.wslTempDirs.clear();
@@ -926,7 +928,7 @@ export class TestContext {
       return found ? cdhash : undefined;
     } catch (error) {
       this.log(
-        `Could not parse notarization ticket lookup for ${cdhash}: ${error}`,
+        `Could not parse notarization ticket lookup for ${cdhash}: ${String(error)}`,
       );
       return undefined;
     }

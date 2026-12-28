@@ -9,10 +9,12 @@ export function readTsConfig(
   configFilePath: string,
   overrides: ts.CompilerOptions = {},
 ): ts.ParsedCommandLine {
-  const parsed = ts.readConfigFile(configFilePath, ts.sys.readFile);
+  const parsed = ts.readConfigFile(configFilePath, (file) =>
+    ts.sys.readFile(file),
+  );
   if (parsed.error) {
     throw new Error(
-      `Cannot read ${configFilePath}. TS error: ${parsed.error.messageText}`,
+      `Cannot read ${configFilePath}. TS error: ${ts.flattenDiagnosticMessageText(parsed.error.messageText, "\n")}`,
     );
   }
 

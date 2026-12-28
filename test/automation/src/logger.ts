@@ -47,24 +47,19 @@ export async function measureAndLog<T>(
 
   logger.log(`Starting operation '${name}'...`);
 
-  let res: T | undefined = undefined;
-  let e: unknown;
+  let res: T;
   try {
     res = await promiseFactory();
   } catch (error) {
-    e = error;
-  }
-
-  if (e) {
     logger.log(
-      `Finished operation '${name}' with error ${e} after ${Date.now() - now}ms`,
+      `Finished operation '${name}' with error ${String(error)} after ${Date.now() - now}ms`,
     );
-    throw e;
+    throw error;
   }
 
   logger.log(
     `Finished operation '${name}' successfully after ${Date.now() - now}ms`,
   );
 
-  return res as unknown as T;
+  return res;
 }

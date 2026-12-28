@@ -4,7 +4,13 @@
   "type": "module",
   "scripts": {
     "build": "bun build/build.ts",
-    "ci": "cargo clippy --locked -- -D warnings && bun build/verify.ts",
-    "check": "cargo clippy --locked -- -D warnings && bun build/build.ts --check"
+    "check": "cargo check --locked && bun build/build.ts --check",
+    "test": "cargo test --locked && bun build/verify.ts",
+    "lint": "cargo clippy --locked -- -D warnings",
+    "ci": "bun run lint && bun run test",
+    "clean": "cargo clean && rm -rf dist"
+  },
+  "devDependencies": {
+    "@vswork/workbench": "workspace:*"
   }
 }

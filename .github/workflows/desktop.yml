@@ -63,25 +63,10 @@ jobs:
           bash src/artcraft/build/install.sh .
           bun run test-node --workers 4
       - run: bun run test:electron --workers 4
-      - if: env.PACKAGE == 'true'
-        run: |
-          VSCODE_NO_SOURCEMAP=1 bun run package
-          mkdir dist
       - if: env.PACKAGE == 'true' && runner.os == 'Windows'
-        run: |
-          bash src/artcraft/build/install.sh ../VSCode-win32-x64/resources/app
-          bun run --cwd src/desktop package vscode-win32-x64-inno-updater
-          bun run --cwd src/desktop package vscode-win32-x64-user-setup
-          cp .build/win32-x64/user-setup/*.exe dist/VSWork-win-x64.exe
+        run: VSCODE_NO_SOURCEMAP=1 bun run build:windows
       - if: env.PACKAGE == 'true' && runner.os == 'macOS'
-        run: |
-          mkdir dmg
-          mv ../VSCode-darwin-arm64/VSWork.app dmg/
-          bash src/artcraft/build/install.sh dmg/VSWork.app/Contents/Resources/app
-          codesign --force --deep --sign - dmg/VSWork.app
-          ln -s /Applications dmg/Applications
-          hdiutil create -volname VSWork -srcfolder dmg dist/VSWork-mac-arm64.dmg
-          hdiutil verify dist/VSWork-mac-arm64.dmg
+        run: VSCODE_NO_SOURCEMAP=1 bun run build:macos
       - if: env.PACKAGE == 'true'
         uses: actions/upload-artifact@v4
         with:

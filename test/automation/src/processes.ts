@@ -28,7 +28,7 @@ export async function teardown(
       try {
         process.kill(pid, 0); // throws an exception if the process doesn't exist anymore
         logger.log(
-          `Error tearing down process (pid: ${pid}, attempt: ${retries}): ${error}`,
+          `Error tearing down process (pid: ${pid}, attempt: ${retries}): ${String(error)}`,
         );
       } catch (error) {
         return; // Expected when process is gone

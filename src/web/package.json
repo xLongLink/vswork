@@ -10,11 +10,12 @@
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
+		"lint": "bun run --cwd ../.. lint --max-warnings 0 src/web",
 		"ci": "bun run check && bun run build && bun run test",
 		"clean": "bun build/index.ts clean",
 		"dev": "bun build/index.ts assemble && bun build/dev.mts",
 		"bundle": "bun build/index.ts bundle",
-		"package": "bun build/package.ts --minify"
+		"package": "bun ../../build/client/index.ts"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",

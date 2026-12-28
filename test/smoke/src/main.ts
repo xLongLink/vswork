@@ -109,7 +109,7 @@ function createLogger(): Logger {
 try {
   gracefulify(fs);
 } catch (error) {
-  logger.log(`Error enabling graceful-fs: ${error}`);
+  logger.log(`Error enabling graceful-fs: ${String(error)}`);
 }
 
 function getTestTypeSuffix(): string {
@@ -542,7 +542,7 @@ after(async function () {
     );
   } catch (error) {
     logger.log(
-      `Unable to delete smoke test workspace: ${error}. This indicates some process is locking the workspace folder.`,
+      `Unable to delete smoke test workspace: ${String(error)}. This indicates some process is locking the workspace folder.`,
     );
   }
 });

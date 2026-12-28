@@ -3,102 +3,87 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import * as os from "os";
-import * as fs from "fs";
-import * as net from "net";
-import { FileAccess } from "@vswork/core/common/network.js";
-import { run as runCli } from "./remoteExtensionHostAgentCli.js";
-import {
-  createServer as doCreateServer,
-  IServerAPI,
-} from "./remoteExtensionHostAgentServer.js";
-import {
-  parseArgs,
-  ErrorReporter,
-} from "@vswork/platform/environment/node/argv.js";
-import { join, dirname } from "@vswork/core/common/path.js";
-import { performance } from "perf_hooks";
-import { serverOptions } from "./serverEnvironmentService.js";
-import product from "@vswork/platform/product/common/product.js";
-import * as perf from "@vswork/core/common/performance.js";
+import * as fs from 'fs';
+import * as net from 'net';
+import * as os from 'os';
+import { performance } from 'perf_hooks';
 
-perf.mark("code/server/codeLoaded");
-(
-  global as unknown as { vscodeServerCodeLoadedTime?: number }
-).vscodeServerCodeLoadedTime = performance.now();
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { FileAccess } from '@vswork/core/common/network.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import * as perf from '@vswork/core/common/performance.js';
+import { ErrorReporter, parseArgs } from '@vswork/platform/environment/node/argv.js';
+import product from '@vswork/platform/product/common/product.js';
+
+import { run as runCli } from './remoteExtensionHostAgentCli.js';
+import { createServer as doCreateServer, IServerAPI } from './remoteExtensionHostAgentServer.js';
+import { serverOptions } from './serverEnvironmentService.js';
+
+perf.mark('code/server/codeLoaded');
+(global as unknown as { vscodeServerCodeLoadedTime?: number }).vscodeServerCodeLoadedTime = performance.now();
 
 const errorReporter: ErrorReporter = {
-  onMultipleValues: (id: string, usedValue: string) => {
-    console.error(
-      `Option '${id}' can only be defined once. Using value ${usedValue}.`,
-    );
-  },
-  onEmptyValue: (id) => {
-    console.error(`Ignoring option '${id}': Value must not be empty.`);
-  },
-  onUnknownOption: (id: string) => {
-    console.error(`Ignoring option '${id}': not supported for server.`);
-  },
-  onDeprecatedOption: (deprecatedOption: string, message) => {
-    console.warn(`Option '${deprecatedOption}' is deprecated: ${message}`);
-  },
+    onMultipleValues: (id: string, usedValue: string) => {
+        console.error(`Option '${id}' can only be defined once. Using value ${usedValue}.`);
+    },
+    onEmptyValue: (id) => {
+        console.error(`Ignoring option '${id}': Value must not be empty.`);
+    },
+    onUnknownOption: (id: string) => {
+        console.error(`Ignoring option '${id}': not supported for server.`);
+    },
+    onDeprecatedOption: (deprecatedOption: string, message) => {
+        console.warn(`Option '${deprecatedOption}' is deprecated: ${message}`);
+    }
 };
 
 const args = parseArgs(process.argv.slice(2), serverOptions, errorReporter);
 // CLIs set this for servers that predate agent host discovery through the endpoint registry; keep it from child processes.
-delete process.env["VSCODE_AGENT_HOST_BRIDGE_CONNECTION_TOKEN"];
+delete process.env['VSCODE_AGENT_HOST_BRIDGE_CONNECTION_TOKEN'];
 
 const REMOTE_DATA_FOLDER =
-  args["server-data-dir"] ||
-  process.env["VSCODE_AGENT_FOLDER"] ||
-  join(os.homedir(), product.serverDataFolderName || ".vscode-remote");
-const USER_DATA_PATH =
-  args["user-data-dir"] || join(REMOTE_DATA_FOLDER, "data");
-const APP_SETTINGS_HOME = join(USER_DATA_PATH, "User");
-const GLOBAL_STORAGE_HOME = join(APP_SETTINGS_HOME, "globalStorage");
-const LOCAL_HISTORY_HOME = join(APP_SETTINGS_HOME, "History");
-const MACHINE_SETTINGS_HOME = join(USER_DATA_PATH, "Machine");
-args["user-data-dir"] = USER_DATA_PATH;
-const APP_ROOT = dirname(FileAccess.asFileUri("").fsPath);
-const BUILTIN_EXTENSIONS_FOLDER_PATH = join(
-  APP_ROOT,
-  process.env["VSCODE_DEV"] ? "src/extensions" : "extensions",
-);
-args["builtin-extensions-dir"] = BUILTIN_EXTENSIONS_FOLDER_PATH;
-args["extensions-dir"] =
-  args["extensions-dir"] || join(REMOTE_DATA_FOLDER, "extensions");
+    args['server-data-dir'] ||
+    process.env['VSCODE_AGENT_FOLDER'] ||
+    join(os.homedir(), product.serverDataFolderName || '.vscode-remote');
+const USER_DATA_PATH = args['user-data-dir'] || join(REMOTE_DATA_FOLDER, 'data');
+const APP_SETTINGS_HOME = join(USER_DATA_PATH, 'User');
+const GLOBAL_STORAGE_HOME = join(APP_SETTINGS_HOME, 'globalStorage');
+const LOCAL_HISTORY_HOME = join(APP_SETTINGS_HOME, 'History');
+const MACHINE_SETTINGS_HOME = join(USER_DATA_PATH, 'Machine');
+args['user-data-dir'] = USER_DATA_PATH;
+const APP_ROOT = dirname(FileAccess.asFileUri('').fsPath);
+const BUILTIN_EXTENSIONS_FOLDER_PATH = join(APP_ROOT, process.env['VSCODE_DEV'] ? 'src/extensions' : 'extensions');
+args['builtin-extensions-dir'] = BUILTIN_EXTENSIONS_FOLDER_PATH;
+args['extensions-dir'] = args['extensions-dir'] || join(REMOTE_DATA_FOLDER, 'extensions');
 
 [
-  REMOTE_DATA_FOLDER,
-  args["extensions-dir"],
-  USER_DATA_PATH,
-  APP_SETTINGS_HOME,
-  MACHINE_SETTINGS_HOME,
-  GLOBAL_STORAGE_HOME,
-  LOCAL_HISTORY_HOME,
+    REMOTE_DATA_FOLDER,
+    args['extensions-dir'],
+    USER_DATA_PATH,
+    APP_SETTINGS_HOME,
+    MACHINE_SETTINGS_HOME,
+    GLOBAL_STORAGE_HOME,
+    LOCAL_HISTORY_HOME
 ].forEach((f) => {
-  try {
-    if (!fs.existsSync(f)) {
-      fs.mkdirSync(f, { mode: 0o700, recursive: true });
+    try {
+        if (!fs.existsSync(f)) {
+            fs.mkdirSync(f, { mode: 0o700, recursive: true });
+        }
+    } catch (err) {
+        console.error(err);
     }
-  } catch (err) {
-    console.error(err);
-  }
 });
 
 /**
  * invoked by server-main.js
  */
 export function spawnCli() {
-  runCli(args, REMOTE_DATA_FOLDER, serverOptions)?.catch(onUnexpectedError);
+    runCli(args, REMOTE_DATA_FOLDER, serverOptions)?.catch(onUnexpectedError);
 }
 
 /**
  * invoked by server-main.js
  */
-export function createServer(
-  address: string | net.AddressInfo | null,
-): Promise<IServerAPI> {
-  return doCreateServer(address, args, REMOTE_DATA_FOLDER);
+export function createServer(address: string | net.AddressInfo | null): Promise<IServerAPI> {
+    return doCreateServer(address, args, REMOTE_DATA_FOLDER);
 }

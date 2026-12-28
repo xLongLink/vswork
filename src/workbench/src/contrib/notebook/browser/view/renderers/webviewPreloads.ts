@@ -981,12 +981,8 @@ async function webviewPreloads(ctx: PreloadContext) {
 
     // Highlight each node
     const highlightElements: Element[] = [];
-    for (const nodeIdx in nodes) {
-      const highlightElement = wrapNodeInHighlight(
-        nodes[nodeIdx],
-        tagName,
-        attributes,
-      );
+    for (const node of nodes) {
+      const highlightElement = wrapNodeInHighlight(node, tagName, attributes);
       highlightElements.push(highlightElement);
     }
 
@@ -1009,8 +1005,8 @@ async function webviewPreloads(ctx: PreloadContext) {
     // Return a function that cleans up the highlightElements.
     function _removeHighlights() {
       // Remove each of the created highlightElements.
-      for (const highlightIdx in highlightElements) {
-        _removeHighlight(highlightElements[highlightIdx]);
+      for (const highlightElement of highlightElements) {
+        _removeHighlight(highlightElement);
       }
     }
 
@@ -1021,8 +1017,8 @@ async function webviewPreloads(ctx: PreloadContext) {
     }
 
     function updateHighlights(attributes: any) {
-      for (const highlightIdx in highlightElements) {
-        _updateHighlight(highlightElements[highlightIdx], attributes);
+      for (const highlightElement of highlightElements) {
+        _updateHighlight(highlightElement, attributes);
       }
     }
 

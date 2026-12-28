@@ -3,152 +3,128 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { NullLogService } from "@vswork/platform/log/common/log.js";
-import {
-  IServerLifetimeOptions,
-  ServerLifetimeService,
-} from "../../src/node/serverLifetimeService.js";
+import assert from 'assert';
 
-suite("ServerLifetimeService", () => {
-  const ds = ensureNoDisposablesAreLeakedInTestSuite();
+import { DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 
-  function create(opts: IServerLifetimeOptions = {}): ServerLifetimeService {
-    return ds.add(
-      new ServerLifetimeService(
-        opts,
-        () => undefined as never,
-        new NullLogService(),
-      ),
-    );
-  }
+import { IServerLifetimeOptions, ServerLifetimeService } from '../../src/node/serverLifetimeService.js';
 
-  test("starts with no active consumers", () => {
-    const service = create();
-    assert.strictEqual(service.hasActiveConsumers, false);
-  });
+suite('ServerLifetimeService', () => {
+    const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("active() marks a consumer and dispose releases it", () => {
-    const service = create();
-    const d = service.active("test");
-    assert.strictEqual(service.hasActiveConsumers, true);
-    d.dispose();
-    assert.strictEqual(service.hasActiveConsumers, false);
-  });
+    function create(opts: IServerLifetimeOptions = {}): ServerLifetimeService {
+        return ds.add(new ServerLifetimeService(opts, () => undefined as never, new NullLogService()));
+    }
 
-  test("multiple active consumers require all to dispose", () => {
-    const service = create();
-    const d1 = service.active("a");
-    const d2 = service.active("b");
-    assert.strictEqual(service.hasActiveConsumers, true);
-    d1.dispose();
-    assert.strictEqual(service.hasActiveConsumers, true);
-    d2.dispose();
-    assert.strictEqual(service.hasActiveConsumers, false);
-  });
+    test('starts with no active consumers', () => {
+        const service = create();
+        assert.strictEqual(service.hasActiveConsumers, false);
+    });
 
-  test("same consumer name counted multiple times", () => {
-    const service = create();
-    const d1 = service.active("ext");
-    const d2 = service.active("ext");
-    assert.strictEqual(service.hasActiveConsumers, true);
-    d1.dispose();
-    assert.strictEqual(service.hasActiveConsumers, true);
-    d2.dispose();
-    assert.strictEqual(service.hasActiveConsumers, false);
-  });
+    test('active() marks a consumer and dispose releases it', () => {
+        const service = create();
+        const d = service.active('test');
+        assert.strictEqual(service.hasActiveConsumers, true);
+        d.dispose();
+        assert.strictEqual(service.hasActiveConsumers, false);
+    });
 
-  test("dispose is idempotent", () => {
-    const service = create();
-    const d1 = service.active("a");
-    const d2 = service.active("a");
-    d1.dispose();
-    d1.dispose();
-    assert.strictEqual(service.hasActiveConsumers, true);
-    d2.dispose();
-    assert.strictEqual(service.hasActiveConsumers, false);
-  });
+    test('multiple active consumers require all to dispose', () => {
+        const service = create();
+        const d1 = service.active('a');
+        const d2 = service.active('b');
+        assert.strictEqual(service.hasActiveConsumers, true);
+        d1.dispose();
+        assert.strictEqual(service.hasActiveConsumers, true);
+        d2.dispose();
+        assert.strictEqual(service.hasActiveConsumers, false);
+    });
 
-  test("does not exit when a consumer becomes active during shutdown", async () => {
-    let exits = 0;
-    let aborts = 0;
-    const service = ds.add(
-      new ServerLifetimeService(
-        { enableAutoShutdown: true, shutdownWithoutDelay: true },
-        () => {
-          exits++;
-          return undefined as never;
-        },
-        new NullLogService(),
-      ),
-    );
-    const shutdownBarrier = new DeferredPromise<void>();
-    ds.add(service.onWillShutdown((event) => event.join(shutdownBarrier.p)));
-    ds.add(service.onDidAbortShutdown(() => aborts++));
+    test('same consumer name counted multiple times', () => {
+        const service = create();
+        const d1 = service.active('ext');
+        const d2 = service.active('ext');
+        assert.strictEqual(service.hasActiveConsumers, true);
+        d1.dispose();
+        assert.strictEqual(service.hasActiveConsumers, true);
+        d2.dispose();
+        assert.strictEqual(service.hasActiveConsumers, false);
+    });
 
-    const firstConsumer = service.active("first");
-    firstConsumer.dispose();
-    const secondConsumer = ds.add(service.active("second"));
-    void shutdownBarrier.complete();
-    await timeout(0);
+    test('dispose is idempotent', () => {
+        const service = create();
+        const d1 = service.active('a');
+        const d2 = service.active('a');
+        d1.dispose();
+        d1.dispose();
+        assert.strictEqual(service.hasActiveConsumers, true);
+        d2.dispose();
+        assert.strictEqual(service.hasActiveConsumers, false);
+    });
 
-    assert.deepStrictEqual(
-      {
-        hasActiveConsumers: service.hasActiveConsumers,
-        exits,
-        aborts,
-      },
-      {
-        hasActiveConsumers: true,
-        exits: 0,
-        aborts: 1,
-      },
-    );
-    secondConsumer.dispose();
-    await timeout(0);
-    assert.strictEqual(exits, 1);
-  });
+    test('does not exit when a consumer becomes active during shutdown', async () => {
+        let exits = 0;
+        let aborts = 0;
+        const service = ds.add(
+            new ServerLifetimeService(
+                { enableAutoShutdown: true, shutdownWithoutDelay: true },
+                () => {
+                    exits++;
+                    return undefined as never;
+                },
+                new NullLogService()
+            )
+        );
+        const shutdownBarrier = new DeferredPromise<void>();
+        ds.add(service.onWillShutdown((event) => event.join(shutdownBarrier.p)));
+        ds.add(service.onDidAbortShutdown(() => aborts++));
 
-  test("does not exit when shutdown is delayed during a join", async () => {
-    let exits = 0;
-    const service = ds.add(
-      new ServerLifetimeService(
-        { enableAutoShutdown: true, shutdownWithoutDelay: true },
-        () => {
-          exits++;
-          return undefined as never;
-        },
-        new NullLogService(),
-      ),
-    );
-    const shutdownBarrier = new DeferredPromise<void>();
-    let shutdownCount = 0;
-    ds.add(
-      service.onWillShutdown((event) => {
-        shutdownCount++;
-        if (shutdownCount === 1) {
-          event.join(shutdownBarrier.p);
-        }
-      }),
-    );
+        const firstConsumer = service.active('first');
+        firstConsumer.dispose();
+        const secondConsumer = ds.add(service.active('second'));
+        void shutdownBarrier.complete();
+        await timeout(0);
 
-    const consumer = service.active("first");
-    consumer.dispose();
-    service.delay();
-    void shutdownBarrier.complete();
-    await timeout(0);
+        assert.deepStrictEqual(
+            { hasActiveConsumers: service.hasActiveConsumers, exits, aborts },
+            { hasActiveConsumers: true, exits: 0, aborts: 1 }
+        );
+        secondConsumer.dispose();
+        await timeout(0);
+        assert.strictEqual(exits, 1);
+    });
 
-    assert.deepStrictEqual(
-      {
-        shutdownCount,
-        exits,
-      },
-      {
-        shutdownCount: 2,
-        exits: 1,
-      },
-    );
-  });
+    test('does not exit when shutdown is delayed during a join', async () => {
+        let exits = 0;
+        const service = ds.add(
+            new ServerLifetimeService(
+                { enableAutoShutdown: true, shutdownWithoutDelay: true },
+                () => {
+                    exits++;
+                    return undefined as never;
+                },
+                new NullLogService()
+            )
+        );
+        const shutdownBarrier = new DeferredPromise<void>();
+        let shutdownCount = 0;
+        ds.add(
+            service.onWillShutdown((event) => {
+                shutdownCount++;
+                if (shutdownCount === 1) {
+                    event.join(shutdownBarrier.p);
+                }
+            })
+        );
+
+        const consumer = service.active('first');
+        consumer.dispose();
+        service.delay();
+        void shutdownBarrier.complete();
+        await timeout(0);
+
+        assert.deepStrictEqual({ shutdownCount, exits }, { shutdownCount: 2, exits: 1 });
+    });
 });

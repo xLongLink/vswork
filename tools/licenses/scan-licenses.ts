@@ -1339,7 +1339,7 @@ async function main(): Promise<void> {
       );
     } catch (err) {
       console.warn(
-        `  WARN: could not parse --cg notice (${cgNoticePath}): ${err}`,
+        `  WARN: could not parse --cg notice (${cgNoticePath}): ${String(err)}`,
       );
     }
   }
@@ -1833,7 +1833,7 @@ async function main(): Promise<void> {
     try {
       pkgs = parseCargoLock(fs.readFileSync(lockPath, "utf8"));
     } catch (err) {
-      console.warn(`  WARN: could not parse ${relPath}: ${err}`);
+      console.warn(`  WARN: could not parse ${relPath}: ${String(err)}`);
       continue;
     }
     console.log(`  ${relPath}: ${pkgs.length} packages`);

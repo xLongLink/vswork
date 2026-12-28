@@ -94,7 +94,7 @@ export async function retry<T>(
         try {
           await onBeforeRetry();
         } catch (error) {
-          console.warn(`onBeforeRetry failed with: ${error}`);
+          console.warn(`onBeforeRetry failed with: ${String(error)}`);
         }
       }
 
@@ -106,5 +106,5 @@ export async function retry<T>(
     }
   }
 
-  throw lastError;
+  throw lastError ?? new Error("retry failed with an unknown error");
 }

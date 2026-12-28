@@ -4,7 +4,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /workspace /home/ubuntu/.vswork-server \
     && chown ubuntu:ubuntu /workspace /home/ubuntu/.vswork-server
-ADD --link VSWork-server-linux-*.tar.gz /opt/
+ARG TARGETARCH
+ADD --link VSWork-server-linux-${TARGETARCH}.tar.gz /opt/
 USER ubuntu
 WORKDIR /workspace
 VOLUME ["/workspace", "/home/ubuntu/.vswork-server"]

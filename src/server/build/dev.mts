@@ -3,42 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parseServerArgs, startServer } from "@vswork/build/startServer";
-import { prepareLaunch } from "@vswork/build/launch";
-import path from "node:path";
-import open from "open";
+import path from 'node:path';
 
-const entryPoint = path.join(
-  import.meta.dirname,
-  "../../../out/server-main.js",
-);
+import { prepareLaunch } from '@vswork/build/launch';
+import { parseServerArgs, startServer } from '@vswork/build/startServer';
+import open from 'open';
+
+const entryPoint = path.join(import.meta.dirname, '../../../out/server-main.js');
 
 async function main() {
-  const { values: args, forwarded, enabled } = parseServerArgs("launch");
-  await prepareLaunch("server");
-  process.env.NODE_ENV = "development";
-  process.env.VSCODE_DEV = "1";
+    const { values: args, forwarded, enabled } = parseServerArgs('launch');
+    await prepareLaunch('server');
+    process.env.NODE_ENV = 'development';
+    process.env.VSCODE_DEV = '1';
 
-  if (args.help) {
-    console.log(
-      "bun run --cwd src/server dev [options]\n" +
-        " --launch              Opens a browser",
+    if (args.help) {
+        console.log('bun run --cwd src/server dev [options]\n' + ' --launch              Opens a browser');
+        startServer(entryPoint, ['--help']);
+        return;
+    }
+
+    process.env.VSCODE_SERVER_PORT = '9888';
+
+    startServer(
+        entryPoint,
+        forwarded,
+        enabled
+            ? (address) => {
+                  open(address).catch(console.error);
+              }
+            : undefined
     );
-    startServer(entryPoint, ["--help"]);
-    return;
-  }
-
-  process.env.VSCODE_SERVER_PORT = "9888";
-
-  startServer(
-    entryPoint,
-    forwarded,
-    enabled
-      ? (address) => {
-          open(address).catch(console.error);
-        }
-      : undefined,
-  );
 }
 
 await main();

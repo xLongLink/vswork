@@ -3,15 +3,14 @@
 	"private": true,
 	"type": "module",
 	"exports": {
-		"./tests/*.js": "./tests/*.ts",
-		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
-		"./*": "./src/*"
+		"./*.css": "./src/*.css"
 	},
 	"scripts": {
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
+		"lint": "bun run --cwd ../.. lint src/sessions",
 		"ci": "bun build/index.ts ci",
 		"clean": "bun build/index.ts clean",
 		"bundle": "bun build/index.ts bundle"
@@ -25,6 +24,7 @@
 	},
 	"devDependencies": {
 		"@vswork/build": "workspace:*",
+		"jsonc-parser": "3.3.1",
 		"sinon": "^12.0.1"
 	}
 }

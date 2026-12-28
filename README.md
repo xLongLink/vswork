@@ -67,6 +67,52 @@ Setup uses the frozen lockfiles and runs dependency scripts through Bun.
 Client and extension builds can run in parallel. Use the total for elapsed time.
 [Production bundles](build/bundle/index.ts) report entry points, localization, post-processing, source maps, and assets separately.
 
+### Build a distribution
+
+Use Bun 1.5.0. Run desktop builds on the target operating system.
+The CLI requires Cargo. Linux installers require `dpkg-deb`.
+
+| Command | Output |
+| --- | --- |
+| `bun run build:linux` | Debian package in `dist/` |
+| `bun run build:windows` | Windows user installer in `dist/` |
+| `bun run build:macos` | macOS disk image in `dist/` |
+| `bun run build:client` | Static browser client in `dist/client/` |
+| `bun run build:server` | Headless workspace server in `dist/server/` |
+| `bun run build:server:web` | Server with browser UI in `dist/server-web/` and Linux release archives on Linux |
+| `bun run build:docker` | Local image `vswork:latest` from the Linux server with UI |
+| `bun run build:cli` | Release binary in `dist/cli/` |
+
+Run `bun run build:docker --reuse` to use an existing Linux release archive.
+Start the image with `docker run --rm -p 127.0.0.1:8080:8080 vswork:latest`.
+Open the private URL from the startup log.
+
+### Connect a separate client
+
+Start `dist/server/bin/work-server --host 127.0.0.1 --port 8080 --connection-token-file /path/to/token`.
+Serve `dist/client/` over HTTPS. Set `remote-authority` in `dist/client/index.html`
+to the public server host and port, such as `workspace.example.org:443`.
+Set `server-base-path` if the server runs under a URL prefix.
+Forward WebSocket upgrades through the server's HTTPS proxy.
+
+Open `https://client.example.org/?folder=/workspace#tkn=TOKEN` with your token.
+The client removes the token from the URL and keeps it in the tab's session storage.
+For a same-origin reverse proxy, leave `remote-authority` empty and add `?remote` to the client URL.
+
+### Work on a module
+
+Run `bun run --cwd src/editor test` to test the editor.
+Replace `editor` with the workspace name and `test` with `build`, `check`, `lint`, `clean`, or `ci`.
+The [workspace resolver](build/shared/layout.ts) follows production dependencies when staging bundles.
+The [CI selector](build/shared/affected.ts) follows dependencies in reverse to test affected consumers.
+Shared changes trigger all component workflows.
+
+Run `bun run format:check` and `bun run lint` to check the full repository.
+CI publishes legacy warnings in `lint-report` and rejects warnings on added lines.
+The distribution scripts, web client
+and server also require zero warnings. Existing Code - OSS trees keep their original
+format and import order through scoped Bun overrides.
+
 ## Roadmap
 
 ### 1. Simplify the codebase
