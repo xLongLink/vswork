@@ -517,15 +517,17 @@ export class ReferenceWidget extends peekView.PeekViewWidget {
         ),
       );
     }
+    const fileRenderer = this._instantiationService.createInstance(
+      FileReferencesRenderer,
+    );
+    const referenceRenderer =
+      this._instantiationService.createInstance(OneReferenceRenderer);
     this._tree = this._instantiationService.createInstance(
       ReferencesTree,
       "ReferencesWidget",
       this._treeContainer,
       new Delegate(),
-      [
-        this._instantiationService.createInstance(FileReferencesRenderer),
-        this._instantiationService.createInstance(OneReferenceRenderer),
-      ],
+      [fileRenderer, referenceRenderer],
       this._instantiationService.createInstance(DataSource),
       treeOptions,
     );

@@ -28,6 +28,7 @@ import {
 import { CONTEXT_FIND_INPUT_FOCUSED } from "../../../../src/contrib/find/browser/findModel.js";
 import { INewFindReplaceState } from "../../../../src/contrib/find/browser/findState.js";
 import { withAsyncTestCodeEditor } from "../../../browser/testCodeEditor.js";
+import { TestClipboardService } from "@vswork/platform/tests/clipboard/common/testClipboardService.js";
 import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
 import {
   IContextKey,
@@ -101,7 +102,7 @@ function executeAction(
   instantiationService: IInstantiationService,
   editor: ICodeEditor,
   action: EditorAction,
-  args?: any,
+  args?: unknown,
 ): Promise<void> {
   return instantiationService.invokeFunction((accessor) => {
     return Promise.resolve(action.runEditorCommand(accessor, editor, args));
@@ -116,12 +117,18 @@ suite("FindController", () => {
   serviceCollection.set(IStorageService, new InMemoryStorageService());
 
   if (platform.isMacintosh) {
-    serviceCollection.set(IClipboardService, <any>{
-      readFindText: () => clipboardState,
-      writeFindText: (value: any) => {
-        clipboardState = value;
-      },
-    });
+    serviceCollection.set(
+      IClipboardService,
+      new (class extends TestClipboardService {
+        override readFindText() {
+          return Promise.resolve(clipboardState);
+        }
+        override writeFindText(value: string) {
+          clipboardState = value;
+          return Promise.resolve();
+        }
+      })(),
+    );
   }
 
   /* test('stores to the global clipboard buffer on start find action', async () => {

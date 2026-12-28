@@ -46,8 +46,8 @@ export class FloatingEditorToolbar
   constructor(
     editor: ICodeEditor,
     @IInstantiationService instantiationService: IInstantiationService,
-    @IKeybindingService keybindingService: IKeybindingService,
-    @IMenuService menuService: IMenuService,
+    @IKeybindingService _keybindingService: IKeybindingService,
+    @IMenuService _menuService: IMenuService,
   ) {
     super();
 

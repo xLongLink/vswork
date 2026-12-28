@@ -36,7 +36,7 @@ export const enum FindOptionOverride {
 }
 
 export interface INewFindReplaceState<
-  T extends { update: (value: T) => void } = { update: () => {} },
+  T extends { update: (value: T) => void } = { update: () => void },
 > {
   searchString?: string;
   replaceString?: string;
@@ -70,7 +70,7 @@ function effectiveOptionValue(
 }
 
 export class FindReplaceState<
-  T extends { update: (value: T) => void } = { update: () => {} },
+  T extends { update: (value: T) => void } = { update: () => void },
 > extends Disposable {
   private _searchString: string;
   private _replaceString: string;

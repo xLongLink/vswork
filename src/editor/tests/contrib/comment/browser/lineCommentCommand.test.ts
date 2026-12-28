@@ -274,16 +274,16 @@ suite("Editor Contrib - Line Comment Command", () => {
 
   test("_normalizeInsertionPoint", () => {
     const runTest = (
-      mixedArr: any[],
+      mixedArr: (string | number)[],
       tabSize: number,
       expected: number[],
       testName: string,
     ) => {
       const model = createSimpleModel(
-        mixedArr.filter((item, idx) => idx % 2 === 0),
+        mixedArr.filter((item) => typeof item === "string"),
       );
       const offsets = mixedArr
-        .filter((item, idx) => idx % 2 === 1)
+        .filter((item) => typeof item === "number")
         .map((offset) => {
           return {
             commentStrOffset: offset,

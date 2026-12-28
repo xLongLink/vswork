@@ -740,7 +740,7 @@ export function getNextFoldLine(
   if (foldingRegion !== null && foldingRegion.startLineNumber === lineNumber) {
     // Find max line number to stay within parent.
     const expectedParentIndex = foldingRegion.parentIndex;
-    let maxLineNumber = 0;
+    let maxLineNumber: number;
     if (expectedParentIndex !== -1) {
       maxLineNumber = foldingModel.regions.getEndLineNumber(
         foldingRegion.parentIndex,

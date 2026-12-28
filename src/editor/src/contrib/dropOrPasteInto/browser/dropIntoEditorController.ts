@@ -138,7 +138,7 @@ export class DropIntoEditorController
     this._postDropWidgetManager.tryShowSelector();
   }
 
-  private async onDropIntoEditor(
+  private onDropIntoEditor(
     editor: ICodeEditor,
     position: IPosition,
     dragEvent: DragEvent,
@@ -215,7 +215,7 @@ export class DropIntoEditorController
             [Range.fromPositions(position)],
             { activeEditIndex, allEdits: editSession.edits },
             canShowWidget,
-            async (edit) => edit,
+            (edit) => Promise.resolve(edit),
             token,
           );
         }

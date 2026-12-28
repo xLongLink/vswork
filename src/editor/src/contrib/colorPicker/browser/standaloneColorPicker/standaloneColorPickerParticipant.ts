@@ -173,7 +173,7 @@ export class StandaloneColorPickerParticipant {
       return;
     }
     const colorPickerModel = colorHoverData.model;
-    let range = new Range(
+    const range = new Range(
       colorHoverData.range.startLineNumber,
       colorHoverData.range.startColumn,
       colorHoverData.range.endLineNumber,
@@ -187,12 +187,7 @@ export class StandaloneColorPickerParticipant {
         range,
         colorHoverData,
       );
-      range = updateEditorModel(
-        this._editor,
-        range,
-        colorPickerModel,
-        insertionRanges,
-      );
+      updateEditorModel(this._editor, range, colorPickerModel, insertionRanges);
     }
   }
 

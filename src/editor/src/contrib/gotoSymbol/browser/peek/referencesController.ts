@@ -257,7 +257,9 @@ export abstract class ReferencesController implements IEditorContribution {
         });
       },
       (error) => {
-        this._notificationService.error(error);
+        this._notificationService.error(
+          error instanceof Error ? error : String(error),
+        );
       },
     );
   }

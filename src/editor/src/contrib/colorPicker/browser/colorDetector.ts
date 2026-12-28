@@ -41,7 +41,7 @@ import { ILanguageFeaturesService } from "../../../common/services/languageFeatu
 import { getColors, IColorData } from "./color.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 
-export const ColorDecorationInjectedTextMarker = Object.create({});
+export const ColorDecorationInjectedTextMarker = {};
 
 export class ColorDetector extends Disposable implements IEditorContribution {
   public static readonly ID: string = "editor.contrib.colorDetector";
@@ -143,16 +143,11 @@ export class ColorDetector extends Disposable implements IEditorContribution {
     }
     const languageId = model.getLanguageId();
     // handle deprecated settings. [languageId].colorDecorators.enable
-    const deprecatedConfig = this._configurationService.getValue(languageId);
-    if (deprecatedConfig && typeof deprecatedConfig === "object") {
-      const colorDecorators = (deprecatedConfig as any).colorDecorators; // deprecatedConfig.valueOf('.colorDecorators.enable');
-      if (
-        colorDecorators &&
-        colorDecorators.enable !== undefined &&
-        !colorDecorators.enable
-      ) {
-        return colorDecorators.enable;
-      }
+    const deprecatedConfig = this._configurationService.getValue<{
+      colorDecorators?: { enable?: boolean };
+    }>(languageId);
+    if (deprecatedConfig?.colorDecorators?.enable === false) {
+      return false;
     }
 
     return this._editor.getOption(EditorOption.colorDecorators);

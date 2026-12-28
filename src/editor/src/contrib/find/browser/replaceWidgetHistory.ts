@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isStringArray } from "@vswork/core/common/types.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IHistory } from "@vswork/core/common/history.js";
@@ -70,7 +71,7 @@ export class ReplaceWidgetHistory implements IHistory<string> {
   }
 
   load() {
-    let result: [] | undefined;
+    let result: string[] | undefined;
     const raw = this.storageService.get(
       ReplaceWidgetHistory.FIND_HISTORY_KEY,
       StorageScope.WORKSPACE,
@@ -78,7 +79,10 @@ export class ReplaceWidgetHistory implements IHistory<string> {
 
     if (raw) {
       try {
-        result = JSON.parse(raw);
+        const history: unknown = JSON.parse(raw);
+        if (isStringArray(history)) {
+          result = history;
+        }
       } catch {
         // Invalid data
       }

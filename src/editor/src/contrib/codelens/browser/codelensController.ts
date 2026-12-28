@@ -115,9 +115,8 @@ export class CodeLensContribution implements IEditorContribution {
       }),
     );
     this._disposables.add(
-      _languageFeaturesService.codeLensProvider.onDidChange(
-        this._onModelChange,
-        this,
+      _languageFeaturesService.codeLensProvider.onDidChange(() =>
+        this._onModelChange(),
       ),
     );
     this._onModelChange();
@@ -372,7 +371,11 @@ export class CodeLensContribution implements IEditorContribution {
             if (command) {
               this._commandService
                 .executeCommand(command.id, ...(command.arguments || []))
-                .catch((err) => this._notificationService.error(err));
+                .catch((err: unknown) =>
+                  this._notificationService.error(
+                    err instanceof Error ? err : String(err),
+                  ),
+                );
               break;
             }
           }
@@ -695,8 +698,8 @@ registerEditorAction(
           command.id,
           ...(command.arguments || []),
         );
-      } catch (err) {
-        notificationService.error(err);
+      } catch (err: unknown) {
+        notificationService.error(err instanceof Error ? err : String(err));
       }
     }
   },

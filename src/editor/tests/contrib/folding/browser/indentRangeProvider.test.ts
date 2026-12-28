@@ -40,7 +40,7 @@ function r(
   startLineNumber: number,
   endLineNumber: number,
   parentIndex: number,
-  marker = false,
+  _marker = false,
 ): ExpectedIndentRange {
   return { startLineNumber, endLineNumber, parentIndex };
 }

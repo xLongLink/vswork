@@ -69,9 +69,8 @@ export class FormatOnType implements IEditorContribution {
     private readonly _accessibilitySignalService: IAccessibilitySignalService,
   ) {
     this._disposables.add(
-      _languageFeaturesService.onTypeFormattingEditProvider.onDidChange(
-        this._update,
-        this,
+      _languageFeaturesService.onTypeFormattingEditProvider.onDidChange(() =>
+        this._update(),
       ),
     );
     this._disposables.add(_editor.onDidChangeModel(() => this._update()));
@@ -223,8 +222,7 @@ class FormatOnPaste implements IEditorContribution {
     );
     this._callOnDispose.add(
       _languageFeaturesService.documentRangeFormattingEditProvider.onDidChange(
-        this._update,
-        this,
+        () => this._update(),
       ),
     );
   }

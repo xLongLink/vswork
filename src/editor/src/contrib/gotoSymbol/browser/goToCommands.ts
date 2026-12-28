@@ -11,7 +11,7 @@ import {
 } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
-import { assertType } from "@vswork/core/common/types.js";
+import { assertType, isArrayOf } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
   CodeEditorStateFlag,
@@ -38,6 +38,7 @@ import { ScrollType } from "../../../common/editorCommon.js";
 import { EditorContextKeys } from "../../../common/editorContextKeys.js";
 import { ITextModel } from "../../../common/model.js";
 import {
+  isLocation,
   isLocationLink,
   Location,
   LocationLink,
@@ -95,22 +96,19 @@ export interface SymbolNavigationActionConfig {
 }
 
 export class SymbolNavigationAnchor {
-  static is(thing: any): thing is SymbolNavigationAnchor {
+  static is(thing: unknown): thing is SymbolNavigationAnchor {
     if (!thing || typeof thing !== "object") {
       return false;
     }
     if (thing instanceof SymbolNavigationAnchor) {
       return true;
     }
-    if (
-      corePosition.Position.isIPosition(
-        (<SymbolNavigationAnchor>thing).position,
-      ) &&
-      (<SymbolNavigationAnchor>thing).model
-    ) {
-      return true;
-    }
-    return false;
+    return (
+      "position" in thing &&
+      corePosition.Position.isIPosition(thing.position) &&
+      "model" in thing &&
+      !!thing.model
+    );
   }
 
   constructor(
@@ -166,7 +164,7 @@ export abstract class SymbolNavigationAction extends EditorAction2 {
   override runEditorCommand(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    arg?: SymbolNavigationAnchor | unknown,
+    arg?: unknown,
     range?: Range,
   ): Promise<void> {
     if (!editor.hasModel()) {
@@ -264,7 +262,7 @@ export abstract class SymbolNavigationAction extends EditorAction2 {
         },
         (err) => {
           // report an error
-          notificationService.error(err);
+          notificationService.error(err instanceof Error ? err : String(err));
         },
       )
       .finally(() => {
@@ -1147,15 +1145,17 @@ class GenericGoToLocationAction extends SymbolNavigationAction {
     });
   }
 
-  protected async _getLocationModel(
+  protected _getLocationModel(
     _languageFeaturesService: ILanguageFeaturesService,
     _model: ITextModel,
     _position: corePosition.Position,
     _token: CancellationToken,
   ): Promise<ReferencesModel | undefined> {
-    return new ReferencesModel(
-      this._references,
-      nls.localize("generic.title", "Locations"),
+    return Promise.resolve(
+      new ReferencesModel(
+        this._references,
+        nls.localize("generic.title", "Locations"),
+      ),
     );
   }
 
@@ -1192,7 +1192,8 @@ CommandsRegistry.registerCommand({
       {
         name: "position",
         description: "The position at which to start",
-        constraint: corePosition.Position.isIPosition,
+        constraint: (value: unknown) =>
+          corePosition.Position.isIPosition(value),
       },
       {
         name: "locations",
@@ -1213,16 +1214,16 @@ CommandsRegistry.registerCommand({
   },
   handler: async (
     accessor: ServicesAccessor,
-    resource: any,
-    position: any,
-    references: any,
-    multiple?: any,
+    resource: unknown,
+    position: unknown,
+    references: unknown,
+    multiple?: GoToLocationValues,
     noResultsMessage?: string,
     openInPeek?: boolean,
   ) => {
     assertType(URI.isUri(resource));
     assertType(corePosition.Position.isIPosition(position));
-    assertType(Array.isArray(references));
+    assertType(isArrayOf(references, isLocation));
     assertType(typeof multiple === "undefined" || typeof multiple === "string");
     assertType(
       typeof openInPeek === "undefined" || typeof openInPeek === "boolean",
@@ -1255,7 +1256,7 @@ CommandsRegistry.registerCommand({
             openToSide: false,
           },
           references,
-          multiple as GoToLocationValues,
+          multiple,
         );
 
         accessor
@@ -1279,7 +1280,8 @@ CommandsRegistry.registerCommand({
       {
         name: "position",
         description: "The position at which to start",
-        constraint: corePosition.Position.isIPosition,
+        constraint: (value: unknown) =>
+          corePosition.Position.isIPosition(value),
       },
       {
         name: "locations",
@@ -1293,12 +1295,12 @@ CommandsRegistry.registerCommand({
       },
     ],
   },
-  handler: async (
+  handler: (
     accessor: ServicesAccessor,
-    resource: any,
-    position: any,
-    references: any,
-    multiple?: any,
+    resource: unknown,
+    position: unknown,
+    references: Location[],
+    multiple?: GoToLocationValues,
   ) => {
     accessor
       .get(ICommandService)
@@ -1321,7 +1323,11 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: "editor.action.findReferences",
-  handler: (accessor: ServicesAccessor, resource: any, position: any) => {
+  handler: (
+    accessor: ServicesAccessor,
+    resource: unknown,
+    position: unknown,
+  ) => {
     assertType(URI.isUri(resource));
     assertType(corePosition.Position.isIPosition(position));
 

@@ -159,39 +159,37 @@ class CodeActionOracle extends Disposable {
   }
 }
 
-export namespace CodeActionsState {
-  export const enum Type {
-    Empty,
-    Triggered,
-  }
-
-  export const Empty = { type: Type.Empty } as const;
-
-  export class Triggered {
-    readonly type = Type.Triggered;
-
-    public readonly actions: Promise<CodeActionSet>;
-
-    constructor(
-      public readonly trigger: CodeActionTrigger,
-      public readonly position: Position,
-      private readonly _cancellablePromise: CancelablePromise<CodeActionSet>,
-    ) {
-      this.actions = _cancellablePromise.catch((e): CodeActionSet => {
-        if (isCancellationError(e)) {
-          return emptyCodeActionSet;
-        }
-        throw e;
-      });
-    }
-
-    public cancel() {
-      this._cancellablePromise.cancel();
-    }
-  }
-
-  export type State = typeof Empty | Triggered;
+export const enum CodeActionsStateType {
+  Empty,
+  Triggered,
 }
+
+export const emptyCodeActions = { type: CodeActionsStateType.Empty } as const;
+
+export class TriggeredCodeActions {
+  readonly type = CodeActionsStateType.Triggered;
+
+  public readonly actions: Promise<CodeActionSet>;
+
+  constructor(
+    public readonly trigger: CodeActionTrigger,
+    public readonly position: Position,
+    private readonly _cancellablePromise: CancelablePromise<CodeActionSet>,
+  ) {
+    this.actions = _cancellablePromise.catch((e): CodeActionSet => {
+      if (isCancellationError(e)) {
+        return emptyCodeActionSet;
+      }
+      throw e;
+    });
+  }
+
+  public cancel() {
+    this._cancellablePromise.cancel();
+  }
+}
+
+export type CodeActionsState = typeof emptyCodeActions | TriggeredCodeActions;
 
 const emptyCodeActionSet = Object.freeze<CodeActionSet>({
   allActions: [],
@@ -207,12 +205,12 @@ export class CodeActionModel extends Disposable {
   private readonly _codeActionOracle = this._register(
     new MutableDisposable<CodeActionOracle>(),
   );
-  private _state: CodeActionsState.State = CodeActionsState.Empty;
+  private _state: CodeActionsState = emptyCodeActions;
 
   private readonly _supportedCodeActions: IContextKey<string>;
 
   private readonly _onDidChangeState = this._register(
-    new Emitter<CodeActionsState.State>(),
+    new Emitter<CodeActionsState>(),
   );
   public readonly onDidChangeState = this._onDidChangeState.event;
 
@@ -272,7 +270,7 @@ export class CodeActionModel extends Disposable {
     this._disposed = true;
 
     super.dispose();
-    this.setState(CodeActionsState.Empty, true);
+    this.setState(emptyCodeActions, true);
   }
 
   private _settingEnabledNearbyQuickfixes(): boolean {
@@ -292,7 +290,7 @@ export class CodeActionModel extends Disposable {
 
     this._codeActionOracle.value = undefined;
 
-    this.setState(CodeActionsState.Empty);
+    this.setState(emptyCodeActions);
     this.codeActionsDisposable.clear();
 
     const model = this._editor.getModel();
@@ -311,7 +309,7 @@ export class CodeActionModel extends Disposable {
         this._markerService,
         (trigger) => {
           if (!trigger) {
-            this.setState(CodeActionsState.Empty);
+            this.setState(emptyCodeActions);
             return;
           }
 
@@ -560,17 +558,17 @@ export class CodeActionModel extends Disposable {
               ?.showWhile(actions, 250)
               ?.catch(onUnexpectedError);
           }
-          const newState = new CodeActionsState.Triggered(
+          const newState = new TriggeredCodeActions(
             trigger.trigger,
             startPosition,
             actions,
           );
           let isManualToAutoTransition = false;
-          if (this._state.type === CodeActionsState.Type.Triggered) {
+          if (this._state.type === CodeActionsStateType.Triggered) {
             // Check if the current state is manual and the new state is automatic
             isManualToAutoTransition =
               this._state.trigger.type === CodeActionTriggerType.Invoke &&
-              newState.type === CodeActionsState.Type.Triggered &&
+              newState.type === CodeActionsStateType.Triggered &&
               newState.trigger.type === CodeActionTriggerType.Auto &&
               this._state.position !== newState.position;
           }
@@ -619,13 +617,13 @@ export class CodeActionModel extends Disposable {
     this.codeActionsDisposable.clear();
   }
 
-  private setState(newState: CodeActionsState.State, skipNotify?: boolean) {
+  private setState(newState: CodeActionsState, skipNotify?: boolean) {
     if (newState === this._state) {
       return;
     }
 
     // Cancel old request
-    if (this._state.type === CodeActionsState.Type.Triggered) {
+    if (this._state.type === CodeActionsStateType.Triggered) {
       this._state.cancel();
     }
 

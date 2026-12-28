@@ -72,7 +72,7 @@ registerSingleton(
         this._tokens.set(editor, data);
       }
 
-      let removeFn: Function | undefined;
+      let removeFn: (() => void) | undefined;
 
       data.key.set(true);
       removeFn = data.tokens.push(cts);
@@ -104,7 +104,7 @@ registerSingleton(
 );
 
 export class EditorKeybindingCancellationTokenSource extends CancellationTokenSource {
-  private readonly _unregister: Function;
+  private readonly _unregister: () => void;
 
   constructor(
     readonly editor: ICodeEditor,

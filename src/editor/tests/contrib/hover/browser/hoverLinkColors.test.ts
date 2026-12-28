@@ -83,7 +83,10 @@ suite("Hover link colors", () => {
       { fallback, customized, restored },
       {
         fallback: Array(8).fill("rgb(18, 52, 86)"),
-        customized: [...Array(7).fill("rgb(171, 205, 239)"), "rgb(18, 52, 86)"],
+        customized: [
+          ...Array<string>(7).fill("rgb(171, 205, 239)"),
+          "rgb(18, 52, 86)",
+        ],
         restored: Array(8).fill("rgb(18, 52, 86)"),
       },
     );

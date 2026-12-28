@@ -47,7 +47,9 @@ export abstract class Strip extends Disposable {
         this.onPointerDown(e),
       ),
     );
-    this._register(model.onDidChangeColor(this.onDidChangeColor, this));
+    this._register(
+      model.onDidChangeColor((value) => this.onDidChangeColor(value)),
+    );
     this.layout();
   }
 
@@ -127,7 +129,7 @@ export class OpacityStrip extends Strip {
     const opaque = new Color(new RGBA(r, g, b, 1));
     const transparent = new Color(new RGBA(r, g, b, 0));
 
-    this.overlay.style.background = `linear-gradient(to bottom, ${opaque} 0%, ${transparent} 100%)`;
+    this.overlay.style.background = `linear-gradient(to bottom, ${opaque.toString()} 0%, ${transparent.toString()} 100%)`;
   }
 
   protected getValue(color: Color): number {

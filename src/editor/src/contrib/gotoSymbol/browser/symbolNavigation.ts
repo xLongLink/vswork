@@ -61,7 +61,7 @@ export interface ISymbolNavigationService {
   readonly _serviceBrand: undefined;
   reset(): void;
   put(anchor: OneReference): void;
-  revealNext(source: ICodeEditor): Promise<any>;
+  revealNext(source: ICodeEditor): Promise<ICodeEditor | null | undefined>;
 }
 
 class SymbolNavigationService implements ISymbolNavigationService {
@@ -141,9 +141,9 @@ class SymbolNavigationService implements ISymbolNavigationService {
     this._currentState = combinedDisposable(editorState, listener);
   }
 
-  revealNext(source: ICodeEditor): Promise<any> {
+  revealNext(source: ICodeEditor): Promise<ICodeEditor | null | undefined> {
     if (!this._currentModel) {
-      return Promise.resolve();
+      return Promise.resolve(undefined);
     }
 
     // get next result and advance
@@ -221,7 +221,10 @@ registerEditorCommand(
       accessor: ServicesAccessor,
       editor: ICodeEditor,
     ): void | Promise<void> {
-      return accessor.get(ISymbolNavigationService).revealNext(editor);
+      return accessor
+        .get(ISymbolNavigationService)
+        .revealNext(editor)
+        .then(() => undefined);
     }
   })(),
 );
@@ -248,12 +251,16 @@ class EditorState {
 
   constructor(@ICodeEditorService editorService: ICodeEditorService) {
     this._disposables.add(
-      editorService.onCodeEditorRemove(this._onDidRemoveEditor, this),
+      editorService.onCodeEditorRemove((editor) =>
+        this._onDidRemoveEditor(editor),
+      ),
     );
     this._disposables.add(
-      editorService.onCodeEditorAdd(this._onDidAddEditor, this),
+      editorService.onCodeEditorAdd((editor) => this._onDidAddEditor(editor)),
     );
-    editorService.listCodeEditors().forEach(this._onDidAddEditor, this);
+    editorService
+      .listCodeEditors()
+      .forEach((editor) => this._onDidAddEditor(editor));
   }
 
   dispose(): void {

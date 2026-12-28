@@ -112,7 +112,11 @@ export class ShowOrFocusHoverAction extends EditorAction {
     });
   }
 
-  public run(accessor: ServicesAccessor, editor: ICodeEditor, args: any): void {
+  public run(
+    accessor: ServicesAccessor,
+    editor: ICodeEditor,
+    args?: { focus?: unknown },
+  ): void {
     if (!editor.hasModel()) {
       return;
     }
@@ -124,8 +128,11 @@ export class ShowOrFocusHoverAction extends EditorAction {
 
     const focusArgument = args?.focus;
     let focusOption = HoverFocusBehavior.FocusIfVisible;
-    if (Object.values(HoverFocusBehavior).includes(focusArgument)) {
-      focusOption = focusArgument;
+    const behavior = Object.values(HoverFocusBehavior).find(
+      (value) => value === focusArgument,
+    );
+    if (behavior) {
+      focusOption = behavior;
     } else if (typeof focusArgument === "boolean" && focusArgument) {
       focusOption = HoverFocusBehavior.AutoFocusImmediately;
     }

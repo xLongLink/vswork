@@ -37,18 +37,18 @@ import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
 import { labelForHoverVerbosityAction } from "./markdownHoverParticipant.js";
 
-namespace HoverAccessibilityHelpNLS {
-  export const increaseVerbosity = localize(
+const HoverAccessibilityHelpNLS = {
+  increaseVerbosity: localize(
     "increaseVerbosity",
     "- The focused hover part verbosity level can be increased with the Increase Hover Verbosity command.",
     `<keybinding:${INCREASE_HOVER_VERBOSITY_ACTION_ID}>`,
-  );
-  export const decreaseVerbosity = localize(
+  ),
+  decreaseVerbosity: localize(
     "decreaseVerbosity",
     "- The focused hover part verbosity level can be decreased with the Decrease Hover Verbosity command.",
     `<keybinding:${DECREASE_HOVER_VERBOSITY_ACTION_ID}>`,
-  );
-}
+  ),
+};
 
 export class HoverAccessibleView implements IAccessibleViewImplementation {
   public readonly type = AccessibleViewType.View;

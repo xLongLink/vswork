@@ -285,7 +285,7 @@ export class PostEditWidgetManager<
       }
     };
 
-    const handleError = (e: Error, message: string) => {
+    const handleError = (e: unknown, message: string) => {
       if (isCancellationError(e)) {
         return false;
       }

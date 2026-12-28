@@ -231,10 +231,10 @@ suite("CodeAction", () => {
   test("getCodeActions should forward requested scope to providers", async () => {
     const provider = new (class implements languages.CodeActionProvider {
       provideCodeActions(
-        _model: any,
+        _model: unknown,
         _range: Range,
         context: languages.CodeActionContext,
-        _token: any,
+        _token: unknown,
       ): languages.CodeActionList {
         return {
           actions: [{ title: context.only || "", kind: context.only }],

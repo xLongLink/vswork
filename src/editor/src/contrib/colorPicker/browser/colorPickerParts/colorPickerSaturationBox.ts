@@ -57,7 +57,9 @@ export class SaturationBox extends Disposable {
         (e) => this.onPointerDown(e),
       ),
     );
-    this._register(this.model.onDidChangeColor(this.onDidChangeColor, this));
+    this._register(
+      this.model.onDidChangeColor((value) => this.onDidChangeColor(value)),
+    );
   }
 
   public get domNode() {
