@@ -22,6 +22,7 @@ const kind = {
 	member: 14,
 	call: 16,
 	new: 17,
+	spread: 20,
 	unary: 22,
 	binary: 23,
 	logical: 25,
@@ -38,9 +39,15 @@ const kind = {
 	while: 48,
 	return: 54,
 	throw: 59,
+	assignmentPattern: 64,
+	objectPattern: 65,
+	bindingProperty: 66,
+	arrayPattern: 67,
+	rest: 68,
 	function: 69,
 	parameters: 70,
 	parameter: 71,
+	restParameter: 72,
 	body: 73,
 	arrow: 74,
 	class: 76,
@@ -53,6 +60,17 @@ const kind = {
 	null: 98,
 	number: 99,
 	string: 100,
+	jsxElement: 103,
+	jsxOpen: 104,
+	jsxClose: 105,
+	jsxFragment: 106,
+	jsxFragmentOpen: 107,
+	jsxFragmentClose: 108,
+	jsxExpression: 111,
+	jsxAttribute: 113,
+	jsxSpread: 114,
+	jsxIdentifier: 115,
+	jsxText: 117,
 	enum: 119,
 	enumBody: 120,
 	enumMember: 121
@@ -162,15 +180,19 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			}
 		}
 	}
-	function symbol(id: ESTree.BindingIdentifier, binding: number | null) {
+	function symbol(id: ESTree.BindingIdentifier, binding: number | null, variable = false) {
 		const uses = refs!.get(id.start);
 		if (!uses) {
 			return false;
 		}
 		locals.add(id.name);
 		const parent = id.parent;
-		const variable = parent.type === 'VariableDeclarator';
-		s.variables.push([id.start, variable, false, parent.type === 'FunctionDeclaration' || (variable && parent.init?.type === 'ArrowFunctionExpression')]);
+		s.variables.push([
+			id.start,
+			variable,
+			false,
+			parent.type === 'FunctionDeclaration' || (parent.type === 'VariableDeclarator' && parent.init?.type === 'ArrowFunctionExpression')
+		]);
 		s.scope.symbols.push([
 			id.start,
 			id.name,
@@ -204,6 +226,80 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		s.excluded.push([offsets[node.start], offsets[node.end]]);
 		return typeSyntax(node);
 	}
+	function pattern(node: ESTree.BindingPattern | ESTree.BindingRestElement | ESTree.FormalParameterRest, names?: string[]): boolean {
+		if (!annotation(node.typeAnnotation)) {
+			return false;
+		}
+		switch (node.type) {
+			case 'Identifier':
+				emit(node, kind.binding);
+				names?.push(node.name);
+				return node.name !== 'this' && (!names || symbol(node, null, true));
+			case 'AssignmentPattern':
+				if (node.start !== node.left.start) {
+					return false;
+				}
+				emit(node, kind.assignmentPattern);
+				return pattern(node.left, names) && expression(node.right);
+			case 'RestElement':
+				// Lint can accept or reorder malformed rest bindings that the
+				// native parser recovers differently. Require a final binding.
+				if (node.argument.type !== 'Identifier' || node.optional || source.getTokenBefore(node.argument)?.start !== node.start) {
+					return false;
+				}
+				if (node.parent.type === 'ObjectPattern' || node.parent.type === 'ArrayPattern') {
+					const close = node.parent.type === 'ObjectPattern' ? '}' : ']';
+					if (node.typeAnnotation || source.getTokenAfter(node.argument)?.value !== close) {
+						return false;
+					}
+				} else if (source.getTokenAfter(node)?.value !== ')') {
+					return false;
+				}
+				emit(node, kind.rest);
+				return pattern(node.argument, names);
+			case 'ArrayPattern':
+				emit(node, kind.arrayPattern);
+				return node.elements.every(item => !item || pattern(item, names));
+			case 'ObjectPattern':
+				emit(node, kind.objectPattern);
+				for (const item of node.properties) {
+					if (item.type === 'RestElement') {
+						return pattern(item, names);
+					}
+					if (item.computed || item.key.type !== 'Identifier') {
+						return false;
+					}
+					emit(item, kind.bindingProperty);
+					emit(item.key, kind.name);
+					s.uses.push([offsets[item.start], item.key.name]);
+					if (!pattern(item.value, names)) {
+						return false;
+					}
+				}
+				return true;
+		}
+	}
+	function constants(node: ESTree.VariableDeclaration, names?: string[], members?: Member[]) {
+		if (node.declare || node.kind !== 'const') {
+			return false;
+		}
+		emit(node, kind.variable);
+		for (const decl of node.declarations) {
+			emit(decl, kind.declarator);
+			if (!decl.init || !pattern(decl.id, names)) {
+				return false;
+			}
+			const id = decl.id;
+			const simple = id.type === 'Identifier';
+			if (names && simple && node.parent.type === 'Program' && decl.init.type === 'Literal' && decl.init.value === false && !grouped(decl.init)) {
+				s.false_consts.push(id.name);
+			}
+			if (!expression(decl.init, simple && node.declarations.length === 1 ? members : undefined)) {
+				return false;
+			}
+		}
+		return true;
+	}
 	function execute(stmt: ESTree.Node): boolean {
 		switch (stmt.type) {
 			case 'BlockStatement':
@@ -235,21 +331,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				emit(stmt, stmt.type === 'ReturnStatement' ? kind.return : kind.throw);
 				return !stmt.argument || expression(stmt.argument);
 			case 'VariableDeclaration':
-				if (stmt.declare || stmt.kind !== 'const') {
-					return false;
-				}
-				emit(stmt, kind.variable);
-				for (const decl of stmt.declarations) {
-					if (decl.id.type !== 'Identifier' || !decl.init || !annotation(decl.id.typeAnnotation)) {
-						return false;
-					}
-					emit(decl, kind.declarator);
-					emit(decl.id, kind.binding);
-					if (!expression(decl.init)) {
-						return false;
-					}
-				}
-				return true;
+				return constants(stmt);
 			default:
 				return false;
 		}
@@ -271,18 +353,21 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		} else {
 			return false;
 		}
-		for (const param of fn.params) {
-			if (param.type !== 'Identifier' || param.name === 'this' || param.decorators?.length || !annotation(param.typeAnnotation)) {
-				return false;
-			}
-			emit(param, kind.parameter);
-			emit(param, kind.binding);
-		}
 		const outer = context;
 		const parent = fn.parent;
 		const immediate = parent.type === 'CallExpression' && parent.callee === fn;
 		const argument = (parent.type === 'CallExpression' || parent.type === 'NewExpression') && !grouped(fn);
 		context = s.contexts.push([outer, { Function: [immediate, argument] }]);
+		for (const param of fn.params) {
+			if (param.type === 'TSParameterProperty' || param.decorators?.length) {
+				return false;
+			}
+			emit(param, param.type === 'RestElement' ? kind.restParameter : kind.parameter);
+			// A parameter initializer belongs to the parameter, not an assignment pattern.
+			if (param.type === 'AssignmentPattern' ? param.start !== param.left.start || !pattern(param.left) || !expression(param.right) : !pattern(param)) {
+				return false;
+			}
+		}
 		let ok: boolean;
 		if (fn.body.type === 'BlockStatement') {
 			emit(fn.body, kind.body);
@@ -341,6 +426,18 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		}
 		return before;
 	}
+	function jsxName(node: ESTree.JSXElementName) {
+		if (node.type !== 'JSXIdentifier' || node.name === 'this') {
+			return false;
+		}
+		const component = !/^[a-z]/.test(node.name) && !node.name.includes('-');
+		emit(node, component ? kind.reference : kind.jsxIdentifier);
+		const symbol = resolved.get(node.start);
+		if (component && symbol !== undefined) {
+			s.operations.push([offsets[node.start], offsets[node.end], context, { kind: 'Read', symbol, value: true, argument: false }]);
+		}
+		return true;
+	}
 	function expression(node: ESTree.Node, members?: Member[]): boolean {
 		const group = grouped(node);
 		if (group) {
@@ -350,6 +447,56 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		const start = offsets[node.start];
 		const end = offsets[node.end];
 		switch (node.type) {
+			case 'JSXElement': {
+				const { openingElement: open, closingElement: close } = node;
+				emit(node, kind.jsxElement);
+				emit(open, kind.jsxOpen);
+				if (!jsxName(open.name) || !annotation(open.typeArguments)) {
+					return false;
+				}
+				for (const attr of open.attributes) {
+					if (attr.type === 'JSXSpreadAttribute') {
+						emit(attr, kind.jsxSpread);
+						if (!expression(attr.argument)) {
+							return false;
+						}
+					} else {
+						if (attr.name.type !== 'JSXIdentifier') {
+							return false;
+						}
+						emit(attr, kind.jsxAttribute);
+						emit(attr.name, kind.jsxIdentifier);
+						if (attr.value && !expression(attr.value)) {
+							return false;
+						}
+					}
+				}
+				if (!node.children.every(child => expression(child))) {
+					return false;
+				}
+				if (close) {
+					emit(close, kind.jsxClose);
+					return jsxName(close.name);
+				}
+				return true;
+			}
+			case 'JSXFragment':
+				emit(node, kind.jsxFragment);
+				emit(node.openingFragment, kind.jsxFragmentOpen);
+				if (!node.children.every(child => expression(child))) {
+					return false;
+				}
+				emit(node.closingFragment, kind.jsxFragmentClose);
+				return true;
+			case 'JSXText':
+				emit(node, kind.jsxText);
+				return true;
+			case 'JSXExpressionContainer':
+				emit(node, kind.jsxExpression);
+				return expression(node.expression);
+			case 'SpreadElement':
+				emit(node, kind.spread);
+				return expression(node.argument);
 			case 'ArrowFunctionExpression':
 				return functionBody(node);
 			case 'Super':
@@ -405,7 +552,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				) {
 					return false;
 				}
-				const args = node.arguments.map(arg => root(arg));
+				const args = node.arguments.map(arg => (arg.type === 'SpreadElement' ? null : root(arg)));
 				const target = root(callee);
 				let wrapped: Member[] | undefined;
 				if (node.type === 'NewExpression') {
@@ -514,7 +661,14 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			case 'ObjectExpression':
 				emit(node, kind.object);
 				for (const p of node.properties) {
-					if (p.type !== 'Property' || p.computed || p.key.type !== 'Identifier' || p.method) {
+					if (p.type === 'SpreadElement') {
+						if (!expression(p)) {
+							return false;
+						}
+						members?.push([offsets[p.start], offsets[p.end], '', 'SpreadOrComputed']);
+						continue;
+					}
+					if (p.computed || p.key.type !== 'Identifier' || p.method) {
 						return false;
 					}
 					emit(p, kind.property);
@@ -741,28 +895,16 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				members.push([offsets[item.start], offsets[item.end], item.id.name, item.initializer ? 'Enum' : 'ImplicitEnum']);
 			}
 			owner = { Decl: [[node.id.name], exported, members] };
-		} else if (node.type === 'VariableDeclaration' && node.kind === 'const' && !node.declare && node.declarations.length === 1) {
-			const decl = node.declarations[0];
-			if (decl.id.type !== 'Identifier' || !decl.init || !symbol(decl.id, null)) {
-				return;
-			}
-			if (!annotation(decl.id.typeAnnotation)) {
-				return;
-			}
-			if (!exported && decl.init.type === 'Literal' && decl.init.value === false && !grouped(decl.init)) {
-				s.false_consts.push(decl.id.name);
-			}
+		} else if (node.type === 'VariableDeclaration') {
 			if (exported) {
 				emit(statement, kind.exported);
 			}
-			emit(node, kind.variable);
-			emit(decl, kind.declarator);
-			emit(decl.id, kind.binding);
+			const names: string[] = [];
 			const members: Member[] = [];
-			if (!expression(decl.init, members)) {
+			if (!constants(node, names, members)) {
 				return;
 			}
-			owner = { Decl: [[decl.id.name], exported, members] };
+			owner = { Decl: [names, exported, members] };
 		} else if (node.type === 'ExportDefaultDeclaration') {
 			emit(node, kind.default);
 			if (!expression(node.declaration)) {
@@ -801,7 +943,7 @@ function capture({ sourceCode, filename }: Context): Visitor {
 				const { rawJSON } = JSON as JSON & { rawJSON(value: string): unknown };
 				writeFileSync(
 					filename + '.json',
-					JSON.stringify(facts, (_, value) => (typeof value === 'bigint' ? rawJSON(value.toString()) : value))
+					JSON.stringify({ Parsed: facts }, (_, value) => (typeof value === 'bigint' ? rawJSON(value.toString()) : value))
 				);
 			}
 		}

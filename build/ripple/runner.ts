@@ -12,6 +12,35 @@ export type RunnerInput = { runners: [path: string, source: string][] };
 
 type Source = { file: string; source: string };
 
+// Recognize only diagnostics that abort parsing. Duplicate bindings and
+// missing const initializers can still have a complete declaration graph.
+const fatalMessages = new Set([
+	'Unexpected token',
+	'Empty parenthesized expression',
+	'Expected a semicolon or an implicit semicolon after a statement, but found none'
+]);
+
+function fatalFiles(output: Buffer, pending: Source[]) {
+	const files = new Set<string>();
+	let report: { diagnostics?: { filename: string; message: string; severity: string; code?: string }[] };
+	try {
+		report = JSON.parse(output.toString());
+	} catch {
+		return files;
+	}
+	const rest = new Set(pending.filter(item => item.source.includes('...')).map(item => item.file));
+	for (const { filename, message, severity, code } of report.diagnostics ?? []) {
+		// The two parsers disagree on recovery after malformed rest elements.
+		if (rest.has(filename) && message.startsWith('Expected `')) {
+			continue;
+		}
+		if (severity === 'error' && !code && (fatalMessages.has(message) || /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message))) {
+			files.add(filename);
+		}
+	}
+	return files;
+}
+
 function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy: string, accept: (item: T, json: string) => void, modules = false) {
 	for (let start = 0; start < missing.length; start += 256) {
 		const pending = missing.slice(start, start + 256);
@@ -46,17 +75,21 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 					'--no-inline-config',
 					'--disable-nested-config',
 					'--no-ignore',
+					'--format=json',
 					'-c',
 					'scan.json',
 					...pending.map(item => item.file)
 				],
-				{ cwd: dir, env: { ...process.env, RIPPLE_POLICY: policy }, stdout: 'ignore', stderr: 'ignore' }
+				{ cwd: dir, env: { ...process.env, RIPPLE_POLICY: policy }, stdout: 'pipe', stderr: 'ignore' }
 			);
 			if (result.exitCode === 0 || result.exitCode === 1) {
+				const fatal = modules && result.exitCode === 1 ? fatalFiles(result.stdout, pending) : undefined;
 				for (const item of pending) {
 					const output = runnerPath(dir, item.file + '.json');
 					if (hasOutput(output)) {
 						accept(item, readFileSync(output, 'utf8'));
+					} else if (fatal?.has(item.file)) {
+						accept(item, `{"Fatal":${Bun.hash.xxHash3(Buffer.from(item.source))}}`);
 					}
 				}
 			}
@@ -73,9 +106,9 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 	}
 }
 
-export function scanModules(modules: string[], policy: string) {
+export function scanModules(modules: [source: string, tsx: boolean][], policy: string) {
 	const results = modules.map(() => 'null');
-	const files = modules.map((source, index) => ({ file: index + '.ts', source, index }));
+	const files = modules.map(([source, tsx], index) => ({ file: index + (tsx ? '.tsx' : '.ts'), source, index }));
 	scanFiles(files, process.env.RIPPLE_MODULES!, policy, (item, json) => (results[item.index] = json), true);
 	return '[' + results.join(',') + ']';
 }

@@ -600,8 +600,20 @@ fn is_identifier_like(s: &str) -> bool {
 		&& s.len() < 80
 }
 
-/// Analyzes one module. Never fails: on a fatal parse error the whole file becomes a single
-/// initializer node whose hash covers the full source.
+fn fatal_module(hash: u64) -> FileFacts {
+	FileFacts {
+		error: true,
+		global_effects: true,
+		decls: vec![Decl {
+			key: "<init>".into(),
+			hash,
+			..Decl::default()
+		}],
+		..FileFacts::default()
+	}
+}
+
+/// On a fatal parse error the whole file becomes a single initializer.
 pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<FileFacts> {
 	let allocator = Allocator::default();
 	let source_type = SourceType::from_path(path).unwrap_or_else(|_| SourceType::ts());
@@ -610,14 +622,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		.parse();
 	let mut facts = FileFacts::default();
 	if ret.fatal_error {
-		facts.error = true;
-		facts.global_effects = true;
-		facts.decls.push(Decl {
-			key: "<init>".into(),
-			hash: extract((), source.as_bytes())?,
-			..Decl::default()
-		});
-		return Ok(facts);
+		return Ok(fatal_module(extract((), source.as_bytes())?));
 	}
 	let program = &ret.program;
 	let semantic = SemanticBuilder::new()
@@ -1561,7 +1566,13 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 }
 
 #[derive(Deserialize)]
-pub struct ParsedModule {
+pub enum ParsedModule {
+	Fatal(u64),
+	Parsed(Box<ModuleFacts>),
+}
+
+#[derive(Deserialize)]
+pub struct ModuleFacts {
 	tests: u32,
 	specs: Vec<(String, bool)>,
 	bindings: Vec<ImportBinding>,
@@ -1572,6 +1583,15 @@ pub struct ParsedModule {
 
 impl ParsedModule {
 	pub fn facts(self, path: &str, source: &str) -> anyhow::Result<FileFacts> {
+		match self {
+			Self::Fatal(hash) => Ok(fatal_module(hash)),
+			Self::Parsed(module) => module.facts(path, source),
+		}
+	}
+}
+
+impl ModuleFacts {
+	fn facts(self, path: &str, source: &str) -> anyhow::Result<FileFacts> {
 		let facts = FileFacts {
 			tests: self.tests,
 			specs: self
@@ -1783,25 +1803,39 @@ mod tests {
 			"export const result = (() => { const x = load(); return x.items[0].value; })();",
 			"export function testValue(x: number) { while (x) { if (x > 2) throw new Error(); return (x + 1) * 2; } }",
 			"import { read } from './api'; suite('nested', () => { test('first', () => read().value); it('second', async () => await read()); });",
+			"export const { a: [x,,...rest], b = 5, ...extra } = obj; export const joined = [x, ...rest];",
+			"const a = 1, b = 2; export const opts = { a, ...defaults, b };",
+			"export function f({x}: Config, y = read(), ...rest: string[]) { return run(x, y, ...rest); }",
+			"export const f = ([a, b] = read()) => a + b;",
+			"const { source } = api; export const data = transform(source); export const get = () => source.read();",
+			"export function broken() {",
+			"const x = 3 const y = 4;",
+			"export const x = ();",
 			"export const x = ;",
-			"const x = 1; const x = 2; export { x };",
 		];
+		assert_bun_parity("test.ts", &sources);
+	}
+
+	fn bun_modules(path: &str, sources: &[&str]) -> Vec<Option<ParsedModule>> {
+		let inputs: Vec<_> = sources
+			.iter()
+			.map(|source| (source, path.ends_with(".tsx")))
+			.collect();
 		let parsed: Vec<Option<ParsedModule>> = crate::config::for_tests()
 			.session()
 			.unwrap()
-			.request(serde_json::json!({ "modules": sources }))
+			.request(serde_json::json!({ "modules": inputs }))
 			.unwrap();
 		assert_eq!(parsed.len(), sources.len());
-		for (i, (source, module)) in sources.iter().zip(parsed).enumerate() {
-			let expected = analyze("test.ts", source);
-			if i >= sources.len() - 2 {
-				assert!(module.is_none());
-				assert_eq!(expected.error, i == sources.len() - 2);
-				continue;
-			}
+		parsed
+	}
+
+	fn assert_bun_parity(path: &str, sources: &[&str]) {
+		for (source, module) in sources.iter().zip(bun_modules(path, sources)) {
+			let expected = analyze(path, source);
 			let actual = module
 				.unwrap_or_else(|| panic!("Bun skipped: {source}"))
-				.facts("test.ts", source)
+				.facts(path, source)
 				.unwrap();
 			assert_eq!(
 				serde_json::to_value(actual).unwrap(),
@@ -1809,6 +1843,34 @@ mod tests {
 				"{source}"
 			);
 		}
+	}
+
+	#[test]
+	fn bun_keeps_recoverable_declarations_out_of_fatal_results() {
+		let sources = [
+			"const x = 1; const x = 2; export { x };",
+			"export const x;",
+			"const { ...x? } = source;",
+			"const [...x:y] = source;",
+			"const [...x=y] = source;",
+			"const {...x:y} = source;",
+		];
+		for (source, module) in sources.iter().zip(bun_modules("test.ts", &sources)) {
+			assert!(module.is_none());
+			let facts = analyze("test.ts", source);
+			assert!(!facts.error);
+			assert!(facts.decls.iter().any(|decl| decl.key == "x"));
+		}
+	}
+
+	#[test]
+	fn bun_tsx_preserves_component_references_and_fatal_hashes() {
+		let sources = [
+			"import { Card } from './ui'; export const view = <><Card title=\"test\" {...opts}><span>Hello {name}</span></Card></>;",
+			"export const view = <div>{value}</div>;",
+			"export const view = <div>{x + }</div>;",
+		];
+		assert_bun_parity("test.tsx", &sources);
 	}
 
 	fn key_hashes(f: &FileFacts) -> Vec<(String, u64)> {
