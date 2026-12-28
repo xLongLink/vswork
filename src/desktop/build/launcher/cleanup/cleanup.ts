@@ -26,7 +26,7 @@ interface IGarbageCollectionOptions {
 	readonly root: string;
 }
 
-class UsageError extends Error { }
+class UsageError extends Error {}
 
 function parseArguments(args: readonly string[]): ICleanupOptions | IGarbageCollectionOptions {
 	let runDir: string | undefined;
@@ -40,9 +40,14 @@ function parseArguments(args: readonly string[]): ICleanupOptions | IGarbageColl
 			return args[++index];
 		};
 		switch (argument) {
-			case '--gc': return { kind: 'gc', root: value() };
-			case '--run-dir': runDir = value(); break;
-			case '--remove': remove = true; break;
+			case '--gc':
+				return { kind: 'gc', root: value() };
+			case '--run-dir':
+				runDir = value();
+				break;
+			case '--remove':
+				remove = true;
+				break;
 			default:
 				if (argument.startsWith('--') || runDir !== undefined) {
 					throw new UsageError(`Unknown arg: ${argument}`);
@@ -73,9 +78,9 @@ async function cleanup(options: ICleanupOptions): Promise<void> {
 	// Stopped processes release their files a moment later
 	const keep = path.basename(runDir).startsWith('reuse-') && !options.remove;
 	const deadline = Date.now() + STOP_TIMEOUT_MS;
-	for (; ;) {
+	for (;;) {
 		try {
-			if (!await isRunDirInUse(runDir)) {
+			if (!(await isRunDirInUse(runDir))) {
 				if (!keep) {
 					await removeRunDir(runDir);
 				}

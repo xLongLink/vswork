@@ -43,7 +43,7 @@ export async function uploadOne(args: IUploadArgs): Promise<IUploadResult> {
 	if (!fs.existsSync(args.tgzPath)) {
 		throw new Error(`[${SCRIPT}] Tarball does not exist: ${args.tgzPath}`);
 	}
-	const sha256 = args.sha256 ?? await sha256OfFile(args.tgzPath);
+	const sha256 = args.sha256 ?? (await sha256OfFile(args.tgzPath));
 
 	const account = requireEnv('AZURE_STORAGE_ACCOUNT');
 	const tenantId = requireEnv('AZURE_TENANT_ID');
@@ -78,10 +78,10 @@ export async function uploadOne(args: IUploadArgs): Promise<IUploadResult> {
 		}
 		throw new Error(
 			`[${SCRIPT}] Blob already present with ${remoteSha ? 'DIFFERENT' : 'NO'} sha256 metadata — refusing to overwrite content-addressed history.\n` +
-			`  remote: ${remoteSha ?? '<no metadata.sha256 — was this blob uploaded out-of-band?>'}\n` +
-			`  local:  ${sha256}\n` +
-			`If the local build is what should ship, delete the remote blob in Azure Portal and re-run. ` +
-			`Otherwise: investigate why the same ${SDK_PACKAGE_NAME}@${args.version} produced different bytes for ${args.target}.`,
+				`  remote: ${remoteSha ?? '<no metadata.sha256 — was this blob uploaded out-of-band?>'}\n` +
+				`  local:  ${sha256}\n` +
+				`If the local build is what should ship, delete the remote blob in Azure Portal and re-run. ` +
+				`Otherwise: investigate why the same ${SDK_PACKAGE_NAME}@${args.version} produced different bytes for ${args.target}.`
 		);
 	}
 
@@ -89,9 +89,9 @@ export async function uploadOne(args: IUploadArgs): Promise<IUploadResult> {
 	await blob.uploadFile(args.tgzPath, {
 		blobHTTPHeaders: {
 			blobContentType: 'application/gzip',
-			blobCacheControl: 'max-age=31536000, immutable',
+			blobCacheControl: 'max-age=31536000, immutable'
 		},
-		metadata: { sha256 },
+		metadata: { sha256 }
 	});
 	console.log(`[${SCRIPT}] ✓ uploaded.`);
 	return { url: buildCdnUrl(args.version, args.target), sha256 };
@@ -114,9 +114,13 @@ function isCliInvocation(): boolean {
 function parseCliArgs(): IUploadArgs {
 	const flags = parseFlags(process.argv.slice(2));
 	const tgzPath = flags.get('tarball');
-	if (!tgzPath) { throw new Error('--tarball=<path> is required'); }
+	if (!tgzPath) {
+		throw new Error('--tarball=<path> is required');
+	}
 	const version = flags.get('version');
-	if (!version) { throw new Error('--version=<version> is required'); }
+	if (!version) {
+		throw new Error('--version=<version> is required');
+	}
 	// Filename convention from package.ts: `<target>.tgz`.
 	const target = path.basename(tgzPath).replace(/\.tgz$/, '');
 	if (!SUPPORTED_TARGETS.has(target)) {

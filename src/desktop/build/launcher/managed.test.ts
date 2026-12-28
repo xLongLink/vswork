@@ -49,11 +49,34 @@ test('managed launcher readiness, lifetime, isolation, forwarding and exact-run 
 		const startedFile = path.join(root, `${name}.started.json`);
 		const readyFile = path.join(root, `${name}.ready`);
 		const exitFile = path.join(root, `${name}.exit`);
-		const child = spawn(process.execPath, [launcher, '--repo', repo, '--wait', '--skip-prelaunch', '--session-title', 'Managed $ test', '--disable-workspace-trust', '--source-user-data-dir', source, '--',
-			`--fixture-started=${startedFile}`, `--fixture-ready=${readyFile}`, `--fixture-exit=${exitFile}`, ...extra, '--extensionDevelopmentPath=extension & 100% with spaces', 'workspace with spaces'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+		const child = spawn(
+			process.execPath,
+			[
+				launcher,
+				'--repo',
+				repo,
+				'--wait',
+				'--skip-prelaunch',
+				'--session-title',
+				'Managed $ test',
+				'--disable-workspace-trust',
+				'--source-user-data-dir',
+				source,
+				'--',
+				`--fixture-started=${startedFile}`,
+				`--fixture-ready=${readyFile}`,
+				`--fixture-exit=${exitFile}`,
+				...extra,
+				'--extensionDevelopmentPath=extension & 100% with spaces',
+				'workspace with spaces'
+			],
+			{ env, stdio: ['ignore', 'pipe', 'pipe'] }
+		);
 		let stdout = '';
 		let stderr = '';
-		child.stderr!.on('data', chunk => { stderr += chunk; });
+		child.stderr!.on('data', chunk => {
+			stderr += chunk;
+		});
 		const exited = once(child, 'exit').then(([code]) => code as number | null);
 		const ready = new Promise<IReadiness>((resolve, reject) => {
 			const timer = setTimeout(() => reject(new Error(`Readiness timed out: ${stderr}`)), 30_000);
@@ -78,7 +101,7 @@ test('managed launcher readiness, lifetime, isolation, forwarding and exact-run 
 			});
 		});
 		// Failures before readiness are asserted by the individual test below.
-		void ready.catch(() => { });
+		void ready.catch(() => {});
 		const launch = { child, exited, ready, startedFile, readyFile, exitFile, stdout: () => stdout, stderr: () => stderr };
 		launches.push(launch);
 		return launch;
@@ -88,8 +111,12 @@ test('managed launcher readiness, lifetime, isolation, forwarding and exact-run 
 		const child = spawn(process.execPath, [cleanup, runDir], { env, stdio: ['ignore', 'pipe', 'pipe'] });
 		let stdout = '';
 		let stderr = '';
-		child.stdout!.on('data', chunk => { stdout += chunk; });
-		child.stderr!.on('data', chunk => { stderr += chunk; });
+		child.stdout!.on('data', chunk => {
+			stdout += chunk;
+		});
+		child.stderr!.on('data', chunk => {
+			stderr += chunk;
+		});
 		const [code] = await once(child, 'exit');
 		assert.equal(code, 0, stderr);
 		return JSON.parse(stdout);
@@ -104,8 +131,12 @@ test('managed launcher readiness, lifetime, isolation, forwarding and exact-run 
 			await fs.writeFile(path.join(repo, 'scripts', 'code.bat'), '');
 			await fs.copyFile(process.execPath, path.join(repo, '.build', 'electron', 'Code.exe'));
 		} else {
-			const quote = (value: string) => `'${value.replaceAll('\'', '\'\\\'\'')}'`;
-			await fs.writeFile(path.join(repo, 'scripts', 'code.sh'), `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.join(repo, 'index.ts'))} "$@"\n`, { mode: 0o755 });
+			const quote = (value: string) => `'${value.replaceAll(`'`, `'\\''`)}'`;
+			await fs.writeFile(
+				path.join(repo, 'scripts', 'code.sh'),
+				`#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.join(repo, 'index.ts'))} "$@"\n`,
+				{ mode: 0o755 }
+			);
 		}
 		for (const [relative, content] of Object.entries({
 			'User/settings.json': '{"editor.fontSize": 14}',
@@ -113,7 +144,7 @@ test('managed launcher readiness, lifetime, isolation, forwarding and exact-run 
 			'Local State': 'synthetic encryption state',
 			'machineid': 'synthetic machine',
 			'Network/Cookies': 'synthetic cookie',
-			'logs/old.log': 'excluded',
+			'logs/old.log': 'excluded'
 		})) {
 			await fs.mkdir(path.dirname(path.join(source, relative)), { recursive: true });
 			await fs.writeFile(path.join(source, relative), content);

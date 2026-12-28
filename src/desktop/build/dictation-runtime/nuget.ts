@@ -52,9 +52,7 @@ function loadAdmZip(): any {
 }
 
 /** The authenticated VS Code NuGet feed used for native runtime packages. */
-const FEEDS: readonly string[] = [
-	VSCODE_NUGET_FEED,
-];
+const FEEDS: readonly string[] = [VSCODE_NUGET_FEED];
 
 function getRequestOptions(url: string): https.RequestOptions {
 	if (!url.startsWith(VSCODE_FEED_PREFIX)) {
@@ -66,8 +64,8 @@ function getRequestOptions(url: string): https.RequestOptions {
 	}
 	return {
 		headers: {
-			Authorization: `Basic ${Buffer.from(`vscode:${token}`).toString('base64')}`,
-		},
+			Authorization: `Basic ${Buffer.from(`vscode:${token}`).toString('base64')}`
+		}
 	};
 }
 
@@ -77,7 +75,7 @@ const RID_BY_TARGET: Readonly<Record<string, string>> = {
 	'win32-arm64': 'win-arm64',
 	'linux-x64': 'linux-x64',
 	'linux-arm64': 'linux-arm64',
-	'darwin-arm64': 'osx-arm64',
+	'darwin-arm64': 'osx-arm64'
 };
 
 /** The shared-library file extension for a target's OS. */
@@ -109,15 +107,12 @@ export interface IFetchDependencyLibrariesOptions {
 export function getStandardArtifacts(dependencies: IFoundryDependencyVersions): readonly INugetArtifact[] {
 	return [
 		{ name: 'Microsoft.ML.OnnxRuntime', version: dependencies.onnxruntime.version },
-		{ name: 'Microsoft.ML.OnnxRuntimeGenAI.Foundry', version: dependencies['onnxruntime-genai'].version },
+		{ name: 'Microsoft.ML.OnnxRuntimeGenAI.Foundry', version: dependencies['onnxruntime-genai'].version }
 	];
 }
 
 export function requiredDependencyLibraryNames(target: string, dependencies: IFoundryDependencyVersions): readonly string[] {
-	return [
-		onnxRuntimeLibraryName(target, dependencies.onnxruntime.version),
-		onnxRuntimeGenAiLibraryName(target),
-	];
+	return [onnxRuntimeLibraryName(target, dependencies.onnxruntime.version), onnxRuntimeGenAiLibraryName(target)];
 }
 
 function packageKey(artifact: INugetArtifact): string {
@@ -163,19 +158,11 @@ export async function verifyNugetPackageHash(nupkgPath: string, artifact: INuget
 function onnxRuntimeLibraryName(target: string, version: string): string {
 	const isWin = target.startsWith('win32-');
 	const isDarwin = target.startsWith('darwin-');
-	return isWin
-		? 'onnxruntime.dll'
-		: isDarwin
-			? `libonnxruntime.${version.split('.')[0]}.dylib`
-			: 'libonnxruntime.so.1';
+	return isWin ? 'onnxruntime.dll' : isDarwin ? `libonnxruntime.${version.split('.')[0]}.dylib` : 'libonnxruntime.so.1';
 }
 
 function onnxRuntimeGenAiLibraryName(target: string): string {
-	return target.startsWith('win32-')
-		? 'onnxruntime-genai.dll'
-		: target.startsWith('darwin-')
-			? 'libonnxruntime-genai.dylib'
-			: 'libonnxruntime-genai.so';
+	return target.startsWith('win32-') ? 'onnxruntime-genai.dll' : target.startsWith('darwin-') ? 'libonnxruntime-genai.dylib' : 'libonnxruntime-genai.so';
 }
 
 export function normalizeOrtLibraryName(binDir: string, target: string, version: string): void {
@@ -203,7 +190,12 @@ export function normalizeOrtLibraryName(binDir: string, target: string, version:
  * shared libraries into `binDir`. Throws if a package can't be fetched from any
  * feed; callers verify the resulting library set separately.
  */
-export async function fetchDependencyLibraries(target: string, artifacts: readonly INugetArtifact[], binDir: string, options?: IFetchDependencyLibrariesOptions): Promise<void> {
+export async function fetchDependencyLibraries(
+	target: string,
+	artifacts: readonly INugetArtifact[],
+	binDir: string,
+	options?: IFetchDependencyLibrariesOptions
+): Promise<void> {
 	const rid = RID_BY_TARGET[target];
 	if (!rid) {
 		throw new Error(`[${SCRIPT}] No NuGet RID mapping for target '${target}'.`);
@@ -241,7 +233,7 @@ async function installPackage(
 	AdmZip: any,
 	serviceIndexCache: Map<string, unknown>,
 	feeds: readonly string[],
-	downloads: INugetDownloads,
+	downloads: INugetDownloads
 ): Promise<void> {
 	let lastError: unknown;
 	for (let i = 0; i < feeds.length; i++) {
@@ -277,7 +269,9 @@ async function installPackage(
 		}
 	}
 	const feedHosts = feeds.map(feed => new URL(feed).host).join(', ');
-	throw new Error(`[${SCRIPT}] Failed to download ${artifact.name} ${artifact.version} from any feed (${feedHosts}): ${lastError instanceof Error ? lastError.message : lastError}`);
+	throw new Error(
+		`[${SCRIPT}] Failed to download ${artifact.name} ${artifact.version} from any feed (${feedHosts}): ${lastError instanceof Error ? lastError.message : lastError}`
+	);
 }
 
 /**
@@ -318,23 +312,34 @@ async function getBaseAddress(feedUrl: string, cache: Map<string, unknown>, down
 
 /** GET `url` following redirects, resolving with the response body as a string. */
 function downloadToString(url: string): Promise<string> {
-	return followRedirects(url, res => new Promise<string>((resolve, reject) => {
-		let data = '';
-		res.on('data', chunk => data += chunk);
-		res.on('end', () => resolve(data));
-		res.on('error', reject);
-	}));
+	return followRedirects(
+		url,
+		res =>
+			new Promise<string>((resolve, reject) => {
+				let data = '';
+				res.on('data', chunk => (data += chunk));
+				res.on('end', () => resolve(data));
+				res.on('error', reject);
+			})
+	);
 }
 
 /** GET `url` following redirects, streaming the response body into `dest`. */
 function downloadToFile(url: string, dest: string): Promise<void> {
-	return followRedirects(url, res => new Promise<void>((resolve, reject) => {
-		const file = fs.createWriteStream(dest);
-		res.pipe(file);
-		file.on('finish', () => file.close(err => err ? reject(err) : resolve()));
-		file.on('error', err => { fs.rmSync(dest, { force: true }); reject(err); });
-		res.on('error', reject);
-	}));
+	return followRedirects(
+		url,
+		res =>
+			new Promise<void>((resolve, reject) => {
+				const file = fs.createWriteStream(dest);
+				res.pipe(file);
+				file.on('finish', () => file.close(err => (err ? reject(err) : resolve())));
+				file.on('error', err => {
+					fs.rmSync(dest, { force: true });
+					reject(err);
+				});
+				res.on('error', reject);
+			})
+	);
 }
 
 function isRetryableStatus(status: number): boolean {
@@ -363,30 +368,34 @@ function getRetryDelay(response: import('http').IncomingMessage, attempt: number
 function followRedirects<T>(url: string, onOk: (res: import('http').IncomingMessage) => Promise<T>): Promise<T> {
 	return new Promise<T>((resolve, reject) => {
 		const request = (currentUrl: string, redirectsLeft: number, attempt: number): void => {
-			https.get(currentUrl, getRequestOptions(currentUrl), res => {
-				const status = res.statusCode ?? 0;
-				if (status >= 300 && status < 400 && res.headers.location) {
-					res.resume();
-					if (redirectsLeft <= 0) {
-						reject(new Error(`Too many redirects downloading ${url}.`));
+			https
+				.get(currentUrl, getRequestOptions(currentUrl), res => {
+					const status = res.statusCode ?? 0;
+					if (status >= 300 && status < 400 && res.headers.location) {
+						res.resume();
+						if (redirectsLeft <= 0) {
+							reject(new Error(`Too many redirects downloading ${url}.`));
+							return;
+						}
+						request(new URL(res.headers.location, currentUrl).toString(), redirectsLeft - 1, attempt);
 						return;
 					}
-					request(new URL(res.headers.location, currentUrl).toString(), redirectsLeft - 1, attempt);
-					return;
-				}
-				if (status !== 200) {
-					res.resume();
-					if (isRetryableStatus(status) && attempt < MAX_DOWNLOAD_ATTEMPTS) {
-						const delay = getRetryDelay(res, attempt);
-						console.warn(`[${SCRIPT}] Download failed with status ${status}; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_DOWNLOAD_ATTEMPTS})...`);
-						setTimeout(() => request(currentUrl, redirectsLeft, attempt + 1), delay);
+					if (status !== 200) {
+						res.resume();
+						if (isRetryableStatus(status) && attempt < MAX_DOWNLOAD_ATTEMPTS) {
+							const delay = getRetryDelay(res, attempt);
+							console.warn(
+								`[${SCRIPT}] Download failed with status ${status}; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_DOWNLOAD_ATTEMPTS})...`
+							);
+							setTimeout(() => request(currentUrl, redirectsLeft, attempt + 1), delay);
+							return;
+						}
+						reject(new Error(`Download failed with status ${status}: ${currentUrl}`));
 						return;
 					}
-					reject(new Error(`Download failed with status ${status}: ${currentUrl}`));
-					return;
-				}
-				onOk(res).then(resolve, reject);
-			}).on('error', reject);
+					onOk(res).then(resolve, reject);
+				})
+				.on('error', reject);
 		};
 		request(url, 5, 1);
 	});

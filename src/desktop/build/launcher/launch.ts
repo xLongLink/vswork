@@ -13,7 +13,15 @@ import { closeSync, existsSync, openSync, promises as fs, readFileSync } from 'n
 import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { isExcludedFromProfileCopy, syncExtensions, syncTree, UnknownExtensionsError, validateExtensionSelection, type ExtensionSelection, type ITreeManifest } from './lib/profileCopy.ts';
+import {
+	isExcludedFromProfileCopy,
+	syncExtensions,
+	syncTree,
+	UnknownExtensionsError,
+	validateExtensionSelection,
+	type ExtensionSelection,
+	type ITreeManifest
+} from './lib/profileCopy.ts';
 import { claimReuseRunDir, collectGarbage, createFreshRunDir, getRunRoot, getTempRunRoot, releaseClaim, stopCodeProcesses, writeState } from './lib/runDirs.ts';
 import { writeStderr, writeStdout } from './lib/output.ts';
 import { updateLaunchSettings } from './lib/settings.ts';
@@ -46,7 +54,7 @@ interface IReuseManifest {
 	readonly extensionFolders?: readonly string[];
 }
 
-class UsageError extends Error { }
+class UsageError extends Error {}
 
 function log(message: string): void {
 	writeStderr(`[launch] ${message}\n`);
@@ -80,15 +88,28 @@ function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaun
 	};
 	for (let index = 0; index < args.length; index++) {
 		const argument = args[index];
-		const [name, inlineValue] = argument.startsWith('--') && argument.includes('=') ? [argument.slice(0, argument.indexOf('=')), argument.slice(argument.indexOf('=') + 1)] : [argument, undefined];
+		const [name, inlineValue] =
+			argument.startsWith('--') && argument.includes('=')
+				? [argument.slice(0, argument.indexOf('=')), argument.slice(argument.indexOf('=') + 1)]
+				: [argument, undefined];
 		switch (name) {
 			case '--help':
-				writeStdout('Usage: bun src/desktop/build/launcher/launch.ts --repo <root> [--wait] [--skip-prelaunch] [--session-title <title>] [--source-user-data-dir <profile>] [--copy-extensions[=<id,...>]] [--full] [--reuse|--fresh] [--agents] [--disable-workspace-trust] -- <Code OSS arguments>\n');
+				writeStdout(
+					'Usage: bun src/desktop/build/launcher/launch.ts --repo <root> [--wait] [--skip-prelaunch] [--session-title <title>] [--source-user-data-dir <profile>] [--copy-extensions[=<id,...>]] [--full] [--reuse|--fresh] [--agents] [--disable-workspace-trust] -- <Code OSS arguments>\n'
+				);
 				process.exit(0);
-			case '--agents': agents = true; break;
-			case '--session-title': sessionTitle = inlineValue ?? value(index++, name); break;
-			case '--source-user-data-dir': sourceUserDataDir = inlineValue ?? value(index++, name); break;
-			case '--repo': repo = inlineValue ?? value(index++, name); break;
+			case '--agents':
+				agents = true;
+				break;
+			case '--session-title':
+				sessionTitle = inlineValue ?? value(index++, name);
+				break;
+			case '--source-user-data-dir':
+				sourceUserDataDir = inlineValue ?? value(index++, name);
+				break;
+			case '--repo':
+				repo = inlineValue ?? value(index++, name);
+				break;
 			case '--clone-extensions':
 			case '--copy-extensions': {
 				if (inlineValue === undefined) {
@@ -103,13 +124,28 @@ function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaun
 				extensions = { kind: 'ids', ids };
 				break;
 			}
-			case '--full': full = true; break;
-			case '--skip-prelaunch': skipPreLaunch = true; break;
-			case '--disable-workspace-trust': disableWorkspaceTrust = true; break;
-			case '--reuse': reuse = true; break;
-			case '--fresh': reuse = false; break;
-			case '--wait': wait = true; break;
-			case '--': extraArgs = args.slice(index + 1); index = args.length; break;
+			case '--full':
+				full = true;
+				break;
+			case '--skip-prelaunch':
+				skipPreLaunch = true;
+				break;
+			case '--disable-workspace-trust':
+				disableWorkspaceTrust = true;
+				break;
+			case '--reuse':
+				reuse = true;
+				break;
+			case '--fresh':
+				reuse = false;
+				break;
+			case '--wait':
+				wait = true;
+				break;
+			case '--':
+				extraArgs = args.slice(index + 1);
+				index = args.length;
+				break;
 			default:
 				// PowerShell drops an unquoted `--`, so a workspace path also starts the arguments for Code
 				if (!argument.startsWith('-')) {
@@ -117,7 +153,9 @@ function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaun
 					index = args.length;
 					break;
 				}
-				throw new UsageError(`Unknown arg: ${argument}${fromPowerShell ? `. To pass it to Code OSS, put it after '--', quoted: PowerShell drops an unquoted --.` : ''}`);
+				throw new UsageError(
+					`Unknown arg: ${argument}${fromPowerShell ? `. To pass it to Code OSS, put it after '--', quoted: PowerShell drops an unquoted --.` : ''}`
+				);
 		}
 	}
 	for (const argument of extraArgs) {
@@ -137,10 +175,16 @@ async function main(): Promise<number> {
 	const script = process.platform === 'win32' ? 'code.bat' : 'code.sh';
 	const codeScript = existsSync(path.join(repo, 'build/scripts', script)) ? path.join(repo, 'build/scripts', script) : path.join(repo, 'scripts', script);
 	if (!existsSync(codeScript)) {
-		throw new UsageError(options.repo ? `Could not find a Code OSS launcher at ${codeScript}. Pass --repo <vscode-repo-root>.` : `Could not find a vscode checkout in ${repo}. Pass --repo <vscode-repo-root>.`);
+		throw new UsageError(
+			options.repo
+				? `Could not find a Code OSS launcher at ${codeScript}. Pass --repo <vscode-repo-root>.`
+				: `Could not find a vscode checkout in ${repo}. Pass --repo <vscode-repo-root>.`
+		);
 	}
 
-	const sourceUserDataDir = path.resolve(options.sourceUserDataDir ?? process.env.CODE_OSS_DEV_AUTHED_USER_DATA_DIR ?? path.join(os.homedir(), '.vscode-oss-dev'));
+	const sourceUserDataDir = path.resolve(
+		options.sourceUserDataDir ?? process.env.CODE_OSS_DEV_AUTHED_USER_DATA_DIR ?? path.join(os.homedir(), '.vscode-oss-dev')
+	);
 	const sourceProfileExists = await isDirectory(sourceUserDataDir);
 	if (!sourceProfileExists) {
 		log(`no source profile at ${sourceUserDataDir}; launching with an empty isolated profile so the user can sign in.`);
@@ -163,11 +207,21 @@ async function main(): Promise<number> {
 		log(`${reused ? 'reusing' : 'created'} run directory ${runDir}`);
 
 		const preLaunch = options.skipPreLaunch ? undefined : runPreLaunch(repo, logFile);
-		const hasGitHubSession = await prepareProfile(repo, sourceUserDataDir, sourceProfileExists, runDir, userDataDir, extensionsDir, sharedDataDir, reused, options);
+		const hasGitHubSession = await prepareProfile(
+			repo,
+			sourceUserDataDir,
+			sourceProfileExists,
+			runDir,
+			userDataDir,
+			extensionsDir,
+			sharedDataDir,
+			reused,
+			options
+		);
 		const profileReadyAt = performance.now();
 
 		if (preLaunch) {
-			if (!await preLaunch) {
+			if (!(await preLaunch)) {
 				log('pre-launch FAILED. Log tail:');
 				writeLogTail(logFile);
 				return 1;
@@ -187,7 +241,7 @@ async function main(): Promise<number> {
 			`--inspect=${mainPort}`,
 			...(options.disableWorkspaceTrust ? ['--disable-workspace-trust'] : []),
 			...(options.agents && options.sessionTitle ? [`--session-title-base64=${Buffer.from(options.sessionTitle, 'utf8').toString('base64url')}`] : []),
-			...options.extraArgs,
+			...options.extraArgs
 		];
 		log(`logs: ${logFile}`);
 		const code = await startCode(repo, codeScript, launchArgs, logFile, options.wait);
@@ -210,7 +264,11 @@ async function main(): Promise<number> {
 		log(`waiting for CDP on port ${cdpPort} (timeout ${CDP_TIMEOUT_MS / 1000}s)...`);
 		const ready = await waitForCdp(pid, cdpPort, CDP_TIMEOUT_MS);
 		if (ready.status !== 'ready') {
-			log(ready.status === 'timeout' ? `timed out waiting for CDP on port ${cdpPort}. Log tail:` : `Code OSS (PID ${pid}) exited before CDP came up. Log tail:`);
+			log(
+				ready.status === 'timeout'
+					? `timed out waiting for CDP on port ${cdpPort}. Log tail:`
+					: `Code OSS (PID ${pid}) exited before CDP came up. Log tail:`
+			);
 			writeLogTail(logFile);
 			stopCodeProcesses(runDir, pid);
 			if (options.wait) {
@@ -226,26 +284,28 @@ async function main(): Promise<number> {
 		await collectGarbage(path.dirname(runDir));
 
 		const finishedAt = performance.now();
-		writeStdout(JSON.stringify({
-			pid,
-			cdpPort,
-			extHostPort,
-			mainPort,
-			userDataDir,
-			extensionsDir,
-			sharedDataDir,
-			runDir,
-			logFile,
-			repo,
-			agents: options.agents,
-			reused,
-			timings: {
-				profileMs: Math.round(profileReadyAt - startedAt),
-				preLaunchMs: Math.round(preLaunchReadyAt - profileReadyAt),
-				cdpReadyMs: Math.round(finishedAt - preLaunchReadyAt),
-				totalMs: Math.round(finishedAt - startedAt),
-			},
-		}) + '\n');
+		writeStdout(
+			JSON.stringify({
+				pid,
+				cdpPort,
+				extHostPort,
+				mainPort,
+				userDataDir,
+				extensionsDir,
+				sharedDataDir,
+				runDir,
+				logFile,
+				repo,
+				agents: options.agents,
+				reused,
+				timings: {
+					profileMs: Math.round(profileReadyAt - startedAt),
+					preLaunchMs: Math.round(preLaunchReadyAt - profileReadyAt),
+					cdpReadyMs: Math.round(finishedAt - preLaunchReadyAt),
+					totalMs: Math.round(finishedAt - startedAt)
+				}
+			}) + '\n'
+		);
 		if (options.wait) {
 			const result = await code.exited;
 			if (receivedSignal) {
@@ -274,9 +334,19 @@ async function createRunDir(repo: string, sourceUserDataDir: string, options: IL
 	const root = getRunRoot(repo);
 	if (options.reuse) {
 		// One reused run directory per source profile and copy selection, as their contents differ
-		const extensionsKey = !options.extensions ? 'none' : options.extensions.kind === 'all' ? 'all' : options.extensions.ids.map(id => id.toLowerCase()).sort().join(',');
+		const extensionsKey = !options.extensions
+			? 'none'
+			: options.extensions.kind === 'all'
+				? 'all'
+				: options.extensions.ids
+						.map(id => id.toLowerCase())
+						.sort()
+						.join(',');
 		const profileKey = process.platform === 'linux' ? sourceUserDataDir : sourceUserDataDir.toLowerCase();
-		const key = createHash('sha256').update(JSON.stringify([profileKey, options.full, extensionsKey])).digest('hex').slice(0, 8);
+		const key = createHash('sha256')
+			.update(JSON.stringify([profileKey, options.full, extensionsKey]))
+			.digest('hex')
+			.slice(0, 8);
 		const runDir = await claimReuseRunDir(root, key);
 		if (runDir) {
 			await writeState(runDir, { kind: 'reuse', launcherPid: process.pid, lastUsedAt: Date.now() });
@@ -300,43 +370,75 @@ async function createRunDir(repo: string, sourceUserDataDir: string, options: IL
  * Copies or syncs the profile, shared data and extensions, and prepares settings.
  * Returns whether the source profile has a stored GitHub session, where that can be determined.
  */
-async function prepareProfile(repo: string, sourceUserDataDir: string, sourceProfileExists: boolean, runDir: string, userDataDir: string, extensionsDir: string, sharedDataDir: string, reused: boolean, options: ILaunchOptions): Promise<boolean | undefined> {
+async function prepareProfile(
+	repo: string,
+	sourceUserDataDir: string,
+	sourceProfileExists: boolean,
+	runDir: string,
+	userDataDir: string,
+	extensionsDir: string,
+	sharedDataDir: string,
+	reused: boolean,
+	options: ILaunchOptions
+): Promise<boolean | undefined> {
 	const manifestFile = path.join(runDir, 'launch-manifest.json');
-	const previous: IReuseManifest = reused ? await readJson<IReuseManifest>(manifestFile).then(manifest => manifest?.version === 1 ? manifest : { version: 1 }) : { version: 1 };
+	const previous: IReuseManifest = reused
+		? await readJson<IReuseManifest>(manifestFile).then(manifest => (manifest?.version === 1 ? manifest : { version: 1 }))
+		: { version: 1 };
 	await fs.mkdir(userDataDir, { recursive: true });
 
 	// On Windows the GitHub session is APPLICATION_SHARED scoped, so it lives in the shared-data-dir
 	// and not in the profile - see useSharedStorage in src/platform/src/secrets/common/secrets.ts.
 	// Without this copy the launched instance always prompts for sign-in.
 	const sourceSharedDataDir = getSourceSharedDataDir(repo);
-	const copiesSharedData = process.platform === 'win32' && await isDirectory(sourceSharedDataDir);
+	const copiesSharedData = process.platform === 'win32' && (await isDirectory(sourceSharedDataDir));
 	if (process.platform === 'win32' && !copiesSharedData) {
 		log(`no shared-data-dir at ${sourceSharedDataDir}; nothing to seed`);
 	}
 
-	const sharedDataSync = copiesSharedData ? syncTree(sourceSharedDataDir, sharedDataDir, previous.sharedData) : fs.mkdir(sharedDataDir, { recursive: true }).then(() => undefined);
-	const profileSync = sourceProfileExists ? syncTree(sourceUserDataDir, userDataDir, previous.profile, options.full ? undefined : isExcludedFromProfileCopy) : Promise.resolve(undefined);
+	const sharedDataSync = copiesSharedData
+		? syncTree(sourceSharedDataDir, sharedDataDir, previous.sharedData)
+		: fs.mkdir(sharedDataDir, { recursive: true }).then(() => undefined);
+	const profileSync = sourceProfileExists
+		? syncTree(sourceUserDataDir, userDataDir, previous.profile, options.full ? undefined : isExcludedFromProfileCopy)
+		: Promise.resolve(undefined);
 	const copiesExtensions = !options.full && options.extensions !== undefined && sourceProfileExists;
-	const extensionsSync = copiesExtensions ? syncExtensions(path.join(sourceUserDataDir, 'extensions'), extensionsDir, options.extensions!, previous.extensionFolders) : fs.mkdir(extensionsDir, { recursive: true }).then(() => undefined);
-	const gitHubSessionCheck = process.platform === 'win32' && sourceProfileExists ? hasGitHubSession(sourceUserDataDir, sourceSharedDataDir, runDir) : Promise.resolve(sourceProfileExists ? undefined : false);
+	const extensionsSync = copiesExtensions
+		? syncExtensions(path.join(sourceUserDataDir, 'extensions'), extensionsDir, options.extensions!, previous.extensionFolders)
+		: fs.mkdir(extensionsDir, { recursive: true }).then(() => undefined);
+	const gitHubSessionCheck =
+		process.platform === 'win32' && sourceProfileExists
+			? hasGitHubSession(sourceUserDataDir, sourceSharedDataDir, runDir)
+			: Promise.resolve(sourceProfileExists ? undefined : false);
 
 	log(`${sourceProfileExists ? `${options.full ? 'full' : 'slim'} ${reused ? 'sync' : 'copy'}: ${sourceUserDataDir}` : 'empty profile'} -> ${userDataDir}`);
 	if (copiesExtensions) {
-		log(`${reused ? 'syncing' : 'copying'} extensions ${options.extensions!.kind === 'all' ? '(all)' : options.extensions!.ids.join(', ')} -> ${extensionsDir}`);
+		log(
+			`${reused ? 'syncing' : 'copying'} extensions ${options.extensions!.kind === 'all' ? '(all)' : options.extensions!.ids.join(', ')} -> ${extensionsDir}`
+		);
 	}
 	const [sharedData, profile, extensionFolders, hasSession] = await Promise.all([sharedDataSync, profileSync, extensionsSync, gitHubSessionCheck]);
 	if (reused) {
 		const copied = (profile?.copiedFiles ?? 0) + (sharedData?.copiedFiles ?? 0);
 		const deleted = (profile?.deletedFiles ?? 0) + (sharedData?.deletedFiles ?? 0);
 		log(`synced: ${copied} files copied, ${deleted} deleted`);
-		const manifest: IReuseManifest = { version: 1, profile: profile?.manifest, sharedData: sharedData?.manifest, extensionFolders: extensionFolders ?? undefined };
+		const manifest: IReuseManifest = {
+			version: 1,
+			profile: profile?.manifest,
+			sharedData: sharedData?.manifest,
+			extensionFolders: extensionFolders ?? undefined
+		};
 		await fs.writeFile(manifestFile, JSON.stringify(manifest));
 	}
 
 	if (process.platform === 'win32' && sourceProfileExists && hasSession !== false) {
-		const missing = ['Local State', 'machineid', 'User/globalStorage/state.vscdb', 'Network'].filter(relative => !existsSync(path.join(userDataDir, relative)));
+		const missing = ['Local State', 'machineid', 'User/globalStorage/state.vscdb', 'Network'].filter(
+			relative => !existsSync(path.join(userDataDir, relative))
+		);
 		if (missing.length > 0) {
-			throw new Error(`Profile copy is missing auth-critical path(s): ${missing.join(', ')}. Refusing to launch a profile that cannot preserve Windows authentication.`);
+			throw new Error(
+				`Profile copy is missing auth-critical path(s): ${missing.join(', ')}. Refusing to launch a profile that cannot preserve Windows authentication.`
+			);
 		}
 	}
 
@@ -370,7 +472,10 @@ function getSourceSharedDataDir(repo: string): string {
  */
 async function hasGitHubSession(sourceUserDataDir: string, sourceSharedDataDir: string, runDir: string): Promise<boolean | undefined> {
 	let undetermined = false;
-	for (const database of [path.join(sourceSharedDataDir, 'sharedStorage', 'state.vscdb'), path.join(sourceUserDataDir, 'User', 'globalStorage', 'state.vscdb')]) {
+	for (const database of [
+		path.join(sourceSharedDataDir, 'sharedStorage', 'state.vscdb'),
+		path.join(sourceUserDataDir, 'User', 'globalStorage', 'state.vscdb')
+	]) {
 		if (!existsSync(database)) {
 			continue;
 		}
@@ -456,10 +561,15 @@ async function startCode(repo: string, codeScript: string, launchArgs: readonly 
 async function allocatePorts(count: number): Promise<number[]> {
 	const servers = Array.from({ length: count }, () => net.createServer());
 	try {
-		await Promise.all(servers.map(server => new Promise<void>((resolve, reject) => {
-			server.once('error', reject);
-			server.listen(0, '127.0.0.1', resolve);
-		})));
+		await Promise.all(
+			servers.map(
+				server =>
+					new Promise<void>((resolve, reject) => {
+						server.once('error', reject);
+						server.listen(0, '127.0.0.1', resolve);
+					})
+			)
+		);
 		return servers.map(server => (server.address() as net.AddressInfo).port);
 	} finally {
 		await Promise.all(servers.map(server => new Promise<void>(resolve => server.close(() => resolve()))));
@@ -479,7 +589,10 @@ function writeLogTail(logFile: string): void {
 }
 
 async function isDirectory(directory: string): Promise<boolean> {
-	return fs.stat(directory).then(stat => stat.isDirectory(), () => false);
+	return fs.stat(directory).then(
+		stat => stat.isDirectory(),
+		() => false
+	);
 }
 
 async function readJson<T>(file: string): Promise<T | undefined> {

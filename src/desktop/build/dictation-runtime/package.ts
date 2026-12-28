@@ -29,7 +29,13 @@ import * as os from 'os';
 import * as path from 'path';
 import * as tar from 'tar';
 import { getRuntimeVersion, parseFlags, resolveSdkPackageRoot, SDK_PACKAGE_NAME, sha256OfFile, SUPPORTED_TARGETS } from './common.ts';
-import { fetchDependencyLibraries, getStandardArtifacts, type IFoundryDependencyVersions, normalizeOrtLibraryName, requiredDependencyLibraryNames } from './nuget.ts';
+import {
+	fetchDependencyLibraries,
+	getStandardArtifacts,
+	type IFoundryDependencyVersions,
+	normalizeOrtLibraryName,
+	requiredDependencyLibraryNames
+} from './nuget.ts';
 
 const SCRIPT = 'package.ts';
 
@@ -121,17 +127,8 @@ async function stageDependencyLibraries(stagingDir: string, target: string): Pro
 
 function requiredSdkNativeFileNames(target: string): readonly string[] {
 	const isWindows = target.startsWith('win32-');
-	const foundryLocalLibrary = isWindows
-		? 'foundry_local.dll'
-		: target.startsWith('darwin-')
-			? 'libfoundry_local.dylib'
-			: 'libfoundry_local.so';
-	return [
-		'foundry_local_node.node',
-		'foundry_local_preload.node',
-		foundryLocalLibrary,
-		...(isWindows ? ['Microsoft.Windows.AI.MachineLearning.dll'] : []),
-	];
+	const foundryLocalLibrary = isWindows ? 'foundry_local.dll' : target.startsWith('darwin-') ? 'libfoundry_local.dylib' : 'libfoundry_local.so';
+	return ['foundry_local_node.node', 'foundry_local_preload.node', foundryLocalLibrary, ...(isWindows ? ['Microsoft.Windows.AI.MachineLearning.dll'] : [])];
 }
 
 /**
@@ -146,9 +143,9 @@ async function buildTarball(stagingDir: string, outTgz: string): Promise<void> {
 			cwd: stagingDir,
 			gzip: { level: 9 },
 			portable: true,
-			mtime: new Date(0),
+			mtime: new Date(0)
 		},
-		['prebuilds'],
+		['prebuilds']
 	);
 }
 

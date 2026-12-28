@@ -20,7 +20,7 @@ export async function waitForCdp(pid: number, port: number, timeoutMs: number): 
 		}
 
 		const remainingMs = timeoutMs - (performance.now() - start);
-		if (await probe(port, Math.min(200, remainingMs)) && performance.now() - start < timeoutMs && isProcessRunning(pid)) {
+		if ((await probe(port, Math.min(200, remainingMs))) && performance.now() - start < timeoutMs && isProcessRunning(pid)) {
 			return { status: 'ready', elapsedMs: Math.round(performance.now() - start) };
 		}
 

@@ -40,7 +40,7 @@ import {
 	type IDictationRuntimeResult,
 	KNOWN_VSCODE_PLATFORMS,
 	parseFlags,
-	shouldStampRuntime,
+	shouldStampRuntime
 } from './common.ts';
 import { buildOne } from './package.ts';
 import { uploadOne } from './upload.ts';
@@ -110,8 +110,8 @@ function parseArgs(): IProduceArgs {
 	getRuntimeVersion();
 
 	const tarballsDir = path.resolve(process.cwd(), '.build', 'dictation-runtime', 'tarballs');
-	const resultsFile = process.env.DICTATION_RUNTIME_RESULTS_FILE
-		?? path.resolve(process.cwd(), '.build', 'dictation-runtime', `${vscodePlatform}-${arch}.json`);
+	const resultsFile =
+		process.env.DICTATION_RUNTIME_RESULTS_FILE ?? path.resolve(process.cwd(), '.build', 'dictation-runtime', `${vscodePlatform}-${arch}.json`);
 	const upload = (process.env.VSCODE_PUBLISH ?? '').toLowerCase() === 'true';
 	return { vscodePlatform, arch, tarballsDir, resultsFile, upload };
 }

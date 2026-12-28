@@ -82,9 +82,7 @@ export function getRuntimeVersion(): string {
 export type VscodeBuildPlatform = 'darwin' | 'linux' | 'win32';
 
 /** Runtime whitelist mirroring `VscodeBuildPlatform`, for CLI guards. */
-export const KNOWN_VSCODE_PLATFORMS: ReadonlySet<string> = new Set<VscodeBuildPlatform>([
-	'darwin', 'linux', 'win32',
-]);
+export const KNOWN_VSCODE_PLATFORMS: ReadonlySet<string> = new Set<VscodeBuildPlatform>(['darwin', 'linux', 'win32']);
 
 /**
  * The set of `<platform>-<arch>` targets Foundry Local ships a native runtime
@@ -92,13 +90,7 @@ export const KNOWN_VSCODE_PLATFORMS: ReadonlySet<string> = new Set<VscodeBuildPl
  * `src/platform/src/localTranscription/node/foundryLocalRuntime.ts` and the
  * `SUPPORTED_TARGETS` runtime gate — keep the three in sync.
  */
-export const SUPPORTED_TARGETS: ReadonlySet<string> = new Set([
-	'darwin-arm64',
-	'linux-x64',
-	'linux-arm64',
-	'win32-x64',
-	'win32-arm64',
-]);
+export const SUPPORTED_TARGETS: ReadonlySet<string> = new Set(['darwin-arm64', 'linux-x64', 'linux-arm64', 'win32-x64', 'win32-arm64']);
 
 export function getPinnedRuntimeIntegrityByTarget(): Readonly<Record<string, string>> {
 	const checksumFile = path.join(THIS_DIR, '../../../../build/checksums', 'dictation-runtime.txt');
@@ -106,8 +98,14 @@ export function getPinnedRuntimeIntegrityByTarget(): Readonly<Record<string, str
 	for (const line of fs.readFileSync(checksumFile, 'utf8').trim().split(/\r?\n/)) {
 		const [artifact, archiveSha256, extra] = line.trim().split(/\s+/);
 		const match = /^([^/]+)\/([a-z0-9-]+)\.tgz$/.exec(artifact);
-		if (!match || match[1] !== getRuntimeVersion() || !SUPPORTED_TARGETS.has(match[2]) || entries[match[2]] || extra
-			|| !/^[a-f0-9]{64}$/.test(archiveSha256)) {
+		if (
+			!match ||
+			match[1] !== getRuntimeVersion() ||
+			!SUPPORTED_TARGETS.has(match[2]) ||
+			entries[match[2]] ||
+			extra ||
+			!/^[a-f0-9]{64}$/.test(archiveSha256)
+		) {
 			throw new Error(`Invalid or outdated dictation runtime checksum: ${line}`);
 		}
 		entries[match[2]] = archiveSha256;
@@ -242,8 +240,12 @@ export function readDictationRuntimeResults(): IDictationRuntimeResult | undefin
 		throw new Error(`DICTATION_RUNTIME_RESULTS_FILE at ${filePath} is not a JSON object`);
 	}
 	const result = parsed as Partial<IDictationRuntimeResult>;
-	if (typeof result.version !== 'string' || typeof result.urlTemplate !== 'string'
-		|| typeof result.integrityByTarget !== 'object' || result.integrityByTarget === null) {
+	if (
+		typeof result.version !== 'string' ||
+		typeof result.urlTemplate !== 'string' ||
+		typeof result.integrityByTarget !== 'object' ||
+		result.integrityByTarget === null
+	) {
 		throw new Error(`DICTATION_RUNTIME_RESULTS_FILE at ${filePath} has no runtime integrity data.`);
 	}
 	return result as IDictationRuntimeResult;
