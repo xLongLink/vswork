@@ -29,6 +29,7 @@ import {
 } from "@vswork/core/common/stream.js";
 import {
   createFileSystemProviderError,
+  ensureFileSystemProviderError,
   IFileDeleteOptions,
   IFileOverwriteOptions,
   IFileReadStreamOptions,
@@ -422,7 +423,7 @@ export class HTMLFileSystemProvider
 
     this.doWatch(resource, opts, disposables).catch((error) =>
       this.logService.error(
-        `[File Watcher ('FileSystemObserver')] Error: ${error} (${resource})`,
+        `[File Watcher ('FileSystemObserver')] Error: ${String(error)} (${resource.toString()})`,
       ),
     );
 
@@ -434,7 +435,8 @@ export class HTMLFileSystemProvider
     opts: IWatchOptions,
     disposables: DisposableStore,
   ): Promise<void> {
-    if (!WebFileSystemObserver.supported(globalThis)) {
+    const scope = globalThis;
+    if (!WebFileSystemObserver.supported(scope)) {
       return;
     }
 
@@ -443,8 +445,7 @@ export class HTMLFileSystemProvider
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const observer = new (globalThis as any).FileSystemObserver(
+    const observer = new scope.FileSystemObserver(
       (records: FileSystemObserverRecord[]) => {
         if (disposables.isDisposed) {
           return;
@@ -454,7 +455,7 @@ export class HTMLFileSystemProvider
         for (const record of records) {
           if (this.logService.getLevel() === LogLevel.Trace) {
             this.logService.trace(
-              `[File Watcher ('FileSystemObserver')] [${record.type}] ${joinPath(resource, ...record.relativePathComponents)}`,
+              `[File Watcher ('FileSystemObserver')] [${record.type}] ${joinPath(resource, ...record.relativePathComponents).toString()}`,
             );
           }
 
@@ -479,7 +480,7 @@ export class HTMLFileSystemProvider
               break;
             case "errored":
               this.logService.trace(
-                `[File Watcher ('FileSystemObserver')] errored, disposing observer (${resource})`,
+                `[File Watcher ('FileSystemObserver')] errored, disposing observer (${resource.toString()})`,
               );
               disposables.dispose();
           }
@@ -554,7 +555,7 @@ export class HTMLFileSystemProvider
         (objectStore) => objectStore.put(handle, handleId),
       );
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(ensureFileSystemProviderError(error));
     }
 
     return URI.from({ scheme: Schemas.file, path: handleId });
@@ -644,7 +645,7 @@ export class HTMLFileSystemProvider
     }
 
     // Second: check if we have a persisted handle in IndexedDB
-    const persistedHandle = await this.indexedDB?.runInTransaction(
+    const persistedHandle: unknown = await this.indexedDB?.runInTransaction(
       this.store,
       "readonly",
       (store) => store.get(handleId),
@@ -658,7 +659,7 @@ export class HTMLFileSystemProvider
             (await persistedHandle.requestPermission()) === "granted";
         }
       } catch (error) {
-        this.logService.error(error); // this can fail with a DOMException
+        this.logService.error(ensureFileSystemProviderError(error)); // this can fail with a DOMException
       }
 
       if (hasPermissions) {
@@ -684,7 +685,8 @@ export class HTMLFileSystemProvider
 
   //#endregion
 
-  private toFileSystemProviderError(error: Error): FileSystemProviderError {
+  private toFileSystemProviderError(cause: unknown): FileSystemProviderError {
+    let error = ensureFileSystemProviderError(cause);
     if (error instanceof FileSystemProviderError) {
       return error; // avoid double conversion
     }

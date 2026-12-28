@@ -523,7 +523,7 @@ export class FileService extends Disposable implements IFileService {
                 recurse,
               );
             } catch (error) {
-              this.logService.trace(error);
+              this.logService.trace(String(error));
 
               return null; // can happen e.g. due to permission errors
             }
@@ -533,7 +533,7 @@ export class FileService extends Disposable implements IFileService {
         // make sure to get rid of null values that signal a failure to resolve a particular entry
         fileStat.children = coalesce(resolvedEntries);
       } catch (error) {
-        this.logService.trace(error);
+        this.logService.trace(String(error));
 
         fileStat.children = []; // gracefully handle errors, we may not have permissions to read
       }
@@ -564,7 +564,7 @@ export class FileService extends Disposable implements IFileService {
           if (
             toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
           ) {
-            this.logService.trace(error);
+            this.logService.trace(String(error));
           }
 
           return { stat: undefined, success: false };
@@ -623,7 +623,7 @@ export class FileService extends Disposable implements IFileService {
     try {
       await this.doValidateCreateFile(resource, options);
     } catch (error) {
-      return error;
+      return ensureFileSystemProviderError(error);
     }
 
     return true;
@@ -889,11 +889,11 @@ export class FileService extends Disposable implements IFileService {
     }
 
     // Validate via file stat meta data
-    let stat: IStat | undefined = undefined;
+    let stat: IStat;
     try {
       stat = await provider.stat(resource);
     } catch {
-      return Object.create(null); // file might not exist
+      return { stat: undefined, buffer: undefined }; // file might not exist
     }
 
     // File cannot be directory
@@ -1012,7 +1012,7 @@ export class FileService extends Disposable implements IFileService {
               );
               resolve(content);
             } catch (error) {
-              reject(error);
+              reject(ensureFileSystemProviderError(error));
             }
           },
           this.getExtUri(provider).providerExtUri,
@@ -1170,7 +1170,11 @@ export class FileService extends Disposable implements IFileService {
 
       // Re-throw errors as file operation errors but preserve
       // specific errors (such as not modified since)
-      throw this.restoreReadError(error, resource, readFileOptions);
+      throw this.restoreReadError(
+        ensureFileSystemProviderError(error),
+        resource,
+        readFileOptions,
+      );
     }
   }
 
@@ -1214,7 +1218,7 @@ export class FileService extends Disposable implements IFileService {
     provider: IFileSystemProviderWithFileReadStreamCapability,
     resource: URI,
     token: CancellationToken,
-    options: IReadFileStreamOptions = Object.create(null),
+    options: IReadFileStreamOptions = {},
   ): VSBufferReadableStream {
     const fileStream = provider.readFileStream(resource, options, token);
 
@@ -1232,7 +1236,7 @@ export class FileService extends Disposable implements IFileService {
     provider: IFileSystemProviderWithOpenReadWriteCloseCapability,
     resource: URI,
     token: CancellationToken,
-    options: IReadFileStreamOptions = Object.create(null),
+    options: IReadFileStreamOptions = {},
   ): VSBufferReadableStream {
     const stream = newWriteableBufferStream();
 
@@ -1292,7 +1296,7 @@ export class FileService extends Disposable implements IFileService {
         // End stream with data
         stream.end(VSBuffer.wrap(buffer));
       } catch (err) {
-        stream.error(err);
+        stream.error(ensureFileSystemProviderError(err));
         stream.end();
       }
     })().catch(onUnexpectedError);
@@ -1409,7 +1413,7 @@ export class FileService extends Disposable implements IFileService {
           overwrite,
         );
       } catch (error) {
-        return error;
+        return ensureFileSystemProviderError(error);
       }
     }
 
@@ -2011,7 +2015,7 @@ export class FileService extends Disposable implements IFileService {
     try {
       await this.doValidateDelete(resource, options);
     } catch (error) {
-      return error;
+      return ensureFileSystemProviderError(error);
     }
 
     return true;
@@ -2266,7 +2270,7 @@ export class FileService extends Disposable implements IFileService {
           disposeWatch = () => dispose(disposable);
         }
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(ensureFileSystemProviderError(error));
       }
     })().catch(onUnexpectedError);
 
@@ -2448,7 +2452,7 @@ export class FileService extends Disposable implements IFileService {
         // The stream can finish before its last asynchronous write settles.
         pendingWrite.then(
           () => (firstError ? reject(firstError) : resolve()),
-          (error) => reject(firstError ?? error),
+          (error) => reject(firstError ?? ensureFileSystemProviderError(error)),
         );
       };
 

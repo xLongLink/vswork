@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -118,28 +119,32 @@ export class InMemoryFileSystemProvider
 
   // --- manage file metadata
 
-  async stat(resource: URI): Promise<IStat> {
-    return this._lookup(resource, false);
+  stat(resource: URI): Promise<IStat> {
+    return asPromise(() => this._lookup(resource, false));
   }
 
-  async readdir(resource: URI): Promise<[string, FileType][]> {
-    const entry = this._lookupAsDirectory(resource, false);
-    const result: [string, FileType][] = [];
-    entry.entries.forEach((child, name) => result.push([name, child.type]));
-    return result;
+  readdir(resource: URI): Promise<[string, FileType][]> {
+    return asPromise(() => {
+      const entry = this._lookupAsDirectory(resource, false);
+      const result: [string, FileType][] = [];
+      entry.entries.forEach((child, name) => result.push([name, child.type]));
+      return result;
+    });
   }
 
   // --- manage file contents
 
-  async readFile(resource: URI): Promise<Uint8Array> {
-    const data = this._lookupAsFile(resource, false).data;
-    if (data) {
-      return data;
-    }
-    throw createFileSystemProviderError(
-      "file not found",
-      FileSystemProviderErrorCode.FileNotFound,
-    );
+  readFile(resource: URI): Promise<Uint8Array> {
+    return asPromise(() => {
+      const data = this._lookupAsFile(resource, false).data;
+      if (data) {
+        return data;
+      }
+      throw createFileSystemProviderError(
+        "file not found",
+        FileSystemProviderErrorCode.FileNotFound,
+      );
+    });
   }
 
   readFileStream(resource: URI): ReadableStreamEvents<Uint8Array> {
@@ -153,52 +158,54 @@ export class InMemoryFileSystemProvider
     return stream;
   }
 
-  async writeFile(
+  writeFile(
     resource: URI,
     content: Uint8Array,
     opts: IFileWriteOptions,
   ): Promise<void> {
-    const basename = resources.basename(resource);
-    const parent = this._lookupParentDirectory(resource);
-    let entry = parent.entries.get(basename);
-    if (entry instanceof Directory) {
-      throw createFileSystemProviderError(
-        "file is directory",
-        FileSystemProviderErrorCode.FileIsADirectory,
-      );
-    }
-    if (!entry && !opts.create) {
-      throw createFileSystemProviderError(
-        "file not found",
-        FileSystemProviderErrorCode.FileNotFound,
-      );
-    }
-    if (entry && opts.create && !opts.overwrite) {
-      throw createFileSystemProviderError(
-        "file exists already",
-        FileSystemProviderErrorCode.FileExists,
-      );
-    }
-    if (!entry) {
-      entry = new File(basename);
-      parent.entries.set(basename, entry);
-      this._fireSoon({ type: FileChangeType.ADDED, resource });
-    }
-    entry.mtime = Date.now();
+    return asPromise(() => {
+      const basename = resources.basename(resource);
+      const parent = this._lookupParentDirectory(resource);
+      let entry = parent.entries.get(basename);
+      if (entry instanceof Directory) {
+        throw createFileSystemProviderError(
+          "file is directory",
+          FileSystemProviderErrorCode.FileIsADirectory,
+        );
+      }
+      if (!entry && !opts.create) {
+        throw createFileSystemProviderError(
+          "file not found",
+          FileSystemProviderErrorCode.FileNotFound,
+        );
+      }
+      if (entry && opts.create && !opts.overwrite) {
+        throw createFileSystemProviderError(
+          "file exists already",
+          FileSystemProviderErrorCode.FileExists,
+        );
+      }
+      if (!entry) {
+        entry = new File(basename);
+        parent.entries.set(basename, entry);
+        this._fireSoon({ type: FileChangeType.ADDED, resource });
+      }
+      entry.mtime = Date.now();
 
-    if (opts.append) {
-      entry.size += content.byteLength;
-      const oldData = entry.data ?? new Uint8Array(0);
-      const newData = new Uint8Array(oldData.byteLength + content.byteLength);
-      newData.set(oldData, 0);
-      newData.set(content, oldData.byteLength);
-      entry.data = newData;
-    } else {
-      entry.size = content.byteLength;
-      entry.data = content;
-    }
+      if (opts.append) {
+        entry.size += content.byteLength;
+        const oldData = entry.data ?? new Uint8Array(0);
+        const newData = new Uint8Array(oldData.byteLength + content.byteLength);
+        newData.set(oldData, 0);
+        newData.set(content, oldData.byteLength);
+        entry.data = newData;
+      } else {
+        entry.size = content.byteLength;
+        entry.data = content;
+      }
 
-    this._fireSoon({ type: FileChangeType.UPDATED, resource });
+      this._fireSoon({ type: FileChangeType.UPDATED, resource });
+    });
   }
 
   // file open/read/write/close
@@ -311,64 +318,70 @@ export class InMemoryFileSystemProvider
 
   // --- manage files/folders
 
-  async rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
-    if (!opts.overwrite && this._lookup(to, true)) {
-      throw createFileSystemProviderError(
-        "file exists already",
-        FileSystemProviderErrorCode.FileExists,
+  rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
+    return asPromise(() => {
+      if (!opts.overwrite && this._lookup(to, true)) {
+        throw createFileSystemProviderError(
+          "file exists already",
+          FileSystemProviderErrorCode.FileExists,
+        );
+      }
+
+      const entry = this._lookup(from, false);
+      const oldParent = this._lookupParentDirectory(from);
+
+      const newParent = this._lookupParentDirectory(to);
+      const newName = resources.basename(to);
+
+      oldParent.entries.delete(entry.name);
+      entry.name = newName;
+      newParent.entries.set(newName, entry);
+
+      this._fireSoon(
+        { type: FileChangeType.DELETED, resource: from },
+        { type: FileChangeType.ADDED, resource: to },
       );
-    }
-
-    const entry = this._lookup(from, false);
-    const oldParent = this._lookupParentDirectory(from);
-
-    const newParent = this._lookupParentDirectory(to);
-    const newName = resources.basename(to);
-
-    oldParent.entries.delete(entry.name);
-    entry.name = newName;
-    newParent.entries.set(newName, entry);
-
-    this._fireSoon(
-      { type: FileChangeType.DELETED, resource: from },
-      { type: FileChangeType.ADDED, resource: to },
-    );
+    });
   }
 
-  async delete(resource: URI, _opts: IFileDeleteOptions): Promise<void> {
-    const dirname = resources.dirname(resource);
-    const basename = resources.basename(resource);
-    const parent = this._lookupAsDirectory(dirname, false);
-    if (parent.entries.delete(basename)) {
+  delete(resource: URI, _opts: IFileDeleteOptions): Promise<void> {
+    return asPromise(() => {
+      const dirname = resources.dirname(resource);
+      const basename = resources.basename(resource);
+      const parent = this._lookupAsDirectory(dirname, false);
+      if (parent.entries.delete(basename)) {
+        parent.mtime = Date.now();
+        parent.size -= 1;
+        this._fireSoon(
+          { type: FileChangeType.UPDATED, resource: dirname },
+          { resource, type: FileChangeType.DELETED },
+        );
+      }
+    });
+  }
+
+  mkdir(resource: URI): Promise<void> {
+    return asPromise(() => {
+      if (this._lookup(resource, true)) {
+        throw createFileSystemProviderError(
+          "file exists already",
+          FileSystemProviderErrorCode.FileExists,
+        );
+      }
+
+      const basename = resources.basename(resource);
+      const dirname = resources.dirname(resource);
+      const parent = this._lookupAsDirectory(dirname, false);
+
+      const entry = new Directory(basename);
+      parent.entries.set(entry.name, entry);
       parent.mtime = Date.now();
-      parent.size -= 1;
+      parent.size += 1;
       this._fireSoon(
         { type: FileChangeType.UPDATED, resource: dirname },
-        { resource, type: FileChangeType.DELETED },
+        { type: FileChangeType.ADDED, resource },
       );
-    }
-  }
-
-  async mkdir(resource: URI): Promise<void> {
-    if (this._lookup(resource, true)) {
-      throw createFileSystemProviderError(
-        "file exists already",
-        FileSystemProviderErrorCode.FileExists,
-      );
-    }
-
-    const basename = resources.basename(resource);
-    const dirname = resources.dirname(resource);
-    const parent = this._lookupAsDirectory(dirname, false);
-
-    const entry = new Directory(basename);
-    parent.entries.set(entry.name, entry);
-    parent.mtime = Date.now();
-    parent.size += 1;
-    this._fireSoon(
-      { type: FileChangeType.UPDATED, resource: dirname },
-      { type: FileChangeType.ADDED, resource },
-    );
+    });
   }
 
   // --- lookup

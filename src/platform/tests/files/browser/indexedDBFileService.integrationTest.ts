@@ -335,7 +335,7 @@ flakySuite("IndexedDBFileSystemProvider", function () {
       contents: `Hello${i}`,
       resource: userdataURIFromPaths(["batched", name, `Hello${i}.txt`]),
     }));
-    let creationPromises: Promise<any> | undefined = undefined;
+    let creationPromises: Promise<void[]> | undefined = undefined;
     return {
       async create() {
         return (creationPromises = Promise.all(
@@ -441,8 +441,9 @@ flakySuite("IndexedDBFileSystemProvider", function () {
     try {
       await service.move(sourceFile, targetFile, false);
     } catch (error) {
+      assert.ok(error instanceof FileOperationError);
       assert.deepStrictEqual(
-        (<FileOperationError>error).fileOperationResult,
+        error.fileOperationResult,
         FileOperationResult.FILE_MOVE_CONFLICT,
       );
       return;
@@ -461,8 +462,9 @@ flakySuite("IndexedDBFileSystemProvider", function () {
     try {
       await service.move(sourceFolder, targetFolder, false);
     } catch (error) {
+      assert.ok(error instanceof FileOperationError);
       assert.deepStrictEqual(
-        (<FileOperationError>error).fileOperationResult,
+        error.fileOperationResult,
         FileOperationResult.FILE_MOVE_CONFLICT,
       );
       return;
@@ -485,8 +487,9 @@ flakySuite("IndexedDBFileSystemProvider", function () {
     try {
       await service.move(sourceFile, targetFolder, false);
     } catch (error) {
+      assert.ok(error instanceof FileOperationError);
       assert.deepStrictEqual(
-        (<FileOperationError>error).fileOperationResult,
+        error.fileOperationResult,
         FileOperationResult.FILE_MOVE_CONFLICT,
       );
       return;
@@ -509,8 +512,9 @@ flakySuite("IndexedDBFileSystemProvider", function () {
     try {
       await service.move(sourceFolder, targetFile, false);
     } catch (error) {
+      assert.ok(error instanceof FileOperationError);
       assert.deepStrictEqual(
-        (<FileOperationError>error).fileOperationResult,
+        error.fileOperationResult,
         FileOperationResult.FILE_MOVE_CONFLICT,
       );
       return;
@@ -674,31 +678,31 @@ flakySuite("IndexedDBFileSystemProvider", function () {
     assert.strictEqual(event!.operation, FileOperation.DELETE);
 
     {
-      let error: Error | undefined = undefined;
+      let error: unknown;
       try {
         await service.del(source.resource, { useTrash: false });
       } catch (e) {
         error = e;
       }
 
-      assert.ok(error);
+      assert.ok(error instanceof FileOperationError);
       assert.strictEqual(
-        (<FileOperationError>error).fileOperationResult,
+        error.fileOperationResult,
         FileOperationResult.FILE_NOT_FOUND,
       );
     }
     await reload();
     {
-      let error: Error | undefined = undefined;
+      let error: unknown;
       try {
         await service.del(source.resource, { useTrash: false });
       } catch (e) {
         error = e;
       }
 
-      assert.ok(error);
+      assert.ok(error instanceof FileOperationError);
       assert.strictEqual(
-        (<FileOperationError>error).fileOperationResult,
+        error.fileOperationResult,
         FileOperationResult.FILE_NOT_FOUND,
       );
     }
@@ -751,7 +755,7 @@ flakySuite("IndexedDBFileSystemProvider", function () {
 
     assert.ok((await service.canDelete(source.resource)) instanceof Error);
 
-    let error;
+    let error: unknown;
     try {
       await service.del(source.resource);
     } catch (e) {

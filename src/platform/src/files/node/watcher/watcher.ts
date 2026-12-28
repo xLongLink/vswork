@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ensureFileSystemProviderError } from "../../common/files.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   ILogMessage,
@@ -69,7 +70,7 @@ export class UniversalWatcher extends Disposable implements IUniversalWatcher {
         requests.filter((request) => isRecursiveWatchRequest(request)),
       );
     } catch (e) {
-      error = e;
+      error = ensureFileSystemProviderError(e);
     }
 
     try {
@@ -78,7 +79,7 @@ export class UniversalWatcher extends Disposable implements IUniversalWatcher {
       );
     } catch (e) {
       if (!error) {
-        error = e;
+        error = ensureFileSystemProviderError(e);
       }
     }
 

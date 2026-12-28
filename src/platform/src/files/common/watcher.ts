@@ -482,15 +482,11 @@ class EventCoalescer {
         existingEvent.type = FileChangeType.UPDATED;
       }
 
-      // Do nothing. Keep the created event
+      // Keep the created event when followed by an update
       else if (
-        currentChangeType === FileChangeType.ADDED &&
-        newChangeType === FileChangeType.UPDATED
+        currentChangeType !== FileChangeType.ADDED ||
+        newChangeType !== FileChangeType.UPDATED
       ) {
-      }
-
-      // Otherwise apply change type
-      else {
         existingEvent.type = newChangeType;
       }
     }

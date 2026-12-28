@@ -729,7 +729,7 @@ suite("File Service", () => {
     ]) {
       provider.setCapabilities(capabilities);
 
-      let e1;
+      let e1: unknown;
       try {
         await service.readFile(URI.parse("test://foo/bar"));
       } catch (error) {
@@ -738,7 +738,7 @@ suite("File Service", () => {
 
       assert.ok(e1);
 
-      let e2;
+      let e2: unknown;
       try {
         const stream = await service.readFileStream(
           URI.parse("test://foo/bar"),
@@ -832,7 +832,7 @@ suite("File Service", () => {
 
     provider.setCapabilities(FileSystemProviderCapabilities.FileReadStream);
 
-    let e1;
+    let e1: unknown;
     try {
       const cts = new CancellationTokenSource();
       readFileStreamReady = new DeferredPromise();
@@ -851,7 +851,7 @@ suite("File Service", () => {
 
     assert.ok(e1);
 
-    let e2;
+    let e2: unknown;
     try {
       const cts = new CancellationTokenSource();
       readFileStreamReady = new DeferredPromise();

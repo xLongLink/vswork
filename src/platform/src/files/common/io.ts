@@ -59,7 +59,7 @@ export async function readFileIntoStream<T>(
       token,
     );
   } catch (err) {
-    error = err;
+    error = ensureFileSystemProviderError(err);
   } finally {
     if (error && options.errorTransformer) {
       error = options.errorTransformer(error);

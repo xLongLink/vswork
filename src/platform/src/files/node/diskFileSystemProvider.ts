@@ -12,6 +12,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  getErrorCode,
   onUnexpectedError,
   CancellationError,
   isCancellationError,
@@ -46,6 +47,7 @@ import {
 import { localize } from "@vswork/core/nls.js";
 import {
   createFileSystemProviderError,
+  ensureFileSystemProviderError,
   IFileAtomicReadOptions,
   IFileDeleteOptions,
   IFileOpenOptions,
@@ -213,7 +215,7 @@ export class DiskFileSystemProvider
 
             result.push([child.name, type]);
           } catch (error) {
-            this.logService.trace(error); // ignore errors for individual entries that can arise from permission denied
+            this.logService.trace(String(error)); // ignore errors for individual entries that can arise from permission denied
           }
         }),
       );
@@ -267,7 +269,7 @@ export class DiskFileSystemProvider
     // Await pending locks for resource. It is possible for a new lock being
     // added right after opening, so we have to loop over locks until no lock
     // remains.
-    let existingLock: Barrier | undefined = undefined;
+    let existingLock: Barrier | undefined;
     while ((existingLock = this.resourceLocks.get(resource))) {
       this.traceLock(
         `[Disk FileSystemProvider]: createResourceLock() - waiting for resource lock to be released (${filePath})`,
@@ -564,7 +566,7 @@ export class DiskFileSystemProvider
       try {
         await Promises.close(fd);
       } catch (closeError) {
-        this.logService.trace(closeError);
+        this.logService.trace(String(closeError));
       }
 
       throw error;
@@ -589,7 +591,7 @@ export class DiskFileSystemProvider
             constants.O_NONBLOCK,
         );
       } catch (error) {
-        if (error.code === "ENXIO") {
+        if (getErrorCode(error) === "ENXIO") {
           throw createFileSystemProviderError(
             localize("namedPipeNoReader", "Named pipe has no reader"),
             FileSystemProviderErrorCode.Unavailable,
@@ -644,8 +646,8 @@ export class DiskFileSystemProvider
             await promises.chmod(filePath, stat.mode | 0o200);
           }
         } catch (error) {
-          if (error.code !== "ENOENT") {
-            this.logService.trace(error); // log errors but do not give up writing
+          if (getErrorCode(error) !== "ENOENT") {
+            this.logService.trace(String(error)); // log errors but do not give up writing
           }
         }
       }
@@ -664,8 +666,8 @@ export class DiskFileSystemProvider
           // The flag 'r+' will not truncate the file, so we have to do this manually
           await Promises.ftruncate(fd, 0);
         } catch (error) {
-          if (error.code !== "ENOENT") {
-            this.logService.trace(error); // log errors but do not give up writing
+          if (getErrorCode(error) !== "ENOENT") {
+            this.logService.trace(String(error)); // log errors but do not give up writing
           }
 
           // Make sure to close the file handle if we have one
@@ -673,7 +675,7 @@ export class DiskFileSystemProvider
             try {
               await Promises.close(fd);
             } catch (error) {
-              this.logService.trace(error); // log errors but do not give up writing
+              this.logService.trace(String(error)); // log errors but do not give up writing
             }
 
             // Reset `fd` to be able to try again with 'w'
@@ -783,7 +785,7 @@ export class DiskFileSystemProvider
           // In some exotic setups it is well possible that node fails to sync
           // In that case we disable flushing and log the error to our logger
           DiskFileSystemProvider.configureFlushOnWrite(false);
-          this.logService.error(error);
+          this.logService.error(ensureFileSystemProviderError(error));
         }
       }
 
@@ -988,7 +990,8 @@ export class DiskFileSystemProvider
           // provided resource is actually a directory. in that
           // case we use `fs.rmdir` to delete the directory.
 
-          if (unlinkError.code === "EPERM" || unlinkError.code === "EISDIR") {
+          const code = getErrorCode(unlinkError);
+          if (code === "EPERM" || code === "EISDIR") {
             let isDirectory = false;
             try {
               const { stat, symbolicLink } =
@@ -1062,14 +1065,13 @@ export class DiskFileSystemProvider
         );
       }
     } catch (error) {
+      const code = getErrorCode(error);
       // On Windows, a rename fails when the file or folder (or anything inside
       // the folder) is in use by another application. node.js reports this with
       // the same error codes as a permission problem, so we mention both causes.
       if (
         isWindows &&
-        (error.code === "EPERM" ||
-          error.code === "EACCES" ||
-          error.code === "EBUSY")
+        (code === "EPERM" || code === "EACCES" || code === "EBUSY")
       ) {
         const message = isEqual(
           dirname(fromFilePath),
@@ -1081,19 +1083,19 @@ export class DiskFileSystemProvider
               "Unable to rename '{0}' to '{1}'. It may be in use by another application, or you may not have permission ({2}).",
               basename(fromFilePath),
               basename(toFilePath),
-              error.toString(),
+              String(error),
             )
           : localize(
               "moveInUseError",
               "Unable to move '{0}' into '{1}'. It may be in use by another application, or you may not have permission ({2}).",
               basename(fromFilePath),
               basename(dirname(toFilePath)),
-              error.toString(),
+              String(error),
             );
 
-        error = createFileSystemProviderError(
+        throw createFileSystemProviderError(
           message,
-          error.code === "EBUSY"
+          code === "EBUSY"
             ? FileSystemProviderErrorCode.Unknown
             : FileSystemProviderErrorCode.NoPermissions,
         );
@@ -1101,18 +1103,16 @@ export class DiskFileSystemProvider
 
       // Rewrite some typical errors that can happen especially around symlinks
       // to something the user can better understand
-      else if (
-        error.code === "EINVAL" ||
-        error.code === "EBUSY" ||
-        error.code === "ENAMETOOLONG"
-      ) {
-        error = new Error(
-          localize(
-            "moveError",
-            "Unable to move '{0}' into '{1}' ({2}).",
-            basename(fromFilePath),
-            basename(dirname(toFilePath)),
-            error.toString(),
+      if (code === "EINVAL" || code === "EBUSY" || code === "ENAMETOOLONG") {
+        throw this.toFileSystemProviderError(
+          new Error(
+            localize(
+              "moveError",
+              "Unable to move '{0}' into '{1}' ({2}).",
+              basename(fromFilePath),
+              basename(dirname(toFilePath)),
+              String(error),
+            ),
           ),
         );
       }
@@ -1136,20 +1136,19 @@ export class DiskFileSystemProvider
       // Copy
       await Promises.copy(fromFilePath, toFilePath, { preserveSymlinks: true });
     } catch (error) {
+      const code = getErrorCode(error);
       // Rewrite some typical errors that can happen especially around symlinks
       // to something the user can better understand
-      if (
-        error.code === "EINVAL" ||
-        error.code === "EBUSY" ||
-        error.code === "ENAMETOOLONG"
-      ) {
-        error = new Error(
-          localize(
-            "copyError",
-            "Unable to copy '{0}' into '{1}' ({2}).",
-            basename(fromFilePath),
-            basename(dirname(toFilePath)),
-            error.toString(),
+      if (code === "EINVAL" || code === "EBUSY" || code === "ENAMETOOLONG") {
+        throw this.toFileSystemProviderError(
+          new Error(
+            localize(
+              "copyError",
+              "Unable to copy '{0}' into '{1}' ({2}).",
+              basename(fromFilePath),
+              basename(dirname(toFilePath)),
+              String(error),
+            ),
           ),
         );
       }
@@ -1317,7 +1316,7 @@ export class DiskFileSystemProvider
 
       await promises.copyFile(fromFilePath, toFilePath);
     } catch (error) {
-      if (error.code === "ENOENT" && !mkdir) {
+      if (getErrorCode(error) === "ENOENT" && !mkdir) {
         return this.doCloneFile(from, to, true);
       }
 
@@ -1359,16 +1358,14 @@ export class DiskFileSystemProvider
 
   //#region Helpers
 
-  private toFileSystemProviderError(
-    error: NodeJS.ErrnoException,
-  ): FileSystemProviderError {
+  private toFileSystemProviderError(error: unknown): FileSystemProviderError {
     if (error instanceof FileSystemProviderError) {
       return error; // avoid double conversion
     }
 
-    let resultError: Error | string = error;
+    let resultError: Error | string = ensureFileSystemProviderError(error);
     let code: FileSystemProviderErrorCode;
-    switch (error.code) {
+    switch (getErrorCode(error)) {
       case "ENOENT":
         code = FileSystemProviderErrorCode.FileNotFound;
         break;
@@ -1386,7 +1383,7 @@ export class DiskFileSystemProvider
         code = FileSystemProviderErrorCode.NoPermissions;
         break;
       case "ERR_UNC_HOST_NOT_ALLOWED":
-        resultError = `${error.message}. Please update the 'security.allowedUNCHosts' setting if you want to allow this host.`;
+        resultError = `${resultError.message}. Please update the 'security.allowedUNCHosts' setting if you want to allow this host.`;
         code = FileSystemProviderErrorCode.Unknown;
         break;
       default:
@@ -1398,7 +1395,7 @@ export class DiskFileSystemProvider
 
   private async toFileSystemProviderWriteError(
     resource: URI | undefined,
-    error: NodeJS.ErrnoException,
+    error: unknown,
   ): Promise<FileSystemProviderError> {
     let fileSystemProviderWriteError = this.toFileSystemProviderError(error);
 
@@ -1414,12 +1411,12 @@ export class DiskFileSystemProvider
         const { stat } = await SymlinkSupport.stat(this.toFilePath(resource));
         if (!(stat.mode & 0o200 /* File mode indicating writable by owner */)) {
           fileSystemProviderWriteError = createFileSystemProviderError(
-            error,
+            ensureFileSystemProviderError(error),
             FileSystemProviderErrorCode.FileWriteLocked,
           );
         }
       } catch (error) {
-        this.logService.trace(error); // ignore - return original error
+        this.logService.trace(String(error)); // ignore - return original error
       }
     }
 
@@ -1543,7 +1540,7 @@ class NamedPipe implements IDisposable {
         try {
           return await operation();
         } catch (error) {
-          if (error.code !== "EAGAIN") {
+          if (getErrorCode(error) !== "EAGAIN") {
             throw error;
           }
         }

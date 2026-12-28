@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { DiskFileSystemProvider } from "./diskFileSystemProvider.js";
@@ -450,28 +451,32 @@ export abstract class AbstractDiskFileSystemProviderChannel<T>
     return emitter.event;
   }
 
-  private async watch(
+  private watch(
     uriTransformer: IURITransformer,
     sessionId: string,
     req: number,
     _resource: UriComponents,
     opts: IWatchOptions,
   ): Promise<void> {
-    const watcher = this.sessionToWatcher.get(sessionId);
-    if (watcher) {
-      const resource = this.transformIncoming(uriTransformer, _resource);
-      const disposable = watcher.watch(req, resource, opts);
-      this.watchRequests.set(sessionId + req, disposable);
-    }
+    return asPromise(() => {
+      const watcher = this.sessionToWatcher.get(sessionId);
+      if (watcher) {
+        const resource = this.transformIncoming(uriTransformer, _resource);
+        const disposable = watcher.watch(req, resource, opts);
+        this.watchRequests.set(sessionId + req, disposable);
+      }
+    });
   }
 
-  private async unwatch(sessionId: string, req: number): Promise<void> {
-    const id = sessionId + req;
-    const disposable = this.watchRequests.get(id);
-    if (disposable) {
-      dispose(disposable);
-      this.watchRequests.delete(id);
-    }
+  private unwatch(sessionId: string, req: number): Promise<void> {
+    return asPromise(() => {
+      const id = sessionId + req;
+      const disposable = this.watchRequests.get(id);
+      if (disposable) {
+        dispose(disposable);
+        this.watchRequests.delete(id);
+      }
+    });
   }
 
   protected abstract createSessionFileWatcher(

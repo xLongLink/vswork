@@ -14,7 +14,7 @@ import {
   IRecursiveWatcherWithSubscribe,
 } from "../../../common/watcher.js";
 import { NodeJSFileWatcherLibrary } from "./nodejsWatcherLib.js";
-import { ThrottledWorker } from "@vswork/core/common/async.js";
+import { asPromise, ThrottledWorker } from "@vswork/core/common/async.js";
 import { MutableDisposable } from "@vswork/core/common/lifecycle.js";
 
 export interface INodeJSWatcherInstance {
@@ -51,54 +51,56 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
     super();
   }
 
-  protected override async doWatch(
+  protected override doWatch(
     requests: INonRecursiveWatchRequest[],
   ): Promise<void> {
-    // Figure out duplicates to remove from the requests
-    requests = this.removeDuplicateRequests(requests);
+    return asPromise(() => {
+      // Figure out duplicates to remove from the requests
+      requests = this.removeDuplicateRequests(requests);
 
-    // Figure out which watchers to start and which to stop
-    const requestsToStart: INonRecursiveWatchRequest[] = [];
-    const watchersToStop = new Set(Array.from(this.watchers));
-    for (const request of requests) {
-      const watcher = this._watchers.get(this.requestToWatcherKey(request));
-      if (
-        watcher &&
-        patternsEquals(watcher.request.excludes, request.excludes) &&
-        patternsEquals(watcher.request.includes, request.includes)
-      ) {
-        watchersToStop.delete(watcher); // keep watcher
-      } else {
-        requestsToStart.push(request); // start watching
+      // Figure out which watchers to start and which to stop
+      const requestsToStart: INonRecursiveWatchRequest[] = [];
+      const watchersToStop = new Set(Array.from(this.watchers));
+      for (const request of requests) {
+        const watcher = this._watchers.get(this.requestToWatcherKey(request));
+        if (
+          watcher &&
+          patternsEquals(watcher.request.excludes, request.excludes) &&
+          patternsEquals(watcher.request.includes, request.includes)
+        ) {
+          watchersToStop.delete(watcher); // keep watcher
+        } else {
+          requestsToStart.push(request); // start watching
+        }
       }
-    }
 
-    // Logging
+      // Logging
 
-    if (requestsToStart.length) {
-      this.trace(
-        `Request to start watching: ${requestsToStart.map((request) => this.requestToString(request)).join(",")}`,
-      );
-    }
+      if (requestsToStart.length) {
+        this.trace(
+          `Request to start watching: ${requestsToStart.map((request) => this.requestToString(request)).join(",")}`,
+        );
+      }
 
-    if (watchersToStop.size) {
-      this.trace(
-        `Request to stop watching: ${Array.from(watchersToStop)
-          .map((watcher) => this.requestToString(watcher.request))
-          .join(",")}`,
-      );
-    }
+      if (watchersToStop.size) {
+        this.trace(
+          `Request to stop watching: ${Array.from(watchersToStop)
+            .map((watcher) => this.requestToString(watcher.request))
+            .join(",")}`,
+        );
+      }
 
-    // Stop the worker
-    this.worker.clear();
+      // Stop the worker
+      this.worker.clear();
 
-    // Stop watching as instructed
-    for (const watcher of watchersToStop) {
-      this.stopWatching(watcher);
-    }
+      // Stop watching as instructed
+      for (const watcher of watchersToStop) {
+        this.stopWatching(watcher);
+      }
 
-    // Start watching as instructed
-    this.createWatchWorker().work(requestsToStart);
+      // Start watching as instructed
+      this.createWatchWorker().work(requestsToStart);
+    });
   }
 
   private createWatchWorker(): ThrottledWorker<INonRecursiveWatchRequest> {
@@ -203,12 +205,14 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
     );
   }
 
-  override async setVerboseLogging(enabled: boolean): Promise<void> {
-    super.setVerboseLogging(enabled)?.catch(onUnexpectedError);
+  override setVerboseLogging(enabled: boolean): Promise<void> {
+    return asPromise(() => {
+      super.setVerboseLogging(enabled)?.catch(onUnexpectedError);
 
-    for (const watcher of this.watchers) {
-      watcher.instance.setVerboseLogging(enabled);
-    }
+      for (const watcher of this.watchers) {
+        watcher.instance.setVerboseLogging(enabled);
+      }
+    });
   }
 
   protected trace(message: string, watcher?: INodeJSWatcherInstance): void {

@@ -24,6 +24,7 @@ import { Emitter, Event } from "@vswork/core/common/event.js";
 import { FileChangeType, IFileChange } from "../../common/files.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
+  asPromise,
   DeferredPromise,
   ThrottledDelayer,
 } from "@vswork/core/common/async.js";
@@ -340,11 +341,13 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
     return stats.ctimeMs === 0 && stats.ino === 0;
   }
 
-  async stop(): Promise<void> {
-    this.nonCorrelatedWatchRequests.clear();
-    this.correlatedWatchRequests.clear();
-    this.suspendedWatchRequests.clearAndDisposeAll();
-    this.suspendedWatchRequestsWithPolling.clear();
+  stop(): Promise<void> {
+    return asPromise(() => {
+      this.nonCorrelatedWatchRequests.clear();
+      this.correlatedWatchRequests.clear();
+      this.suspendedWatchRequests.clearAndDisposeAll();
+      this.suspendedWatchRequestsWithPolling.clear();
+    });
   }
 
   protected traceEvent(
@@ -369,7 +372,7 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
   }
 
   protected requestToString(request: IUniversalWatchRequest): string {
-    return `${request.path} (excludes: ${request.excludes.length > 0 ? request.excludes : "<none>"}, includes: ${request.includes && request.includes.length > 0 ? JSON.stringify(request.includes) : "<all>"}, filter: ${requestFilterToString(request.filter)}, correlationId: ${typeof request.correlationId === "number" ? request.correlationId : "<none>"})`;
+    return `${request.path} (excludes: ${request.excludes.length > 0 ? request.excludes.join(",") : "<none>"}, includes: ${request.includes && request.includes.length > 0 ? JSON.stringify(request.includes) : "<all>"}, filter: ${requestFilterToString(request.filter)}, correlationId: ${typeof request.correlationId === "number" ? request.correlationId : "<none>"})`;
   }
 
   protected abstract doWatch(requests: IUniversalWatchRequest[]): Promise<void>;
@@ -384,7 +387,8 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
 
   protected verboseLogging = false;
 
-  async setVerboseLogging(enabled: boolean): Promise<void> {
+  setVerboseLogging(enabled: boolean): Promise<void> {
     this.verboseLogging = enabled;
+    return Promise.resolve();
   }
 }

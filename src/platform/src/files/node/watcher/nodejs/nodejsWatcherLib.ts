@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorCode,
+  handleAsync,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { watch, promises } from "fs";
 import { RunOnceWorker, ThrottledWorker } from "@vswork/core/common/async.js";
 import {
@@ -169,8 +173,8 @@ export class NodeJSFileWatcherLibrary extends Disposable {
         this._store,
       );
     } catch (error) {
-      if (error.code !== "ENOENT") {
-        this.error(error);
+      if (getErrorCode(error) !== "ENOENT") {
+        this.error(String(error));
       } else {
         this.trace(
           `ignoring a path for watching who's stat info failed to resolve: ${this.request.path} (error: ${error})`,
@@ -326,7 +330,7 @@ export class NodeJSFileWatcherLibrary extends Disposable {
             folderChildren.add(child);
           }
         } catch (error) {
-          this.error(error);
+          this.error(String(error));
         }
       }
 
@@ -362,7 +366,7 @@ export class NodeJSFileWatcherLibrary extends Disposable {
         }
 
         if (this.verboseLogging) {
-          this.traceWithCorrelation(`[raw] ["${type}"] ${raw}`);
+          this.traceWithCorrelation(`[raw] ["${type}"] ${String(raw)}`);
         }
 
         // Normalize file name
@@ -595,7 +599,7 @@ export class NodeJSFileWatcherLibrary extends Disposable {
       }
 
       this.error(
-        `Failed to watch ${realPath} for changes using fs.watch() (${error.toString()})`,
+        `Failed to watch ${realPath} for changes using fs.watch() (${String(error)})`,
       );
 
       this.notifyWatchFailed();
@@ -721,7 +725,7 @@ export class NodeJSFileWatcherLibrary extends Disposable {
 
       return children.some((child) => child === pathBasename);
     } catch (error) {
-      this.trace(error);
+      this.trace(String(error));
 
       return false;
     }
@@ -828,7 +832,7 @@ export async function watchFileContents(
                 onData(buffer.slice(0, bytesRead));
               }
             } catch (err) {
-              error = new Error(err);
+              error = new Error(String(err));
               cts.dispose(true);
             } finally {
               isReading = false;
@@ -849,7 +853,7 @@ export async function watchFileContents(
       try {
         await Promises.close(handle);
       } catch (err) {
-        error = new Error(err);
+        error = new Error(String(err));
       }
 
       if (error) {

@@ -9,6 +9,7 @@ import {
   VSBufferReadableStream,
 } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IExpression, IRelativePattern } from "@vswork/core/common/glob.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -1043,7 +1044,7 @@ export function createFileSystemProviderError(
   return FileSystemProviderError.create(error, code);
 }
 
-export function ensureFileSystemProviderError(error?: Error): Error {
+export function ensureFileSystemProviderError(error?: unknown): Error {
   if (!error) {
     return createFileSystemProviderError(
       localize("unknownError", "Unknown Error"),
@@ -1051,7 +1052,9 @@ export function ensureFileSystemProviderError(error?: Error): Error {
     ); // https://github.com/microsoft/vscode/issues/72798
   }
 
-  return error;
+  return error instanceof Error
+    ? error
+    : new Error(getErrorMessage(error), { cause: error });
 }
 
 export function markAsFileSystemProviderError(
@@ -1064,10 +1067,15 @@ export function markAsFileSystemProviderError(
 }
 
 export function toFileSystemProviderErrorCode(
-  error: Error | undefined | null,
+  error: unknown,
 ): FileSystemProviderErrorCode {
   // Guard against abuse
-  if (!error) {
+  if (
+    !error ||
+    typeof error !== "object" ||
+    !("name" in error) ||
+    typeof error.name !== "string"
+  ) {
     return FileSystemProviderErrorCode.Unknown;
   }
 
@@ -1105,7 +1113,7 @@ export function toFileSystemProviderErrorCode(
   return FileSystemProviderErrorCode.Unknown;
 }
 
-export function toFileOperationResult(error: Error): FileOperationResult {
+export function toFileOperationResult(error: unknown): FileOperationResult {
   // FileSystemProviderError comes with the result already
   if (error instanceof FileOperationError) {
     return error.fileOperationResult;
@@ -1531,7 +1539,7 @@ export interface IBaseFileStat {
   readonly executable?: boolean;
 }
 
-export interface IBaseFileStatWithMetadata extends Required<IBaseFileStat> {}
+export type IBaseFileStatWithMetadata = Required<IBaseFileStat>;
 
 /**
  * A file resource with meta information and resolved children if any.
@@ -1582,10 +1590,10 @@ export interface IFileStatResultWithMetadata extends IFileStatResult {
   readonly stat?: IFileStatWithMetadata;
 }
 
-export interface IFileStatWithPartialMetadata extends Omit<
+export type IFileStatWithPartialMetadata = Omit<
   IFileStatWithMetadata,
   "children"
-> {}
+>;
 
 export interface IFileContent extends IBaseFileStatWithMetadata {
   /**
@@ -1611,7 +1619,7 @@ export interface IBaseReadFileOptions extends IFileReadStreamOptions {
   readonly etag?: string;
 }
 
-export interface IReadFileStreamOptions extends IBaseReadFileOptions {}
+export type IReadFileStreamOptions = IBaseReadFileOptions;
 
 export interface IReadFileOptions extends IBaseReadFileOptions {
   /**

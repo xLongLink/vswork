@@ -179,7 +179,7 @@ suite.skip("File Watcher (node.js)", function () {
 
     watcher.onDidError((e) => {
       if (loggingEnabled) {
-        console.log(`[non-recursive watcher test error] ${e}`);
+        console.log(`[non-recursive watcher test error] ${String(e)}`);
       }
     });
   }

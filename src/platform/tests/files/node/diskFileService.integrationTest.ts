@@ -141,11 +141,11 @@ export class TestDiskFileSystemProvider extends DiskFileSystemProvider {
     const res = await super.stat(resource);
 
     if (this.invalidStatSize) {
-      (res as any).size = String(res.size) as any; // for https://github.com/microsoft/vscode/issues/72909
+      Object.defineProperty(res, "size", { value: String(res.size) }); // for https://github.com/microsoft/vscode/issues/72909
     } else if (this.smallStatSize) {
-      (res as any).size = 1;
+      return { ...res, size: 1 };
     } else if (this.readonly) {
-      (res as any).permissions = FilePermission.Readonly;
+      return { ...res, permissions: FilePermission.Readonly };
     }
 
     return res;
@@ -653,16 +653,16 @@ flakySuite("Disk File Service", function () {
     assert.strictEqual(event!.resource.fsPath, resource.fsPath);
     assert.strictEqual(event!.operation, FileOperation.DELETE);
 
-    let error: Error | undefined = undefined;
+    let error: unknown;
     try {
       await service.del(source.resource, { useTrash, recursive });
     } catch (e) {
       error = e;
     }
 
-    assert.ok(error);
+    assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
-      (<FileOperationError>error).fileOperationResult,
+      error.fileOperationResult,
       FileOperationResult.FILE_NOT_FOUND,
     );
   }
@@ -761,7 +761,7 @@ flakySuite("Disk File Service", function () {
 
     assert.ok((await service.canDelete(source.resource)) instanceof Error);
 
-    let error;
+    let error: unknown;
     try {
       await service.del(source.resource);
     } catch (e) {
@@ -1063,7 +1063,7 @@ flakySuite("Disk File Service", function () {
       await service.canMove(source.resource, renamedResource),
       true,
     );
-    let renamed = await service.move(source.resource, renamedResource);
+    await service.move(source.resource, renamedResource);
 
     assert.strictEqual(existsSync(renamedResource.fsPath), true);
     assert.strictEqual(basename(renamedResource.fsPath), "INDEX.html");
@@ -1072,7 +1072,9 @@ flakySuite("Disk File Service", function () {
     assert.strictEqual(event!.operation, FileOperation.MOVE);
     assert.strictEqual(event!.target!.resource.fsPath, renamedResource.fsPath);
 
-    renamed = await service.resolve(renamedResource, { resolveMetadata: true });
+    const renamed = await service.resolve(renamedResource, {
+      resolveMetadata: true,
+    });
     assert.strictEqual(source.size, renamed.size);
   });
 
@@ -1156,7 +1158,7 @@ flakySuite("Disk File Service", function () {
       )) instanceof Error,
     );
 
-    let error;
+    let error: unknown;
     try {
       await service.move(
         URI.file(testDir),
@@ -1190,7 +1192,7 @@ flakySuite("Disk File Service", function () {
       )) instanceof Error,
     );
 
-    let error;
+    let error: unknown;
     try {
       await service.move(
         source.resource,
@@ -1199,6 +1201,8 @@ flakySuite("Disk File Service", function () {
     } catch (e) {
       error = e;
     }
+
+    assert.ok(error instanceof FileOperationError);
 
     assert.strictEqual(
       error.fileOperationResult,
@@ -1235,7 +1239,7 @@ flakySuite("Disk File Service", function () {
     const moved = await service.move(source, f.resource, true);
 
     assert.strictEqual(existsSync(moved.resource.fsPath), true);
-    assert.ok(statSync(moved.resource.fsPath).isFile);
+    assert.ok(statSync(moved.resource.fsPath).isFile());
     assert.ok(createEvent!);
     assert.ok(deleteEvent!);
     assert.ok(moveEvent!);
@@ -1361,7 +1365,7 @@ flakySuite("Disk File Service", function () {
     const copied = await service.copy(source, f.resource, true);
 
     assert.strictEqual(existsSync(copied.resource.fsPath), true);
-    assert.ok(statSync(copied.resource.fsPath).isFile);
+    assert.ok(statSync(copied.resource.fsPath).isFile());
     assert.ok(createEvent!);
     assert.ok(deleteEvent!);
     assert.ok(copyEvent!);
@@ -1386,7 +1390,7 @@ flakySuite("Disk File Service", function () {
 
     const canCopy = await service.canCopy(source.resource, target);
 
-    let error;
+    let error: unknown;
     let copied: IFileStatWithMetadata;
     try {
       copied = await service.copy(source.resource, target);
@@ -1425,7 +1429,7 @@ flakySuite("Disk File Service", function () {
 
     const canCopy = await service.canCopy(source.resource, target, true);
 
-    let error;
+    let error: unknown;
     let copied: IFileStatWithMetadata;
     try {
       copied = await service.copy(source.resource, target, true);
@@ -2041,14 +2045,14 @@ flakySuite("Disk File Service", function () {
   test("readFile - FILE_IS_DIRECTORY", async () => {
     const resource = URI.file(join(testDir, "deep"));
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.readFile(resource);
     } catch (err) {
       error = err;
     }
 
-    assert.ok(error);
+    assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
       error.fileOperationResult,
       FileOperationResult.FILE_IS_DIRECTORY,
@@ -2060,14 +2064,14 @@ flakySuite("Disk File Service", function () {
     : test)("readFile - FILE_NOT_DIRECTORY", async () => {
     const resource = URI.file(join(testDir, "lorem.txt", "file.txt"));
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.readFile(resource);
     } catch (err) {
       error = err;
     }
 
-    assert.ok(error);
+    assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
       error.fileOperationResult,
       FileOperationResult.FILE_NOT_DIRECTORY,
@@ -2077,14 +2081,14 @@ flakySuite("Disk File Service", function () {
   test("readFile - FILE_NOT_FOUND", async () => {
     const resource = URI.file(join(testDir, "404.html"));
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.readFile(resource);
     } catch (err) {
       error = err;
     }
 
-    assert.ok(error);
+    assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
       error.fileOperationResult,
       FileOperationResult.FILE_NOT_FOUND,
@@ -2125,14 +2129,14 @@ flakySuite("Disk File Service", function () {
     const contents = await service.readFile(resource);
     fileProvider.totalBytesRead = 0;
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.readFile(resource, { etag: contents.etag });
     } catch (err) {
       error = err;
     }
 
-    assert.ok(error);
+    assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
       error.fileOperationResult,
       FileOperationResult.FILE_NOT_MODIFIED_SINCE,
@@ -2150,7 +2154,7 @@ flakySuite("Disk File Service", function () {
 
     await service.readFile(resource);
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.readFile(resource, { etag: undefined });
     } catch (err) {
@@ -2199,7 +2203,7 @@ flakySuite("Disk File Service", function () {
   async function doTestFileTooLarge(statSizeWrong: boolean) {
     const resource = URI.file(join(testDir, "index.html"));
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.readFile(resource, { limits: { size: 10 } });
     } catch (err) {
@@ -2210,8 +2214,9 @@ flakySuite("Disk File Service", function () {
       assert.ok(error instanceof TooLargeFileOperationError);
       assert.ok(typeof error.size === "number");
     }
+    assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
-      error!.fileOperationResult,
+      error.fileOperationResult,
       FileOperationResult.FILE_TOO_LARGE,
     );
   }
@@ -2224,7 +2229,7 @@ flakySuite("Disk File Service", function () {
       const link = URI.file(join(testDir, "small.js-link"));
       await promises.symlink(join(testDir, "small.js"), link.fsPath);
 
-      let error: FileOperationError | undefined = undefined;
+      let error: unknown;
       try {
         await service.readFile(link);
       } catch (err) {
@@ -2285,7 +2290,7 @@ flakySuite("Disk File Service", function () {
 
     assert.ok((await service.canCreateFile(resource)) instanceof Error);
 
-    let error;
+    let error: unknown;
     try {
       await service.createFile(resource, VSBuffer.fromString(contents));
     } catch (err) {
@@ -2374,7 +2379,7 @@ flakySuite("Disk File Service", function () {
         FileSystemProviderCapabilities.FileAtomicWrite,
     );
 
-    let e;
+    let e: unknown;
     try {
       await testWriteFile(true);
     } catch (error) {
@@ -2461,7 +2466,7 @@ flakySuite("Disk File Service", function () {
         FileSystemProviderCapabilities.FileAtomicWrite,
     );
 
-    let e;
+    let e: unknown;
     try {
       await testWriteFileLarge(true);
     } catch (error) {
@@ -2561,14 +2566,14 @@ flakySuite("Disk File Service", function () {
 
     const newContent = "Updates to the small file";
 
-    let error: Error;
+    let error: unknown;
     try {
       await service.writeFile(resource, VSBuffer.fromString(newContent));
     } catch (err) {
       error = err;
     }
 
-    assert.ok(error!);
+    assert.ok(error);
   }
 
   test("writeFile (large file) - multiple parallel writes queue up and atomic read support (via file service)", async () => {
@@ -2693,7 +2698,7 @@ flakySuite("Disk File Service", function () {
     assert.ok(provider);
     assert.ok(hasOpenReadWriteCloseCapability(provider));
 
-    let error: Error | undefined = undefined;
+    let error: unknown;
     try {
       await provider.open(newResource, { create: true, unlock: false });
     } catch (e) {
@@ -2742,7 +2747,7 @@ flakySuite("Disk File Service", function () {
     assert.ok(hasOpenReadWriteCloseCapability(provider));
     assert.ok(hasFileAtomicReadCapability(provider));
 
-    let atomicReadPromise: Promise<Uint8Array> | undefined = undefined;
+    let atomicReadPromise: Promise<Uint8Array> | undefined;
     const fd = await provider.open(resource, { create: true, unlock: false });
     try {
       // Start reading while write is pending
@@ -3009,7 +3014,7 @@ flakySuite("Disk File Service", function () {
     let stat = await service.stat(lockedFile);
     assert.strictEqual(stat.locked, true);
 
-    let error;
+    let error: unknown;
     const newContent = "Updates to locked file";
     try {
       await service.writeFile(lockedFile, VSBuffer.fromString(newContent));
@@ -3047,7 +3052,7 @@ flakySuite("Disk File Service", function () {
   test("writeFile (error when folder is encountered)", async () => {
     const resource = URI.file(testDir);
 
-    let error: Error | undefined = undefined;
+    let error: unknown;
     try {
       await service.writeFile(
         resource,
@@ -3096,7 +3101,7 @@ flakySuite("Disk File Service", function () {
     const fakeMtime = 1000;
     const fakeSize = 1000;
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.writeFile(
         resource,
@@ -3110,7 +3115,6 @@ flakySuite("Disk File Service", function () {
       error = err;
     }
 
-    assert.ok(error);
     assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
       error.fileOperationResult,
@@ -3137,7 +3141,7 @@ flakySuite("Disk File Service", function () {
     const fakeMtime = 1000;
     const actualSize = newContent.length;
 
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.writeFile(
         resource,
@@ -3163,7 +3167,7 @@ flakySuite("Disk File Service", function () {
     assert.strictEqual(content, "Small File");
 
     const newContent = content; // same content
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.writeFile(
         resource,
@@ -3186,7 +3190,7 @@ flakySuite("Disk File Service", function () {
     assert.strictEqual(content, "Small File");
 
     const newContent = content.split("").reverse().join(""); // reverse content
-    let error: FileOperationError | undefined = undefined;
+    let error: unknown;
     try {
       await service.writeFile(
         resource,
@@ -3197,7 +3201,6 @@ flakySuite("Disk File Service", function () {
       error = err;
     }
 
-    assert.ok(error);
     assert.ok(error instanceof FileOperationError);
     assert.strictEqual(
       error.fileOperationResult,
@@ -3235,7 +3238,7 @@ flakySuite("Disk File Service", function () {
 
     const newFile = joinPath(existingFile, "file-1");
 
-    let error;
+    let error: unknown;
     const newContent = "Updates to the small file";
     try {
       await service.writeFile(newFile, VSBuffer.fromString(newContent));
@@ -3457,7 +3460,8 @@ flakySuite("Disk File Service", function () {
         append: true,
       });
     } catch (e) {
-      error = e as Error;
+      assert.ok(e instanceof Error);
+      error = e;
     }
 
     assert.ok(error);
@@ -3585,7 +3589,6 @@ flakySuite("Disk File Service", function () {
       buffer.slice(0, contents.byteLength).toString(),
       "Hello World",
     );
-    posInFileRead += contents.byteLength;
 
     await fileProvider.write(
       fdWrite,
@@ -3634,7 +3637,7 @@ flakySuite("Disk File Service", function () {
     const readResult = await service.readFile(resource);
     assert.strictEqual(readResult.readonly, true);
 
-    let writeFileError: Error | undefined = undefined;
+    let writeFileError: unknown;
     try {
       await service.writeFile(resource, VSBuffer.fromString("Hello Test"));
     } catch (error) {
@@ -3642,7 +3645,7 @@ flakySuite("Disk File Service", function () {
     }
     assert.ok(writeFileError);
 
-    let deleteFileError: Error | undefined = undefined;
+    let deleteFileError: unknown;
     try {
       await service.del(resource);
     } catch (error) {

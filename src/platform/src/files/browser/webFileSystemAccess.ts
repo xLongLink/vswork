@@ -8,54 +8,50 @@
  *
  * Use `supported(window)` to find out if the browser supports this kind of API.
  */
-export namespace WebFileSystemAccess {
-  export function supported(obj: typeof globalThis): boolean {
-    if (
-      typeof (obj as typeof globalThis & { showDirectoryPicker?: unknown })
-        ?.showDirectoryPicker === "function"
-    ) {
-      return true;
-    }
-
-    return false;
-  }
-
-  export function isFileSystemHandle(
-    handle: unknown,
-  ): handle is FileSystemHandle {
-    const candidate = handle as FileSystemHandle | undefined;
-    if (!candidate) {
-      return false;
-    }
-
+export const WebFileSystemAccess = {
+  supported(obj: typeof globalThis): boolean {
     return (
-      typeof candidate.kind === "string" &&
-      typeof candidate.queryPermission === "function" &&
-      typeof candidate.requestPermission === "function"
+      "showDirectoryPicker" in obj &&
+      typeof obj.showDirectoryPicker === "function"
     );
-  }
+  },
 
-  export function isFileSystemFileHandle(
+  isFileSystemHandle(handle: unknown): handle is FileSystemHandle {
+    return (
+      !!handle &&
+      typeof handle === "object" &&
+      "kind" in handle &&
+      typeof handle.kind === "string" &&
+      "queryPermission" in handle &&
+      typeof handle.queryPermission === "function" &&
+      "requestPermission" in handle &&
+      typeof handle.requestPermission === "function"
+    );
+  },
+
+  isFileSystemFileHandle(
     handle: FileSystemHandle,
   ): handle is FileSystemFileHandle {
     return handle.kind === "file";
-  }
+  },
 
-  export function isFileSystemDirectoryHandle(
+  isFileSystemDirectoryHandle(
     handle: FileSystemHandle,
   ): handle is FileSystemDirectoryHandle {
     return handle.kind === "directory";
-  }
-}
+  },
+};
 
-export namespace WebFileSystemObserver {
-  export function supported(obj: typeof globalThis): boolean {
+export const WebFileSystemObserver = {
+  supported(obj: typeof globalThis): obj is typeof globalThis & {
+    FileSystemObserver: typeof FileSystemObserver;
+  } {
     return (
-      typeof (obj as typeof globalThis & { FileSystemObserver?: unknown })
-        ?.FileSystemObserver === "function"
+      "FileSystemObserver" in obj &&
+      typeof obj.FileSystemObserver === "function"
     );
-  }
-}
+  },
+};
 
 export declare class FileSystemObserver {
   constructor(
@@ -65,9 +61,8 @@ export declare class FileSystemObserver {
     ) => void,
   );
 
-  observe(handle: FileSystemHandle): Promise<void>;
   observe(
-    handle: FileSystemDirectoryHandle,
+    handle: FileSystemHandle,
     options?: { recursive: boolean },
   ): Promise<void>;
 

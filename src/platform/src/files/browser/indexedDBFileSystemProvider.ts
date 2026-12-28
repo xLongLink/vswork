@@ -5,6 +5,7 @@
 
 import { Throttler } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
+import { getErrorCode } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { ExtUri } from "@vswork/core/common/resources.js";
@@ -339,7 +340,7 @@ export class IndexedDBFileSystemProvider
   }
 
   async readFile(resource: URI): Promise<Uint8Array> {
-    const result = await this.indexedDB.runInTransaction(
+    const result: unknown = await this.indexedDB.runInTransaction(
       this.store,
       "readonly",
       (objectStore) => objectStore.get(resource.path),
@@ -439,17 +440,19 @@ export class IndexedDBFileSystemProvider
 
     if (sourceFiles.length) {
       const targetFiles: [URI, Uint8Array][] = [];
-      const sourceFilesContents = await this.indexedDB.runInTransaction(
-        this.store,
-        "readonly",
-        (objectStore) => sourceFiles.map(([path]) => objectStore.get(path)),
-      );
+      const sourceFilesContents: unknown[] =
+        await this.indexedDB.runInTransaction(
+          this.store,
+          "readonly",
+          (objectStore) => sourceFiles.map(([path]) => objectStore.get(path)),
+        );
       for (let index = 0; index < sourceFiles.length; index++) {
+        const value = sourceFilesContents[index];
         const content =
-          sourceFilesContents[index] instanceof Uint8Array
-            ? sourceFilesContents[index]
-            : isString(sourceFilesContents[index])
-              ? VSBuffer.fromString(sourceFilesContents[index]).buffer
+          value instanceof Uint8Array
+            ? value
+            : isString(value)
+              ? VSBuffer.fromString(value).buffer
               : undefined;
         if (content) {
           targetFiles.push([toTargetResource(sourceFiles[index][0]), content]);
@@ -470,7 +473,7 @@ export class IndexedDBFileSystemProvider
     try {
       stat = await this.stat(resource);
     } catch (e) {
-      if (e.code === FileSystemProviderErrorCode.FileNotFound) {
+      if (getErrorCode(e) === FileSystemProviderErrorCode.FileNotFound) {
         return;
       }
       throw e;
@@ -538,7 +541,7 @@ export class IndexedDBFileSystemProvider
           "readonly",
           (objectStore) => objectStore.getAllKeys(),
         );
-        const keys = result.map((key) => key.toString());
+        const keys = result.map(String);
         keys.forEach((key) => rootNode.add(key, { type: "file" }));
         return rootNode;
       })();

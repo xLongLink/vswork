@@ -101,7 +101,7 @@ suite("DiskFileSystemProvider", function () {
     return store.add(
       new DiskFileSystemProviderClient(
         {
-          call: (command, args, token) =>
+          call: (command, args: unknown[] = [], token) =>
             server.call(undefined, command, args, token),
           // Events go through the same serialization as over real IPC
           listen: <T>(event: string, args?: unknown[]) =>
@@ -158,7 +158,7 @@ suite("DiskFileSystemProvider", function () {
             realpath: await provider.realpath(link),
             strictRealpath: await provider
               .realpath(link, { strict: true })
-              .catch((error) => toFileSystemProviderErrorCode(error)),
+              .catch((error: unknown) => toFileSystemProviderErrorCode(error)),
             isSymbolicLink:
               ((await provider.stat(link)).type & FileType.SymbolicLink) !== 0,
             contents: Buffer.from(await provider.readFile(link)).toString(),
@@ -184,7 +184,7 @@ suite("DiskFileSystemProvider", function () {
     const client = store.add(
       new DiskFileSystemProviderClient(
         {
-          call: (command, args) => {
+          call: (command, args: unknown[] = []) => {
             commands.push(command);
             return server.call(undefined, command, args);
           },
@@ -221,7 +221,7 @@ suite("DiskFileSystemProvider", function () {
     const client = store.add(
       new DiskFileSystemProviderClient(
         {
-          call: (command, args) => {
+          call: (command, args: unknown[] = []) => {
             commands.push(command);
             return server.call(undefined, command, args);
           },
@@ -485,7 +485,7 @@ suite("DiskFileSystemProvider", function () {
         const reader = spawn("cat", [fifoPath]);
         const closed = once(reader, "close");
         const chunks: Buffer[] = [];
-        reader.stdout.on("data", (chunk) => chunks.push(chunk));
+        reader.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
 
         await provider.writeFile(
           URI.file(fifoPath),
