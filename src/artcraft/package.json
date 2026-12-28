@@ -1,0 +1,9 @@
+{
+  "name": "@vswork/artcraft",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build/build.ts",
+    "check": "cargo clippy --locked -- -D warnings && bun build/build.ts --check"
+  }
+}

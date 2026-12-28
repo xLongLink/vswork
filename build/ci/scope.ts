@@ -46,7 +46,7 @@ for (const file of changed) {
   extensionSuites.add(match[1]);
 }
 const artcraft = changed.some((file) =>
-  /^(?:build\/artcraft|src\/workbench\/src\/contrib\/artcraft)\//.test(file),
+  /^src\/(?:artcraft|workbench\/src\/contrib\/artcraft)\//.test(file),
 );
 
 await $`git diff --check ${base} HEAD --`;

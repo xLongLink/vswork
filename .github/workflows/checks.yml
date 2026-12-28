@@ -28,7 +28,7 @@ on:
       - 'src/editor/packaging/**'
       - 'src/server/docker/**'
       - 'build/ripple/**'
-      - 'build/artcraft/**'
+      - 'src/artcraft/**'
       - '.github/actions/prepare-linux/**'
       - '.github/actions/prepare-runtime/**'
       - 'build/lib/toolchain.ts'
@@ -209,7 +209,7 @@ jobs:
         with:
           lookup-only: true
           path: .build/artcraft.tar.gz
-          key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
+          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
       - id: warm
         if: env.CACHE_ONLY == 'true'
         run: |
@@ -303,12 +303,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .build/artcraft.tar.gz
-          key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
+          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
       - name: Verify ArtCraft engines
         if: matrix.suite == 'cache-artcraft' || (startsWith(matrix.suite, 'electron-1-') && (env.BASE_SHA == '' || needs.prepare.outputs.artcraft == 'true'))
         run: |
           mkdir -p out/vs
-          ARTCRAFT_ARCHIVE=.build/artcraft.tar.gz bash build/artcraft/install.sh .
+          ARTCRAFT_ARCHIVE=.build/artcraft.tar.gz bash src/artcraft/build/install.sh .
           bun - <<'JS'
           import { appIds } from './src/workbench/src/contrib/artcraft/browser/registry.ts';
           import { readFileSync } from 'node:fs';
