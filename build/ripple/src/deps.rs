@@ -58,67 +58,94 @@ impl DepImpact {
 		files: PackageFiles,
 		snapshot: RunnerSnapshot<'_>,
 		changed: &[&str],
-		mut scan: impl FnMut(&str) -> Result<Vec<String>>,
+		scan: impl FnMut(&str) -> Result<Vec<String>>,
 	) -> Result<Self> {
-		// Embed the same classifier as CI so historical revisions supply data only.
-		let mut child = Command::new("bun")
-			.arg("--no-env-file")
-			.arg(if cfg!(windows) {
-				"--config=NUL"
-			} else {
-				"--config=/dev/null"
-			})
-			.args(["-e", include_str!("../packageImpact.ts")])
-			.stdin(Stdio::piped())
-			.stdout(Stdio::piped())
-			.spawn()
-			.context("cannot start Bun for dependency analysis")?;
 		let input = serde_json::json!({
 			"config": {
 				"testScripts": config.test_scripts,
 				"ignoredFields": config.ignored_fields,
 				"toolchain": config.toolchain,
-				"aliases": config.alias_prefixes().collect::<Vec<_>>(),
+				"aliases": config.aliases().iter().map(|(prefix, _)| prefix).collect::<Vec<_>>(),
 				"builtins": BUILTINS,
 			},
 			"files": files,
 			"snapshot": snapshot,
 			"changed": changed,
 		});
-		#[derive(Deserialize)]
-		#[serde(untagged)]
-		enum Reply {
-			Scan(Vec<String>),
-			Done(DepImpact),
-		}
-		let mut exchange = || -> Result<Self> {
-			let mut stdin = child.stdin.take().context("missing Bun stdin")?;
-			let stdout = child.stdout.take().context("missing Bun stdout")?;
-			writeln!(stdin, "{}", serde_json::to_string(&input)?)?;
-			for line in BufReader::new(stdout).lines() {
-				match serde_json::from_str(&line?)? {
-					Reply::Done(impact) => return Ok(impact),
-					Reply::Scan(paths) => {
-						let imports = paths
-							.iter()
-							.map(|path| scan(path))
-							.collect::<Result<Vec<_>>>()?;
-						writeln!(stdin, "{}", serde_json::to_string(&imports)?)?;
-					}
+		run_bun(input, scan)
+	}
+}
+
+#[derive(Deserialize)]
+pub struct HarnessModule {
+	pub file: usize,
+	pub runners: Vec<usize>,
+}
+
+pub fn harness_modules(
+	config: &Config,
+	paths: Vec<&str>,
+	sources: Vec<String>,
+) -> Result<Vec<HarnessModule>> {
+	#[derive(Deserialize)]
+	struct HarnessResult {
+		modules: Vec<HarnessModule>,
+	}
+	let input = serde_json::json!({"harness": {"aliases": config.aliases(), "paths": paths, "sources": sources}});
+	let result: HarnessResult = run_bun(input, |_| anyhow::bail!("unexpected script request"))?;
+	Ok(result.modules)
+}
+
+fn run_bun<T: serde::de::DeserializeOwned>(
+	input: serde_json::Value,
+	mut scan: impl FnMut(&str) -> Result<Vec<String>>,
+) -> Result<T> {
+	// Embed the same classifier as CI so historical revisions supply data only.
+	let mut child = Command::new("bun")
+		.arg("--no-env-file")
+		.arg(if cfg!(windows) {
+			"--config=NUL"
+		} else {
+			"--config=/dev/null"
+		})
+		.args(["-e", include_str!("../packageImpact.ts")])
+		.stdin(Stdio::piped())
+		.stdout(Stdio::piped())
+		.spawn()
+		.context("cannot start Bun for dependency analysis")?;
+	#[derive(Deserialize)]
+	#[serde(untagged)]
+	enum Reply<T> {
+		Scan(Vec<String>),
+		Done(T),
+	}
+	let mut exchange = || -> Result<T> {
+		let mut stdin = child.stdin.take().context("missing Bun stdin")?;
+		let stdout = child.stdout.take().context("missing Bun stdout")?;
+		writeln!(stdin, "{}", serde_json::to_string(&input)?)?;
+		for line in BufReader::new(stdout).lines() {
+			match serde_json::from_str(&line?)? {
+				Reply::Done(impact) => return Ok(impact),
+				Reply::Scan(paths) => {
+					let imports = paths
+						.iter()
+						.map(|path| scan(path))
+						.collect::<Result<Vec<_>>>()?;
+					writeln!(stdin, "{}", serde_json::to_string(&imports)?)?;
 				}
 			}
-			anyhow::bail!("Bun returned no dependency analysis")
-		};
-		let result = exchange();
-		let status = child.wait()?;
-		let impact = result?;
-		ensure!(
-			status.success(),
-			"Bun dependency analysis failed: {}",
-			status
-		);
-		Ok(impact)
-	}
+		}
+		anyhow::bail!("Bun returned no dependency analysis")
+	};
+	let result = exchange();
+	let status = child.wait()?;
+	let impact = result?;
+	ensure!(
+		status.success(),
+		"Bun dependency analysis failed: {}",
+		status
+	);
+	Ok(impact)
 }
 
 #[cfg(test)]

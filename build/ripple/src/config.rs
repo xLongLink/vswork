@@ -251,9 +251,9 @@ impl Config {
 		self.test_runners.matches(path)
 	}
 
-	/// The prefixes of the path aliases, such as `vs/`.
-	pub fn alias_prefixes(&self) -> impl Iterator<Item = &str> {
-		self.aliases.iter().map(|(prefix, _)| prefix.as_str())
+	/// Path aliases in resolution order, longest prefix first.
+	pub fn aliases(&self) -> &[(String, String)] {
+		&self.aliases
 	}
 
 	/// The repository path a non-relative module specifier names through a path alias.

@@ -153,13 +153,68 @@ function resolveScript(importer: string, specifier: string, files: Set<string>) 
 	if (joined === '..' || joined.startsWith('../')) {
 		return;
 	}
-	const file = joined === '.' || joined === './' ? '' : joined.replace(/\/$/, '');
+	return resolveFile(joined === '.' || joined === './' ? '' : joined.replace(/\/$/, ''), files);
+}
+
+function resolveFile(file: string, files: Set<string> | Map<string, number>) {
 	const candidates = file.endsWith('.js')
 		? [file.slice(0, -3) + '.ts', file.slice(0, -3) + '.tsx', file]
 		: file.endsWith('.mjs')
 			? [file.slice(0, -4) + '.mts', file]
 			: [file, `${file}.ts`, `${file}/index.ts`, `${file}.js`];
 	return candidates.find(candidate => files.has(candidate));
+}
+
+interface HarnessSnapshot {
+	aliases: [string, string][];
+	paths: string[];
+	sources: string[];
+}
+
+// Runner paths can also appear inside templates or comments.
+function* aliasPaths(source: string, aliases: HarnessSnapshot['aliases']) {
+	const pathToken = /[a-zA-Z0-9_./@-]*/y;
+	for (const [prefix] of aliases) {
+		for (let offset = 0; offset <= source.length;) {
+			const start = source.indexOf(prefix, offset);
+			if (start < 0) {
+				break;
+			}
+			offset = start + Math.max(1, prefix.length);
+			if (start && /[a-zA-Z0-9_.@-]/.test(source[start - 1])) {
+				continue;
+			}
+			pathToken.lastIndex = start;
+			pathToken.test(source);
+			let end = pathToken.lastIndex;
+			while (end > start && (source[end - 1] === '/' || source[end - 1] === '.')) {
+				end--;
+			}
+			const specifier = source.slice(start, end);
+			// Overlapping prefixes resolve to the first (longest) configured match.
+			const alias = aliases.find(([key]) => specifier.startsWith(key));
+			if (alias) {
+				yield alias[1] + specifier.slice(alias[0].length);
+			}
+		}
+	}
+}
+
+function harnessModules({ aliases, paths, sources }: HarnessSnapshot) {
+	const files = new Map(paths.map((path, index) => [path, index]));
+	const modules = new Map<number, Set<number>>();
+	for (const [runner, source] of sources.entries()) {
+		for (const candidate of aliasPaths(source, aliases)) {
+			const path = resolveFile(candidate, files);
+			if (path !== undefined) {
+				const file = files.get(path)!;
+				const runners = modules.get(file) ?? new Set<number>();
+				runners.add(runner);
+				modules.set(file, runners);
+			}
+		}
+	}
+	return { modules: Array.from(modules, ([file, runners]) => ({ file, runners: [...runners] })) };
 }
 
 // Request one breadth-first layer at a time. A shared helper inherits the widest scope.
@@ -260,14 +315,18 @@ if (import.meta.main) {
 		}
 		return JSON.parse(line.value);
 	};
-	const { config, files, snapshot, changed } = await read();
-	const impact = dependencyImpact(config, files);
-	const targets = new Set<string>(snapshot.targets);
-	const walk = runnerScripts(impact.packages.length || changed.length ? snapshot.roots : [], new Set(snapshot.paths), path => targets.has(path));
-	let batch = walk.next();
-	while (!batch.done) {
-		console.log(JSON.stringify(batch.value));
-		batch = walk.next(await read());
+	const { config, files, snapshot, changed, harness } = await read();
+	if (harness) {
+		console.log(JSON.stringify(harnessModules(harness)));
+	} else {
+		const impact = dependencyImpact(config, files);
+		const targets = new Set<string>(snapshot.targets);
+		const walk = runnerScripts(impact.packages.length || changed.length ? snapshot.roots : [], new Set(snapshot.paths), path => targets.has(path));
+		let batch = walk.next();
+		while (!batch.done) {
+			console.log(JSON.stringify(batch.value));
+			batch = walk.next(await read());
+		}
+		console.log(JSON.stringify(runnerImpact(config, impact, batch.value, new Set(changed))));
 	}
-	console.log(JSON.stringify(runnerImpact(config, impact, batch.value, new Set(changed))));
 }
