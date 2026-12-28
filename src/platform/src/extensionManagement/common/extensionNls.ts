@@ -3,7 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject, isString } from "@vswork/core/common/types.js";
+import { isRecord } from "./extensionManagementUtil.js";
+import { getErrorMessage } from "@vswork/core/common/errors.js";
+import { isString } from "@vswork/core/common/types.js";
 import { ILocalizedString } from "../../action/common/action.js";
 import { IExtensionManifest } from "../../extensions/common/extensions.js";
 import { localize } from "@vswork/core/nls.js";
@@ -13,11 +15,18 @@ export interface ITranslations {
   [key: string]: string | { message: string; comment: string[] } | undefined;
 }
 
+function getMessage(value: unknown): string | undefined {
+  if (isString(value)) {
+    return value;
+  }
+  return isRecord(value) && isString(value.message) ? value.message : undefined;
+}
+
 export function localizeManifest(
   logger: ILogger,
   extensionManifest: IExtensionManifest,
-  translations: ITranslations,
-  fallbackTranslations?: ITranslations,
+  translations: Record<string, unknown>,
+  fallbackTranslations?: Record<string, unknown>,
 ): IExtensionManifest {
   try {
     replaceNLStrings(
@@ -27,7 +36,7 @@ export function localizeManifest(
       fallbackTranslations,
     );
   } catch (error) {
-    logger.error(error?.message ?? error);
+    logger.error(getErrorMessage(error));
     /*Ignore Error*/
   }
   return extensionManifest;
@@ -40,12 +49,12 @@ export function localizeManifest(
 function replaceNLStrings(
   logger: ILogger,
   extensionManifest: IExtensionManifest,
-  messages: ITranslations,
-  originalMessages?: ITranslations,
+  messages: Record<string, unknown>,
+  originalMessages?: Record<string, unknown>,
 ): void {
-  const processEntry = (
-    obj: Record<string, unknown>,
-    key: string | number,
+  const processEntry = <K extends string | number>(
+    obj: Record<K, unknown>,
+    key: K,
     command?: boolean,
   ) => {
     const value = obj[key];
@@ -60,13 +69,10 @@ function replaceNLStrings(
         if (translated === undefined && originalMessages) {
           translated = originalMessages[messageKey];
         }
-        const message: string | undefined =
-          typeof translated === "string" ? translated : translated?.message;
+        const message = getMessage(translated);
 
         // This branch returns ILocalizedString's instead of Strings so that the Command Palette can contain both the localized and the original value.
-        const original = originalMessages?.[messageKey];
-        const originalMessage: string | undefined =
-          typeof original === "string" ? original : original?.message;
+        const originalMessage = getMessage(originalMessages?.[messageKey]);
 
         if (!message) {
           if (!originalMessage) {
@@ -94,24 +100,18 @@ function replaceNLStrings(
           obj[key] = message;
         }
       }
-    } else if (isObject(value)) {
-      for (const k in value) {
-        if (value.hasOwnProperty(k)) {
-          k === "commands"
-            ? processEntry(value as Record<string, unknown>, k, true)
-            : processEntry(value as Record<string, unknown>, k, command);
-        }
+    } else if (isRecord(value)) {
+      for (const k of Object.keys(value)) {
+        processEntry(value, k, command || k === "commands");
       }
     } else if (Array.isArray(value)) {
-      for (let i = 0; i < (value as Array<unknown>).length; i++) {
+      for (let i = 0; i < value.length; i++) {
         processEntry(value, i, command);
       }
     }
   };
 
-  for (const key in extensionManifest) {
-    if (extensionManifest.hasOwnProperty(key)) {
-      processEntry(extensionManifest, key);
-    }
+  for (const key of Object.keys(extensionManifest)) {
+    processEntry(extensionManifest, key);
   }
 }

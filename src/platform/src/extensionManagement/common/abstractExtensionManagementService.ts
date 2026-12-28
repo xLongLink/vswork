@@ -61,6 +61,7 @@ import {
   getGalleryExtensionTelemetryData,
   getLocalExtensionTelemetryData,
   isMalicious,
+  asExtensionError,
 } from "./extensionManagementUtil.js";
 import {
   ExtensionType,
@@ -400,7 +401,7 @@ export abstract class AbstractExtensionManagementService
             identifier: extension.identifier,
             operation: InstallOperation.Install,
             source: extension,
-            error,
+            error: asExtensionError(error),
             profileLocation:
               options.profileLocation ??
               this.getCurrentExtensionsManifestLocation(),
@@ -838,14 +839,14 @@ export abstract class AbstractExtensionManagementService
                   this.logService.warn(
                     `Cannot install dependencies of extension:`,
                     task.identifier.id,
-                    error.message,
+                    getErrorMessage(error),
                   );
                 }
                 if (isNonEmptyArray(task.manifest.extensionPack)) {
                   this.logService.warn(
                     `Cannot install packed extensions of extension:`,
                     task.identifier.id,
-                    error.message,
+                    getErrorMessage(error),
                   );
                 }
               } else {
@@ -1022,7 +1023,7 @@ export abstract class AbstractExtensionManagementService
         source: task.source,
         context: task.options.context,
         profileLocation: task.options.profileLocation,
-        error,
+        error: asExtensionError(error),
       });
 
       const rollbackTasks: IUninstallExtensionTask[] = [];
@@ -2112,9 +2113,10 @@ export abstract class AbstractExtensionManagementService
 }
 
 export function toExtensionManagementError(
-  error: Error,
+  cause: unknown,
   code?: ExtensionManagementErrorCode,
 ): ExtensionManagementError {
+  const error = asExtensionError(cause);
   if (error instanceof ExtensionManagementError) {
     return error;
   }

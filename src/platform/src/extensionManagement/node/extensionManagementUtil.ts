@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseExtensionManifest } from "../common/extensionManagementUtil.js";
 import { buffer, ExtractError } from "@vswork/core/node/zip.js";
 import { localize } from "@vswork/core/nls.js";
 import { toExtensionManagementError } from "../common/abstractExtensionManagementService.js";
@@ -12,7 +13,7 @@ import {
 } from "../common/extensionManagement.js";
 import { IExtensionManifest } from "../../extensions/common/extensions.js";
 
-export function fromExtractError(e: Error): ExtensionManagementError {
+export function fromExtractError(e: unknown): ExtensionManagementError {
   let errorCode: ExtensionManagementErrorCode =
     ExtensionManagementErrorCode.Extract;
   if (e instanceof ExtractError) {
@@ -36,7 +37,7 @@ export async function getManifest(
   }
 
   try {
-    return JSON.parse(data.toString("utf8"));
+    return parseExtensionManifest(data.toString("utf8"));
   } catch {
     throw new ExtensionManagementError(
       localize(

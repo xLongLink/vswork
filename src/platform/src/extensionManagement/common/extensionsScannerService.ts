@@ -30,6 +30,9 @@ import {
   computeTargetPlatform,
   getExtensionId,
   getGalleryExtensionId,
+  asExtensionError,
+  isRecord,
+  emptyExtensionMap,
 } from "./extensionManagementUtil.js";
 import {
   ExtensionType,
@@ -105,8 +108,8 @@ export interface Translations {
   [id: string]: string;
 }
 
-export namespace Translations {
-  export function equals(a: Translations, b: Translations): boolean {
+export const Translations = {
+  equals(a: Translations, b: Translations): boolean {
     if (a === b) {
       return true;
     }
@@ -126,17 +129,20 @@ export namespace Translations {
       bKeys.delete(key);
     }
     return bKeys.size === 0;
-  }
+  },
+};
+
+type MessageBag = Record<string, unknown>;
+
+function isStringMap(value: unknown): value is Translations {
+  return (
+    isRecord(value) &&
+    Object.values(value).every((item) => typeof item === "string")
+  );
 }
 
-interface MessageBag {
-  [key: string]: string | { message: string; comment: string[] };
-}
-
-interface TranslationBundle {
-  contents: {
-    package: MessageBag;
-  };
+function isScannedManifest(value: unknown): value is IScannedExtensionManifest {
+  return isRecord(value) && typeof value.name === "string";
 }
 
 interface LocalizedMessages {
@@ -145,7 +151,7 @@ interface LocalizedMessages {
 }
 
 interface IBuiltInExtensionControl {
-  [name: string]: "marketplace" | "disabled" | string;
+  [name: string]: string;
 }
 
 function getProductBuiltInExtensionsEnabledWithAutoUpdates(
@@ -562,8 +568,14 @@ export abstract class AbstractExtensionsScannerService
     const content = (
       await this.fileService.readFile(manifestLocation)
     ).value.toString();
-    const manifest: IScannedExtensionManifest = JSON.parse(content);
-    manifest.__metadata = { ...manifest.__metadata, ...metaData };
+    const manifest: unknown = JSON.parse(content);
+    if (!isRecord(manifest)) {
+      throw new Error("Invalid extension manifest");
+    }
+    manifest.__metadata = {
+      ...(isRecord(manifest.__metadata) ? manifest.__metadata : {}),
+      ...metaData,
+    };
 
     await this.fileService.writeFile(
       joinPath(extensionLocation, "package.json"),
@@ -618,7 +630,7 @@ export abstract class AbstractExtensionsScannerService
               );
             } catch (error) {
               if (
-                toFileOperationResult(error) !==
+                toFileOperationResult(asExtensionError(error)) !==
                 FileOperationResult.FILE_NOT_FOUND
               ) {
                 this.logService.warn(
@@ -634,7 +646,7 @@ export abstract class AbstractExtensionsScannerService
             this.userExtensionsLocation.toString(),
           );
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(asExtensionError(error));
         } finally {
           this.initializeDefaultProfileExtensionsPromise = undefined;
         }
@@ -876,7 +888,8 @@ export abstract class AbstractExtensionsScannerService
       const content = await this.fileService.readFile(
         this.extensionsControlLocation,
       );
-      return JSON.parse(content.value.toString());
+      const data: unknown = JSON.parse(content.value.toString());
+      return isStringMap(data) ? data : {};
     } catch {
       return {};
     }
@@ -1206,7 +1219,7 @@ class ExtensionsScanner extends Disposable {
         };
       } else {
         if (input.type !== ExtensionType.System) {
-          this.logService.error(e);
+          this.logService.error(asExtensionError(e));
         }
         return null;
       }
@@ -1310,7 +1323,10 @@ class ExtensionsScanner extends Disposable {
         await this.fileService.readFile(manifestLocation)
       ).value.toString();
     } catch (error) {
-      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
+      if (
+        toFileOperationResult(asExtensionError(error)) !==
+        FileOperationResult.FILE_NOT_FOUND
+      ) {
         this.logService.error(
           this.formatMessage(
             extensionLocation,
@@ -1318,14 +1334,14 @@ class ExtensionsScanner extends Disposable {
               "fileReadFail",
               "Cannot read file {0}: {1}.",
               manifestLocation.path,
-              error.message,
+              getErrorMessage(error),
             ),
           ),
         );
       }
       throw error;
     }
-    let manifest: IScannedExtensionManifest;
+    let manifest: unknown;
     try {
       manifest = JSON.parse(content);
     } catch (err) {
@@ -1349,7 +1365,7 @@ class ExtensionsScanner extends Disposable {
       }
       throw err;
     }
-    if (getNodeType(manifest) !== "object") {
+    if (!isScannedManifest(manifest)) {
       const errorMessage = this.formatMessage(
         extensionLocation,
         localize(
@@ -1410,7 +1426,7 @@ class ExtensionsScanner extends Disposable {
           );
           return extensionManifest;
         }
-        const localized = localizedMessages.values || Object.create(null);
+        const localized = localizedMessages.values || emptyExtensionMap();
         return localizeManifest(
           this.logService,
           extensionManifest,
@@ -1471,18 +1487,19 @@ class ExtensionsScanner extends Disposable {
           await this.fileService.readFile(translationResource)
         ).value.toString();
         const errors: ParseError[] = [];
-        const translationBundle: TranslationBundle = parse(content, errors);
+        const translationBundle: unknown = parse(content, errors);
         if (errors.length > 0) {
           reportErrors(translationResource, errors);
           return { values: undefined, default: defaultPackageNLS };
-        } else if (getNodeType(translationBundle) !== "object") {
+        } else if (!isRecord(translationBundle)) {
           reportInvalidFormat(translationResource);
           return { values: undefined, default: defaultPackageNLS };
         } else {
-          const values = translationBundle.contents
+          const messages = isRecord(translationBundle.contents)
             ? translationBundle.contents.package
             : undefined;
-          return { values: values, default: defaultPackageNLS };
+          const values = isRecord(messages) ? messages : undefined;
+          return { values, default: defaultPackageNLS };
         }
       } catch {
         return { values: undefined, default: defaultPackageNLS };
@@ -1509,11 +1526,11 @@ class ExtensionsScanner extends Disposable {
           await this.fileService.readFile(messageBundle.localized)
         ).value.toString();
         const errors: ParseError[] = [];
-        const messages: MessageBag = parse(messageBundleContent, errors);
+        const messages: unknown = parse(messageBundleContent, errors);
         if (errors.length > 0) {
           reportErrors(messageBundle.localized, errors);
           return { values: undefined, default: messageBundle.original };
-        } else if (getNodeType(messages) !== "object") {
+        } else if (!isRecord(messages)) {
           reportInvalidFormat(messageBundle.localized);
           return { values: undefined, default: messageBundle.original };
         }
@@ -1530,13 +1547,14 @@ class ExtensionsScanner extends Disposable {
   private async resolveOriginalMessageBundle(
     originalMessageBundle: URI | null,
     errors: ParseError[],
-  ): Promise<{ [key: string]: string } | undefined> {
+  ): Promise<MessageBag | undefined> {
     if (originalMessageBundle) {
       try {
         const originalBundleContent = (
           await this.fileService.readFile(originalMessageBundle)
         ).value.toString();
-        return parse(originalBundleContent, errors);
+        const messages: unknown = parse(originalBundleContent, errors);
+        return isRecord(messages) ? messages : undefined;
       } catch {
         /* Ignore Error */
       }
@@ -1598,6 +1616,20 @@ class ExtensionsScanner extends Disposable {
   private formatMessage(extensionLocation: URI, message: string): string {
     return `[${extensionLocation.path}]: ${message}`;
   }
+}
+
+function isExtensionCacheData(value: unknown): value is IExtensionCacheData {
+  return (
+    isRecord(value) &&
+    isRecord(value.input) &&
+    Array.isArray(value.result) &&
+    value.result.every(
+      (item: unknown) =>
+        isRecord(item) &&
+        isScannedManifest(item.manifest) &&
+        isRecord(item.location),
+    )
+  );
 }
 
 interface IExtensionCacheData {
@@ -1672,15 +1704,21 @@ class CachedExtensionsScanner extends ExtensionsScanner {
   ): Promise<IExtensionCacheData | null> {
     try {
       const cacheRawContents = await this.fileService.readFile(cacheFile);
-      const extensionCacheData: IExtensionCacheData = JSON.parse(
+      const extensionCacheData: unknown = JSON.parse(
         cacheRawContents.value.toString(),
       );
+      if (!isExtensionCacheData(extensionCacheData)) {
+        return null;
+      }
       return {
         result: extensionCacheData.result,
         input: revive(extensionCacheData.input),
       };
     } catch (error) {
-      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
+      if (
+        toFileOperationResult(asExtensionError(error)) !==
+        FileOperationResult.FILE_NOT_FOUND
+      ) {
         this.logService.debug(
           "Error while reading the extension cache file:",
           cacheFile.path,
@@ -1728,7 +1766,7 @@ class CachedExtensionsScanner extends ExtensionsScanner {
     }
 
     const actual = cacheContents.result;
-    const expected = JSON.parse(
+    const expected: unknown = JSON.parse(
       JSON.stringify(await super.scanExtensions(input)),
     );
     if (objects.equals(expected, actual)) {
@@ -1742,7 +1780,7 @@ class CachedExtensionsScanner extends ExtensionsScanner {
       await this.fileService.del(cacheFile);
       this._onDidChangeCache.fire();
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(asExtensionError(error));
     }
   }
 
@@ -1843,12 +1881,15 @@ export class NativeExtensionsScannerService
           const content = await this.fileService.readFile(
             URI.file(platform.translationsConfigFile),
           );
-          return JSON.parse(content.value.toString());
+          const data: unknown = JSON.parse(content.value.toString());
+          if (isStringMap(data)) {
+            return data;
+          }
         } catch {
           /* Ignore Error */
         }
       }
-      return Object.create(null);
+      return emptyExtensionMap();
     })();
   }
 

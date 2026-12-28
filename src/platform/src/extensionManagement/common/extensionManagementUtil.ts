@@ -21,6 +21,7 @@ import {
 import {
   ExtensionIdentifier,
   IExtension,
+  IExtensionManifest,
   TargetPlatform,
   UNDEFINED_PUBLISHER,
 } from "../../extensions/common/extensions.js";
@@ -261,7 +262,7 @@ async function isAlpineLinux(
     }
   }
   return (
-    !!content && (content.match(/^ID=([^\u001b\r\n]*)/m) || [])[1] === "alpine"
+    content?.match(/^ID=([^\r\n]*)/m)?.[1].split("\u001b", 1)[0] === "alpine"
   );
 }
 
@@ -319,4 +320,37 @@ export function getExtensionBlockedMessage(
           "This extension has been blocked by the Extension Marketplace and must not be used.",
         ),
   );
+}
+
+export function asExtensionError(value: unknown): Error {
+  return value instanceof Error ? value : new Error(getErrorMessage(value));
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+export function parseExtensionManifest(content: string): IExtensionManifest {
+  const manifest: unknown = JSON.parse(content);
+  if (!isExtensionManifest(manifest)) {
+    throw new Error("Invalid extension manifest");
+  }
+  return manifest;
+}
+
+function isExtensionManifest(value: unknown): value is IExtensionManifest {
+  return (
+    isRecord(value) &&
+    isString(value.name) &&
+    isString(value.version) &&
+    (value.publisher === undefined || isString(value.publisher)) &&
+    isRecord(value.engines) &&
+    isString(value.engines.vscode)
+  );
+}
+
+export function emptyExtensionMap<T>(): Record<string, T> {
+  const map: Record<string, T> = {};
+  Object.setPrototypeOf(map, null);
+  return map;
 }

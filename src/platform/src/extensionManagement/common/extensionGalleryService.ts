@@ -65,6 +65,8 @@ import {
   areSameExtensions,
   getGalleryExtensionId,
   getGalleryExtensionTelemetryData,
+  parseExtensionManifest,
+  isRecord,
 } from "./extensionManagementUtil.js";
 import {
   IExtensionManifest,
@@ -1891,7 +1893,7 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
       // Use category filter instead of "category:themes"
       text = text.replace(
         /\bcategory:("([^"]*)"|([^"]\S*))(\s+|\b|$)/g,
-        (_, quotedCategory, category) => {
+        (_, quotedCategory: string, category: string | undefined) => {
           query = query.withFilter(
             FilterType.Category,
             category || quotedCategory,
@@ -1903,7 +1905,7 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
       // Use tag filter instead of "tag:debuggers"
       text = text.replace(
         /\btag:("([^"]*)"|([^"]\S*))(\s+|\b|$)/g,
-        (_, quotedTag, tag) => {
+        (_, quotedTag: string, tag: string | undefined) => {
           query = query.withFilter(FilterType.Tag, tag || quotedTag);
           return "";
         },
@@ -2703,7 +2705,7 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
         galleryErrorCode = ExtensionGalleryErrorCode.Failed;
       }
       errorCode = galleryErrorCode;
-      throw new ExtensionGalleryError(error, galleryErrorCode);
+      throw new ExtensionGalleryError(String(error), galleryErrorCode);
     } finally {
       type GalleryServiceGetLatestEventClassification = {
         owner: "sandy081";
@@ -2981,7 +2983,7 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
         token,
       );
       const text = await asTextOrError(context);
-      return text ? JSON.parse(text) : null;
+      return text ? parseExtensionManifest(text) : null;
     }
     return null;
   }
@@ -3002,7 +3004,8 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
         "extensionGalleryService.coreTranslation",
       );
       const text = await asTextOrError(context);
-      return text ? JSON.parse(text) : null;
+      const translation: unknown = text ? JSON.parse(text) : null;
+      return isTranslation(translation) ? translation : null;
     }
     return null;
   }
@@ -3466,4 +3469,8 @@ export class ExtensionGalleryServiceWithNoStorageService extends AbstractExtensi
       extensionGalleryManifestService,
     );
   }
+}
+
+function isTranslation(value: unknown): value is ITranslation {
+  return isRecord(value) && isRecord(value.contents);
 }

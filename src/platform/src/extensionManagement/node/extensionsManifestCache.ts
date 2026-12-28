@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asExtensionError } from "../common/extensionManagementUtil.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -104,8 +105,11 @@ export class ExtensionsManifestCache extends Disposable {
           .map((child) => this.fileService.del(child.resource)),
       );
     } catch (error) {
-      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-        this.logService.error(error);
+      if (
+        toFileOperationResult(asExtensionError(error)) !==
+        FileOperationResult.FILE_NOT_FOUND
+      ) {
+        this.logService.error(asExtensionError(error));
       }
     }
   }

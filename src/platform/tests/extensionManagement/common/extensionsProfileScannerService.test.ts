@@ -150,7 +150,7 @@ suite("ExtensionsProfileScannerService", () => {
       extensionsManifest,
     );
 
-    const actual = JSON.parse(
+    const actual: unknown = JSON.parse(
       (
         await instantiationService
           .get(IFileService)
@@ -179,7 +179,7 @@ suite("ExtensionsProfileScannerService", () => {
       extensionsManifest,
     );
 
-    const actual = JSON.parse(
+    const actual: unknown = JSON.parse(
       (
         await instantiationService
           .get(IFileService)
@@ -231,7 +231,7 @@ suite("ExtensionsProfileScannerService", () => {
       ],
     );
 
-    const manifestContent = JSON.parse(
+    const manifestContent: unknown = JSON.parse(
       (
         await instantiationService
           .get(IFileService)
@@ -281,7 +281,7 @@ suite("ExtensionsProfileScannerService", () => {
       ],
     );
 
-    const manifestContent = JSON.parse(
+    const manifestContent: unknown = JSON.parse(
       (
         await instantiationService
           .get(IFileService)
@@ -347,7 +347,7 @@ suite("ExtensionsProfileScannerService", () => {
       ],
     );
 
-    const manifestContent = JSON.parse(
+    const manifestContent: unknown = JSON.parse(
       (
         await instantiationService
           .get(IFileService)
@@ -422,7 +422,7 @@ suite("ExtensionsProfileScannerService", () => {
       ],
     );
 
-    const manifestContent = JSON.parse(
+    const manifestContent: unknown = JSON.parse(
       (
         await instantiationService
           .get(IFileService)
@@ -697,7 +697,7 @@ suite("ExtensionsProfileScannerService", () => {
       ],
     );
 
-    const manifestContent = JSON.parse(
+    const manifestContent: unknown = JSON.parse(
       (
         await instantiationService
           .get(IFileService)

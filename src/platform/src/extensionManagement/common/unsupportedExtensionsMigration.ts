@@ -14,6 +14,7 @@ import {
 import {
   areSameExtensions,
   getExtensionId,
+  asExtensionError,
 } from "./extensionManagementUtil.js";
 import { IExtensionStorageService } from "./extensionStorage.js";
 import { ExtensionType } from "../../extensions/common/extensions.js";
@@ -150,7 +151,7 @@ export async function migrateUnsupportedExtensions(
           `Migrated '${unsupportedExtension.identifier.id}' extension to '${preReleaseExtensionId}' extension.`,
         );
       } catch (error) {
-        logService.error(error);
+        logService.error(asExtensionError(error));
       }
     }
 
@@ -202,11 +203,11 @@ export async function migrateUnsupportedExtensions(
             `Autoupdated '${extensionToAutoUpdate.identifier.id}' extension to '${gallery.version}' extension.`,
           );
         } catch (error) {
-          logService.error(error);
+          logService.error(asExtensionError(error));
         }
       }
     }
   } catch (error) {
-    logService.error(error);
+    logService.error(asExtensionError(error));
   }
 }

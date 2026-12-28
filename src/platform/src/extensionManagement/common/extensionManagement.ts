@@ -474,7 +474,7 @@ export const enum InstallOperation {
 }
 
 export interface ITranslation {
-  contents: { [key: string]: {} };
+  contents: { [key: string]: unknown };
 }
 
 export interface IExtensionInfo extends IExtensionIdentifier {

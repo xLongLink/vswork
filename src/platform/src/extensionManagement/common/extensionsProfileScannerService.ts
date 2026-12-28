@@ -10,7 +10,10 @@ import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { Metadata, isIExtensionIdentifier } from "./extensionManagement.js";
-import { areSameExtensions } from "./extensionManagementUtil.js";
+import {
+  areSameExtensions,
+  asExtensionError,
+} from "./extensionManagementUtil.js";
 import {
   IExtension,
   IExtensionIdentifier,
@@ -246,14 +249,14 @@ export abstract class AbstractExtensionsProfileScannerService
       if (extensionsToAdd.length) {
         this._onDidAddExtensions.fire({
           extensions: extensionsToAdd,
-          error,
+          error: asExtensionError(error),
           profileLocation,
         });
       }
       if (extensionsToRemove.length) {
         this._onDidRemoveExtensions.fire({
           extensions: extensionsToRemove,
-          error,
+          error: asExtensionError(error),
           profileLocation,
         });
       }
@@ -329,7 +332,7 @@ export abstract class AbstractExtensionsProfileScannerService
       if (extensionsToRemove.length) {
         this._onDidRemoveExtensions.fire({
           extensions: extensionsToRemove,
-          error,
+          error: asExtensionError(error),
           profileLocation,
         });
       }
@@ -348,7 +351,7 @@ export abstract class AbstractExtensionsProfileScannerService
       let extensions: IScannedProfileExtension[] = [];
 
       // Read
-      let storedProfileExtensions: IStoredProfileExtension[] | undefined;
+      let storedProfileExtensions: unknown;
       try {
         const content = await this.fileService.readFile(file);
         storedProfileExtensions = JSON.parse(
@@ -356,7 +359,8 @@ export abstract class AbstractExtensionsProfileScannerService
         );
       } catch (error) {
         if (
-          toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+          toFileOperationResult(asExtensionError(error)) !==
+          FileOperationResult.FILE_NOT_FOUND
         ) {
           throw error;
         }
@@ -452,7 +456,7 @@ export abstract class AbstractExtensionsProfileScannerService
     });
   }
 
-  private throwInvalidConentError(file: URI): void {
+  private throwInvalidConentError(file: URI): never {
     throw new ExtensionsProfileScanningError(
       `Invalid extensions content in ${file.toString()}`,
       ExtensionsProfileScanningErrorCode.ERROR_INVALID_CONTENT,
@@ -499,7 +503,8 @@ export abstract class AbstractExtensionsProfileScannerService
           ).value.toString();
         } catch (error) {
           if (
-            toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND
+            toFileOperationResult(asExtensionError(error)) ===
+            FileOperationResult.FILE_NOT_FOUND
           ) {
             return undefined;
           }
@@ -512,7 +517,7 @@ export abstract class AbstractExtensionsProfileScannerService
         );
         let storedProfileExtensions: IStoredProfileExtension[] | undefined;
         try {
-          const parsedData = JSON.parse(content);
+          const parsedData: unknown = JSON.parse(content);
           if (
             Array.isArray(parsedData) &&
             parsedData.every((candidate) => isStoredProfileExtension(candidate))
@@ -526,7 +531,7 @@ export abstract class AbstractExtensionsProfileScannerService
           }
         } catch (error) {
           /* Ignore */
-          this.logService.error(error);
+          this.logService.error(asExtensionError(error));
         }
 
         if (storedProfileExtensions) {
@@ -543,7 +548,7 @@ export abstract class AbstractExtensionsProfileScannerService
             );
           } catch (error) {
             if (
-              toFileOperationResult(error) ===
+              toFileOperationResult(asExtensionError(error)) ===
               FileOperationResult.FILE_MODIFIED_SINCE
             ) {
               this.logService.info(
@@ -561,9 +566,10 @@ export abstract class AbstractExtensionsProfileScannerService
           await this.fileService.del(oldDefaultProfileExtensionsLocation);
         } catch (error) {
           if (
-            toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+            toFileOperationResult(asExtensionError(error)) !==
+            FileOperationResult.FILE_NOT_FOUND
           ) {
-            this.logService.error(error);
+            this.logService.error(asExtensionError(error));
           }
         }
 
@@ -571,9 +577,10 @@ export abstract class AbstractExtensionsProfileScannerService
           await this.fileService.del(oldDefaultProfileExtensionsInitLocation);
         } catch (error) {
           if (
-            toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+            toFileOperationResult(asExtensionError(error)) !==
+            FileOperationResult.FILE_NOT_FOUND
           ) {
-            this.logService.error(error);
+            this.logService.error(asExtensionError(error));
           }
         }
 

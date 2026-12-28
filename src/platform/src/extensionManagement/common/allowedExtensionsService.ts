@@ -86,10 +86,9 @@ export class AllowedExtensionsService
     if (!isObject(value) || Array.isArray(value)) {
       return undefined;
     }
-    const entries = Object.entries(value).map(([key, value]) => [
-      key.toLowerCase(),
-      value,
-    ]);
+    const entries = Object.entries(value).map(
+      ([key, value]) => [key.toLowerCase(), value] as const,
+    );
     if (
       entries.length === 1 &&
       entries[0][0] === "*" &&
@@ -97,7 +96,9 @@ export class AllowedExtensionsService
     ) {
       return undefined;
     }
-    return Object.assign(Object.create(null), Object.fromEntries(entries));
+    const allowed = Object.fromEntries(entries);
+    Object.setPrototypeOf(allowed, null);
+    return allowed;
   }
 
   isAllowed(

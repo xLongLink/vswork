@@ -460,8 +460,23 @@ suite("Extension Gallery Service", () => {
   test("Marketplace deprecation maps subsequent query pages without additional lookups", async () => {
     const flags: number[] = [];
     const requestService = new RecordingRequestService((options) => {
-      const query: { filters: { pageNumber: number }[]; flags: number } =
-        JSON.parse(options.data!);
+      assert.ok(typeof options.data === "string");
+      const query: unknown = JSON.parse(options.data);
+      assert.ok(
+        query &&
+          typeof query === "object" &&
+          "flags" in query &&
+          typeof query.flags === "number" &&
+          "filters" in query &&
+          Array.isArray(query.filters),
+      );
+      const filter: unknown = query.filters[0];
+      assert.ok(
+        filter &&
+          typeof filter === "object" &&
+          "pageNumber" in filter &&
+          typeof filter.pageNumber === "number",
+      );
       flags.push(query.flags);
       return requestContext(
         200,
@@ -470,7 +485,7 @@ suite("Extension Gallery Service", () => {
             {
               ...rawLatestExtension(),
               deprecation: {
-                customMessage: `Page ${query.filters[0].pageNumber}`,
+                customMessage: `Page ${filter.pageNumber}`,
               },
             },
           ],

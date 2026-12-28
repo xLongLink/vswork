@@ -70,6 +70,8 @@ import {
   ExtensionKey,
   getGalleryExtensionId,
   groupByExtension,
+  asExtensionError,
+  isRecord,
 } from "../common/extensionManagementUtil.js";
 import {
   IExtensionsProfileScannerService,
@@ -516,7 +518,7 @@ export class ExtensionManagementService
     try {
       await this.extensionsScanner.cleanUp();
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(asExtensionError(error));
     }
   }
 
@@ -554,7 +556,7 @@ export class ExtensionManagementService
       try {
         await this.fileService.del(location);
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(asExtensionError(error));
       }
     };
     return { location, cleanup };
@@ -984,9 +986,10 @@ export class ExtensionManagementService
         }
       } catch (error) {
         if (
-          toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+          toFileOperationResult(asExtensionError(error)) !==
+          FileOperationResult.FILE_NOT_FOUND
         ) {
-          this.logService.error(error);
+          this.logService.error(asExtensionError(error));
         }
         continue;
       }
@@ -1193,7 +1196,7 @@ export class ExtensionsScanner extends Disposable {
         return await this.toLocalExtension(scannedExtension);
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(asExtensionError(error));
     }
     return null;
   }
@@ -1269,7 +1272,7 @@ export class ExtensionsScanner extends Disposable {
           token,
         );
         this.logService.info(
-          `Extracted extension to ${extensionLocation}:`,
+          `Extracted extension to ${extensionLocation.toString()}:`,
           extensionKey.id,
         );
       } catch (e) {
@@ -1301,7 +1304,7 @@ export class ExtensionsScanner extends Disposable {
           UpdateMetadataErrorClassification
         >("extension:extract", {
           extensionId: extensionKey.id,
-          code: `${toFileOperationResult(error)}`,
+          code: `${toFileOperationResult(asExtensionError(error))}`,
         });
         throw toExtensionManagementError(
           error,
@@ -1321,7 +1324,7 @@ export class ExtensionsScanner extends Disposable {
         await this.rename(tempLocation.fsPath, extensionLocation.fsPath);
         this.logService.info("Renamed to", extensionLocation.fsPath);
       } catch (error) {
-        if (error.code === "ENOTEMPTY") {
+        if (isRecord(error) && error.code === "ENOTEMPTY") {
           this.logService.info(
             `Rename failed because extension was installed by another source. So ignoring renaming.`,
             extensionKey.id,
@@ -1390,7 +1393,7 @@ export class ExtensionsScanner extends Disposable {
         UpdateMetadataErrorClassification
       >("extension:extract", {
         extensionId: local.identifier.id,
-        code: `${toFileOperationResult(error)}`,
+        code: `${toFileOperationResult(asExtensionError(error))}`,
         isProfile: !!profileLocation,
       });
       throw toExtensionManagementError(
@@ -1647,7 +1650,8 @@ export class ExtensionsScanner extends Disposable {
         raw = content.value.toString();
       } catch (error) {
         if (
-          toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+          toFileOperationResult(asExtensionError(error)) !==
+          FileOperationResult.FILE_NOT_FOUND
         ) {
           throw error;
         }
@@ -1656,7 +1660,10 @@ export class ExtensionsScanner extends Disposable {
       let removed = {};
       if (raw) {
         try {
-          removed = JSON.parse(raw);
+          const data: unknown = JSON.parse(raw);
+          if (isRemovedExtensions(data)) {
+            removed = data;
+          }
         } catch {
           /* ignore */
         }
@@ -1674,7 +1681,7 @@ export class ExtensionsScanner extends Disposable {
             await this.fileService.del(this.obsoletedResource);
           } catch (error) {
             if (
-              toFileOperationResult(error) !==
+              toFileOperationResult(asExtensionError(error)) !==
               FileOperationResult.FILE_NOT_FOUND
             ) {
               throw error;
@@ -1907,7 +1914,7 @@ export class ExtensionsScanner extends Disposable {
         }),
       );
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(asExtensionError(error));
     }
 
     const toRemove = extensions.filter(
@@ -1929,8 +1936,11 @@ export class ExtensionsScanner extends Disposable {
         this.extensionsScannerService.userExtensionsLocation,
       );
     } catch (error) {
-      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-        this.logService.error(error);
+      if (
+        toFileOperationResult(asExtensionError(error)) !==
+        FileOperationResult.FILE_NOT_FOUND
+      ) {
+        this.logService.error(asExtensionError(error));
       }
       return;
     }
@@ -1960,10 +1970,10 @@ export class ExtensionsScanner extends Disposable {
             );
           } catch (error) {
             if (
-              toFileOperationResult(error) !==
+              toFileOperationResult(asExtensionError(error)) !==
               FileOperationResult.FILE_NOT_FOUND
             ) {
-              this.logService.error(error);
+              this.logService.error(asExtensionError(error));
             }
           }
         }),
@@ -2312,4 +2322,13 @@ class UninstallExtensionInProfileTask
       this.options.profileLocation,
     );
   }
+}
+
+function isRemovedExtensions(
+  value: unknown,
+): value is IStringDictionary<boolean> {
+  return (
+    isRecord(value) &&
+    Object.values(value).every((flag) => typeof flag === "boolean")
+  );
 }

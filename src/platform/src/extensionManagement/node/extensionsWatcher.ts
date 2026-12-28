@@ -15,7 +15,10 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { ResourceSet } from "@vswork/core/common/map.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { getIdAndVersion } from "../common/extensionManagementUtil.js";
+import {
+  getIdAndVersion,
+  asExtensionError,
+} from "../common/extensionManagementUtil.js";
 import {
   DidAddProfileExtensionsEvent,
   DidRemoveProfileExtensionsEvent,
@@ -146,12 +149,12 @@ export class ExtensionsWatcher extends Disposable {
         );
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(asExtensionError(error));
       throw error;
     }
   }
 
-  private async onAddExtensions(e: ProfileExtensionsEvent): Promise<void> {
+  private onAddExtensions(e: ProfileExtensionsEvent): void {
     for (const extension of e.extensions) {
       this.addExtensionWithKey(
         this.getKey(extension.identifier, extension.version),
@@ -160,9 +163,7 @@ export class ExtensionsWatcher extends Disposable {
     }
   }
 
-  private async onDidAddExtensions(
-    e: DidAddProfileExtensionsEvent,
-  ): Promise<void> {
+  private onDidAddExtensions(e: DidAddProfileExtensionsEvent): void {
     for (const extension of e.extensions) {
       const key = this.getKey(extension.identifier, extension.version);
       if (e.error) {
@@ -173,7 +174,7 @@ export class ExtensionsWatcher extends Disposable {
     }
   }
 
-  private async onRemoveExtensions(e: ProfileExtensionsEvent): Promise<void> {
+  private onRemoveExtensions(e: ProfileExtensionsEvent): void {
     for (const extension of e.extensions) {
       this.removeExtensionWithKey(
         this.getKey(extension.identifier, extension.version),
@@ -213,7 +214,7 @@ export class ExtensionsWatcher extends Disposable {
                     );
                   }
                 },
-                (error) => this.logService.error(error),
+                (error) => this.logService.error(asExtensionError(error)),
               ),
           );
         }
@@ -225,7 +226,7 @@ export class ExtensionsWatcher extends Disposable {
         await this.deleteExtensionsNotInProfiles(extensionsToDelete);
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(asExtensionError(error));
     }
   }
 
