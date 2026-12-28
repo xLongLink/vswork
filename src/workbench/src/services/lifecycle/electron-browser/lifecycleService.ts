@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { handleVetos } from "@vswork/platform/lifecycle/common/lifecycle.js";
 import {
   ShutdownReason,
@@ -130,8 +129,6 @@ export class NativeLifecycleService extends AbstractLifecycleService {
       reason,
       willRestart,
       veto(value, id) {
-        vetos.push(value);
-
         // Log any veto instantly
         if (value === true) {
           logService.info(`[lifecycle]: Shutdown was prevented (id: ${id})`);
@@ -140,17 +137,18 @@ export class NativeLifecycleService extends AbstractLifecycleService {
         // Track promise completion
         else if (value instanceof Promise) {
           pendingVetos.add(id);
-          value
+          value = value
             .then((veto) => {
               if (veto === true) {
                 logService.info(
                   `[lifecycle]: Shutdown was prevented (id: ${id})`,
                 );
               }
+              return veto;
             })
-            .finally(() => pendingVetos.delete(id))
-            .catch(onUnexpectedError);
+            .finally(() => pendingVetos.delete(id));
         }
+        vetos.push(value);
       },
       finalVeto(value, id) {
         if (!finalVeto) {
@@ -240,10 +238,7 @@ export class NativeLifecycleService extends AbstractLifecycleService {
             typeof promiseOrPromiseFn === "function"
               ? promiseOrPromiseFn()
               : promiseOrPromiseFn;
-          promise
-            .finally(() => pendingJoiners.delete(joiner))
-            .catch(onUnexpectedError);
-          joiners.push(promise);
+          joiners.push(promise.finally(() => pendingJoiners.delete(joiner)));
         }
       },
       force: () => {

@@ -376,7 +376,7 @@ async function openNewSessionInGroup(
   }
 
   accessor.get(INewSessionComposerService).notifyUserNavigation();
-  sessionsService.openNewSession()?.catch(onUnexpectedError);
+  Promise.resolve(sessionsService.openNewSession()).catch(onUnexpectedError);
   sessionGroupsService.setPendingNewSessionGroup(context.group.id);
 
   // On mobile web, the sidebar drawer covers the viewport; close it so

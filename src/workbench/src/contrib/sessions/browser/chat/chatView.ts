@@ -1671,7 +1671,9 @@ export class ChatView extends AbstractChatView {
       this._layoutChatWidget();
     } else {
       this._preparationModel.clear();
-      this._loadChat(resource, session)?.catch(onUnexpectedError);
+      Promise.resolve(this._loadChat(resource, session)).catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -1759,9 +1761,9 @@ export class ChatView extends AbstractChatView {
     ) {
       return;
     }
-    this._loadChat(resource, this._currentSessionObs.get())?.catch(
-      onUnexpectedError,
-    );
+    Promise.resolve(
+      this._loadChat(resource, this._currentSessionObs.get()),
+    ).catch(onUnexpectedError);
   }
 
   /**
@@ -1868,9 +1870,9 @@ export class ChatView extends AbstractChatView {
       }
       this._clearCurrentChat(session, resource);
       this._setLoading(true);
-      this._loadChat(resource, session, { inputModelToPreserve })?.catch(
-        onUnexpectedError,
-      );
+      Promise.resolve(
+        this._loadChat(resource, session, { inputModelToPreserve }),
+      ).catch(onUnexpectedError);
     });
     this.showProgressWhile(reloaded, ChatView.LOADING_FEEDBACK_DELAY_MS);
   }

@@ -28,7 +28,7 @@ class AppInsightsCoreMock implements IAppInsightsCore {
     isAsync: boolean,
     unloadComplete: (unloadState: ITelemetryUnloadState) => void,
   ): void {
-    // No-op
+    unloadComplete({ reason: 0, isAsync, flushComplete: true });
   }
 }
 
