@@ -119,7 +119,7 @@ export class MouseWheelClassifier {
     let iteration = 1;
 
     let index = this._rear;
-    do {
+    while (true) {
       const influence =
         index === this._front ? remainingInfluence : Math.pow(2, -iteration);
       remainingInfluence -= influence;
@@ -131,7 +131,7 @@ export class MouseWheelClassifier {
 
       index = (this._capacity + index - 1) % this._capacity;
       iteration++;
-    } while (true);
+    }
 
     return score <= 0.5;
   }

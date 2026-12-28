@@ -1097,7 +1097,7 @@ export class PersistentProtocol implements IMessagePassingProtocol {
   private _receiveMessage(msg: ProtocolMessage): void {
     if (msg.ack > this._outgoingAckId) {
       this._outgoingAckId = msg.ack;
-      do {
+      while (true) {
         const first = this._outgoingUnackMsg.peek();
         if (first && first.id <= msg.ack) {
           // this message has been confirmed, remove it
@@ -1105,7 +1105,7 @@ export class PersistentProtocol implements IMessagePassingProtocol {
         } else {
           break;
         }
-      } while (true);
+      }
     }
 
     switch (msg.type) {

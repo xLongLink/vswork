@@ -8,7 +8,6 @@ import {
   IChannel,
   IServerChannel,
   getDelayedChannel,
-  IPCLogger,
 } from "@vswork/core/parts/ipc/common/ipc.js";
 import { Client } from "@vswork/core/parts/ipc/common/ipc.net.js";
 import { IWorkbenchEnvironmentService } from "../../environment/common/environmentService.js";
@@ -351,9 +350,7 @@ class RemoteAgentConnection
       remoteSocketFactoryService: this._remoteSocketFactoryService,
       signService: this._signService,
       logService: this._logService,
-      ipcLogger: false
-        ? new IPCLogger(`Local \u2192 Remote`, `Remote \u2192 Local`)
-        : null,
+      ipcLogger: null,
     };
     let connection: ManagementPersistentConnection;
     const start = Date.now();

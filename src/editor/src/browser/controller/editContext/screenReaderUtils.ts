@@ -230,12 +230,12 @@ export function ariaLabelForScreenReaderContent(
 export function newlinecount(text: string): number {
   let result = 0;
   let startIndex = -1;
-  do {
+  while (true) {
     startIndex = text.indexOf("\n", startIndex + 1);
     if (startIndex === -1) {
       break;
     }
     result++;
-  } while (true);
+  }
   return result;
 }
