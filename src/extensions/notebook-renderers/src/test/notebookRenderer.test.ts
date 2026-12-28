@@ -166,12 +166,12 @@ suite("Notebook builtin output renderer", () => {
         outputWordWrap: true,
         outputScrolling: true,
       });
-      const renderer = await activate(context);
+      const renderer = activate(context);
       assert.ok(renderer, "Renderer not created");
 
       const outputElement = new OutputHtml().getFirstOuputElement();
       const outputItem = createOutputItem("content", mimeType);
-      await renderer!.renderOutputItem(outputItem, outputElement);
+      await renderer.renderOutputItem(outputItem, outputElement);
 
       const inserted = outputElement.firstChild as HTMLElement;
       assert.ok(
@@ -205,12 +205,12 @@ suite("Notebook builtin output renderer", () => {
         outputWordWrap: false,
         outputScrolling: false,
       });
-      const renderer = await activate(context);
+      const renderer = activate(context);
       assert.ok(renderer, "Renderer not created");
 
       const outputElement = new OutputHtml().getFirstOuputElement();
       const outputItem = createOutputItem("content", mimeType);
-      await renderer!.renderOutputItem(outputItem, outputElement);
+      await renderer.renderOutputItem(outputItem, outputElement);
 
       const inserted = outputElement.firstChild as HTMLElement;
       assert.ok(
@@ -234,14 +234,14 @@ suite("Notebook builtin output renderer", () => {
 
     test(`Replace content in element for mimetype ${mimeType}`, async () => {
       const context = createContext();
-      const renderer = await activate(context);
+      const renderer = activate(context);
       assert.ok(renderer, "Renderer not created");
 
       const outputElement = new OutputHtml().getFirstOuputElement();
       const outputItem = createOutputItem("content", mimeType);
-      await renderer!.renderOutputItem(outputItem, outputElement);
+      await renderer.renderOutputItem(outputItem, outputElement);
       const outputItem2 = createOutputItem("replaced content", mimeType);
-      await renderer!.renderOutputItem(outputItem2, outputElement);
+      await renderer.renderOutputItem(outputItem2, outputElement);
 
       const inserted = outputElement.firstChild as HTMLElement;
       assert.ok(
@@ -260,7 +260,7 @@ suite("Notebook builtin output renderer", () => {
       outputWordWrap: false,
       outputScrolling: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
@@ -270,14 +270,14 @@ suite("Notebook builtin output renderer", () => {
       "123",
       "ignoredAppend",
     );
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
     const outputItem2 = createOutputItem(
       "content\nappended",
       stdoutMimeType,
       "123",
       "\nappended",
     );
-    await renderer!.renderOutputItem(outputItem2, outputElement);
+    await renderer.renderOutputItem(outputItem2, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -301,7 +301,7 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Appending multiple streaming outputs`, async () => {
     const context = createContext({ outputScrolling: true });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputHtml = new OutputHtml();
@@ -321,11 +321,11 @@ suite("Notebook builtin output renderer", () => {
       stdoutMimeType,
       "3",
     );
-    await renderer!.renderOutputItem(outputItem1, firstOutputElement);
+    await renderer.renderOutputItem(outputItem1, firstOutputElement);
     const secondOutputElement = outputHtml.appendOutputElement();
-    await renderer!.renderOutputItem(outputItem2, secondOutputElement);
+    await renderer.renderOutputItem(outputItem2, secondOutputElement);
     const thirdOutputElement = outputHtml.appendOutputElement();
-    await renderer!.renderOutputItem(outputItem3, thirdOutputElement);
+    await renderer.renderOutputItem(outputItem3, thirdOutputElement);
 
     const appendedItem1 = createOutputItem(
       "",
@@ -333,14 +333,14 @@ suite("Notebook builtin output renderer", () => {
       "1",
       " appended1",
     );
-    await renderer!.renderOutputItem(appendedItem1, firstOutputElement);
+    await renderer.renderOutputItem(appendedItem1, firstOutputElement);
     const appendedItem3 = createOutputItem(
       "",
       stdoutMimeType,
       "3",
       " appended3",
     );
-    await renderer!.renderOutputItem(appendedItem3, thirdOutputElement);
+    await renderer.renderOutputItem(appendedItem3, thirdOutputElement);
 
     assert.ok(
       firstOutputElement.innerHTML.indexOf(">first stream content") > -1,
@@ -369,14 +369,14 @@ suite("Notebook builtin output renderer", () => {
       outputWordWrap: false,
       outputScrolling: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
     const lotsOfLines = new Array(4998).fill("line").join("\n");
     const firstOuput = lotsOfLines + "expected1";
     const outputItem = createOutputItem(firstOuput, stdoutMimeType, "123");
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
     const appended = "\n" + lotsOfLines + "expectedAppend";
     const outputItem2 = createOutputItem(
       firstOuput + appended,
@@ -384,7 +384,7 @@ suite("Notebook builtin output renderer", () => {
       "123",
       appended,
     );
-    await renderer!.renderOutputItem(outputItem2, outputElement);
+    await renderer.renderOutputItem(outputItem2, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -402,14 +402,14 @@ suite("Notebook builtin output renderer", () => {
       outputWordWrap: false,
       outputScrolling: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
     const lotsOfLines = new Array(11000).fill("line").join("\n");
     const firstOuput = "shouldBeTruncated" + lotsOfLines + "expected1";
     const outputItem = createOutputItem(firstOuput, stdoutMimeType, "123");
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -429,12 +429,12 @@ suite("Notebook builtin output renderer", () => {
       outputScrolling: true,
       linkifyFilePaths: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
     const outputItem = createOutputItem("./dir/file.txt", stdoutMimeType);
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -454,12 +454,12 @@ suite("Notebook builtin output renderer", () => {
       outputScrolling: true,
       linkifyFilePaths: false,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
     const outputItem = createOutputItem("./dir/file.txt", stdoutMimeType);
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -478,12 +478,12 @@ suite("Notebook builtin output renderer", () => {
       outputWordWrap: true,
       outputScrolling: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
     const outputItem = createOutputItem(JSON.stringify(error), errorMimeType);
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -518,19 +518,19 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Replace content in element for error output`, async () => {
     const context = createContext();
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
     const outputItem = createOutputItem(JSON.stringify(error), errorMimeType);
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
     const error2: typeof error = {
       ...error,
       message: "new message",
       stack: "replaced content",
     };
     const outputItem2 = createOutputItem(JSON.stringify(error2), errorMimeType);
-    await renderer!.renderOutputItem(outputItem2, outputElement);
+    await renderer.renderOutputItem(outputItem2, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -546,7 +546,7 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Multiple adjacent streaming outputs should be consolidated one element`, async () => {
     const context = createContext();
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputHtml = new OutputHtml();
@@ -566,12 +566,12 @@ suite("Notebook builtin output renderer", () => {
       stderrMimeType,
       "3",
     );
-    await renderer!.renderOutputItem(outputItem1, outputElement);
-    await renderer!.renderOutputItem(
+    await renderer.renderOutputItem(outputItem1, outputElement);
+    await renderer.renderOutputItem(
       outputItem2,
       outputHtml.appendOutputElement(),
     );
-    await renderer!.renderOutputItem(
+    await renderer.renderOutputItem(
       outputItem3,
       outputHtml.appendOutputElement(),
     );
@@ -597,7 +597,7 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Consolidated streaming outputs should replace matching outputs correctly`, async () => {
     const context = createContext({ outputScrolling: false });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputHtml = new OutputHtml();
@@ -612,15 +612,15 @@ suite("Notebook builtin output renderer", () => {
       stdoutMimeType,
       "2",
     );
-    await renderer!.renderOutputItem(outputItem1, outputElement);
+    await renderer.renderOutputItem(outputItem1, outputElement);
     const secondOutput = outputHtml.appendOutputElement();
-    await renderer!.renderOutputItem(outputItem2, secondOutput);
+    await renderer.renderOutputItem(outputItem2, secondOutput);
     const newOutputItem1 = createOutputItem(
       "replaced content",
       stdoutMimeType,
       "2",
     );
-    await renderer!.renderOutputItem(newOutputItem1, secondOutput);
+    await renderer.renderOutputItem(newOutputItem1, secondOutput);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -643,7 +643,7 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Consolidated streaming outputs should append matching outputs correctly`, async () => {
     const context = createContext({ outputScrolling: true });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputHtml = new OutputHtml();
@@ -658,16 +658,16 @@ suite("Notebook builtin output renderer", () => {
       stdoutMimeType,
       "2",
     );
-    await renderer!.renderOutputItem(outputItem1, outputElement);
+    await renderer.renderOutputItem(outputItem1, outputElement);
     const secondOutput = outputHtml.appendOutputElement();
-    await renderer!.renderOutputItem(outputItem2, secondOutput);
+    await renderer.renderOutputItem(outputItem2, secondOutput);
     const appendingOutput = createOutputItem(
       "",
       stdoutMimeType,
       "2",
       " appended",
     );
-    await renderer!.renderOutputItem(appendingOutput, secondOutput);
+    await renderer.renderOutputItem(appendingOutput, secondOutput);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -690,7 +690,7 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Streaming outputs interleaved with other mime types will produce separate outputs`, async () => {
     const context = createContext({ outputScrolling: false });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputHtml = new OutputHtml();
@@ -710,11 +710,11 @@ suite("Notebook builtin output renderer", () => {
       stdoutMimeType,
       "3",
     );
-    await renderer!.renderOutputItem(outputItem1, firstOutputElement);
+    await renderer.renderOutputItem(outputItem1, firstOutputElement);
     const secondOutputElement = outputHtml.appendOutputElement();
-    await renderer!.renderOutputItem(outputItem2, secondOutputElement);
+    await renderer.renderOutputItem(outputItem2, secondOutputElement);
     const thirdOutputElement = outputHtml.appendOutputElement();
-    await renderer!.renderOutputItem(outputItem3, thirdOutputElement);
+    await renderer.renderOutputItem(outputItem3, thirdOutputElement);
 
     assert.ok(
       firstOutputElement.innerHTML.indexOf(">first stream content</") > -1,
@@ -732,7 +732,7 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Multiple adjacent streaming outputs, rerendering the first should erase the rest`, async () => {
     const context = createContext();
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputHtml = new OutputHtml();
@@ -752,12 +752,12 @@ suite("Notebook builtin output renderer", () => {
       stderrMimeType,
       "3",
     );
-    await renderer!.renderOutputItem(outputItem1, outputElement);
-    await renderer!.renderOutputItem(
+    await renderer.renderOutputItem(outputItem1, outputElement);
+    await renderer.renderOutputItem(
       outputItem2,
       outputHtml.appendOutputElement(),
     );
-    await renderer!.renderOutputItem(
+    await renderer.renderOutputItem(
       outputItem3,
       outputHtml.appendOutputElement(),
     );
@@ -766,7 +766,7 @@ suite("Notebook builtin output renderer", () => {
       stderrMimeType,
       "1",
     );
-    await renderer!.renderOutputItem(newOutputItem1, outputElement);
+    await renderer.renderOutputItem(newOutputItem1, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -796,12 +796,12 @@ suite("Notebook builtin output renderer", () => {
       outputWordWrap: false,
       outputScrolling: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
     const outputItem = createOutputItem("content", stdoutMimeType);
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
     fireSettingsChange({ outputWordWrap: true, outputScrolling: true });
 
     const inserted = outputElement.firstChild as HTMLElement;
@@ -814,16 +814,16 @@ suite("Notebook builtin output renderer", () => {
 
   test(`Settings event change listeners should not grow if output is re-rendered`, async () => {
     const context = createContext({ outputWordWrap: false });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
-    await renderer!.renderOutputItem(
+    await renderer.renderOutputItem(
       createOutputItem("content", stdoutMimeType),
       outputElement,
     );
     const handlerCount = settingsChangedHandlers.length;
-    await renderer!.renderOutputItem(
+    await renderer.renderOutputItem(
       createOutputItem("content", stdoutMimeType),
       outputElement,
     );
@@ -848,7 +848,7 @@ suite("Notebook builtin output renderer", () => {
       outputWordWrap: true,
       outputScrolling: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const outputElement = new OutputHtml().getFirstOuputElement();
@@ -856,7 +856,7 @@ suite("Notebook builtin output renderer", () => {
       JSON.stringify(rawIPythonError),
       errorMimeType,
     );
-    await renderer!.renderOutputItem(outputItem, outputElement);
+    await renderer.renderOutputItem(outputItem, outputElement);
 
     const inserted = outputElement.firstChild as HTMLElement;
     assert.ok(
@@ -874,7 +874,7 @@ suite("Notebook builtin output renderer", () => {
       outputWordWrap: false,
       outputScrolling: true,
     });
-    const renderer = await activate(context);
+    const renderer = activate(context);
     assert.ok(renderer, "Renderer not created");
 
     const results: Record<
@@ -887,7 +887,7 @@ suite("Notebook builtin output renderer", () => {
         mimeType === errorMimeType
           ? JSON.stringify(rawIPythonError)
           : "line 1\nline 2";
-      await renderer!.renderOutputItem(
+      await renderer.renderOutputItem(
         createOutputItem(value, mimeType),
         outputElement,
       );

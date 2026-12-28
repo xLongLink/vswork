@@ -9,6 +9,7 @@ import {
   ServicesAccessor,
 } from "@vswork/platform/instantiation/common/instantiation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IStorageService,
   StorageScope,
@@ -378,12 +379,14 @@ export class WalkthroughsService
     });
 
     walkthroughsExtensionPoint.setHandler((_, { added, removed }) => {
-      added.map((e) =>
-        this.registerExtensionWalkthroughContributions(e.description),
-      );
-      removed.map((e) =>
-        this.unregisterExtensionWalkthroughContributions(e.description),
-      );
+      for (const e of added) {
+        this.registerExtensionWalkthroughContributions(e.description).catch(
+          onUnexpectedError,
+        );
+      }
+      for (const e of removed) {
+        this.unregisterExtensionWalkthroughContributions(e.description);
+      }
     });
   }
 
