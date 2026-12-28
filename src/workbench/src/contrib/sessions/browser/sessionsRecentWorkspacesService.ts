@@ -666,9 +666,9 @@ export class SessionsRecentWorkspacesService
     } else {
       this._onDidChangeRecentWorkspaces.fire();
     }
-    this.workspacesService
-      .removeRecentlyOpened([folderUri, ...vsCodeUris])
-      ?.catch(onUnexpectedError);
+    Promise.resolve(
+      this.workspacesService.removeRecentlyOpened([folderUri, ...vsCodeUris]),
+    ).catch(onUnexpectedError);
     const removedWorkspaces = new Map<string, URI>();
     for (const uri of [folderUri, ...storedUris, ...vsCodeUris]) {
       removedWorkspaces.set(
