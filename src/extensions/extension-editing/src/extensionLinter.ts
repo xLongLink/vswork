@@ -7,12 +7,7 @@ import * as path from "path";
 import * as fs from "fs";
 import { URL } from "url";
 
-import {
-  parseTree,
-  findNodeAtLocation,
-  Node as JsonNode,
-  getNodeValue,
-} from "jsonc-parser";
+import { parseTree, findNodeAtLocation, Node as JsonNode } from "jsonc-parser";
 import type MarkdownIt from "markdown-it";
 
 import {
@@ -41,19 +36,43 @@ import {
 } from "./constants";
 
 // TODO: preload product badge/proposal allowlists before registering the linter; async module initialization would otherwise expose incomplete validation rules.
-const product = JSON.parse(
+const product: unknown = JSON.parse(
   fs.readFileSync(path.join(env.appRoot, "product.json"), {
     encoding: "utf-8",
   }),
 );
-const allowedBadgeProviders: string[] = (
-  product.extensionAllowedBadgeProviders || []
-).map((s: string) => s.toLowerCase());
-const allowedBadgeProvidersRegex: RegExp[] = (
-  product.extensionAllowedBadgeProvidersRegex || []
-).map((r: string) => new RegExp(r));
-const extensionEnabledApiProposals: Record<string, string[]> =
-  product.extensionEnabledApiProposals ?? {};
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+const settings = isRecord(product) ? product : {};
+const allowedBadgeProviders = strings(
+  settings.extensionAllowedBadgeProviders,
+).map((s) => s.toLowerCase());
+const allowedBadgeProvidersRegex = strings(
+  settings.extensionAllowedBadgeProvidersRegex,
+).map((r) => new RegExp(r));
+const extensionEnabledApiProposals = isRecord(
+  settings.extensionEnabledApiProposals,
+)
+  ? settings.extensionEnabledApiProposals
+  : {};
+
+interface StringNode extends JsonNode {
+  readonly type: "string";
+  readonly value: string;
+}
+
+function isStringNode(node: JsonNode | undefined): node is StringNode {
+  return node?.type === "string" && typeof node.value === "string";
+}
+
 const reservedImplicitActivationEventPrefixes = ["onNotebookSerializer:"];
 const redundantImplicitActivationEventPrefixes = [
   "onLanguage:",
@@ -113,7 +132,7 @@ interface TokenAndPosition {
 interface PackageJsonInfo {
   isExtension: boolean;
   hasHttpsRepository: boolean;
-  repository: Uri;
+  repository: Uri | null;
   implicitActivationEvents: Set<string> | undefined;
   engineVersion: INormalizedVersion | null;
 }
@@ -202,7 +221,7 @@ export class ExtensionLinter {
       );
       if (tree && info.isExtension) {
         const icon = findNodeAtLocation(tree, ["icon"]);
-        if (icon && icon.type === "string") {
+        if (isStringNode(icon)) {
           this.addDiagnostics(
             diagnostics,
             document,
@@ -218,14 +237,14 @@ export class ExtensionLinter {
         if (badges && badges.type === "array" && badges.children) {
           badges.children
             .map((child) => findNodeAtLocation(child, ["url"]))
-            .filter((url) => url && url.type === "string")
-            .map((url) =>
+            .filter(isStringNode)
+            .forEach((url) =>
               this.addDiagnostics(
                 diagnostics,
                 document,
-                url!.offset + 1,
-                url!.offset + url!.length - 1,
-                url!.value,
+                url.offset + 1,
+                url.offset + url.length - 1,
+                url.value,
                 Context.BADGE,
                 info,
               ),
@@ -242,12 +261,9 @@ export class ExtensionLinter {
           enabledApiProposals.children
         ) {
           for (const child of enabledApiProposals.children) {
-            const proposalName =
-              child.type === "string" ? getNodeValue(child) : undefined;
-            if (
-              typeof proposalName === "string" &&
-              proposalName.includes("@")
-            ) {
+            if (!isStringNode(child)) continue;
+            const proposalName = child.value;
+            if (proposalName.includes("@")) {
               const atIndex = proposalName.indexOf("@");
               // child.offset points at the opening quote; +1 for the quote, +atIndex to reach '@'
               const start = document.positionAt(child.offset + 1 + atIndex);
@@ -263,11 +279,11 @@ export class ExtensionLinter {
           }
         }
         if (
-          publisher?.type === "string" &&
-          name?.type === "string" &&
+          isStringNode(publisher) &&
+          isStringNode(name) &&
           enabledApiProposals?.type === "array"
         ) {
-          const extensionId = `${getNodeValue(publisher)}.${getNodeValue(name)}`;
+          const extensionId = `${publisher.value}.${name.value}`;
           const effectiveProposalNames =
             extensionEnabledApiProposals[extensionId];
           if (
@@ -275,10 +291,9 @@ export class ExtensionLinter {
             enabledApiProposals.children
           ) {
             for (const child of enabledApiProposals.children) {
-              const proposalName =
-                child.type === "string" ? getNodeValue(child) : undefined;
+              if (!isStringNode(child)) continue;
+              const proposalName = child.value;
               if (
-                typeof proposalName === "string" &&
                 !effectiveProposalNames.includes(proposalName.split("@")[0])
               ) {
                 const start = document.positionAt(child.offset);
@@ -302,7 +317,8 @@ export class ExtensionLinter {
           activationEventsNode.children
         ) {
           for (const activationEventNode of activationEventsNode.children) {
-            const activationEvent = getNodeValue(activationEventNode);
+            if (!isStringNode(activationEventNode)) continue;
+            const activationEvent = activationEventNode.value;
             const isImplicitActivationSupported =
               info.engineVersion &&
               (info.engineVersion.majorBase > 1 ||
@@ -656,7 +672,6 @@ export class ExtensionLinter {
       if (tokenBegin !== -1) {
         const tokenEnd = tokenBegin + content.length;
         if (tokenEnd <= end) {
-          begin = tokenEnd;
           return {
             token,
             begin: tokenBegin,
@@ -670,24 +685,17 @@ export class ExtensionLinter {
 
   private readPackageJsonInfo(folder: Uri, tree: JsonNode | undefined) {
     const engine = tree && findNodeAtLocation(tree, ["engines", "vscode"]);
-    const parsedEngineVersion =
-      engine?.type === "string"
-        ? normalizeVersion(parseVersion(engine.value))
-        : null;
+    const parsedEngineVersion = isStringNode(engine)
+      ? normalizeVersion(parseVersion(engine.value))
+      : null;
     const repo = tree && findNodeAtLocation(tree, ["repository", "url"]);
-    const uri = repo && parseUri(repo.value);
+    const uri = isStringNode(repo) ? parseUri(repo.value) : null;
     const activationEvents = tree && parseImplicitActivationEvents(tree);
 
     const info: PackageJsonInfo = {
       isExtension: !!(engine && engine.type === "string"),
-      hasHttpsRepository: !!(
-        repo &&
-        repo.type === "string" &&
-        repo.value &&
-        uri &&
-        uri.scheme.toLowerCase() === "https"
-      ),
-      repository: uri!,
+      hasHttpsRepository: uri?.scheme.toLowerCase() === "https",
+      repository: uri,
       implicitActivationEvents: activationEvents,
       engineVersion: parsedEngineVersion,
     };
@@ -810,7 +818,7 @@ export class ExtensionLinter {
 
   public dispose() {
     clearTimeout(this.timer);
-    this.disposables.forEach((d) => d.dispose());
+    for (const disposable of this.disposables) disposable.dispose();
     this.disposables = [];
   }
 }

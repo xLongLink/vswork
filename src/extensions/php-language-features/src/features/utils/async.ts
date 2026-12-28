@@ -55,24 +55,12 @@ export class Throttler<T> {
         this.queuedPromise = this.activePromise.then(onComplete, onComplete);
       }
 
-      return new Promise<T>((resolve, reject) => {
-        this.queuedPromise!.then(resolve, reject);
-      });
+      return this.queuedPromise;
     }
 
     this.activePromise = promiseFactory();
-
-    return new Promise<T>((resolve, reject) => {
-      this.activePromise!.then(
-        (result: T) => {
-          this.activePromise = null;
-          resolve(result);
-        },
-        (err: any) => {
-          this.activePromise = null;
-          reject(err);
-        },
-      );
+    return this.activePromise.finally(() => {
+      this.activePromise = null;
     });
   }
 }

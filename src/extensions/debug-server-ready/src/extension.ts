@@ -12,29 +12,49 @@ const URI_PORT_FORMAT = "http://localhost:%s";
 const URI_FORMAT = "%s";
 const WEB_ROOT = "${workspaceFolder}";
 
-interface ServerReadyAction {
-  pattern: string;
-  action?:
-    | "openExternally"
-    | "openIntegratedBrowser"
-    | "debugWithChrome"
-    | "debugWithEdge"
-    | "startDebugging";
-  uriFormat?: string;
-  webRoot?: string;
-  name?: string;
-  config?: vscode.DebugConfiguration;
-  killOnServerStop?: boolean;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function debugConfiguration(
+  value: unknown,
+): vscode.DebugConfiguration | undefined {
+  if (
+    !isRecord(value) ||
+    typeof value.type !== "string" ||
+    typeof value.request !== "string"
+  ) {
+    return undefined;
+  }
+  return {
+    ...value,
+    type: value.type,
+    request: value.request,
+    name: typeof value.name === "string" ? value.name : "",
+  };
+}
+
+function serverReadyAction(value: unknown) {
+  if (!isRecord(value)) return undefined;
+  return {
+    pattern: typeof value.pattern === "string" ? value.pattern : undefined,
+    action: typeof value.action === "string" ? value.action : undefined,
+    uriFormat:
+      typeof value.uriFormat === "string" ? value.uriFormat : undefined,
+    webRoot: typeof value.webRoot === "string" ? value.webRoot : undefined,
+    name: typeof value.name === "string" ? value.name : undefined,
+    config: debugConfiguration(value.config),
+    killOnServerStop: value.killOnServerStop === true,
+  };
 }
 
 // From src/vs/base/common/strings.ts
-const CSI_SEQUENCE = /(?:\x1b\[|\x9b)[=?>!]?[\d;:]*["$#'* ]?[a-zA-Z@^`{}|~]/;
-const OSC_SEQUENCE = /(?:\x1b\]|\x9d).*?(?:\x1b\\|\x07|\x9c)/;
-const ESC_SEQUENCE = /\x1b(?:[ #%()*+\-./]?[a-zA-Z0-9|}~@])/;
+const CSI_SEQUENCE =
+  "(?:\\x1b\\[|\\x9b)[=?>!]?[\\d;:]*[\"$#'* ]?[a-zA-Z@^`{}|~]";
+const OSC_SEQUENCE = "(?:\\x1b\\]|\\x9d).*?(?:\\x1b\\\\|\\x07|\\x9c)";
+const ESC_SEQUENCE = "\\x1b(?:[ #%()*+\\-./]?[a-zA-Z0-9|}~@])";
 const CONTROL_SEQUENCES = new RegExp(
-  "(?:" +
-    [CSI_SEQUENCE.source, OSC_SEQUENCE.source, ESC_SEQUENCE.source].join("|") +
-    ")",
+  "(?:" + [CSI_SEQUENCE, OSC_SEQUENCE, ESC_SEQUENCE].join("|") + ")",
   "g",
 );
 
@@ -77,10 +97,11 @@ class ServerReadyDetector extends vscode.Disposable {
   private regexp: RegExp;
 
   static start(session: vscode.DebugSession): ServerReadyDetector | undefined {
-    if (session.configuration.serverReadyAction) {
+    const action = serverReadyAction(session.configuration.serverReadyAction);
+    if (action) {
       let detector = ServerReadyDetector.detectors.get(session);
       if (!detector) {
-        detector = new ServerReadyDetector(session);
+        detector = new ServerReadyDetector(session, action);
         ServerReadyDetector.detectors.set(session, detector);
       }
       return detector;
@@ -97,14 +118,17 @@ class ServerReadyDetector extends vscode.Disposable {
     }
   }
 
-  static rememberShellPid(session: vscode.DebugSession, pid: number) {
+  static rememberShellPid(
+    session: vscode.DebugSession,
+    pid: number | undefined,
+  ) {
     const detector = ServerReadyDetector.detectors.get(session);
     if (detector) {
       detector.shellPid = pid;
     }
   }
 
-  static async startListeningTerminalData() {
+  static startListeningTerminalData() {
     if (!this.terminalDataListener) {
       this.terminalDataListener = vscode.window.onDidWriteTerminalData(
         async (e) => {
@@ -129,7 +153,10 @@ class ServerReadyDetector extends vscode.Disposable {
     }
   }
 
-  private constructor(private session: vscode.DebugSession) {
+  private constructor(
+    private session: vscode.DebugSession,
+    private readonly action: NonNullable<ReturnType<typeof serverReadyAction>>,
+  ) {
     super(() => this.internalDispose());
 
     // Re-used the triggered of the parent session, if one exists
@@ -141,14 +168,11 @@ class ServerReadyDetector extends vscode.Disposable {
       this.trigger = new Trigger();
     }
 
-    this.regexp = new RegExp(
-      session.configuration.serverReadyAction.pattern || PATTERN,
-      "i",
-    );
+    this.regexp = new RegExp(action.pattern || PATTERN, "i");
   }
 
   private internalDispose() {
-    this.disposables.forEach((d) => d.dispose());
+    for (const disposable of this.disposables) disposable.dispose();
     this.disposables.clear();
   }
 
@@ -175,7 +199,7 @@ class ServerReadyDetector extends vscode.Disposable {
     session: vscode.DebugSession,
     captureString: string,
   ) {
-    const args: ServerReadyAction = session.configuration.serverReadyAction;
+    const args = this.action;
 
     let uri;
     if (captureString === "") {
@@ -217,7 +241,7 @@ class ServerReadyDetector extends vscode.Disposable {
   }
 
   private async openExternalWithUri(session: vscode.DebugSession, uri: string) {
-    const args: ServerReadyAction = session.configuration.serverReadyAction;
+    const args = this.action;
     switch (args.action || "openExternally") {
       case "openExternally":
         await vscode.env.openExternal(vscode.Uri.parse(uri));
@@ -254,7 +278,7 @@ class ServerReadyDetector extends vscode.Disposable {
     session: vscode.DebugSession,
     uri: string,
   ) {
-    const args = session.configuration.serverReadyAction as ServerReadyAction;
+    const args = this.action;
     if (!args.killOnServerStop) {
       await this.startBrowserDebugSession(type, session, uri);
       return;
@@ -300,7 +324,7 @@ class ServerReadyDetector extends vscode.Disposable {
       name: "Browser Debug",
       request: "launch",
       url: uri,
-      webRoot: session.configuration.serverReadyAction.webRoot || WEB_ROOT,
+      webRoot: this.action.webRoot || WEB_ROOT,
       _debugServerReadySessionId: trackerId,
     });
   }
@@ -317,7 +341,7 @@ class ServerReadyDetector extends vscode.Disposable {
     name: string,
     config?: vscode.DebugConfiguration,
   ) {
-    const args = session.configuration.serverReadyAction as ServerReadyAction;
+    const args = this.action;
     if (!args.killOnServerStop) {
       await vscode.debug.startDebugging(
         session.workspaceFolder,
@@ -389,10 +413,11 @@ class ServerReadyDetector extends vscode.Disposable {
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.debug.onDidStartDebugSession((session) => {
-      if (session.configuration.serverReadyAction) {
-        const detector = ServerReadyDetector.start(session);
-        if (detector) {
-          ServerReadyDetector.startListeningTerminalData().catch(console.error);
+      if (ServerReadyDetector.start(session)) {
+        try {
+          ServerReadyDetector.startListeningTerminalData();
+        } catch (error) {
+          console.error(error);
         }
       }
     }),
@@ -433,13 +458,18 @@ function startTrackerForType(context: vscode.ExtensionContext, type: string) {
         if (detector) {
           let runInTerminalRequestSeq: number | undefined;
           return {
-            onDidSendMessage: (m) => {
-              if (m.type === "event" && m.event === "output" && m.body) {
+            onDidSendMessage: (m: unknown) => {
+              if (!isRecord(m)) return;
+              if (
+                m.type === "event" &&
+                m.event === "output" &&
+                isRecord(m.body)
+              ) {
                 switch (m.body.category) {
                   case "console":
                   case "stderr":
                   case "stdout":
-                    if (m.body.output) {
+                    if (typeof m.body.output === "string" && m.body.output) {
                       detector.detectPattern(m.body.output);
                     }
                     break;
@@ -450,25 +480,29 @@ function startTrackerForType(context: vscode.ExtensionContext, type: string) {
               if (
                 m.type === "request" &&
                 m.command === "runInTerminal" &&
-                m.arguments
+                isRecord(m.arguments) &&
+                typeof m.seq === "number"
               ) {
                 if (m.arguments.kind === "integrated") {
                   runInTerminalRequestSeq = m.seq; // remember this to find matching response
                 }
               }
             },
-            onWillReceiveMessage: (m) => {
+            onWillReceiveMessage: (m: unknown) => {
+              if (!isRecord(m)) return;
               if (
                 runInTerminalRequestSeq &&
                 m.type === "response" &&
                 m.command === "runInTerminal" &&
-                m.body &&
+                isRecord(m.body) &&
                 runInTerminalRequestSeq === m.request_seq
               ) {
                 runInTerminalRequestSeq = undefined;
                 ServerReadyDetector.rememberShellPid(
                   session,
-                  m.body.shellProcessId,
+                  typeof m.body.shellProcessId === "number"
+                    ? m.body.shellProcessId
+                    : undefined,
                 );
               }
             },

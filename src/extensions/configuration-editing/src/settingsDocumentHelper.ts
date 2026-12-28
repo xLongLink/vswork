@@ -4,8 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from "vscode";
-import { getLocation, Location, parse } from "jsonc-parser";
-import { provideInstalledExtensionProposals } from "./extensionsProposals";
+import { getLocation, Location } from "jsonc-parser";
+import {
+  provideInstalledExtensionProposals,
+  readExtensionSetting,
+} from "./extensionsProposals";
 
 const OVERRIDE_IDENTIFIER_REGEX = /\[([^[\]]*)\]/g;
 
@@ -55,14 +58,10 @@ export class SettingsDocument {
 
     // settingsSync.ignoredExtensions
     if (location.path[0] === "settingsSync.ignoredExtensions") {
-      let ignoredExtensions = [];
-      try {
-        ignoredExtensions = parse(this.document.getText())[
-          "settingsSync.ignoredExtensions"
-        ];
-      } catch {
-        /* ignore error */
-      }
+      const ignoredExtensions = readExtensionSetting(
+        this.document,
+        "settingsSync.ignoredExtensions",
+      );
       const range = this.getReplaceRange(location, position);
       return provideInstalledExtensionProposals(
         ignoredExtensions,
@@ -78,14 +77,9 @@ export class SettingsDocument {
       location.path.length === 2 &&
       location.isAtPropertyKey
     ) {
-      let alreadyConfigured: string[] = [];
-      try {
-        alreadyConfigured = Object.keys(
-          parse(this.document.getText())["remote.extensionKind"],
-        );
-      } catch {
-        /* ignore error */
-      }
+      const kinds = readExtensionSetting(this.document, "remote.extensionKind");
+      const alreadyConfigured =
+        kinds && typeof kinds === "object" ? Object.keys(kinds) : [];
       const range = this.getReplaceRange(location, position);
       return provideInstalledExtensionProposals(
         alreadyConfigured,
@@ -139,10 +133,10 @@ export class SettingsDocument {
     return true;
   }
 
-  private async provideWindowTitleCompletionItems(
+  private provideWindowTitleCompletionItems(
     location: Location,
     pos: vscode.Position,
-  ): Promise<vscode.CompletionItem[]> {
+  ): vscode.CompletionItem[] {
     const completions: vscode.CompletionItem[] = [];
 
     if (!this.isCompletingPropertyValue(location, pos)) {
@@ -343,10 +337,10 @@ export class SettingsDocument {
     return completions;
   }
 
-  private async provideEditorLabelCompletionItems(
+  private provideEditorLabelCompletionItems(
     location: Location,
     pos: vscode.Position,
-  ): Promise<vscode.CompletionItem[]> {
+  ): vscode.CompletionItem[] {
     const completions: vscode.CompletionItem[] = [];
 
     if (!this.isCompletingPropertyValue(location, pos)) {
@@ -449,10 +443,10 @@ export class SettingsDocument {
     return completions;
   }
 
-  private async provideExcludeCompletionItems(
+  private provideExcludeCompletionItems(
     location: Location,
     position: vscode.Position,
-  ): Promise<vscode.CompletionItem[]> {
+  ): vscode.CompletionItem[] {
     const completions: vscode.CompletionItem[] = [];
 
     // Key

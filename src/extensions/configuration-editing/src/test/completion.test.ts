@@ -578,7 +578,7 @@ async function testCompletion(
     assert.strictEqual(
       matches.length,
       1,
-      `${expected.label} should only existing once: Actual: ${actualCompletions.items.map((c) => c.label).join(", ")}`,
+      `${expected.label} should only existing once: Actual: ${actualCompletions.items.map((c) => (typeof c.label === "string" ? c.label : c.label.label)).join(", ")}`,
     );
 
     if (expected.resultText) {

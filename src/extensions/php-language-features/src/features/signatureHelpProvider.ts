@@ -115,8 +115,7 @@ export default class PHPSignatureHelpProvider implements SignatureHelpProvider {
     );
 
     const re = /\w*\s+&?\$[\w_.]+|void/g;
-    let match: RegExpExecArray | null = null;
-    while ((match = re.exec(paramsString)) !== null) {
+    for (const match of paramsString.matchAll(re)) {
       signatureInfo.parameters.push({ label: match[0], documentation: "" });
     }
     const ret = new SignatureHelp();

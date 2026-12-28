@@ -77,19 +77,18 @@ suite("GitHub gist profile content handler", () => {
       },
     };
     const authentication: AuthenticationApi = {
-      getSession: (async (
-        providerId: string,
-        scopes: readonly string[],
-        sessionOptions: vscode.AuthenticationGetSessionOptions,
-      ) => {
+      getSession: (providerId, scopes, sessionOptions) => {
+        if (!("length" in scopes)) {
+          throw new Error("Expected GitHub scopes");
+        }
         calls.push(["getSession", providerId, scopes, sessionOptions]);
-        return {
+        return Promise.resolve({
           id: "chosen-session",
           accessToken: "secret-token",
           account: { id: "account", label: "octocat" },
           scopes,
-        };
-      }) as AuthenticationApi["getSession"],
+        });
+      },
     };
     return {
       handler: new GitHubGistProfileContentHandler(github, authentication),
@@ -157,7 +156,7 @@ suite("GitHub gist profile content handler", () => {
 
   test("reads the first gist file anonymously by id or URI", async () => {
     const { handler, calls, token, cancellation } = setup({
-      read: async () => gist([file("first"), file("second")]),
+      read: () => Promise.resolve(gist([file("first"), file("second")])),
     });
     const byId = await handler.readProfile("gist-id", token);
     const byUri = await handler.readProfile(
@@ -185,12 +184,10 @@ suite("GitHub gist profile content handler", () => {
   test("returns null for unreadable gists and failures", async () => {
     const results: (string | null)[] = [];
     for (const read of [
-      async () => gist([]),
-      async () => gist([file('{"partial', { truncated: true })]),
-      async () => gist([file("e30=", { isBinary: true })]),
-      async () => {
-        throw new GitHubError("Not Found", "notFound", 404);
-      },
+      () => Promise.resolve(gist([])),
+      () => Promise.resolve(gist([file('{"partial', { truncated: true })])),
+      () => Promise.resolve(gist([file("e30=", { isBinary: true })])),
+      () => Promise.reject(new GitHubError("Not Found", "notFound", 404)),
     ]) {
       const { handler, cancellation } = setup({ read });
       results.push(await handler.readProfile("gist-id"));
@@ -223,9 +220,7 @@ suite("GitHub gist profile content handler", () => {
 
   test("a read cancelled during the request rejects and still releases the client", async () => {
     const { handler, calls, token, cancellation } = setup({
-      read: async () => {
-        throw new vscode.CancellationError();
-      },
+      read: () => Promise.reject(new vscode.CancellationError()),
     });
     await assert.rejects(
       handler.readProfile("gist-id", token),

@@ -126,7 +126,7 @@ export class PackageDocumentL10nSupport
       return undefined;
     }
 
-    const value = getNodeValue(location.previousNode);
+    const value: unknown = getNodeValue(location.previousNode);
     if (typeof value !== "string") {
       return undefined;
     }
