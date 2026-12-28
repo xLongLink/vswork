@@ -1531,7 +1531,9 @@ class VirtualizedViewItem
 
     this._updateTemplateData(tx);
     const data = this.viewModel.lastTemplateData.get();
-    const selections = viewState.selections?.map(Selection.liftSelection);
+    const selections = viewState.selections?.map((selection) =>
+      Selection.liftSelection(selection),
+    );
     this.viewModel.lastTemplateData.set(
       {
         ...data,

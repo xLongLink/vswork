@@ -246,7 +246,7 @@ export class HorizontalRange {
   public width: number;
 
   public static from(ranges: FloatHorizontalRange[]): HorizontalRange[] {
-    const result = new Array(ranges.length);
+    const result = new Array<HorizontalRange>(ranges.length);
     for (let i = 0, len = ranges.length; i < len; i++) {
       const range = ranges[i];
       result[i] = new HorizontalRange(range.left, range.width);

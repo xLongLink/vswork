@@ -108,7 +108,7 @@ class Sim {
       this._mirror.splice(
         splice.start,
         splice.deleteCount,
-        ...new Array(splice.insertCount).fill(undefined),
+        ...new Array<undefined>(splice.insertCount).fill(undefined),
       );
     }
     for (const line of plan.staleLines) {

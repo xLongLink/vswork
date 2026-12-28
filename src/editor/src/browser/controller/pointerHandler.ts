@@ -38,14 +38,14 @@ export class PointerEventHandler extends MouseHandler {
       dom.addDisposableListener(
         this.viewHelper.linesContentDomNode,
         EventType.Tap,
-        (e) => this.onTap(e),
+        (e: GestureEvent) => this.onTap(e),
       ),
     );
     this._register(
       dom.addDisposableListener(
         this.viewHelper.linesContentDomNode,
         EventType.Change,
-        (e) => this.onChange(e),
+        (e: GestureEvent) => this.onChange(e),
       ),
     );
     this._register(
@@ -188,14 +188,14 @@ class TouchHandler extends MouseHandler {
       dom.addDisposableListener(
         this.viewHelper.linesContentDomNode,
         EventType.Tap,
-        (e) => this.onTap(e),
+        (e: GestureEvent) => this.onTap(e),
       ),
     );
     this._register(
       dom.addDisposableListener(
         this.viewHelper.linesContentDomNode,
         EventType.Change,
-        (e) => this.onChange(e),
+        (e: GestureEvent) => this.onChange(e),
       ),
     );
     this._register(

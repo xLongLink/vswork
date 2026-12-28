@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   addDisposableListener,
   addStandardDisposableListener,
@@ -555,7 +556,7 @@ class View extends Disposable {
                 "close-diff-review " +
                 ThemeIcon.asClassName(accessibleDiffViewerCloseIcon),
               enabled: true,
-              run: async () => _model.close(),
+              run: () => asPromise(() => _model.close()),
             }),
             { label: false, icon: true },
           );

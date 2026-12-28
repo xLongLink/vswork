@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { safeIntl } from "@vswork/core/common/date.js";
-import type { GraphemeIterator } from "@vswork/core/common/strings.js";
+
 import type { ViewLineRenderingData } from "../../common/viewModel.js";
 import type { ViewLineOptions } from "../viewParts/viewLines/viewLineOptions.js";
 

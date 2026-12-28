@@ -44,6 +44,7 @@ import { getWindow, getWindowById } from "@vswork/core/browser/dom.js";
 import { PixelRatio } from "@vswork/core/browser/pixelRatio.js";
 import { MenuId } from "@vswork/platform/actions/common/actions.js";
 import { InputMode } from "../../common/inputMode.js";
+import { supportsEditContext } from "../controller/editContext/native/editContextFactory.js";
 
 export interface IEditorConstructionOptions extends IEditorOptions {
   /**
@@ -215,8 +216,7 @@ export class EditorConfiguration
       pixelRatio: PixelRatio.getInstance(
         getWindowById(this._targetWindowId, true).window,
       ).value,
-      editContextSupported:
-        typeof (globalThis as any).EditContext === "function",
+      editContextSupported: supportsEditContext(globalThis),
       accessibilitySupport: this._readAccessibilitySupport(),
     };
   }
@@ -456,7 +456,7 @@ class EditorOptionsUtil {
   ): boolean {
     let changed = false;
     for (const editorOption of editorOptionsRegistry) {
-      if (update.hasOwnProperty(editorOption.name)) {
+      if (Object.hasOwn(update, editorOption.name)) {
         const result = editorOption.applyUpdate(
           (options as Record<string, unknown>)[editorOption.name],
           (update as Record<string, unknown>)[editorOption.name],

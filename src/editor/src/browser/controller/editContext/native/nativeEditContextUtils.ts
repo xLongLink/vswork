@@ -89,7 +89,7 @@ export class FocusTracker extends Disposable {
 export function editContextAddDisposableListener<
   K extends keyof EditContextEventHandlersEventMap,
 >(
-  target: EventTarget,
+  target: EditContext,
   type: K,
   listener: (
     this: GlobalEventHandlers,
@@ -97,12 +97,10 @@ export function editContextAddDisposableListener<
   ) => void,
   options?: boolean | AddEventListenerOptions,
 ): IDisposable {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  target.addEventListener(type, listener as any, options);
+  target.addEventListener(type, listener, options);
   return {
     dispose() {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      target.removeEventListener(type, listener as any);
+      target.removeEventListener(type, listener);
     },
   };
 }

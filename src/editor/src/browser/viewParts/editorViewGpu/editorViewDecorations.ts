@@ -1385,7 +1385,7 @@ export class EditorViewDecorationResolver {
 
   private _readAttribute(attributes: string, name: string): string | undefined {
     const expression = new RegExp(
-      `\\b${name}=(?<quote>[\"'])(?<value>.*?)\\k<quote>`,
+      `\\b${name}=(?<quote>["'])(?<value>.*?)\\k<quote>`,
     );
     return attributes.match(expression)?.groups?.value;
   }

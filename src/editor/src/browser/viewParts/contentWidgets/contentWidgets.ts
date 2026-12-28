@@ -181,7 +181,7 @@ export class ViewContentWidgets extends ViewPart {
 
   public removeWidget(widget: IContentWidget): void {
     const widgetId = widget.getId();
-    if (this._widgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._widgets, widgetId)) {
       const myWidget = this._widgets[widgetId];
       delete this._widgets[widgetId];
 
@@ -194,7 +194,7 @@ export class ViewContentWidgets extends ViewPart {
   }
 
   public shouldSuppressMouseDownOnWidget(widgetId: string): boolean {
-    if (this._widgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._widgets, widgetId)) {
       return this._widgets[widgetId].suppressMouseDown;
     }
     return false;
@@ -637,8 +637,7 @@ class Widget {
       let preferredDimensions: IDimension | null = null;
       if (typeof this._actual.beforeRender === "function") {
         preferredDimensions = safeInvoke(
-          this._actual.beforeRender,
-          this._actual,
+          () => this._actual.beforeRender?.() ?? null,
         );
       }
       if (preferredDimensions) {
@@ -770,7 +769,7 @@ class Widget {
       }
 
       if (typeof this._actual.afterRender === "function") {
-        safeInvoke(this._actual.afterRender, this._actual, null, null);
+        safeInvoke(() => this._actual.afterRender?.(null, null));
       }
       return;
     }
@@ -793,12 +792,8 @@ class Widget {
     }
 
     if (typeof this._actual.afterRender === "function") {
-      safeInvoke(
-        this._actual.afterRender,
-        this._actual,
-        this._renderData.position,
-        this._renderData.coordinate,
-      );
+      const { position, coordinate } = this._renderData;
+      safeInvoke(() => this._actual.afterRender?.(position, coordinate));
     }
   }
 }
@@ -829,14 +824,9 @@ class AnchorCoordinate {
   ) {}
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function safeInvoke<T extends (...args: any[]) => any>(
-  fn: T,
-  thisArg: ThisParameterType<T>,
-  ...args: Parameters<T>
-): ReturnType<T> | null {
+function safeInvoke<T>(fn: () => T): T | null {
   try {
-    return fn.call(thisArg, ...args);
+    return fn();
   } catch {
     // ignore
     return null;

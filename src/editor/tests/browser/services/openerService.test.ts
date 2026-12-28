@@ -32,13 +32,13 @@ suite("OpenerService", function () {
   const themeService = new TestThemeService();
   const editorService = new TestCodeEditorService(themeService);
 
-  let lastCommand: { id: string; args: any[] } | undefined;
+  let lastCommand: { id: string; args: unknown[] } | undefined;
 
   const commandService = new (class implements ICommandService {
     declare readonly _serviceBrand: undefined;
     onWillExecuteCommand = () => Disposable.None;
     onDidExecuteCommand = () => Disposable.None;
-    executeCommand(id: string, ...args: unknown[]): Promise<any> {
+    executeCommand(id: string, ...args: unknown[]): Promise<undefined> {
       lastCommand = { id, args };
       return Promise.resolve(undefined);
     }

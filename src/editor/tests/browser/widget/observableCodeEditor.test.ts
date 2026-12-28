@@ -221,7 +221,7 @@ class Log {
 }
 
 function formatChange(change: unknown) {
-  return JSON.stringify(change, (key, value) => {
+  return JSON.stringify(change, (key, value: unknown) => {
     if (value instanceof Range) {
       return value.toString();
     }
@@ -233,7 +233,7 @@ function formatChange(change: unknown) {
 }
 
 function observableName(
-  obs: IObservable<any>,
+  obs: IObservable<unknown>,
   obsEditor: ObservableCodeEditor,
 ): string {
   switch (obs) {

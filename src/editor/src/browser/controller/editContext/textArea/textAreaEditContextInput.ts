@@ -41,9 +41,9 @@ import {
 } from "./textAreaEditContextState.js";
 import { ViewContext } from "../../../../common/viewModel/viewContext.js";
 
-export namespace TextAreaSyntethicEvents {
-  export const Tap = "-monaco-textarea-synthetic-tap";
-}
+export const TextAreaSyntethicEvents = {
+  Tap: "-monaco-textarea-synthetic-tap",
+};
 
 export interface ICompositionData {
   data: string;
@@ -927,7 +927,7 @@ export class TextAreaWrapper
   ): void {
     const textArea = this._actual;
 
-    let activeElement: Element | null = null;
+    let activeElement: Element | null;
     const shadowRoot = dom.getShadowRoot(textArea);
     if (shadowRoot) {
       activeElement = shadowRoot.activeElement;

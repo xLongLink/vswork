@@ -7,6 +7,7 @@ import { asPromise } from "@vswork/core/common/async.js";
 import {
   DisposableStore,
   IDisposable,
+  isDisposable,
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -62,10 +63,7 @@ import { TestClipboardService } from "@vswork/platform/tests/clipboard/common/te
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
-import {
-  IContextKeyService,
-  IContextKeyServiceTarget,
-} from "@vswork/platform/contextkey/common/contextkey.js";
+import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
 import { TestDialogService } from "@vswork/platform/tests/dialogs/common/testDialogService.js";
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
@@ -124,16 +122,16 @@ export interface ITestCodeEditor extends IActiveCodeEditor {
     ctor: new (editor: ICodeEditor, ...services: Services) => T,
   ): T;
   registerDisposable(disposable: IDisposable): void;
-  runCommand(command: ITestEditorCommand, args?: any): void | Promise<void>;
-  runCommandSync(command: ITestEditorCommand, args?: any): void;
-  runAction(action: ITestEditorAction, args?: any): void | Promise<void>;
+  runCommand(command: ITestEditorCommand, args?: unknown): void | Promise<void>;
+  runCommandSync(command: ITestEditorCommand, args?: unknown): void;
+  runAction(action: ITestEditorAction, args?: unknown): void | Promise<void>;
 }
 
 export interface ITestEditorCommand {
   runEditorCommand(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args?: any,
+    args?: unknown,
   ): void | Promise<void>;
 }
 
@@ -141,7 +139,7 @@ export interface ITestEditorAction {
   run(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    args?: any,
+    args?: unknown,
   ): void | Promise<void>;
 }
 
@@ -182,14 +180,14 @@ export class TestCodeEditor extends CodeEditorWidget implements ICodeEditor {
   public registerDisposable(disposable: IDisposable): void {
     this._register(disposable);
   }
-  public runCommandSync(command: ITestEditorCommand, args?: any): void {
+  public runCommandSync(command: ITestEditorCommand, args?: unknown): void {
     if (this.runCommand(command, args) !== undefined) {
       throw new Error("Expected a synchronous editor command");
     }
   }
   public runCommand(
     command: ITestEditorCommand,
-    args?: any,
+    args?: unknown,
   ): void | Promise<void> {
     return this._instantiationService.invokeFunction((accessor) => {
       return command.runEditorCommand(accessor, this, args);
@@ -197,28 +195,12 @@ export class TestCodeEditor extends CodeEditorWidget implements ICodeEditor {
   }
   public runAction(
     action: ITestEditorAction,
-    args?: any,
+    args?: unknown,
   ): void | Promise<void> {
     return this._instantiationService.invokeFunction((accessor) => {
       return action.run(accessor, this, args);
     });
   }
-}
-
-class TestEditorDomElement {
-  parentElement: IContextKeyServiceTarget | null = null;
-  ownerDocument = document;
-  document = document;
-  setAttribute(_attr: string, _value: string): void {}
-  removeAttribute(_attr: string): void {}
-  hasAttribute(_attr: string): boolean {
-    return false;
-  }
-  getAttribute(_attr: string): string | undefined {
-    return undefined;
-  }
-  addEventListener(_event: string): void {}
-  removeEventListener(_event: string): void {}
 }
 
 export interface TestCodeEditorCreationOptions
@@ -346,10 +328,10 @@ export function createCodeEditorServices(
   disposables: Pick<DisposableStore, "add">,
   services: ServiceCollection = new ServiceCollection(),
 ): TestInstantiationService {
-  const serviceIdentifiers: ServiceIdentifier<any>[] = [];
-  const define = <T>(
+  const serviceIdentifiers: ServiceIdentifier<unknown>[] = [];
+  const define = <T, Args extends unknown[]>(
     id: ServiceIdentifier<T>,
-    ctor: new (...args: any[]) => T,
+    ctor: new (...args: Args) => T,
   ) => {
     if (!services.has(id)) {
       services.set(id, new SyncDescriptor(ctor));
@@ -407,7 +389,7 @@ export function createCodeEditorServices(
     toDisposable(() => {
       for (const id of serviceIdentifiers) {
         const instanceOrDescriptor = services.get(id);
-        if (typeof instanceOrDescriptor.dispose === "function") {
+        if (isDisposable(instanceOrDescriptor)) {
           instanceOrDescriptor.dispose();
         }
       }
@@ -446,7 +428,7 @@ export function instantiateTestCodeEditor(
   };
   const editor = instantiationService.createInstance(
     TestCodeEditor,
-    <HTMLElement>(<any>new TestEditorDomElement()),
+    document.createElement("div"),
     options,
     codeEditorWidgetOptions,
   );

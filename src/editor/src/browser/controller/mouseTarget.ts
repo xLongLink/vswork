@@ -81,18 +81,16 @@ class ContentHitTestResult {
 
 type HitTestResult = UnknownHitTestResult | ContentHitTestResult;
 
-namespace HitTestResult {
-  export function createFromDOMInfo(
-    ctx: HitTestContext,
-    spanNode: HTMLElement,
-    offset: number,
-  ): HitTestResult {
-    const position = ctx.getPositionFromDOMInfo(spanNode, offset);
-    if (position) {
-      return new ContentHitTestResult(position, spanNode, null);
-    }
-    return new UnknownHitTestResult(spanNode);
+function createFromDOMInfo(
+  ctx: HitTestContext,
+  spanNode: HTMLElement,
+  offset: number,
+): HitTestResult {
+  const position = ctx.getPositionFromDOMInfo(spanNode, offset);
+  if (position) {
+    return new ContentHitTestResult(position, spanNode, null);
   }
+  return new UnknownHitTestResult(spanNode);
 }
 
 export class PointerHandlerLastRenderData {
@@ -310,9 +308,9 @@ export class MouseTarget {
     return (
       this._typeToString(target.type) +
       ": " +
-      target.position +
+      String(target.position) +
       " - " +
-      target.range +
+      String(target.range) +
       " - " +
       JSON.stringify((target as unknown as Record<string, unknown>).detail)
     );
@@ -1137,7 +1135,6 @@ export class MouseTargetFactory {
           detail,
         );
       }
-      offset -= ctx.layoutInfo.lineNumbersWidth;
 
       // On the line decorations
       if (!res.isAfterLines && !request.target.classList.contains("cldr")) {
@@ -1566,26 +1563,22 @@ export class MouseTargetFactory {
     ctx: HitTestContext,
     coords: ClientCoordinates,
   ): HitTestResult {
-    const shadowRoot = dom.getShadowRoot(ctx.viewDomNode);
-    let range: Range;
+    const shadowRoot:
+      | (ShadowRoot & { caretRangeFromPoint?: Document["caretRangeFromPoint"] })
+      | null = dom.getShadowRoot(ctx.viewDomNode);
+    let range: Range | null;
     if (shadowRoot) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if (typeof (<any>shadowRoot).caretRangeFromPoint === "undefined") {
+      if (!shadowRoot.caretRangeFromPoint) {
         range = shadowCaretRangeFromPoint(
           shadowRoot,
           coords.clientX,
           coords.clientY,
         );
       } else {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        range = (<any>shadowRoot).caretRangeFromPoint(
-          coords.clientX,
-          coords.clientY,
-        );
+        range = shadowRoot.caretRangeFromPoint(coords.clientX, coords.clientY);
       }
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      range = (<any>ctx.viewDomNode.ownerDocument).caretRangeFromPoint(
+      range = ctx.viewDomNode.ownerDocument.caretRangeFromPoint(
         coords.clientX,
         coords.clientY,
       );
@@ -1609,11 +1602,7 @@ export class MouseTargetFactory {
           : null;
 
       if (parent3ClassName === ViewLine.CLASS_NAME) {
-        return HitTestResult.createFromDOMInfo(
-          ctx,
-          <HTMLElement>parent1,
-          range.startOffset,
-        );
+        return createFromDOMInfo(ctx, <HTMLElement>parent1, range.startOffset);
       } else {
         return new UnknownHitTestResult(<HTMLElement>startContainer.parentNode);
       }
@@ -1627,7 +1616,7 @@ export class MouseTargetFactory {
           : null;
 
       if (parent2ClassName === ViewLine.CLASS_NAME) {
-        return HitTestResult.createFromDOMInfo(
+        return createFromDOMInfo(
           ctx,
           <HTMLElement>startContainer,
           (<HTMLElement>startContainer).textContent.length,
@@ -1647,10 +1636,11 @@ export class MouseTargetFactory {
     ctx: HitTestContext,
     coords: ClientCoordinates,
   ): HitTestResult {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const hitResult: { offsetNode: Node; offset: number } = (<any>(
-      ctx.viewDomNode.ownerDocument
-    )).caretPositionFromPoint(coords.clientX, coords.clientY);
+    const hitResult = ctx.viewDomNode.ownerDocument.caretPositionFromPoint(
+      coords.clientX,
+      coords.clientY,
+    );
+    if (!hitResult?.offsetNode) return new UnknownHitTestResult();
 
     if (hitResult.offsetNode.nodeType === hitResult.offsetNode.TEXT_NODE) {
       // offsetNode is expected to be the token text
@@ -1663,7 +1653,7 @@ export class MouseTargetFactory {
           : null;
 
       if (parent3ClassName === ViewLine.CLASS_NAME) {
-        return HitTestResult.createFromDOMInfo(
+        return createFromDOMInfo(
           ctx,
           <HTMLElement>hitResult.offsetNode.parentNode,
           hitResult.offset,
@@ -1699,19 +1689,11 @@ export class MouseTargetFactory {
             )
           ];
         if (tokenSpan) {
-          return HitTestResult.createFromDOMInfo(
-            ctx,
-            <HTMLElement>tokenSpan,
-            0,
-          );
+          return createFromDOMInfo(ctx, <HTMLElement>tokenSpan, 0);
         }
       } else if (parent2ClassName === ViewLine.CLASS_NAME) {
         // it returned the `<span>` with the inline decoration
-        return HitTestResult.createFromDOMInfo(
-          ctx,
-          <HTMLElement>hitResult.offsetNode,
-          0,
-        );
+        return createFromDOMInfo(ctx, <HTMLElement>hitResult.offsetNode, 0);
       }
     }
 
@@ -1742,12 +1724,12 @@ export class MouseTargetFactory {
   ): HitTestResult {
     let result: HitTestResult = new UnknownHitTestResult();
     if (
-      typeof (<any>ctx.viewDomNode.ownerDocument).caretRangeFromPoint ===
-      "function"
+      typeof ctx.viewDomNode.ownerDocument.caretRangeFromPoint === "function"
     ) {
       result = this._doHitTestWithCaretRangeFromPoint(ctx, request);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } else if ((<any>ctx.viewDomNode.ownerDocument).caretPositionFromPoint) {
+    } else if (
+      typeof ctx.viewDomNode.ownerDocument.caretPositionFromPoint === "function"
+    ) {
       result = this._doHitTestWithCaretPositionFromPoint(
         ctx,
         request.pos.toClientCoordinates(dom.getWindow(ctx.viewDomNode)),
@@ -1780,10 +1762,10 @@ function shadowCaretRangeFromPoint(
   const range = document.createRange();
 
   // Get the element under the point
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let el: HTMLElement | null = (<any>shadowRoot).elementFromPoint(x, y);
+  const target = shadowRoot.elementFromPoint(x, y);
   // When el is not null, it may be div.monaco-mouse-cursor-text Element, which has not childNodes, we don't need to handle it.
-  if (el?.hasChildNodes()) {
+  if (dom.isHTMLElement(target) && target.hasChildNodes()) {
+    let el = target;
     // Get the last child of the element until its firstChild is a text node
     // This assumes that the pointer is on the right of the line, out of the tokens
     // and that we want to get the offset of the last token of the line
@@ -1791,10 +1773,10 @@ function shadowCaretRangeFromPoint(
       el &&
       el.firstChild &&
       el.firstChild.nodeType !== el.firstChild.TEXT_NODE &&
-      el.lastChild &&
+      dom.isHTMLElement(el.lastChild) &&
       el.lastChild.firstChild
     ) {
-      el = <HTMLElement>el.lastChild;
+      el = el.lastChild;
     }
 
     // Grab its rect

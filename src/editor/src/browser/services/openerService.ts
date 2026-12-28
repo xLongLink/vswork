@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as dom from "@vswork/core/browser/dom.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -162,18 +163,19 @@ export class OpenerService implements IOpenerService {
   ) {
     // Default external opener is going through window.open()
     this._defaultExternalOpener = {
-      openExternal: async (href) => {
-        // ensure to open HTTP/HTTPS links into new windows
-        // to not trigger a navigation. Any other link is
-        // safe to be set as HREF to prevent a blank window
-        // from opening.
-        if (matchesSomeScheme(href, Schemas.http, Schemas.https)) {
-          dom.windowOpenNoOpener(href);
-        } else {
-          mainWindow.location.href = href;
-        }
-        return true;
-      },
+      openExternal: (href) =>
+        asPromise(() => {
+          // ensure to open HTTP/HTTPS links into new windows
+          // to not trigger a navigation. Any other link is
+          // safe to be set as HREF to prevent a blank window
+          // from opening.
+          if (matchesSomeScheme(href, Schemas.http, Schemas.https)) {
+            dom.windowOpenNoOpener(href);
+          } else {
+            mainWindow.location.href = href;
+          }
+          return true;
+        }),
     };
 
     // Default opener: any external, maito, http(s), command, and catch-all-editors

@@ -1205,7 +1205,7 @@ suite("SplitLinesCollection", () => {
         const data = splitLinesCollection.getViewLinesData(
           1,
           14,
-          new Array(14).fill(true),
+          new Array<boolean>(14).fill(true),
         );
         assert.deepStrictEqual(
           data.map((d) => ({

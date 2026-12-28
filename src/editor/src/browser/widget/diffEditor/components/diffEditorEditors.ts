@@ -71,7 +71,7 @@ export class DiffEditorEditors extends Disposable {
     private readonly originalEditorElement: HTMLElement,
     private readonly modifiedEditorElement: HTMLElement,
     private readonly _options: DiffEditorOptions,
-    private _argCodeEditorWidgetOptions: IDiffCodeEditorWidgetOptions,
+    codeEditorWidgetOptions: IDiffCodeEditorWidgetOptions,
     private readonly _createInnerEditor: (
       instantiationService: IInstantiationService,
       container: HTMLElement,
@@ -87,13 +87,13 @@ export class DiffEditorEditors extends Disposable {
     this.original = this._register(
       this._createLeftHandSideEditor(
         this._options.editorOptions.get(),
-        this._argCodeEditorWidgetOptions.originalEditor || {},
+        codeEditorWidgetOptions.originalEditor || {},
       ),
     );
     this.modified = this._register(
       this._createRightHandSideEditor(
         this._options.editorOptions.get(),
-        this._argCodeEditorWidgetOptions.modifiedEditor || {},
+        codeEditorWidgetOptions.modifiedEditor || {},
       ),
     );
     this._onDidContentSizeChange = this._register(
@@ -120,7 +120,11 @@ export class DiffEditorEditors extends Disposable {
       () => this.modified.getSelections() ?? [],
     );
     this.modifiedCursor = derivedOpts(
-      { owner: this, equalsFn: Position.equals },
+      {
+        owner: this,
+        equalsFn: (a: Position | null, b: Position | null) =>
+          Position.equals(a, b),
+      },
       (reader) =>
         this.modifiedSelections.read(reader)[0]?.getPosition() ??
         new Position(1, 1),
@@ -138,9 +142,6 @@ export class DiffEditorEditors extends Disposable {
         this.isOriginalFocused.read(reader) ||
         this.isModifiedFocused.read(reader),
     );
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    this._argCodeEditorWidgetOptions = null as any;
 
     this._register(
       autorunHandleChanges(

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { TimeoutTimer } from "@vswork/core/common/async.js";
+import { asPromise, TimeoutTimer } from "@vswork/core/common/async.js";
 import { BugIndicatingError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -390,15 +390,14 @@ export class SnoozeInlineCompletion extends Action2 {
         "snooze.customPrompt",
         "Enter snooze duration in minutes",
       ),
-      validateInput: async (value) => {
+      validateInput: (value) => {
         const n = Number(value);
         if (isNaN(n) || n <= 0 || !Number.isFinite(n)) {
-          return localize(
-            "snooze.invalidInput",
-            "Please enter a positive number",
+          return Promise.resolve(
+            localize("snooze.invalidInput", "Please enter a positive number"),
           );
         }
-        return undefined;
+        return Promise.resolve(undefined);
       },
     });
 
@@ -431,7 +430,9 @@ export class CancelSnoozeInlineCompletion extends Action2 {
     });
   }
 
-  public async run(accessor: ServicesAccessor): Promise<void> {
-    accessor.get(IInlineCompletionsService).cancelSnooze();
+  public run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() =>
+      accessor.get(IInlineCompletionsService).cancelSnooze(),
+    );
   }
 }

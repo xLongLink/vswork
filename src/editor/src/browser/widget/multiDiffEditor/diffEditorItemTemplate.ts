@@ -170,11 +170,9 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<
         h("div.header-content", [
           h("div.collapse-button@collapseButton"),
           h("div.file-path", [
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            h("div.title.modified.show-file-icons@primaryPath", [] as any),
+            h("div.title.modified.show-file-icons@primaryPath", []),
             h("div.status.deleted@status", ["R"]),
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            h("div.title.original.show-file-icons@secondaryPath", [] as any),
+            h("div.title.original.show-file-icons@secondaryPath", []),
           ]),
           h("div.actions@actions"),
         ]),

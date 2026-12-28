@@ -50,7 +50,7 @@ interface IOverlayContext {
    * Runs a render pass and returns the HTML produced for every view line of the document,
    * including the lines outside the viewport.
    */
-  render(renderOptions?: IRenderOptions): string[];
+  render: (renderOptions?: IRenderOptions) => string[];
 }
 
 /**

@@ -130,7 +130,9 @@ export class ObservableCodeEditor extends Disposable {
     >(
       {
         owner: this,
-        equalsFn: equalsIfDefinedC(arrayEqualsC(Selection.selectionsEqual)),
+        equalsFn: equalsIfDefinedC(
+          arrayEqualsC((a, b) => Selection.selectionsEqual(a, b)),
+        ),
         lazy: true,
       },
       this.editor.getSelections() ?? null,
@@ -139,7 +141,9 @@ export class ObservableCodeEditor extends Disposable {
     this.positions = derivedOpts<readonly Position[] | null>(
       {
         owner: this,
-        equalsFn: equalsIfDefinedC(arrayEqualsC(Position.equals)),
+        equalsFn: equalsIfDefinedC(
+          arrayEqualsC((a, b) => Position.equals(a, b)),
+        ),
       },
       (reader) =>
         this.selections.read(reader)?.map((s) => s.getStartPosition()) ?? null,
@@ -210,11 +214,20 @@ export class ObservableCodeEditor extends Disposable {
       return this.editor.getModel()?.getValueLength() === 0;
     });
     this.cursorSelection = derivedOpts(
-      { owner: this, equalsFn: equalsIfDefinedC(Selection.selectionsEqual) },
+      {
+        owner: this,
+        equalsFn: equalsIfDefinedC((a: Selection, b: Selection) =>
+          Selection.selectionsEqual(a, b),
+        ),
+      },
       (reader) => this.selections.read(reader)?.[0] ?? null,
     );
     this.cursorPosition = derivedOpts(
-      { owner: this, equalsFn: Position.equals },
+      {
+        owner: this,
+        equalsFn: (a: Position | null, b: Position | null) =>
+          Position.equals(a, b),
+      },
       (reader) => this.selections.read(reader)?.[0]?.getPosition() ?? null,
     );
     this.cursorLineNumber = derived<number | null>(
@@ -597,7 +610,7 @@ export class ObservableCodeEditor extends Disposable {
       {
         owner: this,
         debugName: () => `topLeftOfPosition${pos?.toString()}`,
-        equalsFn: equalsIfDefinedC(Point.equals),
+        equalsFn: equalsIfDefinedC((a, b) => Point.equals(a, b)),
       },
       new Point(0, 0),
     );

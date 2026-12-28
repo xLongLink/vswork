@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { MetadataConsts } from "../../../common/encodedTokenAttributes.js";
-
 export interface IGlyphRasterizer {
   /**
    * A unique identifier for the rasterizer.

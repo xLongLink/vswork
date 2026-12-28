@@ -6,8 +6,8 @@
 import type { IReference } from "@vswork/core/common/lifecycle.js";
 import { isFunction } from "@vswork/core/common/types.js";
 
-export namespace GPULifecycle {
-  export async function requestDevice(
+export const GPULifecycle = {
+  async requestDevice(
     fallback?: (message: string) => void,
   ): Promise<IReference<GPUDevice>> {
     try {
@@ -23,13 +23,13 @@ export namespace GPULifecycle {
       return wrapDestroyableInDisposable(await adapter.requestDevice());
     } catch (e) {
       if (fallback) {
-        fallback(e.message);
+        fallback(e instanceof Error ? e.message : String(e));
       }
       throw e;
     }
-  }
+  },
 
-  export function createBuffer(
+  createBuffer(
     device: GPUDevice,
     descriptor: GPUBufferDescriptor,
     initialValues?: Float32Array | (() => Float32Array),
@@ -45,15 +45,15 @@ export namespace GPULifecycle {
       );
     }
     return wrapDestroyableInDisposable(buffer);
-  }
+  },
 
-  export function createTexture(
+  createTexture(
     device: GPUDevice,
     descriptor: GPUTextureDescriptor,
   ): IReference<GPUTexture> {
     return wrapDestroyableInDisposable(device.createTexture(descriptor));
-  }
-}
+  },
+};
 
 function wrapDestroyableInDisposable<T extends { destroy(): void }>(
   value: T,

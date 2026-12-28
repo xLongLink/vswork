@@ -555,7 +555,9 @@ export class DecorationsOverviewRuler extends ViewPart {
     const decorations = this._context.viewModel.getAllOverviewRulerDecorations(
       this._context.theme,
     );
-    decorations.sort(OverviewRulerDecorationsGroup.compareByRenderingProps);
+    decorations.sort((a, b) =>
+      OverviewRulerDecorationsGroup.compareByRenderingProps(a, b),
+    );
 
     const decorationsChanged = !OverviewRulerDecorationsGroup.equalsArr(
       this._renderedDecorations,

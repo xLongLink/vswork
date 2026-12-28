@@ -93,8 +93,8 @@ export abstract class AbstractCodeEditorService
   public onDecorationTypeRegistered: Event<string> =
     this._onDecorationTypeRegistered.event;
 
-  private readonly _codeEditors: { [editorId: string]: ICodeEditor };
-  private readonly _diffEditors: { [editorId: string]: IDiffEditor };
+  private readonly _codeEditors = new Map<string, ICodeEditor>();
+  private readonly _diffEditors = new Map<string, IDiffEditor>();
   protected _globalStyleSheet: GlobalStyleSheet | null;
   private readonly _decorationOptionProviders = new Map<
     string,
@@ -106,8 +106,6 @@ export abstract class AbstractCodeEditorService
 
   constructor(@IThemeService private readonly _themeService: IThemeService) {
     super();
-    this._codeEditors = Object.create(null);
-    this._diffEditors = Object.create(null);
     this._globalStyleSheet = null;
   }
 
@@ -116,18 +114,17 @@ export abstract class AbstractCodeEditorService
   }
 
   addCodeEditor(editor: ICodeEditor): void {
-    this._codeEditors[editor.getId()] = editor;
+    this._codeEditors.set(editor.getId(), editor);
     this._onCodeEditorAdd.fire(editor);
   }
 
   removeCodeEditor(editor: ICodeEditor): void {
-    if (delete this._codeEditors[editor.getId()]) {
-      this._onCodeEditorRemove.fire(editor);
-    }
+    this._codeEditors.delete(editor.getId());
+    this._onCodeEditorRemove.fire(editor);
   }
 
   listCodeEditors(): ICodeEditor[] {
-    return Object.keys(this._codeEditors).map((id) => this._codeEditors[id]);
+    return Array.from(this._codeEditors.values());
   }
 
   willCreateDiffEditor(): void {
@@ -135,18 +132,17 @@ export abstract class AbstractCodeEditorService
   }
 
   addDiffEditor(editor: IDiffEditor): void {
-    this._diffEditors[editor.getId()] = editor;
+    this._diffEditors.set(editor.getId(), editor);
     this._onDiffEditorAdd.fire(editor);
   }
 
   removeDiffEditor(editor: IDiffEditor): void {
-    if (delete this._diffEditors[editor.getId()]) {
-      this._onDiffEditorRemove.fire(editor);
-    }
+    this._diffEditors.delete(editor.getId());
+    this._onDiffEditorRemove.fire(editor);
   }
 
   listDiffEditors(): IDiffEditor[] {
-    return Object.keys(this._diffEditors).map((id) => this._diffEditors[id]);
+    return Array.from(this._diffEditors.values());
   }
 
   getFocusedCodeEditor(): ICodeEditor | null {
@@ -806,7 +802,7 @@ class DecorationCSSRules {
     this._buildCSS();
 
     if (this._usesThemeColors) {
-      this._themeListener = themeService.onDidColorThemeChange((theme) => {
+      this._themeListener = themeService.onDidColorThemeChange(() => {
         this._theme = themeService.getColorTheme();
         this._removeCSS();
         this._buildCSS();
@@ -914,7 +910,7 @@ class DecorationCSSRules {
         );
         break;
       default:
-        throw new Error("Unknown rule type: " + this._ruleType);
+        throw new Error("Unknown rule type: " + String(this._ruleType));
     }
     const sheet = this._providerArgs.styleSheet;
 

@@ -15,7 +15,7 @@ export const quadVertices = new Float32Array([
 
 export function ensureNonNullable<T>(value: T | null): T {
   if (!value) {
-    throw new Error(`Value "${value}" cannot be null`);
+    throw new Error(`Value "${String(value)}" cannot be null`);
   }
   return value;
 }
@@ -53,8 +53,7 @@ export function observeDevicePixelDimensions(
     },
   );
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    observer.observe(element, { box: ["device-pixel-content-box"] } as any);
+    observer.observe(element, { box: "device-pixel-content-box" });
   } catch {
     observer.disconnect();
     observer = undefined;

@@ -210,8 +210,16 @@ function formatValue(value: unknown): string {
   if (typeof value === "number") {
     return String(Math.round(value * 100) / 100);
   }
-  if (typeof value === "object") {
-    return JSON.stringify(value);
+  if (typeof value === "string") {
+    return value;
   }
-  return String(value);
+  if (
+    typeof value === "boolean" ||
+    typeof value === "bigint" ||
+    typeof value === "symbol" ||
+    typeof value === "function"
+  ) {
+    return value.toString();
+  }
+  return JSON.stringify(value);
 }

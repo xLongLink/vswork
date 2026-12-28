@@ -866,7 +866,7 @@ function assertViewportDecorationsWhileScrolling(
           assert.deepStrictEqual(
             actual,
             readExactlyViewport(viewport),
-            `seed ${seed}, step ${step}, viewport ${viewport}`,
+            `seed ${seed}, step ${step}, viewport ${String(viewport)}`,
           );
         }
       },

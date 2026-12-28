@@ -110,7 +110,7 @@ export class ViewOverlayWidgets extends ViewPart {
   // ---- begin view event handlers
 
   public override onConfigurationChanged(
-    e: viewEvents.ViewConfigurationChangedEvent,
+    _e: viewEvents.ViewConfigurationChangedEvent,
   ): boolean {
     const options = this._context.configuration.options;
     const layoutInfo = options.get(EditorOption.layoutInfo);
@@ -176,7 +176,7 @@ export class ViewOverlayWidgets extends ViewPart {
 
   public removeWidget(widget: IOverlayWidget): void {
     const widgetId = widget.getId();
-    if (this._widgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._widgets, widgetId)) {
       const widgetData = this._widgets[widgetId];
       const domNode = widgetData.domNode.domNode;
       delete this._widgets[widgetId];

@@ -130,6 +130,20 @@ export interface IDiffCodeEditorWidgetOptions {
   ) => void;
 }
 
+function isCollapsedRegion(
+  value: unknown,
+): value is { range: [number, number] } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "range" in value &&
+    Array.isArray(value.range) &&
+    value.range.length === 2 &&
+    typeof value.range[0] === "number" &&
+    typeof value.range[1] === "number"
+  );
+}
+
 export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
   public static ENTIRE_DIFF_OVERVIEW_WIDTH =
     OverviewRulerFeature.ENTIRE_DIFF_OVERVIEW_WIDTH;
@@ -873,10 +887,14 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
       const diffEditorState = s;
       this._editors.original.restoreViewState(diffEditorState.original);
       this._editors.modified.restoreViewState(diffEditorState.modified);
-      if (diffEditorState.modelState) {
-        this._diffModel
-          .get()
-          ?.restoreSerializedState(diffEditorState.modelState as any);
+      const state = diffEditorState.modelState;
+      if (state && typeof state === "object" && "collapsedRegions" in state) {
+        const regions: unknown = state.collapsedRegions;
+        if (Array.isArray(regions) && regions.every(isCollapsedRegion)) {
+          this._diffModel
+            .get()
+            ?.restoreSerializedState({ collapsedRegions: regions });
+        }
       }
     }
   }

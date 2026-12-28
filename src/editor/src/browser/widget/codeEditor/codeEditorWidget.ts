@@ -9,6 +9,7 @@ import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
 import { Color } from "@vswork/core/common/color.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   Emitter,
   EmitterOptions,
@@ -737,25 +738,27 @@ export class CodeEditorWidget
             this.showDropIndicatorAt(target.position);
           }
         },
-        onDrop: handleAsync(async (e) => {
-          if (!isDropIntoEnabled()) {
-            return;
-          }
+        onDrop: handleAsync((e) =>
+          asPromise(() => {
+            if (!isDropIntoEnabled()) {
+              return;
+            }
 
-          this.removeDropIndicator();
+            this.removeDropIndicator();
 
-          if (!e.dataTransfer) {
-            return;
-          }
+            if (!e.dataTransfer) {
+              return;
+            }
 
-          const target = this.getTargetAtClientPoint(e.clientX, e.clientY);
-          if (target?.position) {
-            this._onDropIntoEditor.fire({
-              position: target.position,
-              event: e,
-            });
-          }
-        }),
+            const target = this.getTargetAtClientPoint(e.clientX, e.clientY);
+            if (target?.position) {
+              this._onDropIntoEditor.fire({
+                position: target.position,
+                event: e,
+              });
+            }
+          }),
+        ),
         onDragLeave: () => {
           this.removeDropIndicator();
         },
@@ -2187,10 +2190,10 @@ export class CodeEditorWidget
         accessor.deltaDecorations(oldDecorationsIds, []),
       );
     }
-    if (this._decorationTypeKeysToIds.hasOwnProperty(decorationTypeKey)) {
+    if (Object.hasOwn(this._decorationTypeKeysToIds, decorationTypeKey)) {
       delete this._decorationTypeKeysToIds[decorationTypeKey];
     }
-    if (this._decorationTypeSubtypes.hasOwnProperty(decorationTypeKey)) {
+    if (Object.hasOwn(this._decorationTypeSubtypes, decorationTypeKey)) {
       const items = this._decorationTypeSubtypes[decorationTypeKey];
       for (const subType of Object.keys(items)) {
         this._removeDecorationType(decorationTypeKey + "-" + subType);
@@ -2278,7 +2281,7 @@ export class CodeEditorWidget
       position: widget.getPosition(),
     };
 
-    if (this._contentWidgets.hasOwnProperty(widget.getId())) {
+    if (Object.hasOwn(this._contentWidgets, widget.getId())) {
       console.warn(
         "Overwriting a content widget with the same id:" + widget.getId(),
       );
@@ -2293,7 +2296,7 @@ export class CodeEditorWidget
 
   public layoutContentWidget(widget: editorBrowser.IContentWidget): void {
     const widgetId = widget.getId();
-    if (this._contentWidgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._contentWidgets, widgetId)) {
       const widgetData = this._contentWidgets[widgetId];
       widgetData.position = widget.getPosition();
       if (this._modelData && this._modelData.hasRealView) {
@@ -2304,7 +2307,7 @@ export class CodeEditorWidget
 
   public removeContentWidget(widget: editorBrowser.IContentWidget): void {
     const widgetId = widget.getId();
-    if (this._contentWidgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._contentWidgets, widgetId)) {
       const widgetData = this._contentWidgets[widgetId];
       delete this._contentWidgets[widgetId];
       if (this._modelData && this._modelData.hasRealView) {
@@ -2319,7 +2322,7 @@ export class CodeEditorWidget
       position: widget.getPosition(),
     };
 
-    if (this._overlayWidgets.hasOwnProperty(widget.getId())) {
+    if (Object.hasOwn(this._overlayWidgets, widget.getId())) {
       console.warn("Overwriting an overlay widget with the same id.");
     }
 
@@ -2331,7 +2334,7 @@ export class CodeEditorWidget
 
   public layoutOverlayWidget(widget: editorBrowser.IOverlayWidget): void {
     const widgetId = widget.getId();
-    if (this._overlayWidgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._overlayWidgets, widgetId)) {
       const widgetData = this._overlayWidgets[widgetId];
       widgetData.position = widget.getPosition();
       if (this._modelData && this._modelData.hasRealView) {
@@ -2342,7 +2345,7 @@ export class CodeEditorWidget
 
   public removeOverlayWidget(widget: editorBrowser.IOverlayWidget): void {
     const widgetId = widget.getId();
-    if (this._overlayWidgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._overlayWidgets, widgetId)) {
       const widgetData = this._overlayWidgets[widgetId];
       delete this._overlayWidgets[widgetId];
       if (this._modelData && this._modelData.hasRealView) {
@@ -2357,7 +2360,7 @@ export class CodeEditorWidget
       position: widget.getPosition(),
     };
 
-    if (this._glyphMarginWidgets.hasOwnProperty(widget.getId())) {
+    if (Object.hasOwn(this._glyphMarginWidgets, widget.getId())) {
       console.warn("Overwriting a glyph margin widget with the same id.");
     }
 
@@ -2372,7 +2375,7 @@ export class CodeEditorWidget
     widget: editorBrowser.IGlyphMarginWidget,
   ): void {
     const widgetId = widget.getId();
-    if (this._glyphMarginWidgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._glyphMarginWidgets, widgetId)) {
       const widgetData = this._glyphMarginWidgets[widgetId];
       widgetData.position = widget.getPosition();
       if (this._modelData && this._modelData.hasRealView) {
@@ -2385,7 +2388,7 @@ export class CodeEditorWidget
     widget: editorBrowser.IGlyphMarginWidget,
   ): void {
     const widgetId = widget.getId();
-    if (this._glyphMarginWidgets.hasOwnProperty(widgetId)) {
+    if (Object.hasOwn(this._glyphMarginWidgets, widgetId)) {
       const widgetData = this._glyphMarginWidgets[widgetId];
       delete this._glyphMarginWidgets[widgetId];
       if (this._modelData && this._modelData.hasRealView) {

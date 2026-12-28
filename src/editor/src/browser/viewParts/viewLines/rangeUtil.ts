@@ -57,7 +57,7 @@ export class RangeUtil {
       return ranges;
     }
 
-    ranges.sort(FloatHorizontalRange.compare);
+    ranges.sort((a, b) => FloatHorizontalRange.compare(a, b));
 
     const result: FloatHorizontalRange[] = [];
     let resultLen = 0;
@@ -78,7 +78,7 @@ export class RangeUtil {
       }
     }
 
-    result[resultLen++] = prev;
+    result[resultLen] = prev;
 
     return result;
   }

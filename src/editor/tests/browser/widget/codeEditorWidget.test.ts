@@ -55,7 +55,8 @@ suite("CodeEditorWidget", () => {
 
     for (const tabFocusMode of [undefined, false, true]) {
       test(`tabMovesFocus follows the effective mode with tabFocusMode=${tabFocusMode}`, () => {
-        const contextKeyService = new MockContextKeyService();
+        const contextKeyService: IContextKeyService =
+          new MockContextKeyService();
         const editor = disposables.add(
           createTestCodeEditor(undefined, {
             tabFocusMode,
@@ -70,7 +71,7 @@ suite("CodeEditorWidget", () => {
         const recordState = () =>
           states.push({
             option: editor.getOption(EditorOption.tabFocusMode),
-            contextKey: contextKeyService.getContextKeyValue(
+            contextKey: contextKeyService.getContextKeyValue<boolean>(
               EditorContextKeys.tabMovesFocus.key,
             ),
           });
@@ -346,7 +347,7 @@ suite("CodeEditorWidget", () => {
       disposables.add(
         editor.onDidChangeModelContent((e) => {
           calls.push(
-            `contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(", ")})`,
+            `contentchange(${e.changes.flatMap((c) => [c.text, c.rangeOffset, c.rangeLength]).join(", ")})`,
           );
         }),
       );
@@ -383,7 +384,7 @@ suite("CodeEditorWidget", () => {
       disposables.add(
         editor.onDidChangeModelContent((e) => {
           calls.push(
-            `listener1 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(", ")})`,
+            `listener1 - contentchange(${e.changes.flatMap((c) => [c.text, c.rangeOffset, c.rangeLength]).join(", ")})`,
           );
         }),
       );
@@ -397,7 +398,7 @@ suite("CodeEditorWidget", () => {
       disposables.add(
         editor.onDidChangeModelContent((e) => {
           calls.push(
-            `listener2 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(", ")})`,
+            `listener2 - contentchange(${e.changes.flatMap((c) => [c.text, c.rangeOffset, c.rangeLength]).join(", ")})`,
           );
         }),
       );
@@ -430,7 +431,7 @@ suite("CodeEditorWidget", () => {
       disposables.add(
         editor.onDidChangeModelContent((e) => {
           calls.push(
-            `listener1 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(", ")})`,
+            `listener1 - contentchange(${e.changes.flatMap((c) => [c.text, c.rangeOffset, c.rangeLength]).join(", ")})`,
           );
           editor.changeDecorations((changeAccessor) => {
             changeAccessor.deltaDecorations(
@@ -455,7 +456,7 @@ suite("CodeEditorWidget", () => {
       disposables.add(
         editor.onDidChangeModelContent((e) => {
           calls.push(
-            `listener2 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(", ")})`,
+            `listener2 - contentchange(${e.changes.flatMap((c) => [c.text, c.rangeOffset, c.rangeLength]).join(", ")})`,
           );
         }),
       );

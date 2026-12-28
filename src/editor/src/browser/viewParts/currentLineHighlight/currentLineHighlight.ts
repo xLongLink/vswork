@@ -292,20 +292,20 @@ registerThemingParticipant((theme, collector) => {
   // Apply active line highlight when editor is focused
   if (lineHighlight) {
     collector.addRule(
-      `.monaco-editor.focused .view-overlays .current-line { background-color: ${lineHighlight}; }`,
+      `.monaco-editor.focused .view-overlays .current-line { background-color: ${String(lineHighlight)}; }`,
     );
     collector.addRule(
-      `.monaco-editor.focused .margin-view-overlays .current-line-margin { background-color: ${lineHighlight}; border: none; }`,
+      `.monaco-editor.focused .margin-view-overlays .current-line-margin { background-color: ${String(lineHighlight)}; border: none; }`,
     );
   }
 
   // Apply inactive line highlight when editor is not focused
   if (inactiveLineHighlight) {
     collector.addRule(
-      `.monaco-editor .view-overlays .current-line { background-color: ${inactiveLineHighlight}; }`,
+      `.monaco-editor .view-overlays .current-line { background-color: ${String(inactiveLineHighlight)}; }`,
     );
     collector.addRule(
-      `.monaco-editor .margin-view-overlays .current-line-margin { background-color: ${inactiveLineHighlight}; border: none; }`,
+      `.monaco-editor .margin-view-overlays .current-line-margin { background-color: ${String(inactiveLineHighlight)}; border: none; }`,
     );
   }
 
@@ -317,10 +317,10 @@ registerThemingParticipant((theme, collector) => {
     const lineHighlightBorder = theme.getColor(editorLineHighlightBorder);
     if (lineHighlightBorder) {
       collector.addRule(
-        `.monaco-editor .view-overlays .current-line-exact { border: 2px solid ${lineHighlightBorder}; }`,
+        `.monaco-editor .view-overlays .current-line-exact { border: 2px solid ${String(lineHighlightBorder)}; }`,
       );
       collector.addRule(
-        `.monaco-editor .margin-view-overlays .current-line-exact-margin { border: 2px solid ${lineHighlightBorder}; }`,
+        `.monaco-editor .margin-view-overlays .current-line-exact-margin { border: 2px solid ${String(lineHighlightBorder)}; }`,
       );
       if (isHighContrast(theme.type)) {
         collector.addRule(

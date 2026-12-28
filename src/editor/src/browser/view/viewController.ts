@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
+import type { MoveCommandOptions } from "../coreNavigationCommands.js";
 import {
   CoreNavigationCommands,
   NavigationCommandRevealType,
@@ -377,7 +378,7 @@ export class ViewController {
   private _usualArgs(
     viewPosition: Position,
     revealType: NavigationCommandRevealType,
-  ): CoreNavigationCommands.MoveCommandOptions {
+  ): MoveCommandOptions {
     viewPosition = this._validateViewColumn(viewPosition);
     return {
       source: "mouse",
