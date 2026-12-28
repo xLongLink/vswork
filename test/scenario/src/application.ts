@@ -98,7 +98,7 @@ process.once("exit", () => {
   }
 });
 
-function fail(errorMessage): void {
+function fail(errorMessage: string): void {
   logger.log(errorMessage);
   if (!opts.verbose) {
     console.error(errorMessage);

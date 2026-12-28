@@ -76,8 +76,8 @@ if (testResults) {
 const mocha = new Mocha(mochaOptions);
 mocha.addFile(fileURLToPath(new URL("./main.js", import.meta.url)));
 await mocha.loadFilesAsync();
-const reporterModule: string = "mocha-junit-reporter";
-const JUnitReporter = testResults && (await import(reporterModule)).default;
+const JUnitReporter =
+  testResults && (await import("mocha-junit-reporter")).default;
 const runner = mocha.run((failures) => {
   if (options.verbose) {
     console.log(`Mocha test run finished: ${failures} failure(s)`);
@@ -101,16 +101,18 @@ if (JUnitReporter) {
 
 // Mocha retries a failed test silently. Log the failure that caused the retry, since a timed-out attempt keeps
 // running in the background without its cleanup, and the retry's own error can point back to it.
-runner.on("retry", (test, err) =>
-  console.log(
-    `Retrying: ${test.fullTitle()} after attempt ${test.currentRetry() + 1} failed - ${err?.message ?? err}`,
-  ),
+runner.on(
+  "retry",
+  (test: Mocha.Test & { currentRetry(): number }, err: Error) =>
+    console.log(
+      `Retrying: ${test.fullTitle()} after attempt ${test.currentRetry() + 1} failed - ${err?.message ?? err}`,
+    ),
 );
 
 if (options.verbose) {
   runner.on("test", (test) => console.log(`Starting: ${test.fullTitle()}`));
   runner.on("pass", (test) => console.log(`Passed: ${test.fullTitle()}`));
-  runner.on("fail", (test, err) =>
+  runner.on("fail", (test, err: Error) =>
     console.log(`Failed: ${test.fullTitle()} - ${err.message}`),
   );
 }
