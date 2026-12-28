@@ -18,11 +18,10 @@ async function writeNativeBuild(repoRoot: string): Promise<void> {
   await fs.writeFile(
     path.join(repoRoot, "package.json"),
     JSON.stringify({
+      devDependencies: { electron: "42.9.3" },
       nativeBuild: {
         runtime: "electron",
-        target: "42.9.3",
         disturl: "https://electronjs.org/headers",
-        msBuildId: "test",
       },
     }),
   );
@@ -146,7 +145,7 @@ suite("Electron runtime reuse", () => {
 });
 
 suite("Runtime versions", () => {
-  test("reads the Electron and server Node.js versions from the nativeBuild field", async () => {
+  test("reads the Electron and server Node.js versions from their install roots", async () => {
     const repoRoot = await fs.mkdtemp(
       path.join(os.tmpdir(), "vscode-runtime-versions-"),
     );
@@ -162,16 +161,12 @@ suite("Runtime versions", () => {
             runtime: "node",
             target: "24.22.1",
             disturl: "https://nodejs.org/dist",
-            msBuildId: "488038",
           },
         }),
       );
       assert.deepStrictEqual(
         [getElectronVersion(repoRoot), getServerNodeVersion(repoRoot)],
-        [
-          { electronVersion: "42.9.3", msBuildId: "test" },
-          { nodeVersion: "24.22.1", internalNodeVersion: "488038" },
-        ],
+        ["42.9.3", "24.22.1"],
       );
     } finally {
       await fs.rm(repoRoot, { recursive: true, force: true });
@@ -190,10 +185,9 @@ suite("Runtime versions", () => {
           runtime: "node",
           target: "24.22.1",
           disturl: "https://nodejs.org/dist",
-          msBuildId: "1",
         },
         { runtime: "electron", target: 43, disturl: "x" },
-        { runtime: "electron", disturl: "x", ms_build_id: "1" },
+        { runtime: "electron", disturl: "x" },
       ]) {
         await fs.writeFile(
           path.join(repoRoot, "package.json"),
@@ -208,10 +202,10 @@ suite("Runtime versions", () => {
         );
       }
       assert.deepStrictEqual(messages, [
-        `The nativeBuild field of ${path.join("<root>", "package.json")} must have the runtime "electron", a target and an msBuildId.`,
-        `The nativeBuild field of ${path.join("<root>", "package.json")} must have the runtime "electron", a target and an msBuildId.`,
+        `The nativeBuild field of ${path.join("<root>", "package.json")} must have the runtime "electron" and a version.`,
+        `The nativeBuild field of ${path.join("<root>", "package.json")} must have the runtime "electron" and a version.`,
         `Invalid nativeBuild field in ${path.join("<root>", "package.json")}: "target" must be a string. See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
-        `Invalid nativeBuild field in ${path.join("<root>", "package.json")}: unknown property "ms_build_id". See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
+        `Invalid nativeBuild field in ${path.join("<root>", "package.json")}: pin Electron only in devDependencies.electron. See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
       ]);
     } finally {
       await fs.rm(repoRoot, { recursive: true, force: true });

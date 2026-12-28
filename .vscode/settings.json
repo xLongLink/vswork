@@ -122,7 +122,6 @@
 		"oxc": "warning"
 	},
 	"git.worktreeIncludeFiles": [
-		".build/typings/electron.d.ts",
 		"product.overrides.json"
 	],
 	"githubPullRequests.assignCreated": "${user}",

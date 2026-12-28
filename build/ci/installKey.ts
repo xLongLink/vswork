@@ -12,7 +12,6 @@ const paths = [
   "*.npmrc",
   "*.patch",
   "build/npm",
-  "build/checksums",
   "build/lib/electron*",
   "build/lib/toolchain.ts",
   "build/docker/bun.Dockerfile",
@@ -46,7 +45,6 @@ for (const entry of inputs.split("\0").filter(Boolean)) {
   const shared =
     file.startsWith("build/npm/") ||
     file.startsWith("build/lib/") ||
-    file.startsWith("build/checksums/") ||
     file.startsWith("build/docker/") ||
     file === "build/ci/installKey.ts" ||
     file === ".npmrc" ||
@@ -86,5 +84,4 @@ for (const [name, hash] of hashes) {
     `${key}=installed-v3-ubuntu24-${process.arch}-${key}-${hash.digest("hex")}`,
   );
 }
-const { electronVersion, msBuildId } = getElectronVersion();
-console.log(`electron=${electronVersion}-${msBuildId}`);
+console.log(`electron=${getElectronVersion()}`);

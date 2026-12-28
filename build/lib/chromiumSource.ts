@@ -26,12 +26,18 @@ interface ChromiumFileSource {
 
 const DEFAULT_RETRY_DELAYS_MS = [10_000, 30_000, 60_000];
 
-/**
- * The Chromium files that the build downloads. Their basenames must be unique in the checksum list.
- */
+const chromiumChecksums = new Map([
+  [
+    "tools/clang/scripts/update.py",
+    "8d617f4bb7e74ce2d382541d52a0d1974d040d2b6633955c09c2169283ec8f58",
+  ],
+  [
+    "third_party/dpkg-shlibdeps/dpkg-shlibdeps.pl",
+    "71b61bee790bf06797c901334f60b916c41f8346f9f8c333f9fa378d7e3b05bd",
+  ],
+]);
 export const CHROMIUM_BUILD_FILES: readonly string[] = [
-  "tools/clang/scripts/update.py",
-  "third_party/dpkg-shlibdeps/dpkg-shlibdeps.pl",
+  ...chromiumChecksums.keys(),
 ];
 
 /**
@@ -51,18 +57,9 @@ export function getChromiumVersion(): string {
 }
 
 function getChromiumFileChecksum(version: string, filePath: string): string {
-  if (CHROMIUM_BUILD_FILES.includes(filePath)) {
-    const checksums = readFileSync(
-      path.join(import.meta.dirname, "..", "checksums", "chromium.txt"),
-      "utf8",
-    );
-    const expectedName = `${version}-${path.posix.basename(filePath)}`;
-    for (const line of checksums.split(/\r?\n/)) {
-      const [checksum, name] = line.split(/\s+/);
-      if (name === expectedName && /^[a-f0-9]{64}$/.test(checksum)) {
-        return checksum;
-      }
-    }
+  const checksum = chromiumChecksums.get(filePath);
+  if (version === "150.0.7871.250" && checksum) {
+    return checksum;
   }
   throw new Error(`No pinned SHA-256 for Chromium ${version}/${filePath}`);
 }

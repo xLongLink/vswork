@@ -135,9 +135,11 @@ suite("dictation runtime", () => {
             target,
             getStandardArtifacts(dependencies),
             targetDirectory,
-            { feeds: [] },
+            async () => {
+              throw new Error("download attempted");
+            },
           ),
-          /Failed to download Microsoft\.ML\.OnnxRuntime 1\.31\.0 from any feed/,
+          /download attempted/,
         );
       }
     } finally {
@@ -160,7 +162,9 @@ suite("dictation runtime", () => {
           "win32-x64",
           getStandardArtifacts(futureDependencies),
           binDir,
-          { feeds: [] },
+          async () => {
+            throw new Error("download attempted");
+          },
         ),
         /NuGet SHA-512 pins .* must match exactly/,
       );
@@ -200,28 +204,17 @@ suite("dictation runtime", () => {
     );
     try {
       const binDir = path.join(directory, "native");
-      const baseAddress = "https://nuget.example.test/flat/";
+      const baseAddress = "https://api.nuget.org/v3-flatcontainer/";
       const downloadedUrls: string[] = [];
       await assert.rejects(
         fetchDependencyLibraries(
           "win32-x64",
           getStandardArtifacts(dependencies),
           binDir,
-          {
-            feeds: ["https://nuget.example.test/index.json"],
-            downloads: {
-              toString: async () =>
-                JSON.stringify({
-                  resources: [
-                    { "@type": "PackageBaseAddress/3.0.0", "@id": baseAddress },
-                  ],
-                }),
-              toFile: async (url, dest) => {
-                downloadedUrls.push(url);
-                // AdmZip rejects this fixture if construction precedes hash verification.
-                fs.writeFileSync(dest, "not a ZIP archive");
-              },
-            },
+          async (url, dest) => {
+            downloadedUrls.push(url);
+            // AdmZip rejects this fixture if construction precedes hash verification.
+            fs.writeFileSync(dest, "not a ZIP archive");
           },
         ),
         /SHA-512 mismatch for Microsoft\.ML\.OnnxRuntime 1\.31\.0/,

@@ -21,12 +21,11 @@
  * `package.ts`); the SDK installer's WinML override / `includeFiles` /
  * `removeFiles` paths are intentionally not ported.
  * Both complete `.nupkg` files must match the reviewed NuGet.org SHA-512 pins
- * in `build/checksums/dictation-nuget.txt` before opening them as ZIP archives.
+ * before opening them as ZIP archives.
  */
 
 import { createHash } from "crypto";
 import { createRequire } from "module";
-import { Buffer } from "buffer";
 import * as fs from "fs";
 import * as https from "https";
 import * as os from "os";
@@ -34,13 +33,9 @@ import * as path from "path";
 import { resolveSdkPackageRoot } from "./common.ts";
 
 const SCRIPT = "nuget.ts";
-const VSCODE_FEED_PREFIX = "https://pkgs.dev.azure.com/monacotools/";
-const VSS_NUGET_ACCESSTOKEN = "VSS_NUGET_ACCESSTOKEN";
 const MAX_DOWNLOAD_ATTEMPTS = 5;
 const INITIAL_RETRY_DELAY_MS = 1_000;
 const MAX_RETRY_DELAY_MS = 30_000;
-export const VSCODE_NUGET_FEED =
-  "https://pkgs.dev.azure.com/monacotools/Monaco/_packaging/vscode/nuget/v3/index.json";
 
 /**
  * `adm-zip`, resolved through `foundry-local-sdk`'s own dependency tree (it is a
@@ -52,26 +47,6 @@ function loadAdmZip(): any {
     path.join(resolveSdkPackageRoot(), "package.json"),
   );
   return fromSdk("adm-zip");
-}
-
-/** The authenticated VS Code NuGet feed used for native runtime packages. */
-const FEEDS: readonly string[] = [VSCODE_NUGET_FEED];
-
-function getRequestOptions(url: string): https.RequestOptions {
-  if (!url.startsWith(VSCODE_FEED_PREFIX)) {
-    return {};
-  }
-  const token = process.env[VSS_NUGET_ACCESSTOKEN];
-  if (!token) {
-    throw new Error(
-      `${VSS_NUGET_ACCESSTOKEN} is required to access the VS Code NuGet feed.`,
-    );
-  }
-  return {
-    headers: {
-      Authorization: `Basic ${Buffer.from(`vscode:${token}`).toString("base64")}`,
-    },
-  };
 }
 
 /** The NuGet Runtime IDentifier for each supported runtime target. */
@@ -100,17 +75,6 @@ export interface INugetArtifact {
 export interface IFoundryDependencyVersions {
   readonly onnxruntime: { readonly version: string };
   readonly "onnxruntime-genai": { readonly version: string };
-}
-
-interface INugetDownloads {
-  readonly toString: (url: string) => Promise<string>;
-  readonly toFile: (url: string, dest: string) => Promise<void>;
-}
-
-export interface IFetchDependencyLibrariesOptions {
-  readonly feeds?: readonly string[];
-  /** Allows tests to exercise download and extraction without a network or global HTTPS mocks. */
-  readonly downloads?: INugetDownloads;
 }
 
 export function getStandardArtifacts(
@@ -145,38 +109,17 @@ function packageKey(artifact: INugetArtifact): string {
 function readPinnedPackageHashes(
   artifacts: readonly INugetArtifact[],
 ): Map<string, string> {
-  const checksumFile = path.join(
-    import.meta.dirname,
-    "../../../../build/checksums",
-    "dictation-nuget.txt",
-  );
-  const pins = new Map<string, string>();
-  for (const line of fs.readFileSync(checksumFile, "utf8").split(/\r?\n/)) {
-    if (!line.trim() || line.startsWith("#")) {
-      continue;
-    }
-    const [sha512, reference, extra] = line.trim().split(/\s+/);
-    const match = reference
-      ? /^(?<name>[^/\s]+)\/(?<version>\d+\.\d+\.\d+(?:-[^/\s]+)?)\.nupkg$/.exec(
-          reference,
-        )
-      : null;
-    if (!match?.groups || !/^[a-f0-9]{128}$/.test(sha512) || extra) {
-      throw new Error(
-        `[${SCRIPT}] Invalid SHA-512 entry in ${checksumFile}: ${line}`,
-      );
-    }
-    const key = packageKey({
-      name: match.groups.name,
-      version: match.groups.version,
-    });
-    if (pins.has(key)) {
-      throw new Error(
-        `[${SCRIPT}] Duplicate SHA-512 entry for ${key} in ${checksumFile}.`,
-      );
-    }
-    pins.set(key, sha512);
-  }
+  // Review NuGet.org PackageHash values independently of the download response.
+  const pins = new Map([
+    [
+      "microsoft.ml.onnxruntime/1.31.0",
+      "27b6ab4e7fbb9eb59d67e3c5d9297d68d5b5fc16b90c2b75cb0677af99772caab38f7c3ca02ec297fb9a806dd7a758afb98258400312b9ec3479fffbe1fed70b",
+    ],
+    [
+      "microsoft.ml.onnxruntimegenai.foundry/0.18.0",
+      "43e63a7bff4fbbe02bf7731acdf02c64df6e2d08be6d3fc639ffa5e9ac6f73a5aa5e5f553adc0eb3b1304d83be8f7ebbf13220d77898d01873d94fbbe518370a",
+    ],
+  ]);
   const required = new Set(artifacts.map(packageKey));
   if (
     required.size !== artifacts.length ||
@@ -184,7 +127,7 @@ function readPinnedPackageHashes(
     [...required].some((key) => !pins.has(key))
   ) {
     throw new Error(
-      `[${SCRIPT}] NuGet SHA-512 pins in ${checksumFile} must match exactly: ${[...required].join(", ")}.`,
+      `[${SCRIPT}] NuGet SHA-512 pins for SDK dependencies must match exactly: ${[...required].join(", ")}.`,
     );
   }
   return pins;
@@ -258,14 +201,13 @@ export function normalizeOrtLibraryName(
 
 /**
  * Download each `artifact` `.nupkg` for `target`'s RID and extract its native
- * shared libraries into `binDir`. Throws if a package can't be fetched from any
- * feed; callers verify the resulting library set separately.
+ * shared libraries into `binDir`. Callers verify the resulting library set separately.
  */
 export async function fetchDependencyLibraries(
   target: string,
   artifacts: readonly INugetArtifact[],
   binDir: string,
-  options?: IFetchDependencyLibrariesOptions,
+  download = downloadToFile,
 ): Promise<void> {
   const rid = RID_BY_TARGET[target];
   if (!rid) {
@@ -274,15 +216,8 @@ export async function fetchDependencyLibraries(
   const pinnedHashes = readPinnedPackageHashes(artifacts);
   const ext = libExt(target);
   const AdmZip = loadAdmZip();
-  const feeds = options?.feeds ?? FEEDS;
-  const downloads = options?.downloads ?? {
-    toString: downloadToString,
-    toFile: downloadToFile,
-  };
-
   fs.mkdirSync(binDir, { recursive: true });
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "dictation-nuget-"));
-  const serviceIndexCache = new Map<string, unknown>();
   try {
     console.log(
       `[${SCRIPT}] Fetching native libraries for RID ${rid} (target ${target})...`,
@@ -294,58 +229,18 @@ export async function fetchDependencyLibraries(
           `[${SCRIPT}] Missing SHA-512 pin for ${artifact.name} ${artifact.version}.`,
         );
       }
-      await installPackage(
-        artifact,
-        expectedSha512,
-        rid,
-        ext,
-        tempDir,
-        binDir,
-        AdmZip,
-        serviceIndexCache,
-        feeds,
-        downloads,
-      );
-    }
-  } finally {
-    fs.rmSync(tempDir, { recursive: true, force: true });
-  }
-}
-
-async function installPackage(
-  artifact: INugetArtifact,
-  expectedSha512: string,
-  rid: string,
-  ext: string,
-  tempDir: string,
-  binDir: string,
-  AdmZip: any,
-  serviceIndexCache: Map<string, unknown>,
-  feeds: readonly string[],
-  downloads: INugetDownloads,
-): Promise<void> {
-  let lastError: unknown;
-  for (let i = 0; i < feeds.length; i++) {
-    const feedUrl = feeds[i];
-    const feedHost = new URL(feedUrl).host;
-    try {
-      const baseAddress = await getBaseAddress(
-        feedUrl,
-        serviceIndexCache,
-        downloads,
-      );
       const nameLower = artifact.name.toLowerCase();
       const verLower = artifact.version.toLowerCase();
-      const downloadUrl = `${baseAddress}${nameLower}/${verLower}/${nameLower}.${verLower}.nupkg`;
+      const downloadUrl = `https://api.nuget.org/v3-flatcontainer/${nameLower}/${verLower}/${nameLower}.${verLower}.nupkg`;
 
       const nupkgPath = path.join(
         tempDir,
         `${artifact.name}.${artifact.version}.nupkg`,
       );
       console.log(
-        `[${SCRIPT}]   Downloading ${artifact.name} ${artifact.version} from ${feedHost}...`,
+        `[${SCRIPT}]   Downloading ${artifact.name} ${artifact.version} from NuGet.org...`,
       );
-      await downloads.toFile(downloadUrl, nupkgPath);
+      await download(downloadUrl, nupkgPath);
       await verifyNugetPackageHash(nupkgPath, artifact, expectedSha512);
 
       const zip = new AdmZip(nupkgPath);
@@ -359,21 +254,10 @@ async function installPackage(
         zip.extractEntryTo(entry, binDir, false, true);
         console.log(`[${SCRIPT}]     Extracted ${entry.name}`);
       }
-      return;
-    } catch (err) {
-      lastError = err;
-      const reason = err instanceof Error ? err.message : String(err);
-      if (i < feeds.length - 1) {
-        console.warn(
-          `[${SCRIPT}]   ${artifact.name} ${artifact.version}: download from ${feedHost} failed (${reason}); trying next feed...`,
-        );
-      }
     }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
   }
-  const feedHosts = feeds.map((feed) => new URL(feed).host).join(", ");
-  throw new Error(
-    `[${SCRIPT}] Failed to download ${artifact.name} ${artifact.version} from any feed (${feedHosts}): ${lastError instanceof Error ? lastError.message : lastError}`,
-  );
 }
 
 /**
@@ -397,45 +281,6 @@ function nativeEntriesForRid(zip: any, rid: string, ext: string): any[] {
     }
     return false;
   });
-}
-
-/** Resolve a NuGet feed's `PackageBaseAddress/3.0.0` service endpoint. */
-async function getBaseAddress(
-  feedUrl: string,
-  cache: Map<string, unknown>,
-  downloads: INugetDownloads,
-): Promise<string> {
-  if (!cache.has(feedUrl)) {
-    cache.set(feedUrl, JSON.parse(await downloads.toString(feedUrl)));
-  }
-  const index = cache.get(feedUrl) as {
-    resources?: { "@type"?: string; "@id"?: string }[];
-  };
-  const res = (index.resources ?? []).find(
-    (r) =>
-      typeof r["@type"] === "string" &&
-      r["@type"]!.startsWith("PackageBaseAddress/3.0.0"),
-  );
-  if (!res?.["@id"]) {
-    throw new Error(
-      `[${SCRIPT}] Could not find PackageBaseAddress/3.0.0 in NuGet feed ${feedUrl}.`,
-    );
-  }
-  return res["@id"]!.endsWith("/") ? res["@id"]! : `${res["@id"]}/`;
-}
-
-/** GET `url` following redirects, resolving with the response body as a string. */
-function downloadToString(url: string): Promise<string> {
-  return followRedirects(
-    url,
-    (res) =>
-      new Promise<string>((resolve, reject) => {
-        let data = "";
-        res.on("data", (chunk) => (data += chunk));
-        res.on("end", () => resolve(data));
-        res.on("error", reject);
-      }),
-  );
 }
 
 /** GET `url` following redirects, streaming the response body into `dest`. */
@@ -500,7 +345,7 @@ function followRedirects<T>(
       attempt: number,
     ): void => {
       https
-        .get(currentUrl, getRequestOptions(currentUrl), (res) => {
+        .get(currentUrl, (res) => {
           const status = res.statusCode ?? 0;
           if (status >= 300 && status < 400 && res.headers.location) {
             res.resume();

@@ -47,11 +47,10 @@ function fixture(t: TestContext): string {
   fs.writeFileSync(
     path.join(directory, "package.json"),
     JSON.stringify({
+      devDependencies: { electron: "43.7.7" },
       nativeBuild: {
         runtime: "electron",
-        target: "43.7.7",
         disturl: "https://electronjs.org/headers",
-        msBuildId: "15553055",
       },
     }),
   );
@@ -704,9 +703,10 @@ suite("Cloud Sandbox install setup", () => {
 			export function finishCloudSandbox() { fs.appendFileSync('calls', 'finish\\n'); }
 		`,
     );
+    fs.mkdirSync(path.join(root, "electron"));
     fs.writeFileSync(
-      path.join(npmDirectory, "electronTypes.ts"),
-      "export async function ensureElectronTypes() {}",
+      path.join(root, "electron/package.json"),
+      JSON.stringify({ name: "electron", version: "43.7.7" }),
     );
     fs.writeFileSync(path.join(npmDirectory, "browserLibraries.ts"), "");
     fs.writeFileSync(
@@ -719,14 +719,15 @@ suite("Cloud Sandbox install setup", () => {
       path.join(root, "package.json"),
       JSON.stringify({
         name: "sandbox-install-test",
+        workspaces: ["electron"],
         version: "1.0.0",
         type: "module",
         scripts: {
           postinstall: "bun build/npm/postinstall.ts",
         },
+        devDependencies: { electron: "43.7.7" },
         nativeBuild: {
           runtime: "electron",
-          target: "43.7.7",
           disturl: "https://electronjs.org/headers",
           modules: [],
         },
@@ -1015,6 +1016,7 @@ exec ${quote(process.execPath)} "$@"
       { mode: 0o755 },
     );
     copyRepositoryFile(root, "build/npm/cloudSandboxSetup.ts");
+    copyRepositoryFile(root, "build/npm/nativeBuildEnv.ts");
     copyRepositoryFile(root, "build/npm/nodeGypHeaders.ts");
     copyRepositoryFile(root, "build/lib/toolchain.ts");
 
@@ -1071,6 +1073,7 @@ exec ${quote(process.execPath)} "$@"
       fs.mkdirSync(path.join(root, "build/runtimes"), { recursive: true });
       fs.writeFileSync(path.join(root, "build/runtimes/package.json"), "{}");
       copyRepositoryFile(root, "build/npm/cloudSandboxSetup.ts");
+      copyRepositoryFile(root, "build/npm/nativeBuildEnv.ts");
       copyRepositoryFile(root, "build/npm/nodeGypHeaders.ts");
       copyRepositoryFile(root, "build/lib/toolchain.ts");
 
