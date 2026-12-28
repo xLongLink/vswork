@@ -42,12 +42,12 @@ export interface ICommandService {
 
 export type ICommandsMap = Map<string, ICommand>;
 
-export type ICommandHandler<Args extends unknown[] = unknown[], R = void> = (
+export type ICommandHandler<Args extends unknown[] = unknown[], R = unknown> = (
   accessor: ServicesAccessor,
   ...args: Args
 ) => R;
 
-export interface ICommand<Args extends unknown[] = unknown[], R = void> {
+export interface ICommand<Args extends unknown[] = unknown[], R = unknown> {
   id: string;
   handler: ICommandHandler<Args, R>;
   metadata?: ICommandMetadata | null;

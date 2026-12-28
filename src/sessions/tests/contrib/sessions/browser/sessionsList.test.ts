@@ -28005,6 +28005,7 @@ suite("Sessions - SessionsList", () => {
                 ...args,
               );
             }
+            return undefined;
           });
         const container = harness.createContainer(400, 800);
         let grouping = SessionsGrouping.Inbox;
