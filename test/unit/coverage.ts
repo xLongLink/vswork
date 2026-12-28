@@ -3,17 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const fs = require("fs");
-const path = require("path");
-const iLibInstrument = require("istanbul-lib-instrument");
-const iLibCoverage = require("istanbul-lib-coverage");
-const iLibSourceMaps = require("istanbul-lib-source-maps");
-const iLibReport = require("istanbul-lib-report");
-const iReports = require("istanbul-reports");
+import fs from "node:fs";
+import path from "node:path";
+import iLibInstrument from "istanbul-lib-instrument";
+import iLibCoverage from "istanbul-lib-coverage";
+import iLibSourceMaps from "istanbul-lib-source-maps";
+import iLibReport from "istanbul-lib-report";
+import iReports from "istanbul-reports";
 
-const REPO_PATH = toUpperDriveLetter(path.join(__dirname, "../../"));
+declare global {
+  var __coverage__: unknown;
+}
 
-exports.initialize = function (loaderConfig: {
+const REPO_PATH = toUpperDriveLetter(path.join(import.meta.dirname, "../../"));
+
+export function initialize(loaderConfig: {
   nodeInstrumenter?: (contents: string, source: string) => string;
 }) {
   const instrumenter = iLibInstrument.createInstrumenter();
@@ -23,7 +27,7 @@ exports.initialize = function (loaderConfig: {
       return contents;
     }
     // Try to find a .map file
-    let map = undefined;
+    let map: unknown;
     try {
       map = JSON.parse(fs.readFileSync(`${source}.map`).toString());
     } catch {
@@ -36,49 +40,40 @@ exports.initialize = function (loaderConfig: {
       throw e;
     }
   };
-};
+}
 
-exports.createReport = function (
+export async function createReport(
   isSingle: boolean,
   coveragePath?: string,
   formats?: string | string[],
 ) {
   const mapStore = iLibSourceMaps.createSourceMapStore();
-  const coverageMap = iLibCoverage.createCoverageMap(
-    (globalThis as typeof globalThis & { __coverage__?: unknown }).__coverage__,
-  );
-  return mapStore
-    .transformCoverage(coverageMap)
-    .then(
-      (transformed: {
-        data: Record<string, { path: string; data: { path: string } }>;
-      }) => {
-        // Paths come out all broken
-        const newData = Object.create(null);
-        Object.keys(transformed.data).forEach((file) => {
-          const entry = transformed.data[file];
-          const fixedPath = fixPath(entry.path);
-          entry.data.path = fixedPath;
-          newData[fixedPath] = entry;
-        });
-        transformed.data = newData;
+  const coverageMap = iLibCoverage.createCoverageMap(globalThis.__coverage__);
+  const transformed = await mapStore.transformCoverage(coverageMap);
+  // Paths come out all broken
+  const newData: typeof transformed.data = {};
+  Object.setPrototypeOf(newData, null);
+  for (const entry of Object.values(transformed.data)) {
+    const fixedPath = fixPath(entry.path);
+    entry.data.path = fixedPath;
+    newData[fixedPath] = entry;
+  }
+  transformed.data = newData;
 
-        const context = iLibReport.createContext({
-          dir:
-            coveragePath ||
-            path.join(REPO_PATH, `.build/coverage${isSingle ? "-single" : ""}`),
-          coverageMap: transformed,
-        });
-        const tree = context.getTree("flat");
+  const context = iLibReport.createContext({
+    dir:
+      coveragePath ||
+      path.join(REPO_PATH, `.build/coverage${isSingle ? "-single" : ""}`),
+    coverageMap: transformed,
+  });
+  const tree = context.getTree("flat");
 
-        const reports =
-          formats ?? (isSingle ? ["lcovonly"] : ["json", "lcov", "html"]);
-        for (const format of [reports].flat()) {
-          tree.visit(iReports.create(format), context);
-        }
-      },
-    );
-};
+  const reports =
+    formats ?? (isSingle ? ["lcovonly"] : ["json", "lcov", "html"]);
+  for (const format of [reports].flat()) {
+    tree.visit(iReports.create(format), context);
+  }
+}
 
 function toUpperDriveLetter(str: string) {
   if (/^[a-z]:/.test(str)) {

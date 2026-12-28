@@ -3,11 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const {
-  runtimePath,
-}: typeof import("../../../build/shared/layout.ts") = require("../../../build/shared/layout.ts");
-const fs: typeof import("fs") = require("fs");
-const { findFiles }: typeof import("../glob.mts") = require("../glob.mts");
+import { runtimePath } from "../../../build/shared/layout.ts";
+import { readFile } from "node:fs/promises";
+import { findFiles } from "../glob.mts";
 
 /**
  * Finds the test files that a run of the Electron unit tests without `--run` loads, in the order in
@@ -17,7 +15,7 @@ const { findFiles }: typeof import("../glob.mts") = require("../glob.mts");
  * @param out the output folder with the compiled test files
  * @returns the files, relative to `out`, and how many files `--runList` lists
  */
-async function findTestFiles(
+export async function findTestFiles(
   opts: { runGlob?: string; excludeRunGlob?: string; runList?: string },
   out: string,
 ): Promise<{ files: string[]; listed: number | undefined }> {
@@ -32,8 +30,7 @@ async function findTestFiles(
   }
   // --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
   const runList = new Set(
-    fs
-      .readFileSync(opts.runList, "utf8")
+    (await readFile(opts.runList, "utf8"))
       .split(/\r?\n/)
       .map((line) => line.trim().replace(/\\/g, "/"))
       .filter((line) => line.length > 0)
@@ -46,5 +43,3 @@ async function findTestFiles(
     listed: runList.size,
   };
 }
-
-module.exports = { findTestFiles };

@@ -3,21 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const {
-  runtimePath,
-}: typeof import("../../../build/shared/layout.ts") = require("../../../build/shared/layout.ts");
-const path: typeof import("path") = require("path");
-const { findFiles }: typeof import("../glob.mts") = require("../glob.mts");
-const { gzipSync }: typeof import("node:zlib") = require("node:zlib");
-const events: typeof import("events") = require("events");
-const mocha = require("mocha");
-const createStatsCollector = require("mocha/lib/stats-collector");
-const MochaJUnitReporter = require("mocha-junit-reporter");
-const url: typeof import("url") = require("url");
-const fs: typeof import("fs") = require("fs");
-const playwright: typeof import("@playwright/test") = require("@playwright/test");
-const { applyReporter } = require("../reporter.ts");
-const {
+import { runtimePath } from "../../../build/shared/layout.ts";
+import path from "node:path";
+import { findFiles } from "../glob.mts";
+import { gzipSync } from "node:zlib";
+import { EventEmitter } from "node:events";
+import createStatsCollector from "mocha/lib/stats-collector.js";
+import MochaJUnitReporter from "mocha-junit-reporter";
+import url from "node:url";
+import fs from "node:fs";
+import * as playwright from "@playwright/test";
+import { applyReporter, importMochaReporter } from "../reporter.ts";
+import {
+  isStringArray,
   getWorkerCount,
   getWorkerCountForFiles,
   removeArgument,
@@ -26,14 +24,10 @@ const {
   createTestFileClaims,
   trackTestFiles,
   distributeClaimedTestFiles,
-}: typeof import("../parallel.mts") = require("../parallel.mts");
-const {
-  parseTestArgs,
-}: typeof import("../arguments.mts") = require("../arguments.mts");
-const { promisify }: typeof import("node:util") = require("node:util");
-const {
-  execFile,
-}: typeof import("node:child_process") = require("node:child_process");
+} from "../parallel.mts";
+import { parseTestArgs } from "../arguments.mts";
+import { promisify } from "node:util";
+import { execFile } from "node:child_process";
 
 const args = parseTestArgs("browser");
 
@@ -81,8 +75,8 @@ const stallTimeoutMs = isDebug
 let workerCount = 1;
 try {
   workerCount = getWorkerCount(args.workers);
-} catch (error) {
-  console.error((error as Error).message);
+} catch (error: unknown) {
+  console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
 }
 const workersApply =
@@ -120,7 +114,8 @@ const withReporter = (function () {
         // every attempt and worker writes its own results file, so that reruns do not overwrite earlier failures
         const attemptSuffix = attempt > 1 ? `-attempt-${attempt}` : "";
         const workerSuffix = worker ? `-worker${worker.workerId}` : "";
-        new mocha.reporters.Dot(runner);
+        const Dot = importMochaReporter("dot");
+        new Dot(runner, { reporterOptions: {} });
         new MochaJUnitReporter(runner, {
           reporterOptions: {
             testsuitesTitle: `${tfs} ${process.platform}${worker ? ` (worker ${worker.workerId})` : ""}${attempt > 1 ? ` (attempt ${attempt})` : ""}`,
@@ -143,13 +138,13 @@ const withReporter = (function () {
 })();
 
 const outdir = args.build ? "out-build" : "out";
-const rootDir = path.resolve(__dirname, "..", "..", "..");
+const rootDir = path.resolve(import.meta.dirname, "..", "..", "..");
 const out = path.join(rootDir, `${outdir}`);
 
-const testModules = (async function () {
+function findTestModules() {
   const excludeGlob =
     "**/{node,electron-browser,electron-main,electron-utility}/**/*.test.js";
-  let isDefaultModules = true;
+  let isDefaultModules: boolean;
   let files: string[];
 
   if (args.run) {
@@ -186,12 +181,15 @@ const testModules = (async function () {
     }
   }
   return modules;
-})();
+}
 
 function consoleLogFn(msg: import("@playwright/test").ConsoleMessage) {
   const type = msg.type();
-  if (typeof console[type as keyof Console] === "function") {
-    return (console[type as keyof Console] as typeof console.log).bind(console);
+  const method: unknown = Reflect.get(console, type);
+  if (typeof method === "function") {
+    return (...args: unknown[]) => {
+      Reflect.apply(method, console, args);
+    };
   }
 
   if (type === "warning") {
@@ -209,24 +207,34 @@ function createServer(
   const prefix = "/" + crypto.randomUUID();
 
   /** Handles a request for a remote method call, invoking `fn` and returning the result */
-  const remoteMethod = async <T extends unknown[]>(
+  const remoteMethod = async (
     req: Request,
-    fn: (...args: T) => unknown,
+    fn: (...args: unknown[]) => unknown,
   ) => {
     if (req.method !== "POST") {
       return new Response(null, { status: 405 });
     }
     try {
-      const params = (await req.json()) as T;
+      const body: unknown = await req.json();
+      if (!Array.isArray(body))
+        throw new TypeError("Expected method arguments");
+      const params: unknown[] = body;
       const result = await fn(...params);
       return Response.json(result ?? null);
-    } catch (err) {
-      return new Response(err.message, { status: 500 });
+    } catch (err: unknown) {
+      return new Response(err instanceof Error ? err.message : String(err), {
+        status: 500,
+      });
     }
   };
 
-  function massagePath(p: string) {
-    return p.replace(/\\/g, "/").replace(prefix, rootDir);
+  function stringArgument(value: unknown) {
+    if (typeof value !== "string") throw new TypeError("Expected a string");
+    return value;
+  }
+
+  function massagePath(p: unknown) {
+    return stringArgument(p).replace(/\\/g, "/").replace(prefix, rootDir);
   }
 
   async function handle(request: Request) {
@@ -238,23 +246,21 @@ function createServer(
     const route = pathname.slice(prefix.length);
     switch (route) {
       case "/remoteMethod/__readFileInTests":
-        return remoteMethod(request, (p: string) =>
+        return remoteMethod(request, (p) =>
           fs.promises.readFile(massagePath(p), "utf-8"),
         );
       case "/remoteMethod/__writeFileInTests":
-        return remoteMethod(request, (p: string, contents: string) =>
-          fs.promises.writeFile(massagePath(p), contents),
+        return remoteMethod(request, (p, contents) =>
+          fs.promises.writeFile(massagePath(p), stringArgument(contents)),
         );
       case "/remoteMethod/__readDirInTests":
-        return remoteMethod(request, (p: string) =>
+        return remoteMethod(request, (p) =>
           fs.promises.readdir(massagePath(p)),
         );
       case "/remoteMethod/__unlinkInTests":
-        return remoteMethod(request, (p: string) =>
-          fs.promises.unlink(massagePath(p)),
-        );
+        return remoteMethod(request, (p) => fs.promises.unlink(massagePath(p)));
       case "/remoteMethod/__mkdirPInTests":
-        return remoteMethod(request, (p: string) =>
+        return remoteMethod(request, (p) =>
           fs.promises.mkdir(massagePath(p), { recursive: true }),
         );
     }
@@ -263,16 +269,22 @@ function createServer(
     if (claims && route.startsWith("/testFileClaims/")) {
       switch (route.slice("/testFileClaims/".length)) {
         case "start":
-          return remoteMethod(request, (fileCount: number) => {
+          return remoteMethod(request, (fileCount) => {
+            if (typeof fileCount !== "number")
+              throw new TypeError("Expected a file count");
             claims.start(fileCount);
             return null;
           });
         case "claim":
-          return remoteMethod(request, (file: string) => claims.claim(file));
+          return remoteMethod(request, (file) =>
+            claims.claim(stringArgument(file)),
+          );
         case "claimAll":
           return remoteMethod(request, () => claims.claimAll());
         case "recordRun":
-          return remoteMethod(request, (files: string[]) => {
+          return remoteMethod(request, (files) => {
+            if (!isStringArray(files))
+              throw new TypeError("Expected test files");
             claims.recordRun(files);
             return null;
           });
@@ -391,13 +403,13 @@ async function runTestsInBrowser(
   const cssData = gzipSync(findFiles("**/*.css", out).join(","));
   target.searchParams.set("_devCssData", cssData.toString("base64"));
 
-  const emitter = new events.EventEmitter();
+  const emitter = new EventEmitter<PageEvents>();
   const progress = new TestProgress();
   await page.exposeFunction(
     "mocha_report",
-    (type: string, data1: { fullTitle: string }, data2: unknown) => {
-      progress.onEvent(type, data1);
-      emitter.emit(type, data1, data2);
+    (type: keyof PageEvents, ...data: PageEvents[keyof PageEvents]) => {
+      progress.onEvent(type, data[0]);
+      emitter.emit(type, ...data);
     },
   );
 
@@ -419,14 +431,22 @@ async function runTestsInBrowser(
       // when running from `out-build`, ensure to load the default
       // messages file, because all `nls.localize` calls have their
       // english values removed and replaced by an index.
-      globalThis._VSCODE_NLS_MESSAGES = JSON.parse(value);
+      const messages: unknown = JSON.parse(value);
+      if (
+        !Array.isArray(messages) ||
+        !messages.every((item: unknown) => typeof item === "string")
+      )
+        throw new Error("Invalid NLS messages");
+      globalThis._VSCODE_NLS_MESSAGES = messages;
     }, nlsMessages);
   }
 
   page.on("console", async (msg) => {
     consoleLogFn(msg)(
       msg.text(),
-      await Promise.all(msg.args().map(async (arg) => await arg.jsonValue())),
+      await Promise.all(
+        msg.args().map((arg): Promise<unknown> => arg.jsonValue()),
+      ),
     );
   });
 
@@ -528,8 +548,9 @@ class TestProgress {
   currentHook?: { title: string; startTime: number };
   lastCompletedTest?: string;
 
-  onEvent(type: string, runnable: { fullTitle: string }) {
+  onEvent(type: string, runnable?: Record<string, unknown>) {
     this.lastEventTime = Date.now();
+    if (typeof runnable?.fullTitle !== "string") return;
     switch (type) {
       case "test":
         this.currentTest = {
@@ -627,8 +648,8 @@ async function reportStallAndExit(
     );
 
     await dumpBrowserProcesses(browserType, log);
-  } catch (err) {
-    log(`  Failed to collect stall diagnostics: ${err}`);
+  } catch (err: unknown) {
+    log(`  Failed to collect stall diagnostics: ${String(err)}`);
   } finally {
     process.exit(1);
   }
@@ -639,7 +660,10 @@ function raceTimeout(promise: Promise<unknown>, ms: number) {
   return Promise.race([
     promise.then(
       () => ({ ok: true, error: undefined }),
-      (err) => ({ ok: false, error: String(err?.message ?? err) }),
+      (err: unknown) => ({
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+      }),
     ),
     new Promise<{ ok: false; error: string }>((resolve) => {
       timer = setTimeout(
@@ -737,15 +761,32 @@ async function dumpBrowserProcesses(
         log(
           `  Wrote native stack sample of pid ${pid} to ${path.relative(rootDir, file)}`,
         );
-      } catch (err) {
-        log(`  Failed to sample pid ${pid}: ${err.message}`);
+      } catch (err: unknown) {
+        log(
+          `  Failed to sample pid ${pid}: ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
     }),
   );
 }
 
-class EchoRunner extends events.EventEmitter {
-  constructor(event: NodeJS.EventEmitter, title = "") {
+type SerializedRunnable = Record<string, unknown> &
+  Omit<IFailure, "title"> & { fullTitle: string };
+type PageEvents = {
+  start: [];
+  end: [];
+  suite: [Record<string, unknown>];
+  "suite end": [Record<string, unknown>];
+  fail: [
+    SerializedRunnable,
+    Record<string, unknown> & { message: string; stack?: string },
+  ];
+} & Record<
+  "test" | "test end" | "hook" | "hook end" | "pass" | "pending",
+  [SerializedRunnable]
+>;
+class EchoRunner extends EventEmitter {
+  constructor(event: EventEmitter<PageEvents>, title = "") {
     super();
     createStatsCollector(this);
     event.on("start", () => this.emit("start"));
@@ -891,7 +932,7 @@ async function runFirstAttemptInWorkers(browserName: string, count: number) {
     command: process.execPath,
     args: [
       ...process.execArgv,
-      __filename,
+      import.meta.filename,
       ...removeArgument(
         removeArgument(
           removeArgument(process.argv.slice(2), "workers"),
@@ -903,7 +944,19 @@ async function runFirstAttemptInWorkers(browserName: string, count: number) {
     ],
   });
   // as the workers record them in runTestsInBrowser
-  const failures = report.failures as IFailure[];
+  const failures = report.failures;
+  if (
+    !failures.every(
+      (failure): failure is IFailure =>
+        "titlePath" in failure &&
+        isStringArray(failure.titlePath) &&
+        "parentTitlePath" in failure &&
+        isStringArray(failure.parentTitlePath) &&
+        "ambiguous" in failure &&
+        typeof failure.ambiguous === "boolean",
+    )
+  )
+    throw new Error("Invalid browser worker failures");
   const failed = [
     ...failures.map((failure) => failure.title),
     ...report.unattributedFailures,
@@ -1240,7 +1293,8 @@ function escapeRegExp(value: string) {
     );
 }
 
-testModules
+Promise.resolve()
+  .then(findTestModules)
   .then(async (modules) => {
     if (runList) {
       // the process that starts the workers reports the listed files they run
@@ -1294,7 +1348,7 @@ testModules
           }),
         );
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err);
       if (!isDebug) {
         process.exit(1);

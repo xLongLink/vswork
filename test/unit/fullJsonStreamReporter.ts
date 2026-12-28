@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const { constants } = require("mocha/lib/runner");
-const BaseRunner = require("mocha/lib/reporters/base");
+import Mocha from "mocha";
+import Base from "mocha/lib/reporters/base.js";
 
 const {
   EVENT_TEST_BEGIN,
@@ -12,7 +12,18 @@ const {
   EVENT_TEST_FAIL,
   EVENT_RUN_BEGIN,
   EVENT_RUN_END,
-} = constants;
+} = Mocha.Runner.constants;
+
+type Runnable = Pick<Mocha.Runnable, "title" | "fullTitle" | "duration"> & {
+  currentRetry(): number;
+};
+type Failure = Error & {
+  actual?: unknown;
+  expected?: unknown;
+  actualJSON?: string;
+  expectedJSON?: string;
+  snapshotPath?: string;
+};
 
 /**
  * Similar to the mocha JSON stream, but includes additional information
@@ -21,11 +32,11 @@ const {
  *
  * Writes a superset of the data that json-stream normally would.
  */
-module.exports = class FullJsonStreamReporter extends BaseRunner {
+export default class FullJsonStreamReporter extends Base {
   private lastEvent?: Promise<void>;
 
   constructor(
-    runner: NodeJS.EventEmitter & { total: number },
+    runner: NodeJS.EventEmitter & { total?: number },
     options: Mocha.MochaOptions,
   ) {
     super(runner, options);
@@ -36,26 +47,39 @@ module.exports = class FullJsonStreamReporter extends BaseRunner {
 
     // custom coverage events:
     runner.on("coverage init", (c) => this.writeEvent(["coverageInit", c]));
-    runner.on("coverage increment", (context, coverage) =>
+    runner.on("coverage increment", (context: object, coverage: unknown) =>
       this.writeEvent(["coverageIncrement", { ...context, coverage }]),
     );
 
-    runner.on(EVENT_TEST_BEGIN, (test) =>
+    runner.on(EVENT_TEST_BEGIN, (test: Runnable) =>
       this.writeEvent(["testStart", clean(test)]),
     );
-    runner.on(EVENT_TEST_PASS, (test) =>
+    runner.on(EVENT_TEST_PASS, (test: Runnable) =>
       this.writeEvent(["pass", clean(test)]),
     );
-    runner.on(EVENT_TEST_FAIL, (test, err) => {
-      test = clean(test);
-      test.actual = err.actual;
-      test.expected = err.expected;
-      test.actualJSON = err.actualJSON;
-      test.expectedJSON = err.expectedJSON;
-      test.snapshotPath = err.snapshotPath;
-      test.err = err.message;
-      test.stack = err.stack || null;
-      this.writeEvent(["fail", test]);
+    runner.on(EVENT_TEST_FAIL, (test: Runnable, err: Failure) => {
+      const {
+        actual,
+        expected,
+        actualJSON,
+        expectedJSON,
+        snapshotPath,
+        message,
+        stack,
+      } = err;
+      this.writeEvent([
+        "fail",
+        {
+          ...clean(test),
+          actual,
+          expected,
+          actualJSON,
+          expectedJSON,
+          snapshotPath,
+          err: message,
+          stack: stack || null,
+        },
+      ]);
     });
   }
 
@@ -68,9 +92,9 @@ module.exports = class FullJsonStreamReporter extends BaseRunner {
       process.stdout.write(JSON.stringify(event) + "\n", () => resolve());
     });
   }
-};
+}
 
-const clean = (test: Mocha.Test & { currentRetry(): number }) => ({
+const clean = (test: Runnable) => ({
   title: test.title,
   fullTitle: test.fullTitle(),
   duration: test.duration,

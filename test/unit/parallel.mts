@@ -60,7 +60,7 @@ interface ITestFileClaims {
  * A failed test or hook of a test file, as the runners record it. Runners may record more,
  * such as the title path, which reaches the process that started the workers as is.
  */
-interface IFailure {
+export interface IFailure {
   readonly title: string;
   readonly file: string;
   readonly type: string;
@@ -70,7 +70,7 @@ interface IFailure {
 /**
  * The failures of a worker, or of all workers together.
  */
-interface IWorkerReport {
+export interface IWorkerReport {
   /** failed tests and hooks that belong to a test file */
   readonly failures: IFailure[];
   /** failures that do not belong to a test file, which are not rerun */
@@ -397,6 +397,37 @@ async function runEachFileAlone({
   return files.filter((file) => failed.has(file));
 }
 
+export function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item: unknown) => typeof item === "string")
+  );
+}
+
+export function isWorkerReport(value: unknown): value is IWorkerReport {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "unattributedFailures" in value &&
+    isStringArray(value.unattributedFailures) &&
+    "failures" in value &&
+    Array.isArray(value.failures) &&
+    value.failures.every(
+      (failure: unknown) =>
+        typeof failure === "object" &&
+        failure !== null &&
+        "title" in failure &&
+        typeof failure.title === "string" &&
+        "file" in failure &&
+        typeof failure.file === "string" &&
+        "type" in failure &&
+        typeof failure.type === "string" &&
+        (!("parentTitle" in failure) ||
+          typeof failure.parentTitle === "string"),
+    )
+  );
+}
+
 /**
  * @returns the failures that the worker reported, or `undefined` if it did not report any
  */
@@ -405,13 +436,10 @@ function readWorkerReport(
   id: number,
 ): IWorkerReport | undefined {
   try {
-    const report = JSON.parse(
+    const report: unknown = JSON.parse(
       fs.readFileSync(getReportPath(workerDir, id), "utf8"),
     );
-    return Array.isArray(report.failures) &&
-      Array.isArray(report.unattributedFailures)
-      ? report
-      : undefined;
+    return isWorkerReport(report) ? report : undefined;
   } catch {
     return undefined;
   }
@@ -430,7 +458,16 @@ function verifyAllFilesRan(
     if (!fs.existsSync(file)) {
       return `worker ${id} did not report its test files`;
     }
-    const { files } = JSON.parse(fs.readFileSync(file, "utf8"));
+    const countReport: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (
+      !countReport ||
+      typeof countReport !== "object" ||
+      !("files" in countReport) ||
+      typeof countReport.files !== "number"
+    ) {
+      return `worker ${id} reported an invalid test file count`;
+    }
+    const { files } = countReport;
     if (files !== claimed) {
       return `only ${claimed} of the ${files} test files ran`;
     }
@@ -485,8 +522,7 @@ function distributeClaimedTestFiles(
   // With `.only`, mocha runs only the exclusive tests and suites, which can be nested anywhere in
   // any file, so a worker that does not load their file would run its other tests instead. So one
   // worker runs all test files, as a single process would, and the other workers run nothing.
-  if ((root as Suite & { hasOnly(): boolean }).hasOnly()) {
-    // missing in the typings
+  if (root.hasOnly()) {
     if (claims.claimAll()) {
       for (const file of queue) {
         claims.claim(file);
@@ -566,7 +602,7 @@ function distributeClaimedTestFiles(
   }
 
   root.suites = new Proxy(suites, {
-    get(target, property, receiver) {
+    get(target, property, receiver): unknown {
       // The runner reads `suites[i++]` until it gets `undefined`, so claim more files first
       if (property === String(target.length) && !done && !claimNext()) {
         finish();
@@ -591,8 +627,13 @@ function createTestFileClaims({
     try {
       fs.mkdirSync(directory);
       return true;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+    } catch (error: unknown) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        error.code === "EEXIST"
+      ) {
         return false;
       }
       throw error;

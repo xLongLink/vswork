@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { runtimePath } from "../../../build/shared/layout.ts";
+import runtimes from "../../../build/runtimes/package.json" with { type: "json" };
 process.env.MOCHA_COLORS = "1"; // Force colors (note that this must come before any mocha imports)
 
 import * as assert from "assert";
@@ -17,6 +18,9 @@ import { parseTestArgs } from "../arguments.mts";
 import * as module from "module";
 import { fileURLToPath, pathToFileURL } from "url";
 import {
+  isWorkerReport,
+  type IFailure,
+  type IWorkerReport,
   getWorkerCount,
   getWorkerCountForFiles,
   removeArgument,
@@ -102,14 +106,7 @@ function getMajorVersion(version: string): number {
   return Number(/^v?(?<major>\d+)\./.exec(version)?.groups?.major);
 }
 
-const requiredNodeVersion = getMajorVersion(
-  JSON.parse(
-    fs.readFileSync(
-      path.join(REPO_ROOT, "build/runtimes", "package.json"),
-      "utf8",
-    ),
-  ).nativeBuild?.target ?? "",
-);
+const requiredNodeVersion = getMajorVersion(runtimes.nativeBuild.target);
 const currentNodeVersion = getMajorVersion(process.version);
 if (!process.versions.bun && currentNodeVersion < requiredNodeVersion) {
   console.error(
@@ -125,7 +122,7 @@ let testModules: string[] | undefined;
  * listed ones, except those that cannot run in node.js. With --runList, the process that starts the
  * workers needs them as well, to start as many workers as they need, and reports them for all workers.
  */
-async function findTestModules(): Promise<string[]> {
+function findTestModules(): string[] {
   if (!testModules) {
     testModules = findFiles(TEST_GLOB, src)
       .filter(
@@ -145,17 +142,23 @@ async function findTestModules(): Promise<string[]> {
   return testModules;
 }
 
+const undici = process.versions.bun
+  ? await import("undici/index.js")
+  : undefined;
+
 function main() {
   // VSCODE_GLOBALS: package/product.json
-  const _require = module.createRequire(import.meta.url);
-  if (process.versions.bun) {
+  const loadJson: (filename: string) => unknown = module.createRequire(
+    import.meta.url,
+  );
+  if (undici) {
     // Bun's built-in Request ignores credentials and referrerPolicy.
-    const { Request, Response, Headers, fetch } = _require("undici/index.js");
+    const { Request, Response, Headers, fetch } = undici;
     Object.assign(globalThis, { Request, Response, Headers, fetch });
   }
   Object.assign(globalThis, {
-    _VSCODE_PRODUCT_JSON: _require(`${REPO_ROOT}/product.json`),
-    _VSCODE_PACKAGE_JSON: _require(`${REPO_ROOT}/package.json`),
+    _VSCODE_PRODUCT_JSON: loadJson(`${REPO_ROOT}/product.json`),
+    _VSCODE_PACKAGE_JSON: loadJson(`${REPO_ROOT}/package.json`),
   });
 
   // VSCODE_GLOBALS: file root
@@ -166,7 +169,7 @@ function main() {
     // messages file, because all `nls.localize` calls have their
     // english values removed and replaced by an index.
     Object.assign(globalThis, {
-      _VSCODE_NLS_MESSAGES: _require(`${REPO_ROOT}/${out}/nls.messages.json`),
+      _VSCODE_NLS_MESSAGES: loadJson(`${REPO_ROOT}/${out}/nls.messages.json`),
     });
   }
 
@@ -199,7 +202,13 @@ function main() {
 
   process.on("unhandledRejection", function (reason) {
     console.error("Unhandled promise rejection:");
-    console.error((reason && (reason as Error).stack) || reason);
+    console.error(
+      (reason &&
+        typeof reason === "object" &&
+        "stack" in reason &&
+        reason.stack) ||
+        reason,
+    );
   });
 
   const loader = function (
@@ -218,10 +227,12 @@ function main() {
 
   let didErr = false;
   const write = Reflect.get(process.stderr, "write");
-  process.stderr.write = function (...args) {
-    didErr = didErr || !!args[0];
-    return Reflect.apply(write, process.stderr, args);
-  };
+  process.stderr.write = new Proxy(write, {
+    apply(target, receiver, args: unknown[]): unknown {
+      didErr = didErr || !!args[0];
+      return Reflect.apply(target, receiver, args);
+    },
+  });
 
   const runner = new Mocha({
     ui: "tdd",
@@ -289,7 +300,8 @@ function main() {
     };
   } else {
     loadFunc = (cb) => {
-      findTestModules()
+      Promise.resolve()
+        .then(findTestModules)
         .then(loadModules)
         .then(() => cb(null), cb);
     };
@@ -336,14 +348,21 @@ function main() {
     }
 
     // replace the default unexpected error handler to be useful during tests
+    interface ErrorsModule {
+      setUnexpectedErrorHandler(handler: (error: unknown) => void): void;
+    }
     import(`${baseUrl}/vs/base/common/errors.js`)
-      .then((errors) => {
+      .then((errors: ErrorsModule) => {
         // the handler receives whatever was thrown, see setUnexpectedErrorHandler in src/vs/base/common/errors.ts
-        errors.setUnexpectedErrorHandler(function (err: any) {
-          const stack = (err && err.stack) || new Error().stack;
-          unexpectedErrors.push(
-            (err && err.message ? err.message : err) + "\n" + stack,
-          );
+        errors.setUnexpectedErrorHandler(function (err) {
+          const details = typeof err === "object" && err !== null ? err : {};
+          const stack =
+            ("stack" in details &&
+              typeof details.stack === "string" &&
+              details.stack) ||
+            new Error().stack;
+          const message = ("message" in details && details.message) || err;
+          unexpectedErrors.push(`${String(message)}\n${stack}`);
         });
 
         /** failed tests and hooks that belong to a test file */
@@ -433,16 +452,6 @@ function includeOwnTests(grep: RegExp) {
 }
 
 /**
- * A failed test or hook of a test file.
- */
-interface IFailure {
-  title: string;
-  file: string;
-  type: string;
-  parentTitle?: string;
-}
-
-/**
  * A test that passed.
  */
 interface IPassed {
@@ -450,11 +459,27 @@ interface IPassed {
   file: string | undefined;
 }
 
-interface IAttemptResult {
+interface IAttemptResult extends IWorkerReport {
   failureCount: number;
-  failures: IFailure[];
   passed: IPassed[];
-  unattributedFailures: string[];
+}
+
+function isAttemptResult(value: unknown): value is IAttemptResult {
+  return (
+    isWorkerReport(value) &&
+    "failureCount" in value &&
+    typeof value.failureCount === "number" &&
+    "passed" in value &&
+    Array.isArray(value.passed) &&
+    value.passed.every(
+      (test: unknown) =>
+        typeof test === "object" &&
+        test !== null &&
+        "title" in test &&
+        typeof test.title === "string" &&
+        (!("file" in test) || typeof test.file === "string"),
+    )
+  );
 }
 
 /**
@@ -603,9 +628,8 @@ function runInFreshProcess(plan: IRerunPlan): IAttemptResult | undefined {
       return undefined;
     }
 
-    const result: IAttemptResult = JSON.parse(
-      fs.readFileSync(reportPath, "utf8"),
-    );
+    const result: unknown = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+    if (!isAttemptResult(result)) throw new Error("Invalid rerun report");
     if (child.status !== (result.failureCount ? 1 : 0)) {
       console.error(
         `\nThe rerun exited with code ${child.status}, inconsistent with its reported ${result.failureCount} failure(s).`,
@@ -844,8 +868,8 @@ function runFirstAttemptInWorkers(count: number) {
 let workerCount = 1;
 try {
   workerCount = getWorkerCount(args.workers);
-} catch (error) {
-  console.error((error as Error).message);
+} catch (error: unknown) {
+  console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
 }
 const workersApply =
@@ -861,18 +885,20 @@ if (!workersApply) {
   runFirstAttemptInWorkers(workerCount);
 } else {
   // With --runList, only as many workers as the listed test files that run need, see getWorkerCountForFiles
-  findTestModules().then(
-    (modules) => {
-      const count = getWorkerCountForFiles(workerCount, modules.length);
-      if (count > 1) {
-        runFirstAttemptInWorkers(count);
-      } else {
-        main();
-      }
-    },
-    (error) => {
-      console.error(error);
-      process.exit(1);
-    },
-  );
+  Promise.resolve()
+    .then(findTestModules)
+    .then(
+      (modules) => {
+        const count = getWorkerCountForFiles(workerCount, modules.length);
+        if (count > 1) {
+          runFirstAttemptInWorkers(count);
+        } else {
+          main();
+        }
+      },
+      (error) => {
+        console.error(error);
+        process.exit(1);
+      },
+    );
 }
