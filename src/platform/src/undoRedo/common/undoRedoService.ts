@@ -878,7 +878,7 @@ export class UndoRedoService implements IUndoRedoService {
       const [, matchedStrResource] = this._findClosestUndoElementWithSource(
         resourceOrSource.id,
       );
-      return matchedStrResource ? true : false;
+      return !!matchedStrResource;
     }
     const strResource = this.getUriComparisonKey(resourceOrSource);
     if (this._editStacks.has(strResource)) {
@@ -1506,7 +1506,7 @@ export class UndoRedoService implements IUndoRedoService {
       const [, matchedStrResource] = this._findClosestRedoElementWithSource(
         resourceOrSource.id,
       );
-      return matchedStrResource ? true : false;
+      return !!matchedStrResource;
     }
     const strResource = this.getUriComparisonKey(resourceOrSource);
     if (this._editStacks.has(strResource)) {

@@ -81,7 +81,7 @@ export class DefaultCompletionItemProvider
     }
 
     const mappedLanguages = getMappingForIncludedLanguages();
-    const isSyntaxMapped = mappedLanguages[document.languageId] ? true : false;
+    const isSyntaxMapped = !!mappedLanguages[document.languageId];
     const emmetMode = getEmmetMode(
       isSyntaxMapped
         ? mappedLanguages[document.languageId]

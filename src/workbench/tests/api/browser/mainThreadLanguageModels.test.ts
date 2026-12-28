@@ -238,7 +238,7 @@ suite("MainThreadLanguageModels", function () {
         { identifier: "explicit-false", isBYOK: false },
         {
           identifier: "builtin-default",
-          isBYOK: copilotExtensionId ? false : true,
+          isBYOK: !copilotExtensionId,
         },
         { identifier: "external-default", isBYOK: true },
       ],

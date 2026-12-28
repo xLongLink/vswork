@@ -1383,7 +1383,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     this.updateAccessibilitySupport();
     this._register(
       this.xterm.onDidRequestRunCommand((e) => {
-        this.sendText(e.command.command, e.noNewLine ? false : true);
+        this.sendText(e.command.command, !e.noNewLine);
       }),
     );
     this._register(

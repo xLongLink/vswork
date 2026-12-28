@@ -1405,9 +1405,7 @@ export function registerTerminalActions() {
       });
       const isRemote = instance
         ? instance.hasRemoteAuthority
-        : workbenchEnvironmentService.remoteAuthority
-          ? true
-          : false;
+        : !!workbenchEnvironmentService.remoteAuthority;
       const uri = editor.getModel().uri;
       if (
         (!isRemote &&

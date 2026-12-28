@@ -2907,12 +2907,12 @@ export class TextModel
       return;
     }
 
-    const nodeWasInOverviewRuler =
+    const nodeWasInOverviewRuler = !!(
       node.options.overviewRuler && node.options.overviewRuler.color
-        ? true
-        : false;
-    const nodeIsInOverviewRuler =
-      options.overviewRuler && options.overviewRuler.color ? true : false;
+    );
+    const nodeIsInOverviewRuler = !!(
+      options.overviewRuler && options.overviewRuler.color
+    );
 
     this._onDidChangeDecorations.checkAffectedAndFire(node.options);
     this._onDidChangeDecorations.checkAffectedAndFire(options);
@@ -3222,9 +3222,7 @@ export function indentOfLine(line: string): number {
 //#region Decorations
 
 function isNodeInOverviewRuler(node: IntervalNode): boolean {
-  return node.options.overviewRuler && node.options.overviewRuler.color
-    ? true
-    : false;
+  return !!(node.options.overviewRuler && node.options.overviewRuler.color);
 }
 
 function isOptionsInjectedText(options: ModelDecorationOptions): boolean {

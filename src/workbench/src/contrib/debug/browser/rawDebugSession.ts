@@ -179,10 +179,8 @@ export class RawDebugSession implements IDisposable {
           break;
         case "continued":
           this.allThreadsContinued =
-            (<DebugProtocol.ContinuedEvent>event).body.allThreadsContinued ===
-            false
-              ? false
-              : true;
+            (<DebugProtocol.ContinuedEvent>event).body.allThreadsContinued !==
+            false;
           this._onDidContinued.fire(<DebugProtocol.ContinuedEvent>event);
           break;
         case "thread":

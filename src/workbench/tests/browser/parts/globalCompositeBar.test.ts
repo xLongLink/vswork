@@ -342,8 +342,7 @@ suite("AccountsActivityActionViewItem - account tiers", () => {
       groupedAccounts: new Map(),
       problematicProviders: new Set(),
       configurationService: {
-        getValue: (key: string) =>
-          key === "chat.disableAIFeatures" ? false : true,
+        getValue: (key: string) => key !== "chat.disableAIFeatures",
       },
       addAccountsFromProvider: async () => {},
     };

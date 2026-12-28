@@ -419,8 +419,9 @@ export class NotebookEditorInput extends AbstractResourceEditorInput {
     this._sideLoadedListener.dispose();
 
     if (!this.editorModelReference) {
-      const scratchpad =
-        this.capabilities & EditorInputCapabilities.Scratchpad ? true : false;
+      const scratchpad = !!(
+        this.capabilities & EditorInputCapabilities.Scratchpad
+      );
       const ref = await this._notebookModelResolverService.resolve(
         this.resource,
         this.viewType,

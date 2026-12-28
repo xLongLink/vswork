@@ -315,7 +315,7 @@ export function registerTerminalSuggestProvidersConfiguration(
   for (const id of Array.from(providers.keys()).sort()) {
     providersProperties[id] = {
       type: "boolean",
-      default: id === "lsp" ? false : true,
+      default: id !== "lsp",
       description:
         providers.get(id)?.description ??
         localize("suggest.provider.title", "Show suggestions from {0}.", id),

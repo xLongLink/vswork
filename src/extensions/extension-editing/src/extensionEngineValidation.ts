@@ -65,11 +65,11 @@ export function parseVersion(version: string): IParsedVersion | null {
     hasCaret: m[1] === "^",
     hasGreaterEquals: m[1] === ">=",
     majorBase: m[2] === "x" ? 0 : parseInt(m[2], 10),
-    majorMustEqual: m[2] === "x" ? false : true,
+    majorMustEqual: m[2] !== "x",
     minorBase: m[4] === "x" ? 0 : parseInt(m[4], 10),
-    minorMustEqual: m[4] === "x" ? false : true,
+    minorMustEqual: m[4] !== "x",
     patchBase: m[6] === "x" ? 0 : parseInt(m[6], 10),
-    patchMustEqual: m[6] === "x" ? false : true,
+    patchMustEqual: m[6] !== "x",
     preRelease: m[8] || null,
   };
 }

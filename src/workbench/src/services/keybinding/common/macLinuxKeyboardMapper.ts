@@ -355,9 +355,9 @@ class ScanCodeKeyCodeMapper {
     for (let i = 0, len = scanCodeCombosEncoded.length; i < len; i++) {
       const scanCodeComboEncoded = scanCodeCombosEncoded[i];
 
-      const ctrlKey = scanCodeComboEncoded & 0b001 ? true : false;
-      const shiftKey = scanCodeComboEncoded & 0b010 ? true : false;
-      const altKey = scanCodeComboEncoded & 0b100 ? true : false;
+      const ctrlKey = !!(scanCodeComboEncoded & 0b001);
+      const shiftKey = !!(scanCodeComboEncoded & 0b010);
+      const altKey = !!(scanCodeComboEncoded & 0b100);
       const scanCode: ScanCode = scanCodeComboEncoded >>> 3;
 
       result[i] = new ScanCodeCombo(ctrlKey, shiftKey, altKey, scanCode);
@@ -376,9 +376,9 @@ class ScanCodeKeyCodeMapper {
     for (let i = 0, len = keyCodeCombosEncoded.length; i < len; i++) {
       const keyCodeComboEncoded = keyCodeCombosEncoded[i];
 
-      const ctrlKey = keyCodeComboEncoded & 0b001 ? true : false;
-      const shiftKey = keyCodeComboEncoded & 0b010 ? true : false;
-      const altKey = keyCodeComboEncoded & 0b100 ? true : false;
+      const ctrlKey = !!(keyCodeComboEncoded & 0b001);
+      const shiftKey = !!(keyCodeComboEncoded & 0b010);
+      const altKey = !!(keyCodeComboEncoded & 0b100);
       const keyCode: KeyCode = keyCodeComboEncoded >>> 3;
 
       result[i] = new KeyCodeCombo(ctrlKey, shiftKey, altKey, keyCode);
@@ -508,18 +508,8 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
       keyCode: KeyCode,
     ): void => {
       this._scanCodeKeyCodeMapper.registerIfUnknown(
-        new ScanCodeCombo(
-          hwCtrlKey ? true : false,
-          hwShiftKey ? true : false,
-          hwAltKey ? true : false,
-          scanCode,
-        ),
-        new KeyCodeCombo(
-          kbCtrlKey ? true : false,
-          kbShiftKey ? true : false,
-          kbAltKey ? true : false,
-          keyCode,
-        ),
+        new ScanCodeCombo(!!hwCtrlKey, !!hwShiftKey, !!hwAltKey, scanCode),
+        new KeyCodeCombo(!!kbCtrlKey, !!kbShiftKey, !!kbAltKey, keyCode),
       );
     };
 
@@ -879,9 +869,9 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
       const mapping = this._codeInfo[scanCode];
 
       for (let mod = 0; mod < 8; mod++) {
-        const hwCtrlKey = mod & 0b001 ? true : false;
-        const hwShiftKey = mod & 0b010 ? true : false;
-        const hwAltKey = mod & 0b100 ? true : false;
+        const hwCtrlKey = !!(mod & 0b001);
+        const hwShiftKey = !!(mod & 0b010);
+        const hwAltKey = !!(mod & 0b100);
         const scanCodeCombo = new ScanCodeCombo(
           hwCtrlKey,
           hwShiftKey,

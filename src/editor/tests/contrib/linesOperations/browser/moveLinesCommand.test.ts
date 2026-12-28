@@ -112,7 +112,7 @@ function testMoveLinesUpOrDownCommand(
     (accessor, sel) =>
       new MoveLinesCommand(
         sel,
-        direction === MoveLinesDirection.Up ? false : true,
+        direction !== MoveLinesDirection.Up,
         EditorAutoIndentStrategy.Advanced,
         languageConfigurationService,
       ),
@@ -144,7 +144,7 @@ function testMoveLinesUpOrDownWithIndentCommand(
     (accessor, sel) =>
       new MoveLinesCommand(
         sel,
-        direction === MoveLinesDirection.Up ? false : true,
+        direction !== MoveLinesDirection.Up,
         EditorAutoIndentStrategy.Full,
         languageConfigurationService,
       ),

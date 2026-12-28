@@ -859,7 +859,7 @@ export class CodeEditorWidget
       return "";
     }
 
-    const preserveBOM: boolean = options && options.preserveBOM ? true : false;
+    const preserveBOM: boolean = !!(options && options.preserveBOM);
     let eolPreference = EndOfLinePreference.TextDefined;
     if (options && options.lineEnding && options.lineEnding === "\n") {
       eolPreference = EndOfLinePreference.LF;
