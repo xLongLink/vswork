@@ -9,7 +9,7 @@
 	"scripts": {
 		"build": "bun build/index.ts",
 		"dev": "bun build/index.ts assemble && bun build/dev.mts",
-		"check": "bun check --no-script -p tsconfig.json",
+		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p tests/e2e/tsconfig.json",
 		"test": "bun build/index.ts test",
 		"lint": "bun run --cwd ../.. lint src/sessions",
 		"ci": "bun run check && bun run test",
@@ -25,6 +25,8 @@
 		"@vswork/workbench": "workspace:*"
 	},
 	"devDependencies": {
+		"@types/bun": "1.5.0",
+		"@types/node": "24.x",
 		"@vswork/build": "workspace:*",
 		"jsonc-parser": "3.3.1",
 		"open": "^10.1.2",
