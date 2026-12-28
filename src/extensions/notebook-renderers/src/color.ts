@@ -39,28 +39,8 @@ export class RGBA {
   }
 }
 
-export class Color {
-  readonly rgba: RGBA;
-
-  constructor(rgba: RGBA) {
-    this.rgba = rgba;
-  }
-}
-
-export namespace Color {
-  export namespace Format {
-    export namespace CSS {
-      export function formatRGB(color: Color): string {
-        if (color.rgba.a === 1) {
-          return `rgb(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b})`;
-        }
-
-        return Color.Format.CSS.formatRGBA(color);
-      }
-
-      export function formatRGBA(color: Color): string {
-        return `rgba(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b}, ${+color.rgba.a.toFixed(2)})`;
-      }
-    }
-  }
+export function formatRGB({ r, g, b, a }: RGBA): string {
+  return a === 1
+    ? `rgb(${r}, ${g}, ${b})`
+    : `rgba(${r}, ${g}, ${b}, ${+a.toFixed(2)})`;
 }

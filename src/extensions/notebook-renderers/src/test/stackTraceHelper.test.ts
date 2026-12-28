@@ -19,7 +19,8 @@ suite("StackTraceHelper", () => {
     assert.equal(formatStackTrace(stack, true).formattedStack, stack);
   });
 
-  const formatSequence = /\u001b\[.+?m/g;
+  const ansiStart = "\u001b\\[";
+  const formatSequence = new RegExp(String.raw`${ansiStart}.+?m`, "g");
   function stripAsciiFormatting(text: string) {
     return text.replace(formatSequence, "");
   }

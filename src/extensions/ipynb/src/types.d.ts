@@ -3,4 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-declare module '@enonic/fnv-plus';
+declare module '@enonic/fnv-plus' {
+	export function fast1a32hex(value: string): string;
+}

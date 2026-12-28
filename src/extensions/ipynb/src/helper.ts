@@ -5,87 +5,27 @@
 
 import { CancellationError } from "vscode";
 
-export function deepClone<T>(obj: T): T {
-  if (obj === null || typeof obj !== "object") {
-    return obj;
-  }
-  if (obj instanceof RegExp) {
-    // See https://github.com/microsoft/TypeScript/issues/10990
-    return obj;
-  }
-  if (Array.isArray(obj)) {
-    return obj.map((item) => deepClone(item)) as unknown as T;
-  }
-  const result = {};
-  for (const key of Object.keys(obj) as Array<keyof T>) {
-    const value = obj[key];
-    if (value && typeof value === "object") {
-      (result as T)[key] = deepClone(value);
-    } else {
-      (result as T)[key] = value;
-    }
-  }
-  return result as T;
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// from https://github.com/microsoft/vscode/blob/43ae27a30e7b5e8711bf6b218ee39872ed2b8ef6/src/vs/base/common/objects.ts#L117
-export function objectEquals(one: any, other: any) {
-  if (one === other) {
-    return true;
-  }
-  if (
-    one === null ||
-    one === undefined ||
-    other === null ||
-    other === undefined
-  ) {
-    return false;
-  }
-  if (typeof one !== typeof other) {
-    return false;
-  }
-  if (typeof one !== "object") {
-    return false;
-  }
-  if (Array.isArray(one) !== Array.isArray(other)) {
-    return false;
-  }
-
-  let i: number;
-  let key: string;
-
+export function objectEquals(one: unknown, other: unknown): boolean {
+  if (one === other) return true;
   if (Array.isArray(one)) {
-    if (one.length !== other.length) {
-      return false;
-    }
-    for (i = 0; i < one.length; i++) {
-      if (!objectEquals(one[i], other[i])) {
-        return false;
-      }
-    }
-  } else {
-    const oneKeys: string[] = [];
-
-    for (key in one) {
-      oneKeys.push(key);
-    }
-    oneKeys.sort();
-    const otherKeys: string[] = [];
-    for (key in other) {
-      otherKeys.push(key);
-    }
-    otherKeys.sort();
-    if (!objectEquals(oneKeys, otherKeys)) {
-      return false;
-    }
-    for (i = 0; i < oneKeys.length; i++) {
-      if (!objectEquals(one[oneKeys[i]], other[oneKeys[i]])) {
-        return false;
-      }
-    }
+    return (
+      Array.isArray(other) &&
+      one.length === other.length &&
+      one.every((value: unknown, index) => objectEquals(value, other[index]))
+    );
   }
-
-  return true;
+  if (!isRecord(one) || !isRecord(other)) return false;
+  const keys = Object.keys(one);
+  return (
+    keys.length === Object.keys(other).length &&
+    keys.every(
+      (key) => Object.hasOwn(other, key) && objectEquals(one[key], other[key]),
+    )
+  );
 }
 
 /**
@@ -94,7 +34,7 @@ export function objectEquals(one: any, other: any) {
  */
 export class Delayer<T> {
   public defaultDelay: number;
-  private _timeout: any; // Timer
+  private _timeout: ReturnType<typeof setTimeout> | null;
   private _cancelTimeout: Promise<T | null> | null;
   private _onSuccess: ((value: T | PromiseLike<T> | undefined) => void) | null;
   private _task: ITask<T> | null;
@@ -207,7 +147,7 @@ export function generateUuid(): string {
   result += _hex[_data[i++]];
   result += _hex[_data[i++]];
   result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
+  result += _hex[_data[i]];
   return result;
 }
 
@@ -225,7 +165,7 @@ export class DeferredPromise<T> {
   private completeCallback!: ValueCallback<T>;
   private errorCallback!: (err: unknown) => void;
   private outcome?:
-    | { outcome: DeferredOutcome.Rejected; value: any }
+    | { outcome: DeferredOutcome.Rejected; value: unknown }
     | { outcome: DeferredOutcome.Resolved; value: T };
 
   public get isRejected() {

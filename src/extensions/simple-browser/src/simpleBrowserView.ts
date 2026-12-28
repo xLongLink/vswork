@@ -80,16 +80,21 @@ export class SimpleBrowserView extends Disposable {
       SimpleBrowserView.getWebviewOptions(extensionUri);
 
     this._register(
-      this._webviewPanel.webview.onDidReceiveMessage((e) => {
-        switch (e.type) {
-          case "openExternal":
-            try {
-              const url = vscode.Uri.parse(e.url);
-              vscode.env.openExternal(url);
-            } catch {
-              // Noop
-            }
-            break;
+      this._webviewPanel.webview.onDidReceiveMessage((e: unknown) => {
+        if (
+          !e ||
+          typeof e !== "object" ||
+          !("type" in e) ||
+          e.type !== "openExternal" ||
+          !("url" in e) ||
+          typeof e.url !== "string"
+        )
+          return;
+        try {
+          const url = vscode.Uri.parse(e.url);
+          void vscode.env.openExternal(url);
+        } catch {
+          // Ignore malformed URLs.
         }
       }),
     );
@@ -163,8 +168,8 @@ export class SimpleBrowserView extends Disposable {
           }),
         )}">
 
-				<link rel="stylesheet" type="text/css" href="${mainCss}">
-				<link rel="stylesheet" type="text/css" href="${codiconsUri}">
+				<link rel="stylesheet" type="text/css" href="${mainCss.toString()}">
+				<link rel="stylesheet" type="text/css" href="${codiconsUri.toString()}">
 			</head>
 			<body>
 				<header class="header">
@@ -195,7 +200,7 @@ export class SimpleBrowserView extends Disposable {
 					<iframe sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"></iframe>
 				</div>
 
-				<script src="${mainJs}" nonce="${nonce}"></script>
+				<script src="${mainJs.toString()}" nonce="${nonce}"></script>
 			</body>
 			</html>`;
   }

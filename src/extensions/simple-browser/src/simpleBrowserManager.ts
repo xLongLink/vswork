@@ -29,8 +29,14 @@ export class SimpleBrowserManager {
     }
   }
 
-  public restore(panel: vscode.WebviewPanel, state: any): void {
-    const url = state?.url ?? "";
+  public restore(panel: vscode.WebviewPanel, state: unknown): void {
+    const url =
+      state &&
+      typeof state === "object" &&
+      "url" in state &&
+      typeof state.url === "string"
+        ? state.url
+        : "";
     const view = SimpleBrowserView.restore(this.extensionUri, url, panel);
     this.registerWebviewListeners(view);
     this._activeView ??= view;

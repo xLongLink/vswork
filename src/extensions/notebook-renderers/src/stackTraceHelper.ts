@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+const ansiStart = "\u001b\\[";
 export function formatStackTrace(
   stack: string,
   trustHtml: boolean,
@@ -13,18 +14,27 @@ export function formatStackTrace(
 
   // Remove background colors. The ones from IPython don't work well with
   // themes 40-49 sets background color
-  cleaned = stack.replace(/\u001b\[4\dm/g, "");
-  cleaned = cleaned.replace(/(?<=\u001b\[[\d;]*?);4\d(?=m)/g, "");
+  cleaned = stack.replace(new RegExp(String.raw`${ansiStart}4\dm`, "g"), "");
+  cleaned = cleaned.replace(
+    new RegExp(String.raw`(?<=${ansiStart}[\d;]*?);4\d(?=m)`, "g"),
+    "",
+  );
 
   // Also remove specific foreground colors (38 is the ascii code for picking one) (they don't translate either)
   // Turn them into default foreground
-  cleaned = cleaned.replace(/\u001b\[38;.*?\d+m/g, "\u001b[39m");
+  cleaned = cleaned.replace(
+    new RegExp(String.raw`${ansiStart}38;.*?\d+m`, "g"),
+    "\u001b[39m",
+  );
 
   // Turn all foreground colors after the --> to default foreground
   cleaned = cleaned.replace(
     /(;32m[ ->]*?)(\d+)(.*)\n/g,
-    (_s, prefix, num, suffix) => {
-      suffix = suffix.replace(/\u001b\[3\d+m/g, "\u001b[39m");
+    (_s, prefix: string, num: string, suffix: string) => {
+      suffix = suffix.replace(
+        new RegExp(String.raw`${ansiStart}3\d+m`, "g"),
+        "\u001b[39m",
+      );
       return `${prefix}${num}${suffix}\n`;
     },
   );
@@ -36,16 +46,23 @@ export function formatStackTrace(
   return { formattedStack: cleaned };
 }
 
-const formatSequence = /\u001b\[.+?m/g;
-const fileRegex = /File\s+(?:\u001b\[.+?m)?(.+):(\d+)/;
+const formatSequence = new RegExp(String.raw`${ansiStart}.+?m`, "g");
+const fileRegex = new RegExp(
+  String.raw`File\s+(?:${ansiStart}.+?m)?(.+):(\d+)`,
+);
 // look for the "--->" before a line number
-const lineNumberRegex = /(-+>(?:\u001b\[[\d;]*m|\s)*)(\d+)(.*)/;
+const lineNumberRegex = new RegExp(
+  String.raw`(-+>(?:${ansiStart}[\d;]*m|\s)*)(\d+)(.*)`,
+);
 // just capturing parts of "Cell In[3], line 2" with lots of formatting in between
-const cellRegex =
-  /^(?<prefix>(?:\u001b\[[\d;]*m|\s)*Cell(?:\u001b\[[\d;]*m|\s)*In(?:\u001b\[[\d;]*m|\s)*\[(?<executionCount>\d+)\](?:\u001b\[[\d;]*m|\s|,)+)(?<lineLabel>line (?<lineNumber>\d+))[^\n]*$/m;
+const cellRegex = new RegExp(
+  String.raw`^(?<prefix>(?:${ansiStart}[\d;]*m|\s)*Cell(?:${ansiStart}[\d;]*m|\s)*In(?:${ansiStart}[\d;]*m|\s)*\[(?<executionCount>\d+)\](?:${ansiStart}[\d;]*m|\s|,)+)(?<lineLabel>line (?<lineNumber>\d+))[^\n]*$`,
+  "m",
+);
 // older versions of IPython ~8.3.0
-const inputRegex =
-  /(?<prefix>Input\s+?(?:\u001b\[.+?m)(?<cellLabel>In\s*\[(?<executionCount>\d+)\]))(?<postfix>.*)/;
+const inputRegex = new RegExp(
+  String.raw`(?<prefix>Input\s+?(?:${ansiStart}.+?m)(?<cellLabel>In\s*\[(?<executionCount>\d+)\]))(?<postfix>.*)`,
+);
 
 function isIpythonStackTrace(stack: string) {
   return (
@@ -89,7 +106,7 @@ function linkifyStack(stack: string): {
       };
       const link = original.replace(
         cellRegex,
-        `<a href=\'${fileOrCell.path}&line=$<lineNumber>\'>line $<lineNumber></a>`,
+        `<a href='${fileOrCell.path}&line=$<lineNumber>'>line $<lineNumber></a>`,
       );
       lines[i] = original.replace(cellRegex, `$<prefix>${link}`);
       locationLink = locationLink || link;
@@ -107,7 +124,7 @@ function linkifyStack(stack: string): {
       };
       const link = original.replace(
         inputRegex,
-        `<a href=\'${fileOrCell.path}\'>$<cellLabel></a>`,
+        `<a href='${fileOrCell.path}'>$<cellLabel></a>`,
       );
       lines[i] = original.replace(inputRegex, `Input ${link}$<postfix>`);
 

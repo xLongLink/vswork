@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+/// <reference types="../../../build/node_modules/@types/bun" />
 import path from "node:path";
 import { resolvePackageDirectory } from "../esbuild-common.mts";
 import { buildWebview, bundleScripts } from "../esbuild-webview-common.mts";

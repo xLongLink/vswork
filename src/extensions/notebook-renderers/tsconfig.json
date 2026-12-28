@@ -8,7 +8,8 @@
 			"dom"
 		],
 		"types": [
-			"node"
+			"node",
+			"trusted-types"
 		],
 		"skipLibCheck": true
 	},

@@ -12,18 +12,17 @@ import {
   jupyterNotebookModelToNotebookData,
 } from "../deserializers";
 import {
+  createJupyterCellFromNotebookCell,
   createMarkdownCellFromNotebookCell,
   getCellMetadata,
   serializeNotebookToString,
 } from "../serializers";
 
-function deepStripProperties(obj: any, props: string[]) {
-  for (const prop in obj) {
-    if (obj[prop]) {
-      delete obj[prop];
-    } else if (typeof obj[prop] === "object") {
-      deepStripProperties(obj[prop], props);
-    }
+function deepStripProperties(obj: unknown, props: string[]) {
+  if (!obj || typeof obj !== "object" || ArrayBuffer.isView(obj)) return;
+  for (const [key, value] of Object.entries(obj)) {
+    if (props.includes(key)) Reflect.deleteProperty(obj, key);
+    else deepStripProperties(value, props);
   }
 }
 suite(`ipynb serializer`, () => {
@@ -32,7 +31,9 @@ suite(`ipynb serializer`, () => {
     disposables = [];
   });
   teardown(() => {
-    disposables.forEach((d) => d.dispose());
+    disposables.forEach((d) => {
+      d.dispose();
+    });
     disposables = [];
     sinon.restore();
   });
@@ -368,52 +369,20 @@ suite(`ipynb serializer`, () => {
       );
     });
 
-    test("Multi-line Stream output (last empty line should not be saved in ipynb)", () => {
-      validateCellOutputTranslation(
-        [
-          {
-            name: "stderr",
-            output_type: "stream",
-            text: [
-              "Epoch 1/5\n",
-              "...\n",
-              "Epoch 2/5\n",
-              "...\n",
-              "Epoch 3/5\n",
-              "...\n",
-              "Epoch 4/5\n",
-              "...\n",
-              "Epoch 5/5\n",
-              "...\n",
-            ],
-          },
-        ],
-        [
-          new vscode.NotebookCellOutput(
-            [
-              vscode.NotebookCellOutputItem.stderr(
-                [
-                  "Epoch 1/5\n",
-                  "...\n",
-                  "Epoch 2/5\n",
-                  "...\n",
-                  "Epoch 3/5\n",
-                  "...\n",
-                  "Epoch 4/5\n",
-                  "...\n",
-                  "Epoch 5/5\n",
-                  "...\n",
-                  // This last empty line should not be saved in ipynb.
-                  "\n",
-                ].join(""),
-              ),
-            ],
-            {
-              outputType: "stream",
-            },
-          ),
-        ],
+    test("Saving a multi-line stream preserves blank lines without a trailing empty item", () => {
+      const text = ["Epoch 1/5\n", "...\n", "Epoch 2/5\n", "...\n", "\n"];
+      const output = { name: "stderr", output_type: "stream", text };
+      const cell = new vscode.NotebookCellData(
+        vscode.NotebookCellKind.Code,
+        "",
+        "python",
       );
+      cell.outputs = [jupyterCellOutputToCellOutput(output)];
+      assert.deepStrictEqual(cell.outputs[0].items, [
+        vscode.NotebookCellOutputItem.stderr(text.join("")),
+      ]);
+      const saved = createJupyterCellFromNotebookCell(cell, "python");
+      assert.deepStrictEqual(saved.outputs, [output]);
     });
 
     test("Streamed text with Ansi characters", () => {
@@ -549,7 +518,7 @@ suite(`ipynb serializer`, () => {
               new vscode.NotebookCellOutput(
                 [
                   new vscode.NotebookCellOutputItem(
-                    Buffer.from("Hello World!", "utf8"),
+                    new TextEncoder().encode("Hello World!"),
                     "text/plain",
                   ),
                 ],

@@ -194,7 +194,7 @@ function onDidChangeNotebookCells(e: NotebookDocumentChangeEventEx) {
       ? getCellMetadata({ metadata: e.metadata })
       : getCellMetadata({ cell: e.cell });
     const languageIdInMetadata = getVSCodeCellLanguageId(currentMetadata);
-    const metadata: CellMetadata = JSON.parse(JSON.stringify(currentMetadata));
+    const metadata: CellMetadata = structuredClone(currentMetadata);
     metadata.metadata = metadata.metadata || {};
     let metadataUpdated = false;
     const hasExecutionChange =
@@ -267,9 +267,7 @@ function onDidChangeNotebookCells(e: NotebookDocumentChangeEventEx) {
       }
 
       // Don't edit the metadata directly, always get a clone (prevents accidental singletons and directly editing the objects).
-      const metadata: CellMetadata = {
-        ...JSON.parse(JSON.stringify(cellMetadata || {})),
-      };
+      const metadata: CellMetadata = structuredClone(cellMetadata);
       metadata.metadata = metadata.metadata || {};
 
       if (isCellIdRequired(notebookMetadata) && !cellMetadata?.id) {

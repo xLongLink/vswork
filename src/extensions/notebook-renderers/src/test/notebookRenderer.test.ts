@@ -40,7 +40,7 @@ suite("Notebook builtin output renderer", () => {
     [k in keyof RenderOptions]?: RenderOptions[k];
   };
 
-  type handler = (e: RenderOptions) => any;
+  type handler = (e: RenderOptions) => void;
 
   const settingsChangedHandlers: handler[] = [];
   function fireSettingsChange(options: optionalRenderOptions) {
@@ -56,8 +56,8 @@ suite("Notebook builtin output renderer", () => {
       getState() {
         return undefined;
       },
-      async getRenderer(_id): Promise<RendererApi | undefined> {
-        return undefined;
+      getRenderer(_id): Promise<RendererApi | undefined> {
+        return Promise.resolve(undefined);
       },
       settings: {
         outputWordWrap: true,
@@ -67,7 +67,7 @@ suite("Notebook builtin output renderer", () => {
       } as RenderOptions,
       onDidChangeSettings(
         listener: handler,
-        _thisArgs?: any,
+        _thisArgs?: unknown,
         disposables?: IDisposable[],
       ) {
         settingsChangedHandlers.push(listener);
@@ -180,18 +180,18 @@ suite("Notebook builtin output renderer", () => {
       );
       assert.ok(
         outputElement.classList.contains("remove-padding"),
-        `Padding should be removed for scrollable outputs ${outputElement.classList}`,
+        `Padding should be removed for scrollable outputs ${outputElement.classList.value}`,
       );
       if (mimeType === "text/plain") {
         assert.ok(
           inserted.classList.contains("word-wrap"),
-          `Word wrap should be enabled for text/plain ${outputElement.classList}`,
+          `Word wrap should be enabled for text/plain ${outputElement.classList.value}`,
         );
       } else {
         assert.ok(
           outputElement.classList.contains("word-wrap") &&
             inserted.classList.contains("scrollable"),
-          `output content classList should contain word-wrap and scrollable ${inserted.classList}`,
+          `output content classList should contain word-wrap and scrollable ${inserted.classList.value}`,
         );
       }
       assert.ok(
@@ -219,12 +219,12 @@ suite("Notebook builtin output renderer", () => {
       );
       assert.ok(
         outputElement.classList.contains("remove-padding"),
-        `Padding should be removed for non-scrollable outputs: ${outputElement.classList}`,
+        `Padding should be removed for non-scrollable outputs: ${outputElement.classList.value}`,
       );
       assert.ok(
         !outputElement.classList.contains("word-wrap") &&
           !inserted.classList.contains("scrollable"),
-        `output content classList should not contain word-wrap and scrollable ${inserted.classList}`,
+        `output content classList should not contain word-wrap and scrollable ${inserted.classList.value}`,
       );
       assert.ok(
         inserted.innerHTML.indexOf(">content</") > -1,
@@ -497,7 +497,7 @@ suite("Notebook builtin output renderer", () => {
     assert.ok(
       outputElement.classList.contains("word-wrap") &&
         inserted.classList.contains("scrollable"),
-      `output content classList should contain word-wrap and scrollable ${inserted.classList}`,
+      `output content classList should contain word-wrap and scrollable ${inserted.classList.value}`,
     );
     assert.ok(
       inserted.innerHTML.indexOf(">Expected type `str`, but received type") >
@@ -808,7 +808,7 @@ suite("Notebook builtin output renderer", () => {
     assert.ok(
       outputElement.classList.contains("word-wrap") &&
         inserted.classList.contains("scrollable"),
-      `output content classList should contain word-wrap and scrollable ${inserted.classList}`,
+      `output content classList should contain word-wrap and scrollable ${inserted.classList.value}`,
     );
   });
 

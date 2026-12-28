@@ -7,15 +7,27 @@ import type * as MarkdownIt from "markdown-it";
 import type * as MarkdownItToken from "markdown-it/lib/token";
 import type { RendererContext } from "vscode-notebook-renderer";
 
-interface MarkdownItRenderer {
-  extendMarkdownIt(fn: (md: MarkdownIt) => void): void;
+function isMarkdownRenderer(
+  value: unknown,
+): value is { extendMarkdownIt(fn: (md: MarkdownIt) => void): void } {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    "extendMarkdownIt" in value &&
+    typeof value.extendMarkdownIt === "function"
+  );
+}
+interface MarkdownEnv {
+  outputItem: {
+    metadata?: { attachments?: Record<string, Record<string, string>> };
+  };
 }
 
 export async function activate(ctx: RendererContext<void>) {
-  const markdownItRenderer = (await ctx.getRenderer(
+  const markdownItRenderer = await ctx.getRenderer(
     "vscode.markdown-it-renderer",
-  )) as MarkdownItRenderer | any;
-  if (!markdownItRenderer) {
+  );
+  if (!isMarkdownRenderer(markdownItRenderer)) {
     throw new Error(`Could not load 'vscode.markdown-it-renderer'`);
   }
 
@@ -25,7 +37,7 @@ export async function activate(ctx: RendererContext<void>) {
       tokens: MarkdownItToken[],
       idx: number,
       options,
-      env,
+      env: MarkdownEnv,
       self,
     ) => {
       const token = tokens[idx];

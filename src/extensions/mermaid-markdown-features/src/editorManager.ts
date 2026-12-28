@@ -61,13 +61,13 @@ export class MermaidEditorManager
     this._registerPreview(preview);
   }
 
-  public async deserializeWebviewPanel(
+  public deserializeWebviewPanel(
     webviewPanel: vscode.WebviewPanel,
     state: MermaidPreviewState,
   ): Promise<void> {
     if (!state?.mermaidSource) {
       webviewPanel.webview.html = this._getErrorHtml();
-      return;
+      return Promise.resolve();
     }
 
     const webviewId = getWebviewId(state.mermaidSource);
@@ -81,6 +81,7 @@ export class MermaidEditorManager
     );
 
     this._registerPreview(preview);
+    return Promise.resolve();
   }
 
   private _registerPreview(preview: MermaidPreview): void {
@@ -254,7 +255,7 @@ class MermaidPreview extends Disposable {
 				<meta name="viewport" content="width=device-width, initial-scale=1.0">
 				<title>Mermaid Diagram</title>
 				<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'nonce-${nonce}'; style-src ${this._webviewPanel.webview.cspSource} 'unsafe-inline'; font-src data:;" />
-				<link rel="stylesheet" type="text/css" href="${codiconsUri}">
+				<link rel="stylesheet" type="text/css" href="${codiconsUri.toString()}">
 				<style>
 					html, body {
 						margin: 0;
@@ -317,7 +318,7 @@ class MermaidPreview extends Disposable {
 				<pre class="mermaid">
 					${escapeHtmlText(this._mermaidSource)}
 				</pre>
-				<script type="module" nonce="${nonce}" src="${scriptUri}"></script>
+				<script type="module" nonce="${nonce}" src="${scriptUri.toString()}"></script>
 			</body>
 			</html>`;
   }

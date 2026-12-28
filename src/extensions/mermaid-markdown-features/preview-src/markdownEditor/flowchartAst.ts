@@ -440,7 +440,7 @@ function readNodeDecl(
       length: closeIdx - contentStart,
     };
     const trimmed = rawLabel.trim();
-    let label = rawLabel;
+    let label: string;
     let labelSpan: SourceSpan = rawLabelSpan;
     if (
       trimmed.length >= 2 &&
