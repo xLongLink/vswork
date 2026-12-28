@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { appendFileSync, readFileSync } from 'node:fs';
-import { classifier, type PathConfig } from './classify.ts';
+import { classifier, parseConfig, type PathConfig } from './classify.ts';
 import { dependencyImpact, runnerImpact, runnerScripts, type PackageConfig, type RunnerRoot } from './packageImpact.ts';
 
 interface Config extends PathConfig {
@@ -76,7 +76,7 @@ export function fullSuiteReason(
 }
 
 if (import.meta.main) {
-	const config = Bun.JSONC.parse(await Bun.file(import.meta.dir + '/vscode.jsonc').text()) as Config;
+	const config = parseConfig(readFileSync(import.meta.dir + '/vscode.jsonc', 'utf8'));
 	const base = process.argv[2];
 	const changed = (await Bun.$`git diff --name-only --no-renames -z ${base} HEAD --`.text()).split('\0').filter(Boolean);
 	const files = (await Bun.$`git ls-files -z`.text()).split('\0').filter(Boolean);

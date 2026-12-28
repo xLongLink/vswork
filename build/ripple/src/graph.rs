@@ -213,7 +213,7 @@ impl Graph {
 				IMPLICIT_METHODS
 					.iter()
 					.copied()
-					.chain(config.implicit_methods.iter().map(String::as_str)),
+					.chain(config.settings.implicit_methods.iter().map(String::as_str)),
 			)?
 			.into_iter()
 			.map(|id| id.to_string())

@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { parseConfig } from '../ripple/classify.ts';
 import { blobs, changes, firstParentCommits, repoRoot, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
@@ -161,6 +162,28 @@ test('shared runner packages run all tests while integration dependencies stay s
 	assert.ok(shared.runAll);
 	assert.equal(shared.runAllIntegration, undefined);
 	assert.ok(select({}, ['helper.ts']).runAllIntegration);
+});
+
+test('Ripple rejects duplicate schema fields but uses the last valid value of a repeated trigger', () => {
+	assert.throws(() => parseConfig(String.raw`{"modules": [], "mod\u0075les" /* duplicate */ : []}`), /duplicate field `modules`/);
+	assert.throws(() => parseConfig('{"modules": [], "tests": {"unit": [], "unit": []}}'), /duplicate field `unit`/);
+	assert.throws(() => parseConfig('{"modules": [], "runEverything": {"runner": false, "runner": []}}'), /runEverything.runner/);
+	const config = parseConfig(`{
+		"modules": [],
+		"runEverything": {"runner": ["old/**"], "runner": ["new/**"],},
+	}`);
+	const full = (path: string) => fullSuiteReason(config, new Set([path]), new Set(), () => '');
+	assert.equal(full('old/main.js'), undefined);
+	assert.equal(full('new/main.js'), 'runner (new/main.js)');
+});
+
+test('Ripple validates the full configuration before planning tests', () => {
+	assert.throws(() => parseConfig('{}'), /missing field `modules`/);
+	assert.throws(() => parseConfig('{"modules": [], "packages": {"testScript": []}}'), /unknown field `testScript`/);
+	assert.throws(() => parseConfig('{"modules": [], "pure": {"functions": [null]}}'), /pure.functions/);
+	for (const input of [`{'modules': []}`, '{"modules": []} {}', '{"modules": [', String.raw`{"modules": ["\x61"]}`]) {
+		assert.throws(() => parseConfig(input), SyntaxError);
+	}
 });
 
 test('Ripple checks exclusions per trigger and orders overlapping reasons by UTF-8 bytes', () => {

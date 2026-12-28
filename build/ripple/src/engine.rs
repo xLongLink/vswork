@@ -512,7 +512,7 @@ fn select(
 	}
 	// An injected global changes with its file, and with package.json only when a field that code
 	// can read changes.
-	for (name, file) in &config.injected_globals {
+	for (name, file) in &config.settings.injected_globals {
 		let changed = if file == "package.json" {
 			deps.as_ref().is_some_and(|d| d.package_json)
 		} else {
