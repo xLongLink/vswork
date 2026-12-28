@@ -6,17 +6,14 @@
 import * as dom from '@vswork/core/browser/dom.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { createChatImageHoverContent } from '../../../../src/browser/chatImagePreview.js';
+import { readImageHoverFixture } from '../fixtureResourceLoader.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 
-async function renderImageHover(context: ComponentFixtureContext, fixtureUrl: URL, name: string): Promise<void> {
+async function renderImageHover(context: ComponentFixtureContext, layout: 'portrait' | 'wide', name: string): Promise<void> {
 	const { container, disposableStore } = context;
 	container.style.padding = '24px';
 	container.style.backgroundColor = 'var(--vscode-sideBar-background)';
-	const response = await fetch(fixtureUrl);
-	if (!response.ok) {
-		throw new Error(`Failed to load image hover fixture ${name}: ${response.status} ${response.statusText}`);
-	}
-	const imageData = new Uint8Array(await response.arrayBuffer());
+	const imageData = await readImageHoverFixture(layout);
 	let markLoaded!: () => void;
 	let markFailed!: (error: Error) => void;
 	const loaded = new Promise<void>((resolve, reject) => {
@@ -57,11 +54,11 @@ export default defineThemedFixtureGroup(
 	{
 		ImageHover_Landscape: defineComponentFixture({
 			labels: { kind: 'screenshot' },
-			render: context => renderImageHover(context, new URL('./media/image-hover-wide.png', import.meta.url), 'refined-swipe-right-320')
+			render: context => renderImageHover(context, 'wide', 'refined-swipe-right-320')
 		}),
 		ImageHover_Portrait: defineComponentFixture({
 			labels: { kind: 'screenshot' },
-			render: context => renderImageHover(context, new URL('./media/image-hover-portrait.png', import.meta.url), 'refined-chat-320')
+			render: context => renderImageHover(context, 'portrait', 'refined-chat-320')
 		})
 	}
 );

@@ -1,4 +1,7 @@
-/* SPDX-License-Identifier: MIT */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
 
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -53,6 +56,10 @@ for (const file of bundle.outputs) {
 }
 const wasm = 'node_modules/vscode-oniguruma/release/onig.wasm';
 assets.set(`/${wasm}`, Bun.file(path.join(root, wasm)));
+const media = 'src/workbench/tests/browser/componentFixtures/chat/media';
+for (const name of new Bun.Glob('*.png').scanSync(path.join(root, media))) {
+	assets.set(`/${media}/${name}`, Bun.file(path.join(root, media, name)));
+}
 for (const file of new Bun.Glob('extensions/*/{fileicons,icons,syntaxes}/**/*').scanSync(path.join(root, 'src'))) {
 	const resource = Bun.file(path.join(root, 'src', file));
 	const url = encodeURI(`/${file.replaceAll('\\', '/')}`);

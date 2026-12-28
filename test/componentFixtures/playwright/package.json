@@ -5,9 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "bun run --bun playwright test",
-    "test:headed": "bun run test --headed",
-    "test:debug": "bun run test --debug"
+    "test": "bun run --bun playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

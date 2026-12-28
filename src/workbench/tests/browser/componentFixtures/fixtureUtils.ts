@@ -21,7 +21,6 @@ import { URI } from '@vswork/core/common/uri.js';
 import { $, ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
 import { getBaseLayerHoverDelegate, setBaseLayerHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate2.js';
 import { disableScrollbarRevealOnScroll } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
-// eslint-disable-next-line local/code-import-patterns
 import '../../../src/browser/media/style.css';
 // Import auxiliaryBarPart.css here (before any contrib/chat CSS) so the cascade
 // matches the product: chat.css loads later and overrides the auxiliarybar

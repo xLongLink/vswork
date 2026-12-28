@@ -57,6 +57,7 @@ import { ISessionsManagementService } from '../../../../src/contrib/sessions/com
 import { ISessionHost, SessionHostKind } from '../../../../src/services/sessions/browser/sessionHost.js';
 import { ISessionsProvidersService } from '../../../../src/contrib/sessions/browser/sessionsProvidersService.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, type ServiceRegistration } from '../fixtureUtils.js';
+import { readImageHoverFixture } from '../fixtureResourceLoader.js';
 import { registerChatFixtureServices } from '../chat/chatFixtureUtils.js';
 import { IFixtureMessage, renderChatWidget } from '../chat/chatWidget.fixture.js';
 import { createFixtureGitHubService, createFixtureWorkbenchGitHubService } from './githubFixtureUtils.js';
@@ -307,10 +308,7 @@ function registerSessionChatPillFixtureServices(registration: ServiceRegistratio
 // ============================================================================
 
 async function createImageReferenceContent(resource: URI): Promise<IFileContent> {
-	const fixtureUrl = resource.path.includes('refined-chat')
-		? new URL('../chat/media/image-hover-portrait.png', import.meta.url)
-		: new URL('../chat/media/image-hover-wide.png', import.meta.url);
-	const value = VSBuffer.wrap(new Uint8Array(await (await fetch(fixtureUrl)).arrayBuffer()));
+	const value = VSBuffer.wrap(await readImageHoverFixture(resource.path.includes('refined-chat') ? 'portrait' : 'wide'));
 	return {
 		resource,
 		name: resource.path.split('/').at(-1) ?? resource.path,
