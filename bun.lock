@@ -96,7 +96,6 @@
         "cookie": "^0.7.2",
         "dompurify": "3.5.0",
         "events": "^3.3.0",
-        "innosetup": "^6.4.1",
         "js-yaml": "^4.2.0",
         "jsonc-parser": "3.3.1",
         "marked": "14.0.0",
@@ -201,6 +200,9 @@
         "@vswork/platform": "workspace:*",
         "@vswork/sessions": "workspace:*",
         "minimist": "^1.2.8",
+      },
+      "devDependencies": {
+        "innosetup": "^6.4.1",
       },
       "optionalDependencies": {
         "windows-foreground-love": "0.6.1",

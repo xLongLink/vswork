@@ -29,6 +29,7 @@ ignorePatterns = [
 	"src/extensions/**/*.test.ts",
 	"src/extensions/**/colorize-fixtures/**",
 	"src/extensions/**/dist/**",
+	"src/*/dist/**",
 	"src/extensions/**/out*/**",
 	"src/extensions/**/*-out/**",
 	"src/extensions/configuration-editing/build/inline-allOf.ts",

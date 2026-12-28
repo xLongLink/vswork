@@ -7,6 +7,7 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
+		"bundle": "bun run --cwd ../.. bundle mobile",
 		"build": "bun ../../build/client/component.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun ../../build/client/component.ts test"

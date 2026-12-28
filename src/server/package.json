@@ -7,10 +7,14 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
+		"bundle": "bun run --cwd ../.. bundle server",
+		"bundle:web": "bun run --cwd ../.. bundle server-web",
+		"package": "bun run --cwd ../.. task vscode-reh-min",
+		"package:web": "bun run --cwd ../.. task vscode-reh-web-min",
 		"build": "bun ../../build/client/component.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun ../../build/client/component.ts test",
-		"dev": "bun run build && bun ../../build/scripts/code-server.mts"
+		"dev": "bun ../../build/client/component.ts assemble && bun ../../build/scripts/code-server.mts"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",

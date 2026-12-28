@@ -7,10 +7,12 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
+		"bundle": "bun run --cwd ../.. bundle web",
+		"package": "bun build/package.ts --minify",
 		"build": "bun ../../build/client/component.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun run --cwd ../.. check-mobile-boundary",
-		"dev": "bun run build && bun ../../build/scripts/code-web.mts"
+		"dev": "bun ../../build/client/component.ts assemble && bun ../../build/scripts/code-web.mts"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",

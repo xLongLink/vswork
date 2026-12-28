@@ -13,7 +13,7 @@ export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 /** Keeps build I/O comfortably below the Windows CRT's 8192 file-handle limit. */
 export const MAX_CONCURRENT_FILE_OPERATIONS = 256;
 
-export async function transpileFiles(root: string, outDir: string, entrypoints: string[], embedSources = false): Promise<void> {
+export async function transpileFiles(root: string, outDir: string | ((source: string) => string), entrypoints: string[], embedSources = false): Promise<void> {
 	if (!entrypoints.length) {
 		return;
 	}
@@ -40,7 +40,8 @@ export async function transpileFiles(root: string, outDir: string, entrypoints: 
 		const encoded = Buffer.from(JSON.stringify(map)).toString('base64');
 		const source = output.path.replaceAll('\\', '/').replace(/^\.\//, '');
 		const code = linkModules(source, adjustEsmUrl(await output.text()));
-		await write(path.join(outDir, runtimePath(source)), `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
+		const destination = typeof outDir === 'string' ? path.join(outDir, runtimePath(source)) : outDir(source);
+		await write(destination, `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
 	});
 }
 
@@ -92,10 +93,22 @@ export function isClientSource(file: string): boolean {
 	return root === 'src' && !['cli', 'extensions', 'resources'].includes(name) && (!moduleRoots.has(name) || dir === 'src') && !file.includes('/node_modules/');
 }
 
-export function clientFiles(exclude: string[] = [], cwd = path.resolve('src'), components = [...moduleRoots.keys()]) {
+export function workspaceOutput(source: string): string | undefined {
+	const [name, dir] = source.split('/');
+	if (dir === 'src' && moduleRoots.has(name) && !source.includes('/test/')) {
+		return path.join('src', name, 'dist', runtimePath(source));
+	}
+	return undefined;
+}
+
+export function clientFiles(exclude: string[] = [], cwd = path.resolve('src'), components = [...moduleRoots.keys()], includeShared = true) {
 	const sources: string[] = [];
 	const resources: string[] = [];
-	for (const entry of fs.globSync(['typings/**/*', 'vscode-dts/**/*', ...components.map(name => `${name}/src/**/*`)], {
+	const patterns = components.map(name => `${name}/src/**/*`);
+	if (includeShared) {
+		patterns.push('typings/**/*', 'vscode-dts/**/*');
+	}
+	for (const entry of fs.globSync(patterns, {
 		cwd, withFileTypes: true,
 		exclude: ['**/node_modules/**', ...exclude]
 	})) {
@@ -147,34 +160,40 @@ export async function applyIncrementalClientChanges(repoRoot: string, outDir: st
 
 	const operations = await mapWithConcurrency([...destinations], MAX_CONCURRENT_FILE_OPERATIONS, async destination => {
 		const destinationPath = path.join(repoRoot, outDir, runtimePath(destination));
+		const dist = outDir === 'out' ? workspaceOutput(destination) : undefined;
+		const outputs = dist ? [destinationPath, path.join(repoRoot, dist)] : [destinationPath];
 		const resourceSource = path.join(repoRoot, 'src', destination);
 
 		if (!resourceSource.endsWith('.ts') && await isFile(resourceSource)) {
-			return { destinationPath, sourcePath: resourceSource, kind: 'copy' as const };
+			return { outputs, sourcePath: resourceSource, kind: 'copy' as const };
 		}
 
 		if (destination.endsWith('.js')) {
 			const typeScriptSource = path.join(repoRoot, 'src', destination.slice(0, -'.js'.length) + '.ts');
 			if (await isFile(typeScriptSource) && !typeScriptSource.endsWith('.d.ts')) {
-				return { destinationPath, sourcePath: typeScriptSource, kind: 'transpile' as const };
+				return { outputs, sourcePath: typeScriptSource, kind: 'transpile' as const };
 			}
 		}
 
 		if (await isFile(resourceSource)) {
-			return { destinationPath, sourcePath: resourceSource, kind: 'copy' as const };
+			return { outputs, sourcePath: resourceSource, kind: 'copy' as const };
 		}
 
-		return { destinationPath, kind: 'remove' as const };
+		return { outputs, kind: 'remove' as const };
 	});
 
 	for (const operation of operations) {
 		if (operation.kind === 'remove') {
-			await fs.promises.rm(operation.destinationPath, { recursive: true, force: true });
+			for (const file of operation.outputs) {
+				await fs.promises.rm(file, { recursive: true, force: true });
+			}
 		}
 	}
 	for (const operation of operations) {
-		if (operation.kind !== 'remove' && await isDirectory(operation.destinationPath)) {
-			await fs.promises.rm(operation.destinationPath, { recursive: true, force: true });
+		for (const file of operation.outputs) {
+			if (operation.kind !== 'remove' && await isDirectory(file)) {
+				await fs.promises.rm(file, { recursive: true, force: true });
+			}
 		}
 	}
 
@@ -182,7 +201,10 @@ export async function applyIncrementalClientChanges(repoRoot: string, outDir: st
 	await transpileFiles(path.join(repoRoot, 'src'), path.join(repoRoot, outDir), sources);
 	await mapWithConcurrency(operations, MAX_CONCURRENT_FILE_OPERATIONS, async operation => {
 		if (operation.kind === 'copy') {
-			await copyFile(operation.sourcePath, operation.destinationPath);
+			await copyFile(operation.sourcePath, operation.outputs[0]);
+		}
+		if (operation.kind !== 'remove' && operation.outputs[1]) {
+			await copyFile(operation.outputs[0], operation.outputs[1]);
 		}
 	});
 }

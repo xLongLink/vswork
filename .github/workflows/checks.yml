@@ -22,6 +22,8 @@ on:
       - 'build/extensions/**'
       - 'build/bundle/**'
       - 'build/tasks/**'
+      - 'src/*/build/**'
+      - 'src/desktop/packaging/**'
       - 'build/ripple/**'
       - 'build/artcraft/**'
       - '.github/actions/prepare-linux/**'

@@ -8,7 +8,8 @@ for multiple AI agents.
 
 - DO keep product code and assets in `src/`.
 - DO keep standalone test suites and automation in `test/`.
-- DO keep build tools, development scripts, and packaging inputs in `build/`.
+- DO keep shared build tools and development scripts in `build/`.
+- DO keep target-specific build tasks in `src/<component>/build/`.
 - DO preserve `extensions/` and `resources/` at the application root in packaged builds.
 
 ```text
@@ -19,7 +20,6 @@ vswork/                # Repository root
 │   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
 │   ├── lint/          # Custom Oxlint rules and their tests
-│   ├── packaging/     # Linux and Windows installer inputs
 │   ├── runtimes/      # Server and web dependency manifests
 │   └── scripts/       # Commands to launch, test, and maintain VSWork
 ├── src/               # Product source and assets
@@ -27,6 +27,8 @@ vswork/                # Repository root
 │   ├── cli/           # Rust command-line client and remote tunnels
 │   ├── core/          # Shared utilities, bootstrap and localization
 │   ├── desktop/       # Electron entry points and native windows
+│   │   ├── build/     # Desktop packages and installers
+│   │   └── packaging/ # Linux and Windows installer inputs
 │   ├── editor/        # Code editor and Monaco
 │   ├── extensions/    # Built-in extensions, themes, and language support
 │   ├── platform/      # Platform services and shared Agent Host contracts
@@ -59,16 +61,26 @@ root with `bun run setup`. The Rust CLI uses Cargo in `src/cli/`.
 
 ## Build and verify
 
-Run `bun run build`, `bun run check`, or `bun run test` inside the
-component. Component builds emit the selected projects and their dependencies
-into `out/`. Desktop, web and server also support `bun run dev`.
+Run `bun run build`, `bun run check`, or `bun run test` inside a component.
+Each build writes production modules and assets to that component's `dist/`.
+Dependencies build into their own `dist/` directories. The files use runtime
+paths so the root build can combine them in `out/`. Tests and development
+launchers use the assembled tree.
 
-At the root, `bun run build --force` rebuilds the client and extensions.
+| Workspace | Additional commands |
+| --- | --- |
+| `desktop`, `web`, `server` | `bun run dev`, `bun run bundle`, `bun run package` |
+| `server` | `bun run bundle:web`, `bun run package:web` |
+| `editor` | `bun run package` builds Monaco |
+| `sessions` | `bun run bundle` builds the mobile app |
+
+At the root, `bun run build` updates changed outputs. Use `--force` to
+rebuild all workspaces and extensions.
 `bun run compile` includes type checks. `bun run test` runs build tooling
 tests. `bun run test-node` runs application tests after a build.
 `bun run package` packages the current desktop platform.
 
-- DON'T edit generated `out/` or `out-src-*` trees.
+- DON'T edit generated `dist/`, `out/` or `out-src-*` trees.
 - DO keep packaged entry points and `vs/` runtime module IDs stable.
 - DO update `build/client/layout.ts` and `build/ripple/vscode.jsonc` when moving module roots.
 - DO verify affected bundles when changing module paths, worker entry points or localization.
