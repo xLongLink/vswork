@@ -11,6 +11,9 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::sync::Arc;
 
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+
 use crate::analyze::{
 	ExportTarget, FileFacts, Heritage, IMPLICIT_METHODS, Imported, Ref, TypeOrigin, name_id,
 };
@@ -43,34 +46,9 @@ impl Snapshot {
 		self.find(path)
 			.map_or(Role::Asset, |i| self.entries[i as usize].role)
 	}
-
-	/// The file that a module path names, such as `src/a.ts` for `src/a.js`, if it exists.
-	pub fn resolve_file(&self, p: &str) -> Option<u32> {
-		let candidates: Vec<String> = if let Some(stem) = p.strip_suffix(".js") {
-			vec![format!("{stem}.ts"), format!("{stem}.tsx"), p.to_owned()]
-		} else if let Some(stem) = p.strip_suffix(".mjs") {
-			vec![format!("{stem}.mts"), p.to_owned()]
-		} else {
-			vec![
-				p.to_owned(),
-				format!("{p}.ts"),
-				format!("{p}/index.ts"),
-				format!("{p}.js"),
-			]
-		};
-		candidates.iter().find_map(|c| self.find(c))
-	}
-
-	/// Entries inside a directory.
-	pub fn under(&self, dir: &str) -> Range<usize> {
-		let prefix = format!("{}/", dir.trim_end_matches('/'));
-		let start = self.entries.partition_point(|e| *e.path < *prefix);
-		let end = start + self.entries[start..].partition_point(|e| e.path.starts_with(&prefix));
-		start..end
-	}
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
 enum Res {
 	None,
 	File(u32),
@@ -123,21 +101,6 @@ pub const BUILTINS: &[&str] = &[
 	"worker_threads",
 	"zlib",
 ];
-
-/// The npm package that a module specifier such as `@scope/pkg/sub` loads: none for paths, URLs
-/// and Node.js built-in modules.
-pub fn package_name(spec: &str) -> Option<String> {
-	if spec.starts_with(['.', '/']) || spec.starts_with("node:") || spec.contains("://") {
-		return None;
-	}
-	let mut segments = spec.split('/');
-	let name = match (spec.starts_with('@'), segments.next(), segments.next()) {
-		(true, Some(scope), Some(pkg)) => format!("{scope}/{pkg}"),
-		(false, Some(pkg), _) => pkg.to_owned(),
-		_ => return None,
-	};
-	(!BUILTINS.contains(&name.as_str())).then_some(name)
-}
 
 /// Something a module loads when it is evaluated.
 #[derive(Clone, PartialEq, Eq)]
@@ -192,26 +155,64 @@ fn test_data_folders(snap: &Snapshot) -> Vec<(&str, Vec<(&str, Vec<u32>)>)> {
 	list
 }
 
-/// The path that a relative path names from a directory, unless it leaves the repository.
-pub fn join(dir: &str, rel: &str) -> Option<String> {
-	let mut parts: Vec<&str> = dir.split('/').filter(|s| !s.is_empty()).collect();
-	for seg in rel.split('/') {
-		match seg {
-			"" | "." => {}
-			".." => {
-				parts.pop()?;
-			}
-			s => parts.push(s),
-		}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Resolved {
+	resolutions: Vec<Box<[Res]>>,
+	packages: Vec<String>,
+	reads: Vec<Box<str>>,
+	data_dirs: Vec<DataPattern>,
+}
+
+fn resolve(snap: &Snapshot, config: &Config) -> Result<Resolved> {
+	#[derive(Serialize)]
+	#[serde(untagged)]
+	enum Spec<'a> {
+		Import(&'a str),
+		Path(&'a str, bool, &'a Option<(String, String)>),
 	}
-	Some(parts.join("/"))
+	#[derive(Serialize)]
+	struct Input<'a> {
+		aliases: &'a [(String, String)],
+		builtins: &'a [&'a str],
+		entries: Vec<(&'a str, Option<Vec<Spec<'a>>>)>,
+	}
+	let entries = snap
+		.entries
+		.iter()
+		.map(|e| {
+			let specs = e.facts.as_ref().map(|facts| {
+				facts
+					.specs
+					.iter()
+					.map(|s| {
+						if s.root || s.data.is_some() {
+							Spec::Path(&s.specifier, s.root, &s.data)
+						} else {
+							Spec::Import(&s.specifier)
+						}
+					})
+					.collect()
+			});
+			(e.path.as_ref(), specs)
+		})
+		.collect();
+	let input = Input {
+		aliases: config.aliases(),
+		builtins: BUILTINS,
+		entries,
+	};
+	crate::deps::run_bun(std::collections::BTreeMap::from([("graph", input)]), |_| {
+		anyhow::bail!("unexpected script request")
+	})
 }
 
 struct Linker<'s> {
 	snap: &'s Snapshot,
-	config: &'s Config,
 	base: &'s [u32],
-	res: Vec<Option<Box<[Res]>>>,
+	res: Vec<Box<[Res]>>,
+	linked: Vec<bool>,
+	package_names: Vec<String>,
 	memo: HashMap<(u32, Box<str>), Vec<u32>>,
 	/// The node standing for the surface of each module that code references as a whole (see
 	/// `surface`), and the ones whose edges are still to be added.
@@ -220,10 +221,8 @@ struct Linker<'s> {
 	packages: HashMap<String, u32>,
 	globals: HashMap<String, u32>,
 	reads: Vec<Box<str>>,
-	read_index: HashMap<Box<str>, u32>,
 	/// Computed paths: (directory, static start, static end of the path in the directory).
 	data_dirs: Vec<DataPattern>,
-	data_dir_index: HashMap<DataPattern, u32>,
 	file_nodes_end: u32,
 	next: u32,
 }
@@ -266,132 +265,23 @@ impl<'s> Linker<'s> {
 			.map_or(v, |i| self.base[f] + members[i].1)
 	}
 
-	fn package(&mut self, spec: &str) -> Res {
-		let Some(name) = package_name(spec) else {
-			return Res::None;
-		};
-		if let Some(&id) = self.packages.get(&name) {
-			return Res::Pkg(id);
-		}
-		let id = self.next;
-		self.next += 1;
-		self.packages.insert(name, id);
-		Res::Pkg(id)
-	}
-
-	fn resolve_path(&mut self, p: &str) -> Res {
-		if let Some(i) = self.snap.resolve_file(p) {
-			return Res::File(i);
-		}
-		let p = p.trim_end_matches('/');
-		let range = self.snap.under(p);
-		if !range.is_empty() {
-			if let Some(&d) = self.read_index.get(p) {
-				return Res::Read(d);
-			}
-			// Tests that read a folder read data (fixtures, media, scripts). Strings that name a
-			// folder of source code are almost always path manipulation.
-			let code = self.snap.entries[range.clone()]
-				.iter()
-				.filter(|e| e.role.is_module())
-				.count();
-			if code * 2 > range.len() && range.len() > 30 {
-				return Res::None;
-			}
-			return Res::Read(self.read(p));
-		}
-		Res::None
-	}
-
-	/// The id of a file or directory read by path.
-	fn read(&mut self, p: &str) -> u32 {
-		if let Some(&d) = self.read_index.get(p) {
-			return d;
-		}
-		let d = self.reads.len() as u32;
-		self.reads.push(p.into());
-		self.read_index.insert(p.into(), d);
-		d
-	}
-
-	/// The data files that a computed path can name: those under the folder it starts in whose path
-	/// in that folder has its static start and end. The folder must be specific enough: not a
-	/// top-level folder such as `src/vs`.
-	fn data_dir(&mut self, from: &str, spec: &str, root: bool, start: &str, end: &str) -> Res {
-		let relative =
-			spec == "." || spec == ".." || spec.starts_with("./") || spec.starts_with("../");
-		let path = if root {
-			Some(spec.to_owned())
-		} else if relative {
-			join(from.rsplit_once('/').map_or("", |(d, _)| d), spec)
-		} else {
-			self.config.resolve_alias(&format!("{spec}/"))
-		};
-		let Some(path) = path else {
-			return Res::None;
-		};
-		let path = path.trim_end_matches('/');
-		let range = self.snap.under(path);
-		if path.matches('/').count() < 2
-			|| !self.snap.entries[range].iter().any(|e| {
-				!e.role.is_module() && matches_data_pattern(start, end, &e.path[path.len() + 1..])
-			}) {
-			return Res::None;
-		}
-		let pattern: DataPattern = (path.into(), start.into(), end.into());
-		if let Some(&d) = self.data_dir_index.get(&pattern) {
-			return Res::DataDir(d);
-		}
-		let d = self.data_dirs.len() as u32;
-		self.data_dirs.push(pattern.clone());
-		self.data_dir_index.insert(pattern, d);
-		Res::DataDir(d)
-	}
-
-	fn resolve_specifier(&mut self, from: &str, spec: &str) -> Res {
-		if spec.starts_with("./") || spec.starts_with("../") {
-			let dir = from.rsplit_once('/').map_or("", |(d, _)| d);
-			match join(dir, spec) {
-				Some(p) => self.resolve_path(&p),
-				None => Res::None,
-			}
-		} else if let Some(p) = self.config.resolve_alias(spec) {
-			self.resolve_path(&p)
-		} else if spec.starts_with('/') || spec.starts_with('.') || spec.contains("://") {
-			Res::None
-		} else {
-			self.package(spec)
-		}
-	}
-
 	fn spec_res(&mut self, f: u32, spec: u32) -> Res {
-		if self.res[f as usize].is_none() {
-			let snap = self.snap;
-			let entry = &snap.entries[f as usize];
-			let facts = entry.facts.as_ref().expect("only code files have specs");
-			let resolved: Vec<Res> = facts
-				.specs
-				.iter()
-				.map(|s| {
-					if let Some((start, end)) = &s.data {
-						self.data_dir(&entry.path, &s.specifier, s.root, start, end)
-					} else if s.root {
-						// No module specifier is a path from the repository root, so code reads the
-						// file that such a string names, or the string only looks like a path (the
-						// files of a fake tree). It depends on the file's content, never on what a
-						// module it names loads.
-						match self.resolve_path(&s.specifier) {
-							Res::File(t) => Res::Read(self.read(&snap.entries[t as usize].path)),
-							r => r,
-						}
-					} else {
-						self.resolve_specifier(&entry.path, &s.specifier)
-					}
-				})
-				.collect();
-			self.res[f as usize] = Some(resolved.into_boxed_slice());
+		let file = f as usize;
+		// Allocate package nodes in first-use order alongside globals and module surfaces.
+		if !self.linked[file] {
+			for target in &mut self.res[file] {
+				if let Res::Pkg(index) = target {
+					let name = std::mem::take(&mut self.package_names[*index as usize]);
+					*index = *self.packages.entry(name).or_insert_with(|| {
+						let id = self.next;
+						self.next += 1;
+						id
+					});
+				}
+			}
+			self.linked[file] = true;
 		}
-		self.res[f as usize].as_ref().unwrap()[spec as usize]
+		self.res[file][spec as usize]
 	}
 
 	fn resolve_export(&mut self, f: u32, name: &str, depth: u32) -> Vec<u32> {
@@ -668,7 +558,7 @@ pub struct Graph {
 }
 
 impl Graph {
-	pub fn build(snap: &Snapshot, config: &Config) -> Self {
+	pub fn build(snap: &Snapshot, config: &Config) -> Result<Self> {
 		let n = snap.entries.len();
 		let mut base = Vec::with_capacity(n);
 		let mut next = 0u32;
@@ -676,20 +566,20 @@ impl Graph {
 			base.push(next);
 			next += e.facts.as_ref().map_or(1, |f| f.decls.len() as u32);
 		}
+		let resolved = resolve(snap, config)?;
 		let mut linker = Linker {
 			snap,
-			config,
 			base: &base,
-			res: vec![None; n],
+			res: resolved.resolutions,
+			linked: vec![false; n],
+			package_names: resolved.packages,
 			memo: HashMap::new(),
 			surfaces: HashMap::new(),
 			new_surfaces: Vec::new(),
 			packages: HashMap::new(),
 			globals: HashMap::new(),
-			reads: Vec::new(),
-			read_index: HashMap::new(),
-			data_dirs: Vec::new(),
-			data_dir_index: HashMap::new(),
+			reads: resolved.reads,
+			data_dirs: resolved.data_dirs,
 			file_nodes_end: next,
 			next,
 		};
@@ -804,7 +694,8 @@ impl Graph {
 			let reads = loaders.reach(roots);
 			for (folder, tests) in folders {
 				for f in tests.into_iter().filter(|&f| reads[f as usize]) {
-					read_refs.push((linker.read(folder), base[f as usize], f));
+					read_refs.push((linker.reads.len() as u32, base[f as usize], f));
+					linker.reads.push(folder.into());
 				}
 			}
 		}
@@ -982,7 +873,7 @@ impl Graph {
 			}
 		}
 		let swapped: Vec<(u32, u32)> = edges.iter().copied().collect();
-		Self {
+		Ok(Self {
 			reads,
 			data_dirs,
 			globals,
@@ -1007,7 +898,7 @@ impl Graph {
 			packages,
 			surfaces,
 			unresolved,
-		}
+		})
 	}
 
 	pub fn node_count(&self) -> usize {

@@ -96,8 +96,8 @@ pub fn harness_modules(
 	Ok(result.modules)
 }
 
-fn run_bun<T: serde::de::DeserializeOwned>(
-	input: serde_json::Value,
+pub fn run_bun<T: serde::de::DeserializeOwned>(
+	input: impl Serialize,
 	mut scan: impl FnMut(&str) -> Result<Vec<String>>,
 ) -> Result<T> {
 	// Embed the same classifier as CI so historical revisions supply data only.
@@ -113,27 +113,21 @@ fn run_bun<T: serde::de::DeserializeOwned>(
 		.stdout(Stdio::piped())
 		.spawn()
 		.context("cannot start Bun for dependency analysis")?;
-	#[derive(Deserialize)]
-	#[serde(untagged)]
-	enum Reply<T> {
-		Scan(Vec<String>),
-		Done(T),
-	}
 	let mut exchange = || -> Result<T> {
 		let mut stdin = child.stdin.take().context("missing Bun stdin")?;
 		let stdout = child.stdout.take().context("missing Bun stdout")?;
 		writeln!(stdin, "{}", serde_json::to_string(&input)?)?;
 		for line in BufReader::new(stdout).lines() {
-			match serde_json::from_str(&line?)? {
-				Reply::Done(impact) => return Ok(impact),
-				Reply::Scan(paths) => {
-					let imports = paths
-						.iter()
-						.map(|path| scan(path))
-						.collect::<Result<Vec<_>>>()?;
-					writeln!(stdin, "{}", serde_json::to_string(&imports)?)?;
-				}
+			let line = line?;
+			if !line.starts_with('[') {
+				return Ok(serde_json::from_str(&line)?);
 			}
+			let paths: Vec<String> = serde_json::from_str(&line)?;
+			let imports = paths
+				.iter()
+				.map(|path| scan(path))
+				.collect::<Result<Vec<_>>>()?;
+			writeln!(stdin, "{}", serde_json::to_string(&imports)?)?;
 		}
 		anyhow::bail!("Bun returned no dependency analysis")
 	};
