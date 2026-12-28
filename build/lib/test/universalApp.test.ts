@@ -10,7 +10,7 @@ import path from 'node:path';
 import { suite, test } from 'node:test';
 import { createPackageWithOptions } from 'asar';
 import { mergeASARs } from 'vscode-universal-bundler/dist/cjs/asar-utils.js';
-import { singleArchFiles } from '../../darwin/create-universal-app.ts';
+import { singleArchFiles } from '../../../src/desktop/packaging/darwin/create-universal-app.ts';
 
 async function createArchive(root: string, arch: string, files: Record<string, string>): Promise<string> {
 	const source = path.join(root, arch);

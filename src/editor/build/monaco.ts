@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from '../../../build/client/transpile.ts';
-import { runtimePath } from '../../../build/client/layout.ts';
+import { stageSources } from '@vswork/build/transpile';
+import { runtimePath } from '@vswork/build/layout';
 import monacoConfig from '../../../build/config/tsconfig.monaco.json' with { type: 'json' };
 import { copyCodicons } from '../../../build/lib/prepareClient.ts';
 import { BuildFile as File, readFiles, writeFiles } from '../../../build/lib/buildFiles.ts';
@@ -22,8 +22,8 @@ import { applyMonacoConditionals } from '../../../build/lib/monacoConditionals.t
 import * as compilation from '../../../build/lib/compilation.ts';
 import * as monacoapi from '../../../build/lib/monaco-api.ts';
 import * as fs from 'fs';
-import { checkMonaco } from '../../../build/client/compile.ts';
-import monacoPackage from '../../../build/monaco/package.json' with { type: 'json' };
+import { checkMonaco } from '@vswork/build/compile';
+import monacoPackage from '../packaging/package.json' with { type: 'json' };
 import rootPackage from '../../../package.json' with { type: 'json' };
 
 const root = path.resolve(import.meta.dirname, '../../..');
@@ -55,7 +55,7 @@ const extractEditorSrcTask = task.define('extract-editor-src', () => {
 	fs.writeFileSync(path.join(sourcesRoot, 'tsconfig.monaco.json'), JSON.stringify(config));
 
 	const apiusages = monacoapi.execute().usageContent;
-	const extrausages = fs.readFileSync(path.join(root, 'build', 'monaco', 'monaco.usage.recipe')).toString();
+	const extrausages = fs.readFileSync(path.join(root, 'src', 'editor', 'packaging', 'monaco.usage.recipe')).toString();
 	standalone.extractEditor({
 		sourcesRoot,
 		entryPoints: ['vs/editor/editor.main.ts', 'vs/editor/editor.worker.start.ts', 'vs/editor/common/services/editorWebWorkerMain.ts'],
@@ -168,7 +168,7 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 			.pipe(writeFiles('out-monaco-editor-core/esm/vs/editor')),
 
 		// package.json
-		readFiles('build/monaco/package.json')
+		readFiles('src/editor/packaging/package.json')
 			.pipe(
 				through(function (data: File) {
 					const json = JSON.parse(data.contents.toString());
@@ -188,7 +188,7 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 			.pipe(writeFiles('out-monaco-editor-core')),
 
 		// version.txt
-		readFiles('build/monaco/version.txt')
+		readFiles('src/editor/packaging/version.txt')
 			.pipe(
 				through(function (data) {
 					data.contents = Buffer.from(`monaco-editor-core: https://github.com/microsoft/vscode/tree/${sha1}`);

@@ -17,13 +17,15 @@ on:
       - 'build/lib/date.ts'
       - 'build/lib/prepareClient.ts'
       - 'build/checksums/**'
-      - 'build/client/**'
+      - 'build/shared/**'
       - 'build/index.ts'
       - 'build/extensions/**'
       - 'build/bundle/**'
-      - 'build/tasks/**'
+      - 'build/tasks.ts'
       - 'src/*/build/**'
       - 'src/desktop/packaging/**'
+      - 'src/editor/packaging/**'
+      - 'src/server/docker/**'
       - 'build/ripple/**'
       - 'build/artcraft/**'
       - '.github/actions/prepare-linux/**'
@@ -163,7 +165,7 @@ jobs:
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
         run: |
-          client=$(git ls-files -s -- build/client/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/config/tsconfig{,.base}.json build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
+          client=$(git ls-files -s -- build/shared/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/config/tsconfig{,.base}.json build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
           echo "client=client-$client" >> "$GITHUB_OUTPUT"
       - id: client
         if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')

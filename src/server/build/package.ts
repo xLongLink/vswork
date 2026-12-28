@@ -27,7 +27,7 @@ import {
 	compileNonNativeExtensionsBuildTask,
 	compileNativeExtensionsBuildTask,
 	compileExtensionMediaBuildTask
-} from '../../../build/tasks/extensions.ts';
+} from '../../extensions/build/tasks.mts';
 import crypto from 'crypto';
 import log from '../../../build/lib/log.ts';
 import { runBundle } from '../../../build/bundle/run.ts';

@@ -17,7 +17,7 @@ import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
 import { compileEarlyBootstraps, compileLocalizedScripts, compileStandaloneFiles } from '../standalone.ts';
 import { createNLSCollector, nlsPlugin } from '../nls-plugin.ts';
-import { stageSources, transpileFiles } from '../../client/transpile.ts';
+import { stageSources, transpileFiles } from '../../shared/transpile.ts';
 
 const srcDir = stageSources('standalone-test');
 const sourceMapRoot = 'https://example.test/sourcemaps/commit';

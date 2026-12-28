@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { checkApiProposalNames } from '../lib/apiProposalNames.ts';
 import { runBundle } from '../bundle/run.ts';
-import { transpileClient } from '../client/index.ts';
+import { transpileClient } from '../shared/index.ts';
 import { buildExtensionMedia } from '../lib/extensionMedia.ts';
 import { getVersion } from '../lib/getVersion.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';

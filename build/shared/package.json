@@ -1,0 +1,11 @@
+{
+	"name": "@vswork/build",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./project.ts",
+		"./layout": "./layout.ts",
+		"./transpile": "./transpile.ts",
+		"./compile": "./compile.ts"
+	}
+}

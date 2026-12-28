@@ -19,7 +19,7 @@ if "%VSCODE_SKIP_PRELAUNCH%"=="" (
 popd
 
 :: Launch Server
-call bun "%ROOT_DIR%\build\scripts\code-server.mts" %*
+call bun "%ROOT_DIR%\src\server\build\dev.mts" %*
 
 
 endlocal & exit /b %errorlevel%

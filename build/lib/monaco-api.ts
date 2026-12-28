@@ -12,7 +12,7 @@ import ts from 'typescript';
 const dtsv = '3';
 
 const SRC = path.join(import.meta.dirname, '../../src');
-export const RECIPE_PATH = path.join(import.meta.dirname, '../monaco/monaco.d.ts.recipe');
+export const RECIPE_PATH = path.join(import.meta.dirname, '../../src/editor/packaging/monaco.d.ts.recipe');
 const DECLARATION_PATH = path.join(import.meta.dirname, '../../src/editor/src/monaco.d.ts');
 
 function logErr(message: any, ...rest: unknown[]): void {

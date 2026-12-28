@@ -91,7 +91,7 @@ const overrides: LintOverride[] = [
 		},
 	},
 	{
-		files: ['build/ci/**/*.ts', 'src/web/build/package.ts', 'src/workbench/src/contrib/artcraft/**/*.ts'],
+		files: ['build/ci/**/*.ts', 'src/*/build/index.ts', 'src/web/build/package.ts', 'src/workbench/src/contrib/artcraft/**/*.ts'],
 		rules: { 'header/header': [2, 'block', [' SPDX-License-Identifier: MIT ']] }
 	},
 	{

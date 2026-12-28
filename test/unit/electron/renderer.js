@@ -67,7 +67,7 @@ const util = require('util');
 const coverage = require('../coverage.ts');
 const { trackTestFiles, distributeTestFiles } = require('../parallel.mts');
 const { findTestFiles, selectShard } = require('./testFiles.ts');
-const { runtimePath } = require('../../../build/client/layout.ts');
+const { runtimePath } = require('../../../build/shared/layout.ts');
 const { pathToFileURL } = require('url');
 
 // Disabled custom inspect. See #38847

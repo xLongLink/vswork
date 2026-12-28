@@ -12,7 +12,7 @@
  *    1. isSpdxStub truth table — true for all 17 known CG stub bodies, false for
  *       real short license bodies and license prose.
  *    2. parseCargoLock — extracts packages from src/cli/Cargo.lock and
- *       build/win32/Cargo.lock; preserves workspace crates with no source;
+ *       src/desktop/packaging/win32/Cargo.lock; preserves workspace crates with no source;
  *       returns correct names, versions, and registry sources.
  *    3. getCrateRepository — override map returns mirror URLs.
  *--------------------------------------------------------------------------------------------*/
@@ -102,7 +102,7 @@ check('real: whitespace only', isSpdxStub('   \n  ') === false);
 console.log('parseCargoLock:');
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
 const cliLockPath = path.join(repoRoot, 'src/cli', 'Cargo.lock');
-const win32LockPath = path.join(repoRoot, 'build', 'win32', 'Cargo.lock');
+const win32LockPath = path.join(repoRoot, 'src', 'desktop', 'packaging', 'win32', 'Cargo.lock');
 
 const cliPkgs = parseCargoLock(fs.readFileSync(cliLockPath, 'utf8'));
 console.log(`  src/cli/Cargo.lock: ${cliPkgs.length} packages parsed`);
@@ -120,7 +120,7 @@ const jiff = cliPkgs.find(p => p.name === 'jiff');
 check('cli: jiff present with version + registry source', !!jiff && /^\d/.test(jiff!.version) && !!jiff!.source);
 
 const win32Pkgs = parseCargoLock(fs.readFileSync(win32LockPath, 'utf8'));
-console.log(`  build/win32/Cargo.lock: ${win32Pkgs.length} packages parsed`);
+console.log(`  src/desktop/packaging/win32/Cargo.lock: ${win32Pkgs.length} packages parsed`);
 const slog = win32Pkgs.find(p => p.name === 'slog');
 check('win32: slog present with version', !!slog && /^\d/.test(slog!.version));
 const term = win32Pkgs.find(p => p.name === 'term');

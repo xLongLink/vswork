@@ -8,7 +8,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { BuildTarget } from './targets.ts';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
-import { copyFile } from '../client/transpile.ts';
+import { copyFile } from '../shared/transpile.ts';
 
 export type { BuildTarget };
 

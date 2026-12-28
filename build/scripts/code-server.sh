@@ -19,7 +19,7 @@ function code() {
 
 	NODE_ENV=development \
 	VSCODE_DEV=1 \
-	bun "$ROOT/build/scripts/code-server.mts" "$@"
+	bun "$ROOT/src/server/build/dev.mts" "$@"
 }
 
 code "$@"

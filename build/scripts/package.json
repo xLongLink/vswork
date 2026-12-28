@@ -3,7 +3,6 @@
 	"private": true,
 	"type": "commonjs",
 	"devDependencies": {
-		"@vscode/test-web": "^0.0.81",
 		"@vscode/vscode-perf": "^0.0.19",
 		"open": "^10.1.2"
 	}

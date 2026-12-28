@@ -7,14 +7,15 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"bundle": "bun run --cwd ../.. bundle server",
-		"bundle:web": "bun run --cwd ../.. bundle server-web",
-		"package": "bun run --cwd ../.. task vscode-reh-min",
-		"package:web": "bun run --cwd ../.. task vscode-reh-web-min",
-		"build": "bun ../../build/client/component.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test",
-		"dev": "bun ../../build/client/component.ts assemble && bun ../../build/scripts/code-server.mts"
+		"test": "bun build/index.ts test",
+		"clean": "bun build/index.ts clean",
+		"dev": "bun build/index.ts assemble && bun build/dev.mts",
+		"bundle": "bun build/index.ts bundle",
+		"bundle:web": "bun build/index.ts bundle:web",
+		"package": "bun build/index.ts package",
+		"package:web": "bun build/index.ts package:web"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",
@@ -23,6 +24,8 @@
 		"minimist": "^1.2.8"
 	},
 	"devDependencies": {
-		"cookie": "^0.7.2"
+		"@vswork/build": "workspace:*",
+		"cookie": "^0.7.2",
+		"open": "^10.1.2"
 	}
 }

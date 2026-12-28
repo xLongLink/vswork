@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { runtimePath } from '../client/layout.ts';
+import { runtimePath } from '../shared/layout.ts';
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
 import * as path from 'path';
 import { createImportRuleListener, matchesPath } from './utils.ts';

@@ -7,10 +7,11 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"package": "bun run --cwd ../.. task editor-distro",
-		"build": "bun ../../build/client/component.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test"
+		"test": "bun build/index.ts test",
+		"clean": "bun build/index.ts clean",
+		"package": "bun build/index.ts package"
 	},
 	"dependencies": {
 		"@vscode/diff": "0.0.2-176",
@@ -19,6 +20,7 @@
 		"@vswork/platform": "workspace:*"
 	},
 	"devDependencies": {
+		"@vswork/build": "workspace:*",
 		"sinon": "^12.0.1"
 	}
 }

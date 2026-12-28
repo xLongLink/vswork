@@ -18,7 +18,7 @@ test('architecture verification waits for the last Mach-O file before reporting 
 	header.writeUInt32LE(2, 12);
 	await Bun.write(join(dir, 'helper'), header);
 
-	const script = join(import.meta.dirname, '../../darwin/verify-macho.ts');
+	const script = join(import.meta.dirname, '../../../src/desktop/packaging/darwin/verify-macho.ts');
 	const verify = (arch: string) => Bun.$`${process.execPath} ${script} ${arch}`.env({ ...process.env, APP_PATH: dir }).quiet().nothrow();
 	assert.strictEqual((await verify('x64')).exitCode, 0);
 	const mismatch = await verify('arm64');

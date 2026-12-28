@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { suite, test } from 'node:test';
-import { retryTransientDownload, verifyLibcxxArtifact } from '../../linux/libcxx-fetcher.ts';
+import { retryTransientDownload, verifyLibcxxArtifact } from '../../../src/desktop/packaging/linux/libcxx-fetcher.ts';
 
 function httpError(statusCode: number, message: string): Error {
 	return Object.assign(new Error(`Response code ${statusCode} (${message})`), { response: { statusCode } });

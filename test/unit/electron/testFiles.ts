@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const { runtimePath }: typeof import('../../../build/client/layout.ts') = require('../../../build/client/layout.ts');
+const { runtimePath }: typeof import('../../../build/shared/layout.ts') = require('../../../build/shared/layout.ts');
 const fs: typeof import('fs') = require('fs');
 const { findFiles }: typeof import('../glob.mts') = require('../glob.mts');
 

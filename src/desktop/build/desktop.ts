@@ -30,7 +30,7 @@ import {
 	compileAllExtensionsBuildTask,
 	compileExtensionMediaBuildTask,
 	cleanExtensionsBuildTask
-} from '../../../build/tasks/extensions.ts';
+} from '../../extensions/build/tasks.mts';
 import { copyCodiconsTask } from '../../../build/lib/compilation.ts';
 import { getRipgrepExcludeFilter } from '../../../build/lib/ripgrep.ts';
 import { ensureOSProxyResolverPlatformPackage, getOSProxyResolverExcludeFilter, getOSProxyResolverPlatformFiles } from '../../../build/lib/osProxyResolver.ts';
@@ -513,7 +513,7 @@ task.task(
 		task.series(task.get('core-ci'), compileAllExtensionsBuildTask, function () {
 			const pathToMetadata = './out-build/nls.metadata.json';
 			const extensions = fs.globSync('.build/extensions/*');
-			const pathToSetup = 'build/win32/i18n/messages.en.isl';
+			const pathToSetup = 'src/desktop/packaging/win32/i18n/messages.en.isl';
 
 			return merge(
 				readFiles(pathToMetadata).pipe(i18n.createXlfFilesForCoreBundle()),
@@ -532,7 +532,9 @@ task.task('vscode-translations-import', function () {
 	return merge(
 		[...i18n.defaultLanguages, ...i18n.extraLanguages].map(language => {
 			const id = language.id;
-			return readFiles(`${options.location}/${id}/vscode-setup/messages.xlf`).pipe(i18n.prepareIslFiles(language)).pipe(writeFiles(`./build/win32/i18n`));
+			return readFiles(`${options.location}/${id}/vscode-setup/messages.xlf`)
+				.pipe(i18n.prepareIslFiles(language))
+				.pipe(writeFiles(`./src/desktop/packaging/win32/i18n`));
 		})
 	);
 });
