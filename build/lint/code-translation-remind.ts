@@ -20,7 +20,7 @@ export default new class TranslationRemind implements CreateRule {
 	};
 
 	create(context: Context): Visitor {
-		const currentFile = context.filename.replace(/\\/g, '/');
+		const currentFile = context.filename.replace(/\\/g, '/').replace(/src\/(sessions|workbench)\/src\//, 'vs/$1/');
 		const matchService = currentFile.match(/vs\/workbench\/services\/\w+/);
 		const matchPart = currentFile.match(/vs\/workbench\/contrib\/\w+/);
 		const matchSessionsPart = currentFile.match(/vs\/sessions\/contrib\/\w+/);

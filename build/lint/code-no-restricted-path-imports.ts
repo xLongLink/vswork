@@ -27,6 +27,8 @@ export function resolveImport(root: string, filename: string, specifier: string)
 		resolved = pathApi.resolve(pathApi.dirname(filename), value);
 	} else if (pathApi.isAbsolute(value)) {
 		resolved = value;
+	 } else if (value.startsWith('@vswork/')) {
+		resolved = pathApi.join(root, value.replace(/^@vswork\/([^/]+)\//, 'src/$1/src/'));
 	} else if (value.startsWith('vs/')) {
 		resolved = pathApi.join(root, 'src', value);
 	} else {

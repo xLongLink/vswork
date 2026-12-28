@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { runtimePath } from '../client/layout.ts';
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
 import * as path from 'path';
 import { createImportRuleListener, matchesPath } from './utils.ts';
@@ -259,6 +260,10 @@ export default new class implements CreateRule {
 			}
 		}
 
+		if (importPath.startsWith('@vswork/')) {
+			importPath = runtimePath(importPath.replace(/^@vswork\/([^/]+)\//, '$1/src/'));
+		}
+
 		if (!isAllowedImport(config, importPath)) {
 			// None of the restrictions matched
 			context.report({
@@ -297,5 +302,6 @@ function isAllowedImport(config: ImportPatternsConfig, importPath: string): bool
  */
 function getRelativeFilename(context: Context): string {
 	const filename = path.normalize(context.filename);
-	return filename.substring(REPO_ROOT.length).replace(/\\/g, '/');
+	const file = filename.substring(REPO_ROOT.length).replace(/\\/g, '/');
+	return file.startsWith('src/') ? 'src/' + runtimePath(file.slice(4)) : file;
 }

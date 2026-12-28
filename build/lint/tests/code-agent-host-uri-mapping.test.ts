@@ -11,11 +11,11 @@ import { posix } from 'path';
 
 const repositoryRoot = posix.normalize(`${import.meta.dirname.replace(/\\/g, '/')}/../../..`);
 const featureFiles = [
-	'src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/consumer.ts',
-	'src/vs/sessions/contrib/providers/remoteAgentHost/browser/consumer.ts',
+	'src/workbench/src/contrib/chat/browser/agentSessions/agentHost/consumer.ts',
+	'src/sessions/src/contrib/providers/remoteAgentHost/browser/consumer.ts',
 ];
 const agentHostFilename = `${repositoryRoot}/${featureFiles[0]}`;
-const otherFilename = `${repositoryRoot}/src/vs/workbench/contrib/files/browser/consumer.ts`;
+const otherFilename = `${repositoryRoot}/src/workbench/src/contrib/files/browser/consumer.ts`;
 
 testRule('code-agent-host-uri-mapping', {
 	valid: [
@@ -45,8 +45,8 @@ testRule('code-agent-host-uri-mapping', {
 			code: `uri.scheme === Schemas.file; uri.scheme !== other.vscodeRemote; uri.scheme == Schemas.vscodeRemote; uri.scheme != 'vscode-remote';`,
 		},
 		...[
-			'src/vs/workbench/contrib/chat/test/browser/agentHost/consumer.test.ts',
-			'src/vs/sessions/contrib/providers/agentHost/test/browser/consumer.test.ts',
+			'src/workbench/src/contrib/chat/test/browser/agentHost/consumer.test.ts',
+			'src/sessions/src/contrib/providers/agentHost/test/browser/consumer.test.ts',
 			'test/agentHost/consumer.ts',
 		].map(filename => ({
 			name: `test directory exemption in ${filename}`,
@@ -96,7 +96,7 @@ testRule('code-agent-host-uri-mapping', {
 		]))),
 		{
 			name: 'AgentHost filename and multiline comparison',
-			filename: `${repositoryRoot}/src/vs/workbench/services/example/browser/remoteAgentHostConsumer.ts`,
+			filename: `${repositoryRoot}/src/workbench/src/services/example/browser/remoteAgentHostConsumer.ts`,
 			code: 'uri.scheme\n === "vscode-remote";',
 			errors: [{ messageId: 'remoteSchemeSpecialCase' }],
 		},
@@ -108,7 +108,7 @@ testRule('code-agent-host-uri-mapping', {
 		},
 		{
 			name: 'test-like directories do not skip enforcement',
-			filename: `${repositoryRoot}/src/vs/workbench/contrib/agentHost/contest/consumer.ts`,
+			filename: `${repositoryRoot}/src/workbench/src/contrib/agentHost/contest/consumer.ts`,
 			code: 'fromAgentHostUri(uri);',
 			errors: [{ messageId: 'rawConversion' }],
 		},
@@ -116,7 +116,7 @@ testRule('code-agent-host-uri-mapping', {
 });
 
 test('agent-host URI mapping ratchet is scoped to workbench and sessions', async () => {
-	const filenames = [...featureFiles, 'src/vs/workbench/contrib/files/browser/consumer.ts', 'src/vs/platform/agentHost/common/agentHostUri.ts'];
+	const filenames = [...featureFiles, 'src/workbench/src/contrib/files/browser/consumer.ts', 'src/platform/src/agentHost/common/agentHostUri.ts'];
 	const configurations = await Promise.all(filenames.map(filename => getRepositoryFileRules(filename)));
 	assert.deepStrictEqual(configurations.map(configuration => configuration?.['local/code-agent-host-uri-mapping']), [['error'], ['error'], ['error'], undefined]);
 });

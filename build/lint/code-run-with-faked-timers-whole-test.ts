@@ -7,9 +7,9 @@ import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plu
 import { posix } from 'path';
 
 const helperModules = [
-	'/vs/base/test/common/timeTravelScheduler.js',
-	'/vs/base/test/common/virtualScheduling/index.js',
-	'/vs/base/test/common/virtualScheduling/runWithFakedTimers.js',
+	'/core/src/test/common/timeTravelScheduler.js',
+	'/core/src/test/common/virtualScheduling/index.js',
+	'/core/src/test/common/virtualScheduling/runWithFakedTimers.js',
 ];
 const testFunctions = new Set(['test', 'it']);
 const hookFunctions = new Set(['setup', 'teardown', 'suiteSetup', 'suiteTeardown', 'before', 'after', 'beforeEach', 'afterEach']);
@@ -199,7 +199,7 @@ export default new class RunWithFakedTimersWholeTest implements CreateRule {
 				if (typeof source !== 'string') {
 					return;
 				}
-				const resolved = source.startsWith('.') ? posix.join(posix.dirname(filename), source) : source;
+				const resolved = source.startsWith('@vswork/core/') ? source.replace('@vswork/core/', '/core/src/') : source.startsWith('.') ? posix.join(posix.dirname(filename), source) : source;
 				if (!helperModules.some(m => resolved.endsWith(m))) {
 					return;
 				}

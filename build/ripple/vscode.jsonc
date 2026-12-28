@@ -16,7 +16,24 @@
 	// tsconfig.json). String literals with such a prefix are also read as module paths, for example
 	// worker entry points.
 	"pathAliases": {
-		"vs/": "src/vs/"
+		"@vswork/core/": "src/core/src/",
+		"vs/base/": "src/core/src/",
+		"@vswork/platform/": "src/platform/src/",
+		"vs/platform/": "src/platform/src/",
+		"@vswork/agents/": "src/agents/src/",
+		"vs/platform/agentHost/": "src/agents/src/",
+		"@vswork/editor/": "src/editor/src/",
+		"vs/editor/": "src/editor/src/",
+		"@vswork/workbench/": "src/workbench/src/",
+		"vs/workbench/": "src/workbench/src/",
+		"@vswork/sessions/": "src/sessions/src/",
+		"vs/sessions/": "src/sessions/src/",
+		"@vswork/desktop/": "src/desktop/src/",
+		"vs/code/": "src/desktop/src/",
+		"@vswork/web/": "src/web/src/",
+		"vs/code/browser/": "src/web/src/",
+		"@vswork/server/": "src/server/src/",
+		"vs/server/": "src/server/src/"
 	},
 
 	// Test files, which must also be modules. `ripple plan` selects the unit and the integration
@@ -74,7 +91,7 @@
 			"build/bunfig.toml"
 		],
 		"compiler options": [
-			"src/tsconfig*"
+			"build/config/tsconfig*"
 		],
 		// How the test jobs install dependencies. ripple maps changes of package.json and
 		// package-lock.json to the npm packages they affect, but doesn't read bun.lock or the
@@ -104,11 +121,11 @@
 			"build/scripts/test-integration.sh",
 			"build/scripts/test-integration.bat"
 		],
-		// Modules, unlike the files above: integration tests fork src/bootstrap-fork.ts through
+		// Modules, unlike the files above: integration tests fork src/core/src/bootstrap-fork.ts through
 		// `FileAccess.asFileUri('bootstrap-fork')`, which ripple cannot resolve (see README.md), so a
 		// change to it or to the bootstrap files it loads would select none of them.
 		"forked process bootstrap": [
-			"src/bootstrap-*.ts"
+			"src/core/src/bootstrap-*.ts"
 		]
 	},
 

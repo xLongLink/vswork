@@ -47,7 +47,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 		private _refresh(clear: boolean) {
 			// TODO@jrieken LATEST API! findFiles2New
-			this._currentRun = vscode.workspace.findFiles('src/vs/**/*.ts', '{**/node_modules/**,**/extensions/**}').then(all => {
+			this._currentRun = vscode.workspace.findFiles('src/*/src/**/*.ts', '{**/node_modules/**,**/extensions/**}').then(all => {
 				if (clear) {
 					this._index.clear();
 				}

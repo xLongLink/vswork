@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { runtimePath } from '../../../build/client/layout.ts';
 process.env.MOCHA_COLORS = '1'; // Force colors (note that this must come before any mocha imports)
 
 import * as assert from 'assert';
@@ -35,7 +36,7 @@ Options:
 	process.exit(0);
 }
 
-// --runList: the listed test files as compiled modules relative to the output folder (src/vs/a.test.ts is vs/a.test.js)
+// --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
 const runList = args.runList
 	? new Set(
 			fs
@@ -43,7 +44,7 @@ const runList = args.runList
 				.split(/\r?\n/)
 				.map(line => line.trim().replace(/\\/g, '/'))
 				.filter(line => line.length > 0)
-				.map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))
+				.map(line => runtimePath(line.replace(/^src\//, '')).replace(/\.ts$/, '.js'))
 		)
 	: undefined;
 
@@ -218,7 +219,7 @@ function main() {
 	} else if (args.run) {
 		const tests = args.run;
 		const modulesToLoad = tests.map(function (test) {
-			test = test.replace(/^src/, 'out');
+			test = test.replace(/^src\/(.*)$/, (_, name: string) => 'out/' + runtimePath(name));
 			test = test.replace(/\.ts$/, '.js');
 			return path
 				.relative(src, path.resolve(test))

@@ -9,13 +9,15 @@
 	"scripts": {
 		"build": "bun ../../build/client/component.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test"
+		"test": "bun ../../build/client/component.ts test",
+		"dev": "bun run --cwd ../.. dev"
 	},
 	"dependencies": {
 		"@vscode/windows-mutex": "^0.5.0",
 		"@vswork/core": "workspace:*",
 		"@vswork/platform": "workspace:*",
-		"minimist": "^1.2.8"
+		"minimist": "^1.2.8",
+		"@vswork/sessions": "workspace:*"
 	},
 	"devDependencies": {},
 	"optionalDependencies": {

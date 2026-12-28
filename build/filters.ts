@@ -17,7 +17,7 @@ export const all = Object.freeze<string[]>([
 	'build/**/*',
 	'build/scripts/**/*',
 	'src/**/*',
-	'!src/vs/base/common/yaml-parser.js',
+	'!src/core/src/common/yaml-parser.js',
 	'test/**/*',
 	'!src/cli/**/*',
 	'!src/resources/**/*',
@@ -33,7 +33,7 @@ export const all = Object.freeze<string[]>([
 	'!build/ripple/target/**',
 	'!**/node_modules/**',
 	'!**/*.js.map',
-	'!src/vs/base/common/jsonc-parser.js',
+	'!src/core/src/common/jsonc-parser.js',
 	'!**/*.tsbuildinfo',
 ]);
 
@@ -73,12 +73,12 @@ export const unicodeFilter = Object.freeze<string[]>([
 	'!src/extensions/terminal-suggest/src/shell/fishBuiltinsCache.ts',
 
 
-	'!src/vs/base/browser/dompurify/**',
-	'!src/vs/workbench/services/keybinding/browser/keyboardLayouts/**',
-	'!src/vs/workbench/contrib/terminal/common/scripts/psreadline/**',
+	'!src/core/src/browser/dompurify/**',
+	'!src/workbench/src/services/keybinding/browser/keyboardLayouts/**',
+	'!src/workbench/src/contrib/terminal/common/scripts/psreadline/**',
 
 	// Files with licences
-	'!src/vs/platform/endpoint/common/licenseAgreement.ts',
+	'!src/platform/src/endpoint/common/licenseAgreement.ts',
 ]);
 
 export const indentationFilter = Object.freeze<string[]>([
@@ -91,21 +91,21 @@ export const indentationFilter = Object.freeze<string[]>([
 	'!LICENSES.chromium.html',
 	'!**/LICENSE',
 	'!**/*.mp3',
-	'!src/vs/base/browser/dompurify/*',
-	'!src/vs/base/common/lit-html/**',
-	'!src/vs/base/common/signals-core/**',
-	'!src/vs/base/common/marked/marked.js',
-	'!src/vs/base/common/semver/semver.js',
-	'!src/vs/base/node/terminateProcess.sh',
-	'!src/vs/base/node/cpuUsage.sh',
-	'!src/vs/editor/common/languages/highlights/*.scm',
-	'!src/vs/editor/common/languages/injections/*.scm',
+	'!src/core/src/browser/dompurify/*',
+	'!src/core/src/common/lit-html/**',
+	'!src/core/src/common/signals-core/**',
+	'!src/core/src/common/marked/marked.js',
+	'!src/core/src/common/semver/semver.js',
+	'!src/core/src/node/terminateProcess.sh',
+	'!src/core/src/node/cpuUsage.sh',
+	'!src/editor/src/common/languages/highlights/*.scm',
+	'!src/editor/src/common/languages/injections/*.scm',
 	'!test/unit/assert.js',
 	'!build/packaging/linux/snap/electron-launch',
 	'!build/ext.js',
 	'!build/darwin/patch-dmg.py',
 	'!product.overrides.json',
-	'!src/vs/platform/endpoint/common/licenseAgreement.ts',
+	'!src/platform/src/endpoint/common/licenseAgreement.ts',
 
 	// except specific folders
 	'!test/automation/out/**',
@@ -124,7 +124,7 @@ export const indentationFilter = Object.freeze<string[]>([
 	'!build/monaco/**',
 	'!build/win32/**',
 	'!build/checker/**',
-	'!src/vs/workbench/contrib/terminal/common/scripts/psreadline/**',
+	'!src/workbench/src/contrib/terminal/common/scripts/psreadline/**',
 
 	// except multiple specific files
 	'!**/package.json',
@@ -145,7 +145,7 @@ export const indentationFilter = Object.freeze<string[]>([
 
 
 	// except specific file types
-	'!src/vs/*/**/*.d.ts',
+	'!src/*/src/*/**/*.d.ts',
 	'!src/typings/**/*.d.ts',
 	'!src/extensions/**/*.d.ts',
 	'!**/*.{svg,exe,png,bmp,jpg,gif,webp,scpt,bat,cmd,cur,ttf,woff,eot,md,ps1,psm1,template,yaml,yml,d.ts.recipe,ico,icns,plist,opus,admx,adml,wasm}',
@@ -217,19 +217,19 @@ export const copyrightFilter = Object.freeze<string[]>([
 	'!src/extensions/typescript-language-features/node-maintainer/**',
 	'!src/extensions/html-language-features/server/src/modes/typescript/*',
 	'!src/extensions/*/server/bin/*',
-	'!src/vs/workbench/contrib/terminal/common/scripts/psreadline/**',
+	'!src/workbench/src/contrib/terminal/common/scripts/psreadline/**',
 	'!src/extensions/mermaid-markdown-features/webview-out/**',
 
 	// vendored third-party libraries
-	'!src/vs/base/common/lit-html/**',
-	'!src/vs/base/common/signals-core/**',
+	'!src/core/src/common/lit-html/**',
+	'!src/core/src/common/signals-core/**',
 
 ]);
 
 export const tsFormattingFilter = Object.freeze<string[]>([
 	'src/**/*.ts',
 	'test/**/*.ts',
-	'!src/vs/*/**/*.d.ts',
+	'!src/*/src/*/**/*.d.ts',
 	'!src/typings/**/*.d.ts',
 	'!src/extensions/**/*.d.ts',
 	'!**/fixtures/**',
@@ -256,14 +256,14 @@ export const lintExcludedSources = [
 	'src/extensions/html-language-features/server/lib/jquery.d.ts',
 	'src/extensions/terminal-suggest/src/completions/{upstream/**,index.d.ts}',
 	'src/extensions/terminal-suggest/src/shell/{fish,zsh}BuiltinsCache.ts',
-	'src/vs/base/browser/dompurify/dompurify.{js,d.ts}',
-	'src/vs/base/common/jsonc-parser.{js,d.ts}',
-	'src/vs/base/common/marked/marked.{js,d.ts}',
-	'src/vs/base/common/semver/semver.{js,d.ts}',
-	'src/vs/base/common/yaml-parser.{js,d.ts}',
-	'src/vs/base/common/{lit-html,signals-core}/**',
-	'src/vs/workbench/contrib/debug/common/debugProtocol.d.ts',
-	'src/vs/base/test/common/filters.perf.data.js',
+	'src/core/src/browser/dompurify/dompurify.{js,d.ts}',
+	'src/core/src/common/jsonc-parser.{js,d.ts}',
+	'src/core/src/common/marked/marked.{js,d.ts}',
+	'src/core/src/common/semver/semver.{js,d.ts}',
+	'src/core/src/common/yaml-parser.{js,d.ts}',
+	'src/core/src/common/{lit-html,signals-core}/**',
+	'src/workbench/src/contrib/debug/common/debugProtocol.d.ts',
+	'src/core/src/test/common/filters.perf.data.js',
 	'test/unit/assert.js',
 ];
 
@@ -273,7 +273,7 @@ export const lintFilter = Object.freeze<string[]>([
 ]);
 
 export const stylelintFilter = Object.freeze<string[]>([
-	'src/vs/**/*.css',
+	'src/*/src/**/*.css',
 	'src/extensions/**/*.css',
 	'!src/extensions/**/node_modules/**',
 	'!src/extensions/**/test/**',

@@ -9,7 +9,8 @@
 	"scripts": {
 		"build": "bun ../../build/client/component.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test"
+		"test": "bun ../../build/client/component.ts test",
+		"dev": "bun run build && bun ../../build/scripts/code-server.mts"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",

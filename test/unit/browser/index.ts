@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+const { runtimePath }: typeof import('../../../build/client/layout.ts') = require('../../../build/client/layout.ts');
 const path: typeof import('path') = require('path');
 const { findFiles }: typeof import('../glob.mts') = require('../glob.mts');
 const { gzipSync }: typeof import('node:zlib') = require('node:zlib');
@@ -51,7 +52,7 @@ Options:
 	process.exit(0);
 }
 
-// --runList: the listed test files as compiled modules relative to the output folder (src/vs/a.test.ts is vs/a.test.js)
+// --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
 const runList = args.runList
 	? new Set(
 			fs
@@ -59,7 +60,7 @@ const runList = args.runList
 				.split(/\r?\n/)
 				.map(line => line.trim().replace(/\\/g, '/'))
 				.filter(line => line.length > 0)
-				.map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))
+				.map(line => runtimePath(line.replace(/^src\//, '')).replace(/\.ts$/, '.js'))
 		)
 	: undefined;
 
@@ -134,7 +135,7 @@ const testModules = (async function () {
 		// use file list (--run)
 		isDefaultModules = false;
 		files = args.run.map(file => {
-			file = file.replace(/^src/, 'out');
+			file = file.replace(/^src\/(.*)$/, (_, name: string) => 'out/' + runtimePath(name));
 			file = file.replace(/\.ts$/, '.js');
 			return path.relative(out, file);
 		});

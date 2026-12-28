@@ -36,6 +36,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "dev": "bun build/client/dev.ts",
     "test": "bun run --cwd build test",
     "test-browser": "bun run playwright-install && bun test/unit/browser/index.ts",
     "test-browser-no-install": "bun test/unit/browser/index.ts",

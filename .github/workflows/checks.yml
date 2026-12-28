@@ -161,7 +161,7 @@ jobs:
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
         run: |
-          client=$(git ls-files -s -- build/client/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts src/tsconfig{,.base}.json build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
+          client=$(git ls-files -s -- build/client/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/config/tsconfig{,.base}.json build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
           echo "client=client-$client" >> "$GITHUB_OUTPUT"
       - id: client
         if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')
@@ -288,7 +288,7 @@ jobs:
           mkdir -p out/vs
           ARTCRAFT_ARCHIVE=.build/artcraft.tar.gz bash build/artcraft/install.sh .
           bun - <<'JS'
-          import { appIds } from './src/vs/workbench/contrib/artcraft/browser/registry.ts';
+          import { appIds } from './src/workbench/src/contrib/artcraft/browser/registry.ts';
           import { readFileSync } from 'node:fs';
           for (const id of appIds) {
             const base = `./out/vs/artcraft/${id}/${id}`;

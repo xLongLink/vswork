@@ -14,24 +14,24 @@ import { scanDependencies } from '../scanDependencies.ts';
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const dependenciesByFile = new Map<string, readonly string[]>();
 const sourceFilesByFile = new Map<string, ts.SourceFile>();
-const defaultRepositoryPicker = 'src/vs/workbench/contrib/sessions/browser/defaultSessionRepositoryPicker.ts';
-const mobileRepositoryPicker = 'src/vs/sessions/contrib/mobile/browser/mobileRepositoryPicker.ts';
-const defaultChatPresentation = 'src/vs/workbench/contrib/chat/browser/chatDefaultPresentation.contribution.ts';
-const defaultEditPresentation = 'src/vs/workbench/contrib/chat/browser/widget/chatContentParts/defaultChatEditPresentation.ts';
-const defaultListPresentation = 'src/vs/workbench/contrib/sessions/browser/defaultSessionsListPresentation.ts';
-const mobilePresentationRoot = 'src/vs/sessions/contrib/mobile/browser/';
-const defaultSessionsRegistrations = 'src/vs/sessions/services/sessions/browser/sessionsServices.registration.ts';
-const coreSessionsRegistrations = 'src/vs/sessions/services/sessions/browser/sessionsCoreServices.registration.ts';
+const defaultRepositoryPicker = 'src/workbench/src/contrib/sessions/browser/defaultSessionRepositoryPicker.ts';
+const mobileRepositoryPicker = 'src/sessions/src/contrib/mobile/browser/mobileRepositoryPicker.ts';
+const defaultChatPresentation = 'src/workbench/src/contrib/chat/browser/chatDefaultPresentation.contribution.ts';
+const defaultEditPresentation = 'src/workbench/src/contrib/chat/browser/widget/chatContentParts/defaultChatEditPresentation.ts';
+const defaultListPresentation = 'src/workbench/src/contrib/sessions/browser/defaultSessionsListPresentation.ts';
+const mobilePresentationRoot = 'src/sessions/src/contrib/mobile/browser/';
+const defaultSessionsRegistrations = 'src/sessions/src/services/sessions/browser/sessionsServices.registration.ts';
+const coreSessionsRegistrations = 'src/sessions/src/services/sessions/browser/sessionsCoreServices.registration.ts';
 const defaultNewSessionPresentation = [
-	'src/vs/workbench/contrib/sessions/browser/chat/defaultNewSessionPresentation.ts',
-	'src/vs/workbench/contrib/sessions/browser/chat/sessionOptionsRow.ts',
-	'src/vs/workbench/contrib/sessions/browser/chat/iconOnlySessionPickers.ts',
-	'src/vs/workbench/contrib/sessions/browser/chat/media/defaultNewSessionPresentation.css',
-	'src/vs/sessions/browser/parts/mobile/defaultNewSessionPresentation.css',
+	'src/workbench/src/contrib/sessions/browser/chat/defaultNewSessionPresentation.ts',
+	'src/workbench/src/contrib/sessions/browser/chat/sessionOptionsRow.ts',
+	'src/workbench/src/contrib/sessions/browser/chat/iconOnlySessionPickers.ts',
+	'src/workbench/src/contrib/sessions/browser/chat/media/defaultNewSessionPresentation.css',
+	'src/sessions/src/browser/parts/mobile/defaultNewSessionPresentation.css',
 ];
 const mobileNewSessionPresentation = [
-	'src/vs/sessions/contrib/mobile/browser/mobileNewSessionPresentation.ts',
-	'src/vs/sessions/contrib/mobile/browser/media/mobileNewSessionPresentation.css',
+	'src/sessions/src/contrib/mobile/browser/mobileNewSessionPresentation.ts',
+	'src/sessions/src/contrib/mobile/browser/media/mobileNewSessionPresentation.css',
 ];
 /** Services injected by mobile-reachable code whose users the phone never creates, so it leaves them unregistered. */
 const servicesMobileNeverCreates: Record<string, string> = {
@@ -48,21 +48,21 @@ const servicesMobileNeverCreates: Record<string, string> = {
 	IWorkbenchIssueService: 'Used by an extension install failure action, which the phone never shows.',
 };
 const chatBackgroundPresentation = [
-	'src/vs/sessions/contrib/chat/browser/chatBackground.contribution.ts',
-	'src/vs/sessions/contrib/chat/browser/getThemeColorsTool.ts',
-	'src/vs/workbench/contrib/sessions/browser/chat/defaultChatViewFactory.ts',
-	'src/vs/workbench/contrib/sessions/browser/chatBackgroundActions.ts',
-	'src/vs/workbench/contrib/sessions/browser/chatBackgroundTint.ts',
-	'src/vs/workbench/contrib/sessions/browser/chatBackgroundService.ts',
-	'src/vs/workbench/contrib/sessions/browser/chatBackgroundRenderer.ts',
-	'src/vs/workbench/contrib/sessions/browser/sessionsChatSurface.ts',
-	'src/vs/workbench/contrib/sessions/browser/media/chatBackground.css',
+	'src/sessions/src/contrib/chat/browser/chatBackground.contribution.ts',
+	'src/sessions/src/contrib/chat/browser/getThemeColorsTool.ts',
+	'src/workbench/src/contrib/sessions/browser/chat/defaultChatViewFactory.ts',
+	'src/workbench/src/contrib/sessions/browser/chatBackgroundActions.ts',
+	'src/workbench/src/contrib/sessions/browser/chatBackgroundTint.ts',
+	'src/workbench/src/contrib/sessions/browser/chatBackgroundService.ts',
+	'src/workbench/src/contrib/sessions/browser/chatBackgroundRenderer.ts',
+	'src/workbench/src/contrib/sessions/browser/sessionsChatSurface.ts',
+	'src/workbench/src/contrib/sessions/browser/media/chatBackground.css',
 ];
 
 suite('Sessions presentation entry isolation', () => {
 	for (const entry of [
-		'src/vs/sessions/sessions.web.main.ts',
-		'src/vs/sessions/agents.web.mobile.main.ts',
+		'src/sessions/src/sessions.web.main.ts',
+		'src/sessions/src/agents.web.mobile.main.ts',
 	]) {
 		test(`${entry} reaches only its own new-session presentation and styles`, () => {
 			const dependencies = collectSourceDependencies(entry);
@@ -73,7 +73,7 @@ suite('Sessions presentation entry isolation', () => {
 		test(`${entry} registers only its own session repository picker implementation`, () => {
 			const mobile = entry.includes('.mobile.');
 			const dependencies = collectSourceDependencies(entry);
-			const registrations = getSingletonRegistrations(mobile ? 'src/vs/sessions/contrib/mobile/browser/mobile.contribution.ts' : defaultSessionsRegistrations);
+			const registrations = getSingletonRegistrations(mobile ? 'src/sessions/src/contrib/mobile/browser/mobile.contribution.ts' : defaultSessionsRegistrations);
 			assert.deepStrictEqual({
 				implementations: [defaultRepositoryPicker, mobileRepositoryPicker].filter(file => dependencies.has(file)),
 				registration: registrations.find(([service]) => service === 'ISessionRepositoryPicker'),
@@ -86,17 +86,17 @@ suite('Sessions presentation entry isolation', () => {
 		test(`${entry} registers the shared GitHub and comparison services required by its views`, () => {
 			const dependencies = collectSourceDependencies(entry);
 			const services = [
-				'src/vs/workbench/services/github/browser/githubService.ts',
-				'src/vs/workbench/contrib/sessions/browser/sessionComparisonService.ts',
+				'src/workbench/src/services/github/browser/githubService.ts',
+				'src/workbench/src/contrib/sessions/browser/sessionComparisonService.ts',
 			];
 			assert.deepStrictEqual(services.filter(file => dependencies.has(file)), services);
 		});
 
 		test(`${entry} registers the Agents mode service required by its Sessions view`, () => {
-			const module = 'src/vs/workbench/services/agentsMode/browser/browserAgentsModeService.ts';
+			const module = 'src/workbench/src/services/agentsMode/browser/browserAgentsModeService.ts';
 			const dependencies = collectSourceDependencies(entry);
 			assert.deepStrictEqual({
-				sessionsView: dependencies.has('src/vs/workbench/contrib/sessions/browser/views/sessionsWindowScopeController.ts'),
+				sessionsView: dependencies.has('src/workbench/src/contrib/sessions/browser/views/sessionsWindowScopeController.ts'),
 				registrations: dependencies.has(module) ? getSingletonRegistrations(module) : [],
 			}, {
 				sessionsView: true,
@@ -105,7 +105,7 @@ suite('Sessions presentation entry isolation', () => {
 		});
 
 		test(`${entry} registers the workspace-folder location service required by extension-host customers`, () => {
-			const module = 'src/vs/workbench/services/workspaces/common/workspaceFolderLocationService.ts';
+			const module = 'src/workbench/src/services/workspaces/common/workspaceFolderLocationService.ts';
 			const dependencies = collectSourceDependencies(entry);
 			const registrations = dependencies.has(module) ? getSingletonRegistrations(module) : [];
 			assert.deepStrictEqual(registrations.filter(([id]) => id === 'IWorkspaceFolderLocationService'), [
@@ -130,9 +130,9 @@ suite('Sessions presentation entry isolation', () => {
 			const mobile = entry.includes('.mobile.');
 			const dependencies = collectSourceDependencies(entry);
 			const registrations = [
-				'src/vs/sessions/contrib/chat/browser/chat.contribution.ts',
-				'src/vs/sessions/contrib/chat/browser/chat.desktop.contribution.ts',
-				'src/vs/sessions/contrib/chat/browser/chatBackground.contribution.ts',
+				'src/sessions/src/contrib/chat/browser/chat.contribution.ts',
+				'src/sessions/src/contrib/chat/browser/chat.desktop.contribution.ts',
+				'src/sessions/src/contrib/chat/browser/chatBackground.contribution.ts',
 				mobilePresentationRoot + 'mobile.contribution.ts',
 			].filter(file => dependencies.has(file)).flatMap(getSingletonRegistrations);
 			assert.deepStrictEqual({
@@ -152,16 +152,16 @@ suite('Sessions presentation entry isolation', () => {
 			const mobile = entry.includes('.mobile.');
 			const dependencies = collectSourceDependencies(entry);
 			const modules = mobile ? [mobilePresentationRoot + 'mobile.contribution.ts'] : [
-				'src/vs/sessions/contrib/canvases/browser/windowCanvases.contribution.ts',
-				'src/vs/sessions/contrib/canvases/browser/pinnedCanvases.contribution.ts',
-				'src/vs/workbench/contrib/chatWindow/browser/chatWindow.contribution.ts',
+				'src/sessions/src/contrib/canvases/browser/windowCanvases.contribution.ts',
+				'src/sessions/src/contrib/canvases/browser/pinnedCanvases.contribution.ts',
+				'src/workbench/src/contrib/chatWindow/browser/chatWindow.contribution.ts',
 			];
 			const registrations = modules.filter(file => dependencies.has(file)).flatMap(getSingletonRegistrations);
 			const desktopPresentation = [
-				'src/vs/sessions/contrib/canvases/browser/windowCanvasEditor.ts',
-				'src/vs/sessions/contrib/canvases/browser/pinnedCanvasService.ts',
-				'src/vs/workbench/contrib/chatWindow/browser/chatWindowService.ts',
-				'src/vs/workbench/contrib/chatWindow/browser/media/chatWindow.css',
+				'src/sessions/src/contrib/canvases/browser/windowCanvasEditor.ts',
+				'src/sessions/src/contrib/canvases/browser/pinnedCanvasService.ts',
+				'src/workbench/src/contrib/chatWindow/browser/chatWindowService.ts',
+				'src/workbench/src/contrib/chatWindow/browser/media/chatWindow.css',
 			];
 			assert.deepStrictEqual({
 				canvas: registrations.find(([id]) => id === 'IWindowCanvasService'),
@@ -180,10 +180,10 @@ suite('Sessions presentation entry isolation', () => {
 			const mobile = entry.includes('.mobile.');
 			const dependencies = collectSourceDependencies(entry);
 			const registrations = [
-				'src/vs/sessions/contrib/layout/browser/sessions.layout.contribution.ts',
-				'src/vs/sessions/contrib/layout/browser/sessions.mobile.layout.contribution.ts',
-				'src/vs/workbench/contrib/screenshotTool/browser/screenshotTool.contribution.ts',
-				'src/vs/sessions/contrib/worktreeSuggestion/browser/worktreeSuggestion.contribution.ts',
+				'src/sessions/src/contrib/layout/browser/sessions.layout.contribution.ts',
+				'src/sessions/src/contrib/layout/browser/sessions.mobile.layout.contribution.ts',
+				'src/workbench/src/contrib/screenshotTool/browser/screenshotTool.contribution.ts',
+				'src/sessions/src/contrib/worktreeSuggestion/browser/worktreeSuggestion.contribution.ts',
 				mobilePresentationRoot + 'mobile.contribution.ts',
 			].filter(file => dependencies.has(file)).flatMap(getSingletonRegistrations);
 			const worktreePresentation = [
@@ -192,14 +192,14 @@ suite('Sessions presentation entry isolation', () => {
 				'worktreeSuggestionIsolationPicker.ts',
 				'worktreeSuggestionService.ts',
 				'media/worktreeSuggestion.css',
-			].map(file => 'src/vs/workbench/contrib/sessions/browser/worktreeSuggestion/' + file);
+			].map(file => 'src/workbench/src/contrib/sessions/browser/worktreeSuggestion/' + file);
 			assert.deepStrictEqual({
 				workingSet: registrations.filter(([id]) => id === 'ISessionEditorWorkingSetService'),
 				screenshot: registrations.filter(([id]) => id === 'IScreenshotToolService'),
 				worktreeSuggestion: registrations.filter(([id]) => id === 'IWorktreeSuggestionService'),
-				desktopLayout: dependencies.has('src/vs/sessions/contrib/layout/browser/desktopLayoutController.ts'),
-				desktopScreenshot: dependencies.has('src/vs/workbench/contrib/screenshotTool/browser/screenshotToolService.ts'),
-				worktreeContribution: dependencies.has('src/vs/sessions/contrib/worktreeSuggestion/browser/worktreeSuggestion.contribution.ts'),
+				desktopLayout: dependencies.has('src/sessions/src/contrib/layout/browser/desktopLayoutController.ts'),
+				desktopScreenshot: dependencies.has('src/workbench/src/contrib/screenshotTool/browser/screenshotToolService.ts'),
+				worktreeContribution: dependencies.has('src/sessions/src/contrib/worktreeSuggestion/browser/worktreeSuggestion.contribution.ts'),
 				worktreePresentation: worktreePresentation.filter(file => dependencies.has(file)),
 			}, {
 				workingSet: [['ISessionEditorWorkingSetService', 'SessionEditorWorkingSetService']],
@@ -217,13 +217,13 @@ suite('Sessions presentation entry isolation', () => {
 			const dependencies = collectSourceDependencies(entry);
 			const normal = [
 				defaultChatPresentation, defaultEditPresentation, defaultListPresentation,
-				'src/vs/workbench/contrib/chat/browser/attachments/defaultChatAttachmentWidgetRegistry.ts',
-				'src/vs/workbench/contrib/chat/browser/actions/chatScreenshotContextPicker.ts',
+				'src/workbench/src/contrib/chat/browser/attachments/defaultChatAttachmentWidgetRegistry.ts',
+				'src/workbench/src/contrib/chat/browser/actions/chatScreenshotContextPicker.ts',
 			];
 			const experimental = ['mobileChatEditPresenter.ts', 'mobileSessionsListPresentation.ts', 'mobileAttachmentContext.ts', 'mobileChatViewFactory.ts'].map(file => mobilePresentationRoot + file);
 			const registrations = [
 				defaultChatPresentation, defaultSessionsRegistrations, mobilePresentationRoot + 'mobile.contribution.ts',
-				'src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts',
+				'src/workbench/src/contrib/chat/browser/chat.shared.contribution.ts',
 			].filter(file => dependencies.has(file)).flatMap(getSingletonRegistrations);
 			assert.deepStrictEqual({
 				files: [...normal, ...experimental].filter(file => dependencies.has(file)),
@@ -241,14 +241,14 @@ suite('Sessions presentation entry isolation', () => {
 		test(`${entry} selects only its own Automations view, dialog and accessible view`, () => {
 			const mobile = entry.includes('.mobile.');
 			const dependencies = collectSourceDependencies(entry);
-			const automationsRoot = 'src/vs/sessions/contrib/automations/browser/';
+			const automationsRoot = 'src/sessions/src/contrib/automations/browser/';
 			const normal = [
 				automationsRoot + 'automations.desktop.contribution.ts',
 				automationsRoot + 'defaultAutomationDialogService.ts',
 				automationsRoot + 'automationsEditor.ts',
 				automationsRoot + 'automationsModalWidget.ts',
-				'src/vs/sessions/contrib/sessions/browser/views/automationsView.ts',
-				'src/vs/sessions/contrib/sessions/browser/views/automationsAccessibility.ts',
+				'src/sessions/src/contrib/sessions/browser/views/automationsView.ts',
+				'src/sessions/src/contrib/sessions/browser/views/automationsAccessibility.ts',
 			];
 			const experimental = ['mobileAutomationsView.ts', 'mobileAutomationDialogService.ts', 'mobileAutomationsAccessibility.ts'].map(file => mobilePresentationRoot + file);
 			const registrations = [
@@ -266,8 +266,8 @@ suite('Sessions presentation entry isolation', () => {
 		test(`${entry} loads shared composer contributions`, () => {
 			const dependencies = collectSourceDependencies(entry);
 			const contributions = [
-				'src/vs/sessions/contrib/chat/browser/sharedChatInputComposer.contribution.ts',
-				'src/vs/sessions/browser/parts/sessionsPartContent.registration.ts',
+				'src/sessions/src/contrib/chat/browser/sharedChatInputComposer.contribution.ts',
+				'src/sessions/src/browser/parts/sessionsPartContent.registration.ts',
 			];
 			assert.deepStrictEqual(contributions.filter(file => dependencies.has(file)), contributions);
 		});
@@ -284,8 +284,8 @@ suite('Sessions presentation entry isolation', () => {
 			const dependencies = collectSourceDependencies(entry);
 			const mobile = entry.includes('.mobile.');
 			const implementations = [
-				'src/vs/sessions/contrib/mobile/browser/mobileChatEditRow.ts',
-				'src/vs/sessions/contrib/mobile/browser/mobileSessionsListPresentation.ts',
+				'src/sessions/src/contrib/mobile/browser/mobileChatEditRow.ts',
+				'src/sessions/src/contrib/mobile/browser/mobileSessionsListPresentation.ts',
 			];
 			assert.deepStrictEqual(implementations.map(file => dependencies.has(file)), implementations.map(() => mobile));
 		});
@@ -293,15 +293,15 @@ suite('Sessions presentation entry isolation', () => {
 
 	test('mobile embedder and mock bootstrap share the Agents mobile entry', () => {
 		const entries = [
-			'src/vs/sessions/agents.web.mobile.main.internal.ts',
-			'src/vs/sessions/test/agents.web.mobile.test.internal.ts',
+			'src/sessions/src/agents.web.mobile.main.internal.ts',
+			'src/sessions/src/test/agents.web.mobile.test.internal.ts',
 		];
 		assert.deepStrictEqual(entries.filter(entry => collectSourceDependencies(entry)
-			.has('src/vs/sessions/agents.web.mobile.main.ts')), entries);
+			.has('src/sessions/src/agents.web.mobile.main.ts')), entries);
 	});
 
 	test('mobile core registers the artifact and MCP OAuth services required by shared customers', () => {
-		const registrations = getSingletonRegistrations('src/vs/sessions/sessions.core.main.ts');
+		const registrations = getSingletonRegistrations('src/sessions/src/sessions.core.main.ts');
 		const required = [
 			['IArtifactIntegrationRegistry', 'ArtifactIntegrationRegistry'],
 			['IAgentHostMcpOAuthMetadataService', 'AgentHostMcpOAuthMetadataService'],
@@ -310,8 +310,8 @@ suite('Sessions presentation entry isolation', () => {
 	});
 
 	test('mobile registers every service its code injects that the web Agents window registers', () => {
-		const mobile = collectServiceUsage(collectSourceDependencies('src/vs/sessions/agents.web.mobile.main.internal.ts'));
-		const web = collectServiceUsage(collectSourceDependencies('src/vs/sessions/sessions.web.main.ts'));
+		const mobile = collectServiceUsage(collectSourceDependencies('src/sessions/src/agents.web.mobile.main.internal.ts'));
+		const web = collectServiceUsage(collectSourceDependencies('src/sessions/src/sessions.web.main.ts'));
 		const missing = [...mobile.injected]
 			.filter(([service]) => !mobile.isRegistered(service) && web.isRegistered(service))
 			.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
@@ -326,12 +326,12 @@ suite('Sessions presentation entry isolation', () => {
 	});
 
 	for (const entry of [
-		'src/vs/workbench/workbench.web.main.internal.ts',
-		'src/vs/workbench/workbench.desktop.main.ts',
+		'src/workbench/src/workbench.web.main.internal.ts',
+		'src/workbench/src/workbench.desktop.main.ts',
 	]) {
 		test(`${entry} excludes the Agents window and editor session UI`, () => {
 			const dependencies = collectSourceDependencies(entry);
-			const unexpected = [...dependencies].filter(file => file.startsWith('src/vs/sessions/') ||
+			const unexpected = [...dependencies].filter(file => file.startsWith('src/sessions/src/') ||
 				file.includes('/contrib/sessions/browser/agentsView/') || file.endsWith('/chat.shared.contribution.ts'));
 			assert.deepStrictEqual(unexpected, []);
 		});
@@ -345,33 +345,33 @@ suite('Sessions presentation entry isolation', () => {
 	}
 
 	test('entries that load the Settings editor also register the Agents mode service it injects', () => {
-		const settingsEditor = 'src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts';
-		const agentsModeRegistration = 'src/vs/workbench/services/agentsMode/browser/browserAgentsModeService.ts';
+		const settingsEditor = 'src/workbench/src/contrib/preferences/browser/settingsEditor2.ts';
+		const agentsModeRegistration = 'src/workbench/src/services/agentsMode/browser/browserAgentsModeService.ts';
 		const entries = [
-			'src/vs/sessions/sessions.web.main.ts',
-			'src/vs/sessions/agents.web.mobile.main.ts',
-			'src/vs/workbench/workbench.desktop.main.ts',
-			'src/vs/workbench/workbench.web.main.ts',
+			'src/sessions/src/sessions.web.main.ts',
+			'src/sessions/src/agents.web.mobile.main.ts',
+			'src/workbench/src/workbench.desktop.main.ts',
+			'src/workbench/src/workbench.web.main.ts',
 		];
 		const missing = entries.filter(entry => {
 			const dependencies = collectSourceDependencies(entry);
 			return dependencies.has(settingsEditor) && !dependencies.has(agentsModeRegistration);
 		});
 		assert.deepStrictEqual(missing, []);
-		assert.ok(collectSourceDependencies('src/vs/workbench/workbench.desktop.main.ts').has(settingsEditor));
+		assert.ok(collectSourceDependencies('src/workbench/src/workbench.desktop.main.ts').has(settingsEditor));
 	});
 
 	test('the desktop editor only loads the inactive Agents mode service', () => {
-		const dependencies = collectSourceDependencies('src/vs/workbench/workbench.desktop.main.ts');
+		const dependencies = collectSourceDependencies('src/workbench/src/workbench.desktop.main.ts');
 		const registrations = [...dependencies]
 			.filter(file => file.endsWith('.ts') && !file.endsWith('.d.ts'))
 			.flatMap(file => getSingletonRegistrations(file).filter(([id]) => id === 'IAgentsModeService'));
 		assert.deepStrictEqual(registrations, [['IAgentsModeService', 'NullAgentsModeService']]);
-		assert.ok(!dependencies.has('src/vs/workbench/services/agentsMode/browser/agentsModeService.ts'));
+		assert.ok(!dependencies.has('src/workbench/src/services/agentsMode/browser/agentsModeService.ts'));
 	});
 
 	test('full chat imports retain the original script-widget CSS precedence', () => {
-		const imports = readImports('src/vs/sessions/sessions.common.main.ts');
+		const imports = readImports('src/sessions/src/sessions.common.main.ts');
 		const desktop = imports.indexOf('./contrib/chat/browser/chat.desktop.contribution.js');
 		const shared = imports.indexOf('./contrib/chat/browser/chat.contribution.js');
 		assert.ok(desktop >= 0 && shared > desktop);
@@ -471,9 +471,9 @@ function collectServiceUsage(files: Iterable<string>): { injected: Map<string, S
 }
 
 function isMobileEntryFile(file: string): boolean {
-	return file.startsWith('src/vs/sessions/contrib/mobile/') ||
-		file.startsWith('src/vs/sessions/browser/mobile/') ||
-		/^src\/vs\/sessions\/sessions\.core(?:\.web)?\.main\.ts$/.test(file);
+	return file.startsWith('src/sessions/src/contrib/mobile/') ||
+		file.startsWith('src/sessions/src/browser/mobile/') ||
+		/^src\/sessions\/src\/sessions\.core(?:\.web)?\.main\.ts$/.test(file);
 }
 
 function readImports(file: string): string[] {
@@ -496,9 +496,11 @@ function collectSourceDependencies(entry: string): Set<string> {
 		let dependencies = dependenciesByFile.get(file);
 		if (!dependencies) {
 			dependencies = readImports(file)
-				.filter(specifier => specifier.startsWith('.'))
+				.filter(specifier => specifier.startsWith('.') || specifier.startsWith('@vswork/'))
 				.map(specifier => {
-					const resolved = path.resolve(repositoryRoot, path.dirname(file), specifier);
+					const resolved = specifier.startsWith('@vswork/')
+						? path.resolve(repositoryRoot, specifier.replace(/^@vswork\/([^/]+)\//, 'src/$1/src/'))
+						: path.resolve(repositoryRoot, path.dirname(file), specifier);
 					const candidates = [resolved.replace(/\.js$/, '.ts'), resolved.replace(/\.js$/, '.tsx'), resolved.replace(/\.js$/, '.d.ts'), resolved];
 					const dependency = candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
 					assert.ok(dependency, `Cannot resolve ${specifier} from ${file}`);

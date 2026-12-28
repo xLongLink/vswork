@@ -55,7 +55,7 @@ export class Profiler {
 }
 
 /**
- * Copied from src/vs/base/common/uuid.ts
+ * Copied from src/core/src/common/uuid.ts
  */
 export function generateUuid(): string {
 	// use `randomUUID` if possible

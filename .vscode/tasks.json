@@ -466,7 +466,7 @@
 			],
 			"group": "build",
 			"label": "tsec-compile-check",
-			"detail": "Runs the tsec security rules over src/tsconfig.tsec.json"
+			"detail": "Runs the tsec security rules over build/config/tsconfig.tsec.json"
 		},
 		{
 			"label": "Launch Monaco Editor Vite",

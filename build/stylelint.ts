@@ -22,7 +22,7 @@ type Reporter = (message: string, isError: boolean) => void;
 /**
  * Stylelint stream. When `designTokensEverywhere` is `true` the
  * design-token suggestions run on every linted file rather than only the
- * design-system area (`src/vs/sessions`); used when the caller explicitly
+ * design-system area (`src/sessions/src`); used when the caller explicitly
  * targets a path so the checks follow the requested scope. Set
  * `reportDesignTokenSuggestions` to `false` when only enforced checks should run.
  */
@@ -30,11 +30,11 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 	const variableValidator = getVariableNameValidator();
 	let errorCount = 0;
 	const monacoWorkbenchPattern = /\.monaco-workbench/;
-	const restrictedPathPattern = /^src[\/\\]vs[\/\\](base|platform|editor)[\/\\]/;
-	const productionCssPattern = /^src[\/\\](?:vs|extensions)[\/\\]/;
+	const restrictedPathPattern = /^src[\/\\](core|platform|editor)[\/\\]src[\/\\]/;
+	const productionCssPattern = /^src[\/\\](?:[^/\\]+[\/\\]src|extensions)[\/\\]/;
 	const extensionCssPattern = /^src[\/\\]extensions[\/\\]/;
 	const testCssPattern = /[\/\\](?:test|test-data|testData)[\/\\]/;
-	const designSystemPattern = /^src[\/\\]vs[\/\\]sessions[\/\\]/;
+	const designSystemPattern = /^src[\/\\]sessions[\/\\]src[\/\\]/;
 	const layerCheckerDisablePattern = /\/\*\s*stylelint-disable\s+layer-checker\s*\*\//;
 	const hasAnchorCheckerDisablePattern = /^\s*\/\*\s*stylelint-disable\s+has-anchor-checker\s*\*\/\s*$/;
 
@@ -64,7 +64,7 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 			}
 
 			if (isRestrictedPath && !isLayerCheckerDisabled && monacoWorkbenchPattern.test(line)) {
-				reporter(file.relative + '(' + (i + 1) + ',1): The class .monaco-workbench cannot be used in files under src/vs/{base,platform,editor} because only src/vs/workbench applies it', true);
+				reporter(file.relative + '(' + (i + 1) + ',1): The class .monaco-workbench cannot be used in files under src/{core,platform,editor} because only src/workbench/src applies it', true);
 				errorCount++;
 			}
 		});
@@ -87,7 +87,7 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 		}
 
 		// Design-token checks that need block (selector + declaration) awareness.
-		// By default these are scoped to the design-system area (src/vs/sessions),
+		// By default these are scoped to the design-system area (src/sessions/src),
 		// but when `designTokensEverywhere` is set (an explicit path was targeted)
 		// they run on every linted file so the checks follow the requested scope.
 		// All findings are advisory warnings (never fail the build). Findings for a
@@ -182,7 +182,7 @@ function stylelint(sources: string[] = Array.from(stylelintFilter), explicit = f
  * expanded to `<folder>/**\/*.css`. With no arguments the default
  * `src/**\/*.css` set is linted. Returns the resolved globs plus whether an
  * explicit path was given (used to widen the design-token checks beyond the
- * default `src/vs/sessions` scope to follow the requested path).
+ * default `src/sessions/src` scope to follow the requested path).
  */
 export function resolveStylelintSources(argv: readonly string[]): { sources: string[]; explicit: boolean } {
 	const targets: string[] = [];

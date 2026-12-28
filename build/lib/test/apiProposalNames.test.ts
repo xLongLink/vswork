@@ -35,7 +35,7 @@ function createFixture(context: TestContext, registry = expectedRegistry) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-api-proposal-names-'));
 	context.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const declarationsPath = path.join(root, 'src', 'vscode-dts');
-	const registryPath = path.join(root, 'src', 'vs', 'platform', 'extensions', 'common', 'extensionsApiProposals.ts');
+	const registryPath = path.join(root, 'src', 'platform', 'src', 'extensions', 'common', 'extensionsApiProposals.ts');
 	fs.mkdirSync(declarationsPath, { recursive: true });
 	fs.mkdirSync(path.dirname(registryPath), { recursive: true });
 	fs.writeFileSync(path.join(declarationsPath, 'vscode.proposed.zProposal2.d.ts'), 'declare module \'vscode\' { }\n');
@@ -266,7 +266,7 @@ suite('API proposal registry tasks', () => {
 
 	test('the real repository registry is up to date', () => {
 		const root = path.resolve(import.meta.dirname, '..', '..', '..');
-		const registryPath = path.join(root, 'src', 'vs', 'platform', 'extensions', 'common', 'extensionsApiProposals.ts');
+		const registryPath = path.join(root, 'src', 'platform', 'src', 'extensions', 'common', 'extensionsApiProposals.ts');
 		const before = { contents: fs.readFileSync(registryPath), stat: fs.statSync(registryPath, { bigint: true }) };
 		checkApiProposalNames(root);
 		const after = { contents: fs.readFileSync(registryPath), stat: fs.statSync(registryPath, { bigint: true }) };

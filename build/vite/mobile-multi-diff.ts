@@ -6,17 +6,17 @@
 /* eslint-disable local/code-no-dangerous-type-assertions */
 
 // Import the mobile diff view CSS
-import '../../src/vs/sessions/browser/parts/mobile/contributions/media/mobileOverlayViews.css';
-import '../../src/vs/sessions/browser/parts/mobile/contributions/media/mobileMultiDiffView.css';
+import '../../src/sessions/src/browser/parts/mobile/contributions/media/mobileOverlayViews.css';
+import '../../src/sessions/src/browser/parts/mobile/contributions/media/mobileMultiDiffView.css';
 
-import { URI } from '../../src/vs/base/common/uri.js';
-import { MobileMultiDiffView, IMobileMultiDiffViewData } from '../../src/vs/sessions/browser/parts/mobile/contributions/mobileMultiDiffView.js';
-import { IFileDiffViewData } from '../../src/vs/sessions/browser/parts/mobile/contributions/mobileDiffView.js';
-import { computeUnifiedDiff, type IDiffHunk } from '../../src/vs/sessions/browser/parts/mobile/contributions/mobileDiffHelpers.js';
-import { ITextFileService } from '../../src/vs/workbench/services/textfile/common/textfiles.js';
-import { ILanguageService } from '../../src/vs/editor/common/languages/language.js';
-import { IFileService } from '../../src/vs/platform/files/common/files.js';
-import { VSBuffer } from '../../src/vs/base/common/buffer.js';
+import { URI } from '../../src/core/src/common/uri.js';
+import { MobileMultiDiffView, IMobileMultiDiffViewData } from '../../src/sessions/src/browser/parts/mobile/contributions/mobileMultiDiffView.js';
+import { IFileDiffViewData } from '../../src/sessions/src/browser/parts/mobile/contributions/mobileDiffView.js';
+import { computeUnifiedDiff, type IDiffHunk } from '../../src/sessions/src/browser/parts/mobile/contributions/mobileDiffHelpers.js';
+import { ITextFileService } from '../../src/workbench/src/services/textfile/common/textfiles.js';
+import { ILanguageService } from '../../src/editor/src/common/languages/language.js';
+import { IFileService } from '../../src/platform/src/files/common/files.js';
+import { VSBuffer } from '../../src/core/src/common/buffer.js';
 
 // --- Sample file contents ---
 

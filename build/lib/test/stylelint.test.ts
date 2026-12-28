@@ -27,15 +27,15 @@ suite('stylelint', () => {
 		assert.deepStrictEqual(resolveStylelintSources([
 			'node',
 			'build/stylelint.ts',
-			'src/vs/base',
-			'--path=src/vs/editor/**/*.css',
+			'src/core/src',
+			'--path=src/editor/src/**/*.css',
 			'-p',
-			'src/vs/platform/example.css',
+			'src/platform/src/example.css',
 		]), {
 			sources: [
-				'src/vs/base/**/*.css',
-				'src/vs/editor/**/*.css',
-				'src/vs/platform/example.css',
+				'src/core/src/**/*.css',
+				'src/editor/src/**/*.css',
+				'src/platform/src/example.css',
 			],
 			explicit: true,
 		});
@@ -43,9 +43,9 @@ suite('stylelint', () => {
 
 	test('excludes test CSS from production selector checks', async () => {
 		const [source, sourceTest, sourceTestData, windowsSourceTest, extension, extensionTest] = await Promise.all([
-			hasClassAttributeSubstringError('src/vs/workbench/browser/example.css'),
-			hasClassAttributeSubstringError('src/vs/workbench/test/browser/componentFixtures/example.css'),
-			hasClassAttributeSubstringError('src/vs/workbench/test-data/example.css'),
+			hasClassAttributeSubstringError('src/workbench/src/browser/example.css'),
+			hasClassAttributeSubstringError('src/workbench/src/test/browser/componentFixtures/example.css'),
+			hasClassAttributeSubstringError('src/workbench/src/test-data/example.css'),
 			hasClassAttributeSubstringError('src\\vs\\workbench\\test\\browser\\componentFixtures\\example.css'),
 			hasClassAttributeSubstringError('src/extensions/example/browser/example.css'),
 			hasClassAttributeSubstringError('src/extensions/example/test/example.css'),

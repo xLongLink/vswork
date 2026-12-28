@@ -46,6 +46,14 @@ export class SnapshotContext {
 
 		const src = URI.joinPath(FileAccess.asFileUri(''), '../src');
 		const parts = test.file.split(/[/\\]/g);
+		if (parts[0] === 'vs') {
+			const name = parts[1] === 'base' ? 'core' : parts[1] === 'code' ? 'desktop' : parts[1];
+			if (name === 'platform' && parts[2] === 'agentHost') {
+				parts.splice(0, 3, 'agents', 'src');
+			} else {
+				parts.splice(0, 2, name, 'src');
+			}
+		}
 
 		this.namePrefix = sanitizeName(test.fullTitle()) + '.';
 		this.snapshotsDir = URI.joinPath(src, ...[...parts.slice(0, -1), '__snapshots__']);

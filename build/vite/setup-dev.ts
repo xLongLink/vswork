@@ -5,11 +5,11 @@
 
 /// <reference path="../../src/typings/vscode-globals-product.d.ts" />
 
-import { enableHotReload } from '../../src/vs/base/common/hotReload.ts';
-import { getSingletonServiceDescriptors, InstantiationType, registerSingleton } from '../../src/vs/platform/instantiation/common/extensions.ts';
-import { IWebWorkerService } from '../../src/vs/platform/webWorker/browser/webWorkerService.ts';
+import { enableHotReload } from '../../src/core/src/common/hotReload.ts';
+import { getSingletonServiceDescriptors, InstantiationType, registerSingleton } from '../../src/platform/src/instantiation/common/extensions.ts';
+import { IWebWorkerService } from '../../src/platform/src/webWorker/browser/webWorkerService.ts';
 // eslint-disable-next-line local/code-no-standalone-editor
-import { StandaloneWebWorkerService } from '../../src/vs/editor/standalone/browser/services/standaloneWebWorkerService.ts';
+import { StandaloneWebWorkerService } from '../../src/editor/src/standalone/browser/services/standaloneWebWorkerService.ts';
 import './style.css';
 
 enableHotReload();

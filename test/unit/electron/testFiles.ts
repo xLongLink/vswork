@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+const { runtimePath }: typeof import('../../../build/client/layout.ts') = require('../../../build/client/layout.ts');
 const fs: typeof import('fs') = require('fs');
 const { findFiles }: typeof import('../glob.mts') = require('../glob.mts');
 
@@ -27,14 +28,14 @@ async function findTestFiles(
 	if (!opts.runList) {
 		return { files, listed: undefined };
 	}
-	// --runList: the listed test files as compiled modules relative to the output folder (src/vs/a.test.ts is vs/a.test.js)
+	// --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
 	const runList = new Set(
 		fs
 			.readFileSync(opts.runList, 'utf8')
 			.split(/\r?\n/)
 			.map(line => line.trim().replace(/\\/g, '/'))
 			.filter(line => line.length > 0)
-			.map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))
+			.map(line => runtimePath(line.replace(/^src\//, '')).replace(/\.ts$/, '.js'))
 	);
 	return { files: files.filter(file => runList.has(file)), listed: runList.size };
 }

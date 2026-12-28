@@ -6,7 +6,7 @@
 import { $ } from 'bun';
 import path from 'node:path';
 
-import { gt, valid } from '../../src/vs/base/common/semver/semver.js';
+import { gt, valid } from '../../src/core/src/common/semver/semver.js';
 
 const root = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '..', '..'));
 

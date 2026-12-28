@@ -5,7 +5,7 @@
 
 /**
  * Shared definition of the Copilot "policy" endpoints that
- * `DefaultAccountService` (src/vs/workbench/services/accounts/browser/defaultAccount.ts)
+ * `DefaultAccountService` (src/workbench/src/services/accounts/browser/defaultAccount.ts)
  * calls, together with sample response bodies. This is the single source of
  * truth shared by the Node server (route table + default state) and the browser
  * GUI (endpoint tabs + preset dropdown), exported UMD-style so it loads in both

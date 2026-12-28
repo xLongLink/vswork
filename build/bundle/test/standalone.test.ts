@@ -20,7 +20,6 @@ import { compileEarlyBootstraps, compileLocalizedScripts, compileStandaloneFiles
 import { createNLSCollector, nlsPlugin } from '../nls-plugin.ts';
 import { transpileFiles } from '../../client/transpile.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
 const srcDir = stageSources('standalone-test');
 const sourceMapRoot = 'https://example.test/sourcemaps/commit';
 const sourceMapBaseUrl = `${sourceMapRoot}/core`;

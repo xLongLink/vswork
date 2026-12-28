@@ -24,7 +24,7 @@ export function isAlpineLinux(): boolean {
 
 /**
  * The set of platform-specific marketplace target platforms, matching the `TargetPlatform` enum
- * in `src/vs/platform/extensions/common/extensions.ts` (excluding the non platform-specific
+ * in `src/platform/src/extensions/common/extensions.ts` (excluding the non platform-specific
  * `web`/`universal`/`unknown`/`undefined` values).
  */
 const supportedTargets = new Set([
@@ -48,7 +48,7 @@ function toTargetArch(arch: string): string {
 /**
  * Returns the marketplace target platform (e.g. `win32-x64`, `linux-armhf`, `alpine-x64`)
  * for the given platform and architecture. Mirrors the `TargetPlatform` enum in
- * `src/vs/platform/extensions/common/extensions.ts`.
+ * `src/platform/src/extensions/common/extensions.ts`.
  *
  * @returns the target platform string, or `undefined` when the combination is not a supported
  * marketplace target (e.g. an unsupported OS or architecture such as `win32-ia32` or `linux-riscv64`).

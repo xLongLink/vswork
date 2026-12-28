@@ -3,6 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../src/vs/code/browser/workbench/workbench';
+import '../../src/web/src/workbench/workbench';
 import './setup-dev';
 

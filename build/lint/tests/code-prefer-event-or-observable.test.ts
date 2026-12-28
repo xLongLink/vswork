@@ -110,21 +110,21 @@ suite('code-prefer-event-or-observable configuration', () => {
 	const severities = (files: string[]) => Promise.all(files.map(async file => (await getRepositoryFileRules(file))?.['local/code-prefer-event-or-observable']));
 
 	test('is opt-in', async () => {
-		assert.deepStrictEqual(await severities(['src/vs/workbench/common/example.ts']), [undefined]);
+		assert.deepStrictEqual(await severities(['src/workbench/src/common/example.ts']), [undefined]);
 	});
 
 	test('enforces errors only in migrated areas', async () => {
 		const files = [
-			'src/vs/workbench/api/browser/mainThreadMcp.ts',
-			'src/vs/workbench/api/common/extHostQuickOpen.ts',
-			'src/vs/platform/agentHost/node/claude/claudeAgentSession.ts',
-			'src/vs/platform/agentHost/node/claude/customizations/claudeSessionCustomizationDiscovery.ts',
-			'src/vs/platform/agentHost/node/claude/future/nested/example.ts',
-			'src/vs/platform/agentHost/node/copilot/copilotAgent.ts',
-			'src/vs/platform/agentHost/node/codex/codexAgent.ts',
-			'src/vs/workbench/api/common/extHostMcp.ts',
-			'src/vs/workbench/api/browser/mainThreadAuthentication.ts',
-			'src/vs/workbench/api/test/browser/mainThreadMcp.test.ts',
+			'src/workbench/src/api/browser/mainThreadMcp.ts',
+			'src/workbench/src/api/common/extHostQuickOpen.ts',
+			'src/platform/src/agentHost/node/claude/claudeAgentSession.ts',
+			'src/platform/src/agentHost/node/claude/customizations/claudeSessionCustomizationDiscovery.ts',
+			'src/platform/src/agentHost/node/claude/future/nested/example.ts',
+			'src/platform/src/agentHost/node/copilot/copilotAgent.ts',
+			'src/platform/src/agentHost/node/codex/codexAgent.ts',
+			'src/workbench/src/api/common/extHostMcp.ts',
+			'src/workbench/src/api/browser/mainThreadAuthentication.ts',
+			'src/workbench/src/api/test/browser/mainThreadMcp.test.ts',
 		];
 		assert.deepStrictEqual(await severities(files), [['error'], ['error'], ['error'], ['error'], ['error'], undefined, undefined, undefined, undefined, undefined]);
 	});
