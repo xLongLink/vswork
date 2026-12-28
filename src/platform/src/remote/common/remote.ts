@@ -5,3 +5,5 @@
 
 export const REMOTE_DEFAULT_IF_LOCAL_EXTENSIONS =
   "remote.defaultExtensionsIfInstalledLocally";
+
+export const REMOTE_FILE_SYSTEM_CHANNEL_NAME = "remoteFilesystem";

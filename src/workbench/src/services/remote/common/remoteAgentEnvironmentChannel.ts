@@ -3,11 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as platform from "@vswork/core/common/platform.js";
-import * as performance from "@vswork/core/common/performance.js";
-import { URI, UriComponents, UriDto } from "@vswork/core/common/uri.js";
+import { URI } from "@vswork/core/common/uri.js";
 import { IChannel } from "@vswork/core/parts/ipc/common/ipc.js";
-import { IRemoteAgentEnvironment } from "@vswork/platform/remote/common/remoteAgentEnvironment.js";
+import type {
+  IExtensionHostExitInfo,
+  IGetEnvironmentDataArguments,
+  IGetExtensionHostExitInfoArguments,
+  IRemoteAgentEnvironment,
+  IRemoteAgentEnvironmentDTO,
+} from "@vswork/platform/remote/common/remoteAgentEnvironment.js";
 import {
   IDiagnosticInfoOptions,
   IDiagnosticInfo,
@@ -16,46 +20,14 @@ import {
   ITelemetryData,
   TelemetryLevel,
 } from "@vswork/platform/telemetry/common/telemetry.js";
-import { IExtensionHostExitInfo } from "./remoteAgentService.js";
 import { revive } from "@vswork/core/common/marshalling.js";
-import { IUserDataProfile } from "@vswork/platform/userDataProfile/common/userDataProfile.js";
 import { ProtocolConstants } from "@vswork/core/parts/ipc/common/ipc.net.js";
 
-export interface IGetEnvironmentDataArguments {
-  remoteAuthority: string;
-  profile?: string;
-}
-
-export interface IGetExtensionHostExitInfoArguments {
-  remoteAuthority: string;
-  reconnectionToken: string;
-}
-
-export interface IRemoteAgentEnvironmentDTO {
-  pid: number;
-  connectionToken: string;
-  appRoot: UriComponents;
-  execPath: string;
-  tmpDir: UriComponents;
-  settingsPath: UriComponents;
-  mcpResource: UriComponents;
-  logsPath: UriComponents;
-  extensionHostLogsPath: UriComponents;
-  globalStorageHome: UriComponents;
-  workspaceStorageHome: UriComponents;
-  localHistoryHome: UriComponents;
-  userHome: UriComponents;
-  os: platform.OperatingSystem;
-  arch: string;
-  marks: performance.PerformanceMark[];
-  useHostProxy: boolean;
-  profiles: {
-    all: UriDto<IUserDataProfile[]>;
-    home: UriComponents;
-  };
-  isUnsupportedGlibc: boolean;
-  reconnectionGraceTime?: number;
-}
+export type {
+  IGetEnvironmentDataArguments,
+  IGetExtensionHostExitInfoArguments,
+  IRemoteAgentEnvironmentDTO,
+};
 
 export class RemoteExtensionEnvironmentChannelClient {
   static async getEnvironmentData(

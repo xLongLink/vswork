@@ -17,33 +17,33 @@ import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
 import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { createRandomIPCHandle } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { AbstractVariableResolverService } from '@vswork/platform/configuration/common/variableResolver.js';
 import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
+import { CLIServerBase, ICommandsExecuter } from '@vswork/platform/remote/node/cliServer.js';
 import { IEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
 import { MergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableCollection.js';
 import {
     deserializeEnvironmentDescriptionMap,
     deserializeEnvironmentVariableCollection
 } from '@vswork/platform/terminal/common/environmentVariableShared.js';
-import { IPtyHostService, IShellLaunchConfig, ITerminalProfile } from '@vswork/platform/terminal/common/terminal.js';
-import { shouldUseEnvironmentVariableCollection } from '@vswork/platform/terminal/common/terminalEnvironment.js';
-import {
-    IGetTerminalLayoutInfoArgs,
-    ISetTerminalLayoutInfoArgs
-} from '@vswork/platform/terminal/common/terminalProcess.js';
-import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
-import { CLIServerBase, ICommandsExecuter } from '@vswork/workbench/api/node/extHostCLIServer.js';
 import {
     ICreateTerminalProcessArguments,
     ICreateTerminalProcessResult,
     IWorkspaceFolderData,
     RemoteTerminalChannelEvent,
     RemoteTerminalChannelRequest
-} from '@vswork/workbench/contrib/terminal/common/remote/terminal.js';
-import * as terminalEnvironment from '@vswork/workbench/contrib/terminal/common/terminalEnvironment.js';
-import { AbstractVariableResolverService } from '@vswork/workbench/services/configurationResolver/common/variableResolver.js';
+} from '@vswork/platform/terminal/common/remoteTerminal.js';
+import { IPtyHostService, IShellLaunchConfig, ITerminalProfile } from '@vswork/platform/terminal/common/terminal.js';
+import { shouldUseEnvironmentVariableCollection } from '@vswork/platform/terminal/common/terminalEnvironment.js';
+import {
+    IGetTerminalLayoutInfoArgs,
+    ISetTerminalLayoutInfoArgs
+} from '@vswork/platform/terminal/common/terminalProcess.js';
+import * as terminalEnvironment from '@vswork/platform/terminal/common/terminalProcessEnvironment.js';
+import { IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 
 import { buildUserEnvironment } from './extensionHostConnection.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';

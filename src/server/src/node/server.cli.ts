@@ -24,7 +24,7 @@ import {
 } from '@vswork/platform/environment/node/argv.js';
 import { getStdinFilePath, hasStdinWithoutTty, readFromStdin } from '@vswork/platform/environment/node/stdin.js';
 import { createWaitMarkerFileSync } from '@vswork/platform/environment/node/wait.js';
-import { PipeCommand } from '@vswork/workbench/api/node/extHostCLIServer.js';
+import { PipeCommand } from '@vswork/platform/remote/node/cliServer.js';
 
 import { hasAgentCommand } from './server.cliAgent.js';
 

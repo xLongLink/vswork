@@ -34,7 +34,6 @@ import {
   IShellLaunchConfig,
   ITerminalBackend,
   ITerminalContributions,
-  ITerminalEnvironment,
   ITerminalLaunchError,
   ITerminalProfile,
   ITerminalProfileObject,
@@ -190,13 +189,7 @@ export interface ITerminalProfiles {
 export type ConfirmOnKill = "never" | "always" | "editor" | "panel";
 export type ConfirmOnExit = "never" | "always" | "hasChildProcesses";
 
-export interface ICompleteTerminalConfiguration {
-  "terminal.integrated.env.windows": ITerminalEnvironment;
-  "terminal.integrated.env.osx": ITerminalEnvironment;
-  "terminal.integrated.env.linux": ITerminalEnvironment;
-  "terminal.integrated.cwd": string;
-  "terminal.integrated.detectLocale": "auto" | "off" | "on";
-}
+export type { ICompleteTerminalConfiguration } from "@vswork/platform/terminal/common/remoteTerminal.js";
 
 export interface ITerminalConfiguration {
   shell: {

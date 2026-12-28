@@ -16,19 +16,17 @@ import { IProcessEnvironment, isWindows } from '@vswork/core/common/platform.js'
 import { removeDangerousEnvVariables } from '@vswork/core/common/processes.js';
 import { createRandomIPCHandle, NodeSocket, WebSocketNodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { ILogService } from '@vswork/platform/log/common/log.js';
-import { IRemoteExtensionHostStartParams } from '@vswork/platform/remote/common/remoteAgentConnection.js';
-import { getResolvedShellEnv } from '@vswork/platform/shell/node/shellEnv.js';
-import {
-    IPCExtHostConnection,
-    SocketExtHostConnection,
-    writeExtHostConnection
-} from '@vswork/workbench/services/extensions/common/extensionHostEnv.js';
 import {
     IExtHostReadyMessage,
     IExtHostReduceGraceTimeMessage,
-    IExtHostSocketMessage
-} from '@vswork/workbench/services/extensions/common/extensionHostProtocol.js';
+    IExtHostSocketMessage,
+    IPCExtHostConnection,
+    SocketExtHostConnection,
+    writeExtHostConnection
+} from '@vswork/platform/extensions/common/extensionHostEnv.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IRemoteExtensionHostStartParams } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { getResolvedShellEnv } from '@vswork/platform/shell/node/shellEnv.js';
 
 import { IExtensionHostStatusService } from './extensionHostStatusService.js';
 import { getNLSConfiguration } from './remoteLanguagePacks.js';

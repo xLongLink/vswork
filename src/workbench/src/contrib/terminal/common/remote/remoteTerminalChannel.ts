@@ -66,7 +66,7 @@ import {
 } from "./terminal.js";
 import { ConfigurationResolverExpression } from "../../../../services/configurationResolver/common/configurationResolverExpression.js";
 
-export const REMOTE_TERMINAL_CHANNEL_NAME = "remoteterminal";
+export { REMOTE_TERMINAL_CHANNEL_NAME } from "@vswork/platform/terminal/common/remoteTerminal.js";
 
 export type ITerminalEnvironmentVariableCollections = [
   string,

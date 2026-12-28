@@ -96,6 +96,7 @@ import { NativeMcpDiscoveryHelperService } from '@vswork/platform/mcp/node/nativ
 import { NullPolicyService } from '@vswork/platform/policy/common/policy.js';
 import product from '@vswork/platform/product/common/product.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { REMOTE_FILE_SYSTEM_CHANNEL_NAME } from '@vswork/platform/remote/common/remote.js';
 import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import { RemoteExtensionsScannerChannelName } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
 import { IRequestService } from '@vswork/platform/request/common/request.js';
@@ -124,6 +125,7 @@ import {
 } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { OneDataSystemAppender } from '@vswork/platform/telemetry/node/1dsAppender.js';
 import ErrorTelemetry from '@vswork/platform/telemetry/node/errorTelemetry.js';
+import { REMOTE_TERMINAL_CHANNEL_NAME } from '@vswork/platform/terminal/common/remoteTerminal.js';
 import { IPtyService, TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 import { NodePtyHostStarter } from '@vswork/platform/terminal/node/nodePtyHostStarter.js';
 import { PtyHostService } from '@vswork/platform/terminal/node/ptyHostService.js';
@@ -132,8 +134,6 @@ import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdent
 import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { RemoteUserDataProfilesServiceChannel } from '@vswork/platform/userDataProfile/common/userDataProfileIpc.js';
 import { ServerUserDataProfilesService } from '@vswork/platform/userDataProfile/node/userDataProfile.js';
-import { REMOTE_TERMINAL_CHANNEL_NAME } from '@vswork/workbench/contrib/terminal/common/remote/remoteTerminalChannel.js';
-import { REMOTE_FILE_SYSTEM_CHANNEL_NAME } from '@vswork/workbench/services/remote/common/remoteFileSystemProviderClient.js';
 
 import { ExtensionHostStatusService, IExtensionHostStatusService } from './extensionHostStatusService.js';
 import { ExtensionsScannerService } from './extensionsScannerService.js';

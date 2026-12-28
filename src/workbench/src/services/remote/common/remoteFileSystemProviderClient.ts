@@ -14,13 +14,14 @@ import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
 import { DiskFileSystemProviderClient } from "@vswork/platform/files/common/diskFileSystemProviderClient.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
+import { REMOTE_FILE_SYSTEM_CHANNEL_NAME } from "@vswork/platform/remote/common/remote.js";
 import { IRemoteAgentEnvironment } from "@vswork/platform/remote/common/remoteAgentEnvironment.js";
 import {
   IRemoteAgentConnection,
   IRemoteAgentService,
 } from "./remoteAgentService.js";
 
-export const REMOTE_FILE_SYSTEM_CHANNEL_NAME = "remoteFilesystem";
+export { REMOTE_FILE_SYSTEM_CHANNEL_NAME };
 
 export class RemoteFileSystemProviderClient extends DiskFileSystemProviderClient {
   static register(

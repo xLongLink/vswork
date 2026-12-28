@@ -131,21 +131,11 @@ export type ExtensionHostExitCode =
  */
 export const extensionHostTerminationBudgetMs = 5000;
 
-export interface IExtHostReadyMessage {
-  type: "VSCODE_EXTHOST_IPC_READY";
-}
-
-export interface IExtHostSocketMessage {
-  type: "VSCODE_EXTHOST_IPC_SOCKET";
-  initialDataChunk: string;
-  skipWebSocketFrames: boolean;
-  permessageDeflate: boolean;
-  inflateBytes: string;
-}
-
-export interface IExtHostReduceGraceTimeMessage {
-  type: "VSCODE_EXTHOST_IPC_REDUCE_GRACE_TIME";
-}
+export type {
+  IExtHostReadyMessage,
+  IExtHostReduceGraceTimeMessage,
+  IExtHostSocketMessage,
+} from "@vswork/platform/extensions/common/extensionHostEnv.js";
 
 export const enum MessageType {
   Initialized,

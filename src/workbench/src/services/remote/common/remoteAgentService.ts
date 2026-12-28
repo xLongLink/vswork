@@ -6,6 +6,7 @@
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
   RemoteAgentConnectionContext,
+  IExtensionHostExitInfo,
   IRemoteAgentEnvironment,
 } from "@vswork/platform/remote/common/remoteAgentEnvironment.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -62,10 +63,7 @@ export interface IRemoteAgentService {
   flushTelemetry(): Promise<void>;
 }
 
-export interface IExtensionHostExitInfo {
-  code: number;
-  signal: string;
-}
+export type { IExtensionHostExitInfo };
 
 export interface IRemoteAgentConnection {
   readonly remoteAuthority: string;
