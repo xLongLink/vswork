@@ -217,7 +217,7 @@ pub const IMPLICIT_METHODS: &[&str] = &[
 	"throw",
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 enum Owner {
 	/// Imports and TypeScript-only statements: no runtime node.
 	Skip,
@@ -241,12 +241,14 @@ enum DeclarationName {
 	Member(u32, String, bool),
 }
 
-type ValueUse = (Option<u32>, Option<Box<str>>);
+type ValueUse = (u32, Option<Box<str>>);
 type LexicalSymbol<'a> = (Option<&'a str>, Option<u32>, Vec<u32>, Vec<ValueUse>);
 type DeclarationLayout = (String, Vec<(Box<str>, u32)>, Vec<u32>);
 
 #[derive(Serialize)]
 struct ScopeInput<'a> {
+	statements: Vec<(u32, u32, Owner)>,
+	members: Vec<MemberSpan>,
 	declarations: Vec<DeclarationName>,
 	symbols: Vec<LexicalSymbol<'a>>,
 	receivers: Vec<(u32, Option<&'a str>)>,
@@ -256,11 +258,12 @@ struct ScopeInput<'a> {
 
 #[derive(Deserialize)]
 struct Layout {
+	ranges: Vec<(u32, Option<u32>, Option<u32>)>,
 	decls: Vec<DeclarationLayout>,
 	locals: Vec<Vec<u32>>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 enum MemberKind {
 	Enum,
 	Object,
@@ -674,15 +677,7 @@ fn member_list(decl: &Declaration, config: &Config) -> Vec<Member> {
 	out
 }
 
-/// A member of a memberized declaration, by source span.
-#[derive(Clone, Copy)]
-struct MemberSpan {
-	span: Span,
-	decl: u32,
-	has_init: bool,
-	kind: MemberKind,
-	ordered: bool,
-}
+type MemberSpan = (u32, u32, u32, MemberKind, bool, bool);
 
 /// Adds the members of declaration `parent` as declarations of their own.
 fn memberize(
@@ -699,13 +694,14 @@ fn memberize(
 			gates.insert(child, m.name.clone());
 		}
 		declarations.push(DeclarationName::Member(parent, m.name, instance));
-		spans.push(MemberSpan {
-			span: m.span,
-			decl: child,
-			has_init: m.has_init,
-			kind: m.kind,
-			ordered: m.ordered,
-		});
+		spans.push((
+			m.span.start,
+			m.span.end,
+			child,
+			m.kind,
+			m.ordered,
+			m.has_init,
+		));
 	}
 }
 
@@ -777,7 +773,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		facts.global_effects = true;
 		facts.decls.push(Decl {
 			key: "<init>".into(),
-			hash: extract((), &[source.as_bytes().to_vec()])?,
+			hash: extract((), source.as_bytes())?,
 			..Decl::default()
 		});
 		return Ok(facts);
@@ -791,12 +787,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	let scoping = semantic.scoping();
 
 	let body = &program.body;
-	let stmt_spans: Vec<Span> = body.iter().map(|s| s.span()).collect();
-	let stmt_index = |pos: u32| -> Option<usize> {
-		let i = stmt_spans.partition_point(|s| s.start <= pos);
-		(i > 0 && pos < stmt_spans[i - 1].end).then(|| i - 1)
-	};
-
 	let mut owners = vec![Owner::Skip; body.len()];
 	let mut declarations = vec![DeclarationName::Root(vec!["<init>".into()])];
 	let mut gates = HashMap::new();
@@ -982,24 +972,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		}
 	}
 
-	member_spans.sort_unstable_by_key(|m| (m.span.start, std::cmp::Reverse(m.span.end)));
-	// The innermost member containing a source position (members do not nest).
-	let member_at = |pos: u32| -> Option<u32> {
-		let i = member_spans.partition_point(|m| m.span.start <= pos);
-		(i > 0 && pos < member_spans[i - 1].span.end).then(|| member_spans[i - 1].decl)
-	};
-	// The declaration owning a source position: a member, a declaration or the initializer.
-	let node_at = |pos: u32| -> Option<u32> {
-		if let Some(m) = member_at(pos) {
-			return Some(m);
-		}
-		match owners[stmt_index(pos)?] {
-			Owner::Decl(d) => Some(d),
-			Owner::Init => Some(0),
-			_ => None,
-		}
-	};
-
 	let mut symbols = Vec::new();
 	let mut ids = Vec::new();
 	let root = scoping.root_scope_id();
@@ -1009,16 +981,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 			let binding = binding_by_symbol.get(&sym).copied();
 			let declarations = std::iter::once(scoping.symbol_span(sym))
 				.chain(scoping.symbol_redeclarations(sym).iter().map(|r| r.span))
-				.filter_map(|span| {
-					if scope != root {
-						return node_at(span.start);
-					}
-					match owners[stmt_index(span.start)?] {
-						Owner::Decl(d) => Some(d),
-						Owner::Init => Some(0),
-						_ => None,
-					}
-				})
+				.map(|span| span.start)
 				.collect();
 			let mut references = Vec::new();
 			for &rid in scoping.get_resolved_reference_ids(sym) {
@@ -1028,16 +991,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				}
 				let node_id = reference.node_id();
 				let span = nodes.get_node(node_id).kind().span();
-				let Some(si) = stmt_index(span.start) else {
-					continue;
-				};
-				if owners[si] == Owner::ExportList {
-					references.push((None, None));
-					continue;
-				}
-				let Some(src) = node_at(span.start) else {
-					continue;
-				};
 				let member: Option<Box<str>> = match nodes.parent_kind(node_id) {
 					AstKind::StaticMemberExpression(m) if m.object.span() == span => {
 						Some(m.property.name.as_str().into())
@@ -1050,7 +1003,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 					}
 					_ => None,
 				};
-				references.push((Some(src), member));
+				references.push((span.start, member));
 			}
 			ids.push(sym);
 			symbols.push((name, binding, declarations, references));
@@ -1063,17 +1016,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 			AstKind::Super(s) => s.span,
 			_ => continue,
 		};
-		let i = member_spans.partition_point(|m| m.span.start <= span.start);
-		if i == 0 || span.start >= member_spans[i - 1].span.end {
-			continue;
-		}
-		let MemberSpan {
-			decl: member, kind, ..
-		} = member_spans[i - 1];
-		if !matches!(kind, MemberKind::Static | MemberKind::Object) {
-			continue;
-		}
-
 		let property = match (node.kind(), nodes.parent_kind(node.id())) {
 			(AstKind::ThisExpression(_), AstKind::StaticMemberExpression(m))
 				if m.object.span() == span =>
@@ -1082,11 +1024,20 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 			}
 			_ => None,
 		};
-		receivers.push((member, property));
+		receivers.push((span.start, property));
 	}
 	let count = declarations.len();
 	let layout: Layout = extract(
 		ScopeInput {
+			statements: body
+				.iter()
+				.zip(&owners)
+				.map(|(stmt, &owner)| {
+					let span = stmt.span();
+					(span.start, span.end, owner)
+				})
+				.collect(),
+			members: member_spans,
 			declarations,
 			symbols,
 			receivers,
@@ -1099,6 +1050,12 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		layout.decls.len() == count && layout.locals.len() == ids.len(),
 		"incomplete lexical bindings for {path}"
 	);
+	let at = |pos: u32| {
+		let i = layout.ranges.partition_point(|r| r.0 <= pos);
+		i.checked_sub(1).map(|i| layout.ranges[i])
+	};
+	let node_at = |pos| at(pos)?.2;
+	let statement_at = |pos| at(pos)?.1;
 	let locals_of: HashMap<SymbolId, Vec<u32>> = ids
 		.into_iter()
 		.zip(layout.locals)
@@ -1352,7 +1309,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				.filter_map(|&p| named(p))
 				.collect(),
 			Expression::ThisExpression(_) => {
-				let Some(Owner::Decl(p)) = stmt_index(pos).map(|si| owners[si]) else {
+				let Some(p) = statement_at(pos).filter(|&d| d != 0) else {
 					return Vec::new();
 				};
 
@@ -1624,11 +1581,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 						AstKind::NewExpression(n) => n.callee.span() != r.span,
 						_ => false,
 					};
-					let owner = stmt_index(r.span.start).and_then(|si| match owners[si] {
-						Owner::Decl(d) => Some(d as usize),
-						Owner::Init => Some(0),
-						_ => None,
-					});
+					let owner = statement_at(r.span.start).map(|d| d as usize);
 					if let (true, Some(owner)) = (argument && is_function(sym), owner) {
 						load_calls.push((owner, sym));
 					}
@@ -1748,12 +1701,8 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 					if let Some(n) = node_at(pos) {
 						member_calls[n as usize].extend(targets);
 					}
-				} else {
-					match stmt_index(pos).map(|si| owners[si]) {
-						Some(Owner::Decl(d)) => load_member_calls.push((d as usize, targets)),
-						Some(Owner::Init) => load_member_calls.push((0, targets)),
-						_ => {}
-					}
+				} else if let Some(d) = statement_at(pos) {
+					load_member_calls.push((d as usize, targets));
 				}
 				continue;
 			}
@@ -1805,13 +1754,8 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		if escape == Escape::No {
 			continue;
 		}
-		let Some(si) = stmt_index(kind.span().start) else {
+		let Some(owner) = statement_at(kind.span().start).map(|d| d as usize) else {
 			continue;
-		};
-		let owner = match owners[si] {
-			Owner::Decl(d) => d as usize,
-			Owner::Init => 0,
-			_ => continue,
 		};
 		if deferred[id.index()] {
 			if let Some(n) = node_at(kind.span().start) {
@@ -1842,10 +1786,8 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 					.replace('\n', " ")
 			);
 		}
-		if effect {
-			if let Some(Owner::Decl(d)) = stmt_index(kind.span().start).map(|si| owners[si]) {
-				facts.decls[d as usize].pinned = true;
-			}
+		if effect && owner != 0 {
+			facts.decls[owner].pinned = true;
 		}
 	}
 
@@ -2067,76 +2009,17 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		}
 	}
 
-	// Content hashes over the tokens of each declaration, skipping TypeScript-only spans. Comments
-	// and whitespace are not tokens, so they never affect a hash.
-	let tokens = &ret.tokens;
-	let bytes = source.as_bytes();
-	let mut data = vec![Vec::new(); facts.decls.len()];
-	let mut statements = Vec::new();
-	let mut starts = vec![0; facts.decls.len()];
-	for m in &member_spans {
-		starts[m.decl as usize] = m.span.start;
+	// Keep the original UTF-8 offsets. Both streams encode signed start deltas,
+	// since a parent and its children need not appear in byte order.
+	let mut data = Vec::with_capacity(source.len() + ret.tokens.len() * 2 + nodes.len() * 2);
+	data.extend_from_slice(source.as_bytes());
+	let mut previous = 0;
+	for t in &ret.tokens {
+		write_start(&mut data, &mut previous, t.start());
+		write_uint(&mut data, t.end() - t.start());
 	}
-	for (si, span) in stmt_spans.iter().enumerate() {
-		let d = match owners[si] {
-			Owner::Decl(d) => d as usize,
-			Owner::Init => 0,
-			_ => continue,
-		};
-		let mut statement = Vec::new();
-		if d != 0 {
-			starts[d] = span.start;
-		}
-		let start = tokens.partition_point(|t| t.start() < span.start);
-		let mut ex = merged.partition_point(|e| e.end <= span.start);
-		let mut m = member_spans.partition_point(|m| m.span.end <= span.start);
-		// The member whose tokens are being hashed. The parent's hash records where each ordered
-		// member is, so moving one changes the parent although no member changed.
-		let mut entered: Option<usize> = None;
-		for t in &tokens[start..] {
-			if t.start() >= span.end {
-				break;
-			}
-			if t.start() == t.end() {
-				continue;
-			}
-			while ex < merged.len() && merged[ex].end <= t.start() {
-				ex += 1;
-			}
-			if ex < merged.len() && merged[ex].start <= t.start() {
-				continue;
-			}
-			while m < member_spans.len() && member_spans[m].span.end <= t.start() {
-				m += 1;
-			}
-			let target = if m < member_spans.len() && member_spans[m].span.start <= t.start() {
-				if entered != Some(m) && member_spans[m].ordered {
-					let key = &facts.decls[member_spans[m].decl as usize].key;
-					data[d].extend_from_slice(&[0xfa]);
-					data[d].extend_from_slice(key.as_bytes());
-				}
-				entered = Some(m);
-				member_spans[m].decl as usize
-			} else {
-				entered = None;
-				d
-			};
-			let h = &mut data[target];
-			h.extend_from_slice(&bytes[t.start() as usize..t.end() as usize]);
-			h.push(0xff);
-			if d == 0 {
-				statement.extend_from_slice(&bytes[t.start() as usize..t.end() as usize]);
-				statement.push(0xff);
-			}
-		}
-		statements.push((d, statement.len()));
-		if d == 0 {
-			data.push(statement);
-		}
-	}
-	// The syntax tree as node kinds, in source order: the same tokens can parse differently
-	// (automatic semicolon insertion), and the parse decides the behavior. TypeScript-only wrapper
-	// nodes are left out like their tokens.
+	let node_offset = data.len();
+	previous = 0;
 	for node in nodes.iter() {
 		let kind = node.kind();
 		if matches!(
@@ -2146,22 +2029,11 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				| AstKind::TSSatisfiesExpression(_)
 				| AstKind::TSNonNullExpression(_)
 				| AstKind::TSInstantiationExpression(_)
-		) || is_excluded(kind.span().start)
-		{
+		) {
 			continue;
 		}
-		if let Some(d) = node_at(kind.span().start) {
-			data[d as usize].extend_from_slice(&[0xfb, kind.ty() as u8]);
-		}
-	}
-
-	let mut previous = None;
-	let mut enums = Vec::new();
-	for m in member_spans {
-		if m.kind == MemberKind::Enum && !m.has_init {
-			enums.push((m.decl, previous));
-		}
-		previous = (m.kind == MemberKind::Enum).then_some(m.decl);
+		write_start(&mut data, &mut previous, kind.span().start);
+		data.push(kind.ty() as u8);
 	}
 	let syntax = Syntax {
 		aliases: config
@@ -2188,11 +2060,10 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		mutated_by,
 		writes,
 		state_reads,
-		starts,
 		order_pos,
-		statements,
-		enums,
-		sizes: data.iter().take(facts.decls.len()).map(Vec::len).collect(),
+		source_size: source.len(),
+		node_offset,
+		excluded: merged.into_iter().map(|s| (s.start, s.end)).collect(),
 	};
 	let result: Extracted = extract(syntax, &data)?;
 	facts.exports = result.targets;
@@ -2263,11 +2134,10 @@ struct Syntax<'a> {
 	mutated_by: Vec<Vec<u32>>,
 	writes: Vec<(u32, u32)>,
 	state_reads: Vec<(u32, u32, &'a [u32])>,
-	starts: Vec<u32>,
 	order_pos: Vec<u32>,
-	statements: Vec<(usize, usize)>,
-	enums: Vec<(u32, Option<u32>)>,
-	sizes: Vec<usize>,
+	source_size: usize,
+	node_offset: usize,
+	excluded: Vec<(u32, u32)>,
 }
 
 type DeclarationFacts = (u64, Vec<Ref>, u64, Vec<u64>, bool);
@@ -2285,9 +2155,23 @@ struct Extracted {
 	star: Option<u64>,
 }
 
+fn write_start(data: &mut Vec<u8>, previous: &mut u32, start: u32) {
+	let delta = start.wrapping_sub(*previous) as i32;
+	write_uint(data, ((delta << 1) ^ (delta >> 31)) as u32);
+	*previous = start;
+}
+
+fn write_uint(data: &mut Vec<u8>, mut value: u32) {
+	while value >= 128 {
+		data.push(value as u8 | 128);
+		value >>= 7;
+	}
+	data.push(value as u8);
+}
+
 fn extract<T: serde::de::DeserializeOwned>(
 	syntax: impl Serialize,
-	data: &[Vec<u8>],
+	data: &[u8],
 ) -> anyhow::Result<T> {
 	thread_local! {
 		static WORKER: RefCell<Option<Worker>> = const { RefCell::new(None) };
@@ -2333,6 +2217,29 @@ mod tests {
 			"import { A } from './a.js';\n// comment\nexport function f(x: string | number):   string {\n\treturn String(x as any) + g<number>(x satisfies unknown);\n}\nexport interface I { a: A; b: number }\nfunction g<T>(x: T) { return x!.y; }\n",
 		);
 		assert_eq!(key_hashes(&a), key_hashes(&b));
+	}
+
+	#[test]
+	fn long_utf8_tokens_and_comments_preserve_member_boundaries() {
+		let module = |comment: &str, suffix: &str| {
+			let text = "\u{1f680}".repeat(5000);
+			analyze(
+				"a.ts",
+				&format!(
+					"const caf\u{e9} = 1; /*{comment}*/ export const obj = {{ first: '{text}{suffix}', second: caf\u{e9} }};"
+				),
+			)
+		};
+		let a = module("", "a");
+		let b = module(&"\u{754c}".repeat(6000), "a");
+		let c = module("", "b");
+		assert_eq!(key_hashes(&a), key_hashes(&b));
+		assert_ne!(find(&a, "obj.first").1.hash, find(&c, "obj.first").1.hash);
+		assert_eq!(find(&a, "obj").1.hash, find(&c, "obj").1.hash);
+		assert_eq!(
+			find(&b, "obj.second").1.refs,
+			[Ref::Local(find(&b, "caf\u{e9}").0)]
+		);
 	}
 
 	#[test]

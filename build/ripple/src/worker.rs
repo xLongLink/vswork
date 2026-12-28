@@ -49,22 +49,21 @@ impl Worker {
 	pub fn frame<T: serde::de::DeserializeOwned>(
 		&mut self,
 		input: impl Serialize,
-		data: &[Vec<u8>],
+		data: &[u8],
 	) -> Result<T> {
 		let mut bytes = vec![0; 8];
 		serde_json::to_writer(&mut bytes, &input)?;
 		let header = u32::try_from(bytes.len() - 8)?;
-		for part in data {
-			bytes.extend_from_slice(part);
-		}
-		let size = u32::try_from(bytes.len())?;
+		let size = u32::try_from(bytes.len() + data.len())?;
 		bytes[..4].copy_from_slice(&size.to_le_bytes());
 		bytes[4..8].copy_from_slice(&header.to_le_bytes());
-		self.child
+		let stdin = self
+			.child
 			.stdin
 			.as_mut()
-			.context("missing analysis stdin")?
-			.write_all(&bytes)?;
+			.context("missing analysis stdin")?;
+		stdin.write_all(&bytes)?;
+		stdin.write_all(data)?;
 		self.reply()
 	}
 
