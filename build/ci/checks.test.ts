@@ -7,11 +7,43 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { blobs, changes, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
+
+test('Ripple reads historical binary blobs in order and reports a rename as deletion and addition', async t => {
+	const cwd = mkdtempSync(join(tmpdir(), 'ripple snapshot-'));
+	t.after(() => rmSync(cwd, { recursive: true, force: true }));
+	const git = (...args: string[]) =>
+		execFileSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd })
+			.toString()
+			.trim();
+	git('init', '-q');
+	const bytes = Buffer.from([0, 10, 255, 13, 128, 0]);
+	writeFileSync(join(cwd, 'old name'), bytes);
+	writeFileSync(join(cwd, 'empty'), '');
+	git('add', '.');
+	const base = git('write-tree');
+	git('mv', 'old name', 'new name');
+	const head = git('write-tree');
+	writeFileSync(join(cwd, 'new name'), 'working tree');
+	const entries = new Map(await tree(cwd, base));
+	const id = entries.get('old name')!;
+	assert.deepEqual(await changes(cwd, base, head), [
+		{ path: 'new name', old: null, new: id },
+		{ path: 'old name', old: id, new: null }
+	]);
+	const contents = [];
+	for await (const group of blobs(cwd, [id, entries.get('empty')!, id])) {
+		contents.push(...group);
+	}
+	assert.deepEqual(contents, [bytes, Buffer.alloc(0), bytes]);
+	await assert.rejects(blobs(cwd, [base]).next(), /not a blob/);
+	await assert.rejects(tree(cwd, 'missing-revision'), /ls-tree/);
+});
 
 test('package changes distinguish runtime readers, direct dependency changes and install permissions', () => {
 	const config = { ignoredFields: ['distro'] };

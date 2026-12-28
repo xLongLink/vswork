@@ -21,7 +21,7 @@ use std::time::Instant;
 use anyhow::{Context, Result, bail};
 
 use crate::config::{Config, Role};
-use crate::engine::{Engine, blob_texts, changed_nodes, select};
+use crate::engine::{Engine, changed_nodes};
 use crate::graph::{Graph, Snapshot};
 
 const USAGE: &str = "usage: ripple <command> --config FILE [--repo PATH] [options]\n\
@@ -156,7 +156,7 @@ fn main() -> Result<()> {
 }
 
 fn stats(config: &Config, repo: PathBuf, rev: &str) -> Result<()> {
-	let mut engine = Engine::new(repo, config);
+	let mut engine = Engine::new(&repo, config)?;
 	let t = Instant::now();
 	let snap = engine.snapshot(rev)?;
 	let analyze_ms = t.elapsed().as_millis();
@@ -249,13 +249,12 @@ fn stats(config: &Config, repo: PathBuf, rev: &str) -> Result<()> {
 }
 
 fn affected(config: &Config, repo: PathBuf, base: &str, head: &str) -> Result<()> {
-	let mut engine = Engine::new(repo.clone(), config);
-	let mut blobs = blob_texts(&repo)?;
+	let mut engine = Engine::new(&repo, config)?;
 	let t = Instant::now();
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
-	let changes = git::diff_tree(&repo, base, head)?;
+	let changes = engine.snapshots.changes(base, head)?;
 	// Explains the selection: the declarations that each changed module changed. Other files are
 	// opaque, and select the code that loads or reads them.
 	for c in &changes {
@@ -294,7 +293,7 @@ fn affected(config: &Config, repo: PathBuf, base: &str, head: &str) -> Result<()
 			(None, None) => {}
 		}
 	}
-	let sel = select(config, &mut blobs, &bs, &bg, &hs, &hg, &changes)?;
+	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
 	let mut files: Vec<&Arc<str>> = if sel.run_all.is_some() {
 		hs.entries
 			.iter()
@@ -352,13 +351,12 @@ fn plan(
 	head: &str,
 	out_dir: Option<&str>,
 ) -> Result<()> {
-	let mut engine = Engine::new(repo.clone(), config);
-	let mut blobs = blob_texts(&repo)?;
+	let mut engine = Engine::new(&repo, config)?;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
-	let changes = git::diff_tree(&repo, base, head)?;
-	let sel = select(config, &mut blobs, &bs, &bg, &hs, &hg, &changes)?;
+	let changes = engine.snapshots.changes(base, head)?;
+	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
 
 	let all = |role: Role| -> Vec<&str> {
 		hs.entries
@@ -522,16 +520,15 @@ fn blame(config: &Config, repo: PathBuf, test: &str, since: &str, until: &str) -
 		bail!("no commits in range")
 	};
 	let t = Instant::now();
-	let mut engine = Engine::new(repo.clone(), config);
-	let mut blobs = blob_texts(&repo)?;
+	let mut engine = Engine::new(&repo, config)?;
 	let mut base = engine.snapshot(&first.1)?;
 	let mut bg = Graph::build(&base, config);
 	let mut hits = 0;
 	for (sha, parent, subject) in &commits {
-		let changes = git::diff_tree(&repo, parent, sha)?;
+		let changes = engine.snapshots.changes(parent, sha)?;
 		let head = engine.apply(&base, &changes)?;
 		let hg = Graph::build(&head, config);
-		let sel = select(config, &mut blobs, &base, &bg, &head, &hg, &changes)?;
+		let sel = engine.select(&base, &bg, &head, &hg, &changes)?;
 		let run_all = sel
 			.run_all
 			.as_ref()
@@ -567,13 +564,12 @@ fn blame(config: &Config, repo: PathBuf, test: &str, since: &str, until: &str) -
 /// Explains why a change selects a test: a path from the test's code to what the change changed,
 /// through the declarations, whole modules, packages and globals in between.
 fn why(config: &Config, repo: PathBuf, test: &str, base: &str, head: &str) -> Result<()> {
-	let mut engine = Engine::new(repo.clone(), config);
-	let mut blobs = blob_texts(&repo)?;
+	let mut engine = Engine::new(&repo, config)?;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
 	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
-	let changes = git::diff_tree(&repo, base, head)?;
-	let sel = select(config, &mut blobs, &bs, &bg, &hs, &hg, &changes)?;
+	let changes = engine.snapshots.changes(base, head)?;
+	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
 	if let Some(reason) = &sel.run_all {
 		println!("every unit test runs: {reason}");
 		return Ok(());
@@ -642,8 +638,7 @@ fn replay(
 		None => None,
 	};
 
-	let mut engine = Engine::new(repo.clone(), config);
-	let mut blobs = blob_texts(&repo)?;
+	let mut engine = Engine::new(&repo, config)?;
 	let t = Instant::now();
 	let mut base = engine.snapshot(&first.1)?;
 	let mut bg = Graph::build(&base, config);
@@ -662,10 +657,10 @@ fn replay(
 	let mut step_ms = 0u128;
 	for (sha, parent, subject) in &commits {
 		let t = Instant::now();
-		let changes = git::diff_tree(&repo, parent, sha)?;
+		let changes = engine.snapshots.changes(parent, sha)?;
 		let head = engine.apply(&base, &changes)?;
 		let hg = Graph::build(&head, config);
-		let sel = select(config, &mut blobs, &base, &bg, &head, &hg, &changes)?;
+		let sel = engine.select(&base, &bg, &head, &hg, &changes)?;
 		step_ms += t.elapsed().as_millis();
 		let touches_modules = changes.iter().any(|c| config.role(&c.path).is_module());
 		module_commits += touches_modules as usize;
