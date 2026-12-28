@@ -230,7 +230,7 @@ function renderTranscript(
 function renderAutopilotCompletion(
   context: ComponentFixtureContext,
   width: number,
-  permissionLevel = ChatPermissionLevel.Autopilot,
+  permissionLevel: ChatPermissionLevel = ChatPermissionLevel.Autopilot,
   progress = ChatProgressAnimation.Draw,
 ): Promise<void> {
   return renderChatWidget(context, {

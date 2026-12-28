@@ -686,7 +686,7 @@ namespace McpServerSchemaVersion_v2025_07_09 {
             (<McpServerDeprecatedRemote>remote).transport;
           return {
             type:
-              type === TransportType.SSE
+              type === "sse"
                 ? TransportType.SSE
                 : TransportType.STREAMABLE_HTTP,
             url: remote.url,

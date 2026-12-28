@@ -1009,10 +1009,12 @@ export interface INotebookDiffEditorModel extends IDisposable {
   modified: { notebook: NotebookTextModel; resource: URI; viewType: string };
 }
 
-export enum NotebookEditorPriority {
-  default = "default",
-  option = "option",
-}
+export const NotebookEditorPriority = {
+  default: "default",
+  option: "option",
+} as const;
+export type NotebookEditorPriority =
+  (typeof NotebookEditorPriority)[keyof typeof NotebookEditorPriority];
 
 export interface INotebookFindOptions {
   regex?: boolean;

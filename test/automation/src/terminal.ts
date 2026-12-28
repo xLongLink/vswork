@@ -9,27 +9,30 @@ import { QuickAccess } from "./quickaccess";
 import { IElement } from "./driver";
 import { wait } from "./playwrightDriver";
 
-export enum Selector {
-  TerminalView = `#terminal`,
-  CommandDecorationPlaceholder = `.terminal-command-decoration.codicon-terminal-decoration-incomplete`,
-  CommandDecorationSuccess = `.terminal-command-decoration.codicon-terminal-decoration-success`,
-  CommandDecorationError = `.terminal-command-decoration.codicon-terminal-decoration-error`,
-  Xterm = `#terminal .terminal-wrapper`,
-  XtermEditor = `.editor-instance .terminal-wrapper`,
-  TabsEntry = ".terminal-tabs-entry",
-  Name = ".label-name",
-  Description = ".label-description",
-  XtermFocused = ".terminal.xterm.focus",
-  PlusButton = ".codicon-plus",
-  EditorGroups = ".editor .split-view-view",
-  EditorTab = ".terminal-tab",
-  SingleTab = ".single-terminal-tab",
-  Tabs = ".tabs-list .monaco-list-row",
-  SplitButton = ".editor .codicon-split-horizontal",
-  XtermSplitIndex0 = "#terminal .terminal-groups-container .split-view-view:nth-child(1) .terminal-wrapper",
-  XtermSplitIndex1 = "#terminal .terminal-groups-container .split-view-view:nth-child(2) .terminal-wrapper",
-  Hide = ".hide",
-}
+export const Selector = {
+  TerminalView: `#terminal`,
+  CommandDecorationPlaceholder: `.terminal-command-decoration.codicon-terminal-decoration-incomplete`,
+  CommandDecorationSuccess: `.terminal-command-decoration.codicon-terminal-decoration-success`,
+  CommandDecorationError: `.terminal-command-decoration.codicon-terminal-decoration-error`,
+  Xterm: `#terminal .terminal-wrapper`,
+  XtermEditor: `.editor-instance .terminal-wrapper`,
+  TabsEntry: ".terminal-tabs-entry",
+  Name: ".label-name",
+  Description: ".label-description",
+  XtermFocused: ".terminal.xterm.focus",
+  PlusButton: ".codicon-plus",
+  EditorGroups: ".editor .split-view-view",
+  EditorTab: ".terminal-tab",
+  SingleTab: ".single-terminal-tab",
+  Tabs: ".tabs-list .monaco-list-row",
+  SplitButton: ".editor .codicon-split-horizontal",
+  XtermSplitIndex0:
+    "#terminal .terminal-groups-container .split-view-view:nth-child(1) .terminal-wrapper",
+  XtermSplitIndex1:
+    "#terminal .terminal-groups-container .split-view-view:nth-child(2) .terminal-wrapper",
+  Hide: ".hide",
+} as const;
+export type Selector = (typeof Selector)[keyof typeof Selector];
 
 /**
  * Terminal commands that accept a value in an interactive picker.

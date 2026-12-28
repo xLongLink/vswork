@@ -119,36 +119,40 @@ export function buildResourceRedemptionBody(
 /**
  * Base OAuth 2.0 error codes as specified in RFC 6749.
  */
-export const enum AuthorizationErrorType {
-  InvalidRequest = "invalid_request",
-  InvalidClient = "invalid_client",
-  InvalidGrant = "invalid_grant",
-  UnauthorizedClient = "unauthorized_client",
-  UnsupportedGrantType = "unsupported_grant_type",
-  InvalidScope = "invalid_scope",
-}
+export const AuthorizationErrorType = {
+  InvalidRequest: "invalid_request",
+  InvalidClient: "invalid_client",
+  InvalidGrant: "invalid_grant",
+  UnauthorizedClient: "unauthorized_client",
+  UnsupportedGrantType: "unsupported_grant_type",
+  InvalidScope: "invalid_scope",
+} as const;
+export type AuthorizationErrorType =
+  (typeof AuthorizationErrorType)[keyof typeof AuthorizationErrorType];
 
 /**
  * Device authorization grant specific error codes as specified in RFC 8628 section 3.5.
  */
-export const enum AuthorizationDeviceCodeErrorType {
+export const AuthorizationDeviceCodeErrorType = {
   /**
    * The authorization request is still pending as the end user hasn't completed the user interaction steps.
    */
-  AuthorizationPending = "authorization_pending",
+  AuthorizationPending: "authorization_pending",
   /**
    * A variant of "authorization_pending", polling should continue but interval must be increased by 5 seconds.
    */
-  SlowDown = "slow_down",
+  SlowDown: "slow_down",
   /**
    * The authorization request was denied.
    */
-  AccessDenied = "access_denied",
+  AccessDenied: "access_denied",
   /**
    * The "device_code" has expired and the device authorization session has concluded.
    */
-  ExpiredToken = "expired_token",
-}
+  ExpiredToken: "expired_token",
+} as const;
+export type AuthorizationDeviceCodeErrorType =
+  (typeof AuthorizationDeviceCodeErrorType)[keyof typeof AuthorizationDeviceCodeErrorType];
 
 /**
  * Dynamic client registration specific error codes as specified in RFC 7591.

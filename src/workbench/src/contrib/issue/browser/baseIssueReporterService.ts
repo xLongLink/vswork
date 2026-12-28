@@ -66,6 +66,7 @@ import {
   ISimilarIssue,
   IssueReporterData,
   IssueReporterExtensionData,
+  IssueSource,
   IssueType,
 } from "../common/issue.js";
 import { normalizeGitHubUrl } from "../common/issueReporterUtil.js";
@@ -81,13 +82,6 @@ const MAX_URL_LENGTH = 7500;
 // ref https://github.com/github/issues/issues/12858
 
 const MAX_EXTENSION_DATA_LENGTH = 60000;
-
-enum IssueSource {
-  VSCode = "vscode",
-  Extension = "extension",
-  Marketplace = "marketplace",
-  Unknown = "unknown",
-}
 
 export class BaseIssueReporterService extends Disposable {
   public issueReporterModel: IssueReporterModel;

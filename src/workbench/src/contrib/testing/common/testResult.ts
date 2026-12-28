@@ -225,7 +225,7 @@ export class TaskRawOutput implements ITaskRawOutput {
     this.push(start);
     let trimLen = data.byteLength;
     for (; trimLen > 0; trimLen--) {
-      const last = data.buffer[trimLen - 1];
+      const last: TrimBytes = data.buffer[trimLen - 1];
       if (last !== TrimBytes.CR && last !== TrimBytes.LF) {
         break;
       }

@@ -146,7 +146,7 @@ suite("NotificationsToasts", () => {
     await Promise.resolve();
     const largerDocked = geometry();
     const setPosition = async (position: NotificationsPosition) => {
-      const key = NotificationsSettings.NOTIFICATIONS_POSITION;
+      const key: string = NotificationsSettings.NOTIFICATIONS_POSITION;
       await configuration.setUserConfiguration(key, position);
       configuration.onDidChangeConfigurationEmitter.fire({
         source: ConfigurationTarget.USER,

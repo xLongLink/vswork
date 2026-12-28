@@ -126,7 +126,10 @@ export class TokenizationRegistry<
   }
 
   public getDefaultBackground(): Color | null {
-    if (this._colorMap && this._colorMap.length > ColorId.DefaultBackground) {
+    if (
+      this._colorMap &&
+      this._colorMap.length >= ColorId.DefaultBackground + 1
+    ) {
       return this._colorMap[ColorId.DefaultBackground];
     }
     return null;

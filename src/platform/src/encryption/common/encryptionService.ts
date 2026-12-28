@@ -30,35 +30,39 @@ export interface ICommonEncryptionService {
 // The values provided to the `password-store` command line switch.
 // Notice that they are not the same as the values returned by
 // `getSelectedStorageBackend` in the `safeStorage` API.
-export const enum PasswordStoreCLIOption {
-  kwallet = "kwallet",
-  kwallet5 = "kwallet5",
-  gnomeLibsecret = "gnome-libsecret",
-  basic = "basic",
-}
+export const PasswordStoreCLIOption = {
+  kwallet: "kwallet",
+  kwallet5: "kwallet5",
+  gnomeLibsecret: "gnome-libsecret",
+  basic: "basic",
+} as const;
+export type PasswordStoreCLIOption =
+  (typeof PasswordStoreCLIOption)[keyof typeof PasswordStoreCLIOption];
 
 // The values returned by `getSelectedStorageBackend` in the `safeStorage` API.
-export const enum KnownStorageProvider {
-  unknown = "unknown",
-  basicText = "basic_text",
+export const KnownStorageProvider = {
+  unknown: "unknown",
+  basicText: "basic_text",
 
   // Linux
-  gnomeAny = "gnome_any",
-  gnomeLibsecret = "gnome_libsecret",
-  gnomeKeyring = "gnome_keyring",
-  kwallet = "kwallet",
-  kwallet5 = "kwallet5",
-  kwallet6 = "kwallet6",
+  gnomeAny: "gnome_any",
+  gnomeLibsecret: "gnome_libsecret",
+  gnomeKeyring: "gnome_keyring",
+  kwallet: "kwallet",
+  kwallet5: "kwallet5",
+  kwallet6: "kwallet6",
 
   // The rest of these are not returned by `getSelectedStorageBackend`
   // but these were added for platform completeness.
 
   // Windows
-  dplib = "dpapi",
+  dplib: "dpapi",
 
   // macOS
-  keychainAccess = "keychain_access",
-}
+  keychainAccess: "keychain_access",
+} as const;
+export type KnownStorageProvider =
+  (typeof KnownStorageProvider)[keyof typeof KnownStorageProvider];
 
 export function isKwallet(backend: string): boolean {
   return (

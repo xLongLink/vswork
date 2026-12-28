@@ -10,14 +10,16 @@
  * retry, `expected` is a normal end of session, `transient` keeps reconnecting.
  * Code 4000 is reserved for the client's own pong-timeout close.
  */
-export const enum VoiceCloseCode {
-  Unauthenticated = 4001,
-  Forbidden = 4003,
-  SessionReplaced = 4008,
-  ServerBusy = 4029,
-  InternalError = 4500,
-  AuthUnavailable = 4503,
-}
+export const VoiceCloseCode = {
+  Unauthenticated: 4001,
+  Forbidden: 4003,
+  SessionReplaced: 4008,
+  ServerBusy: 4029,
+  InternalError: 4500,
+  AuthUnavailable: 4503,
+} as const;
+export type VoiceCloseCode =
+  (typeof VoiceCloseCode)[keyof typeof VoiceCloseCode];
 
 export type VoiceCloseKind = "fatal" | "expected" | "transient";
 

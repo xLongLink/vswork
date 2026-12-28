@@ -755,9 +755,13 @@ export abstract class Layout
             this.configurationService.getValue<boolean>(
               LayoutSettings.LAYOUT_ACTIONS,
             );
+          const horizontalPositions: ActivityBarPosition[] = [
+            ActivityBarPosition.TOP,
+            ActivityBarPosition.BOTTOM,
+          ];
           const activityBarMovedToTopOrBottom =
             e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION) &&
-            [ActivityBarPosition.TOP, ActivityBarPosition.BOTTOM].includes(
+            horizontalPositions.includes(
               this.configurationService.getValue<ActivityBarPosition>(
                 LayoutSettings.ACTIVITY_BAR_LOCATION,
               ),

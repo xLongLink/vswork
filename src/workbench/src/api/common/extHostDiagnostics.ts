@@ -149,7 +149,7 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
         if (diagnostics.length > this._maxDiagnosticsPerFile) {
           isTruncated = true;
           marker = [];
-          const order = [
+          const order: vscode.DiagnosticSeverity[] = [
             DiagnosticSeverity.Error,
             DiagnosticSeverity.Warning,
             DiagnosticSeverity.Information,

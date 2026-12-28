@@ -41,7 +41,10 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import { TreeViewsDnDService } from "@vswork/editor/common/services/treeViewsDnd.js";
-import { DataTransferItem } from "../../../src/api/common/extHostTypes.js";
+import {
+  DataTransferItem,
+  TreeItem as ExtHostTreeItem,
+} from "../../../src/api/common/extHostTypes.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 
@@ -72,6 +75,23 @@ function batchHandles(result: TreeChildrenGroupDto[] | undefined) {
 }
 
 suite("ExtHostTreeView", function () {
+  test("rejects tree items outside the collapsible state range", () => {
+    const valid = (collapsibleState: number) =>
+      ExtHostTreeItem.isTreeItem(
+        { label: "item", collapsibleState },
+        extensionsDescription,
+      );
+    assert.ok(valid(TreeItemCollapsibleState.None));
+    assert.ok(valid(TreeItemCollapsibleState.Expanded));
+    const log = sinon.stub(console, "log");
+    try {
+      assert.ok(!valid(-1));
+      assert.ok(!valid(TreeItemCollapsibleState.Expanded + 1));
+    } finally {
+      log.restore();
+    }
+  });
+
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
   class RecordingShape extends mock<MainThreadTreeViewsShape>() {

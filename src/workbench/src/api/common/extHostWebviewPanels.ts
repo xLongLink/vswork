@@ -32,7 +32,7 @@ class ExtHostWebviewPanel extends Disposable implements vscode.WebviewPanel {
 
   #title: string;
   #iconPath?: vscode.IconPath;
-  #viewColumn: vscode.ViewColumn | undefined = undefined;
+  #viewColumn: number | undefined = undefined;
   #visible: boolean = true;
   #active: boolean;
   #isDisposed: boolean = false;

@@ -453,10 +453,11 @@ export class MarkerService implements IMarkerService {
   }
 
   private static _accept(marker: IMarker, severities?: number): boolean {
-    return (
-      severities === undefined ||
-      (severities & marker.severity) === marker.severity
-    );
+    if (severities === undefined) {
+      return true;
+    }
+    const included: MarkerSeverity = severities & marker.severity;
+    return included === marker.severity;
   }
 
   // --- event debounce logic

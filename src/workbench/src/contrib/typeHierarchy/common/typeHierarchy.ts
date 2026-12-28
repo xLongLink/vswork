@@ -25,10 +25,12 @@ import { assertType } from "@vswork/core/common/types.js";
 import { IModelService } from "@vswork/editor/common/services/model.js";
 import { ITextModelService } from "@vswork/editor/common/services/resolverService.js";
 
-export const enum TypeHierarchyDirection {
-  Subtypes = "subtypes",
-  Supertypes = "supertypes",
-}
+export const TypeHierarchyDirection = {
+  Subtypes: "subtypes",
+  Supertypes: "supertypes",
+} as const;
+export type TypeHierarchyDirection =
+  (typeof TypeHierarchyDirection)[keyof typeof TypeHierarchyDirection];
 
 export interface TypeHierarchyItem {
   _sessionId: string;

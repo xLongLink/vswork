@@ -126,12 +126,14 @@ export function getFloatingPanelOuterMargin(
     : FLOATING_PANEL_MARGIN;
 }
 
-export const enum ActivityBarPosition {
-  DEFAULT = "default",
-  TOP = "top",
-  BOTTOM = "bottom",
-  HIDDEN = "hidden",
-}
+export const ActivityBarPosition = {
+  DEFAULT: "default",
+  TOP: "top",
+  BOTTOM: "bottom",
+  HIDDEN: "hidden",
+} as const;
+export type ActivityBarPosition =
+  (typeof ActivityBarPosition)[keyof typeof ActivityBarPosition];
 
 /**
  * Whether the compact menu is owned by the title bar rather than the activity bar.
@@ -156,17 +158,21 @@ export function isCompactMenuInTitlebar(
   );
 }
 
-export const enum EditorTabsMode {
-  MULTIPLE = "multiple",
-  SINGLE = "single",
-  NONE = "none",
-}
+export const EditorTabsMode = {
+  MULTIPLE: "multiple",
+  SINGLE: "single",
+  NONE: "none",
+} as const;
+export type EditorTabsMode =
+  (typeof EditorTabsMode)[keyof typeof EditorTabsMode];
 
-export const enum EditorActionsLocation {
-  DEFAULT = "default",
-  TITLEBAR = "titleBar",
-  HIDDEN = "hidden",
-}
+export const EditorActionsLocation = {
+  DEFAULT: "default",
+  TITLEBAR: "titleBar",
+  HIDDEN: "hidden",
+} as const;
+export type EditorActionsLocation =
+  (typeof EditorActionsLocation)[keyof typeof EditorActionsLocation];
 
 export const enum Position {
   LEFT,

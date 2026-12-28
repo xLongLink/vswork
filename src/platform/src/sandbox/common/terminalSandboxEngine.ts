@@ -681,8 +681,8 @@ export class TerminalSandboxEngine extends Disposable {
 
   private _getNormalizedNetworkDomains(
     settingId:
-      | AgentNetworkDomainSettingId.AllowedNetworkDomains
-      | AgentNetworkDomainSettingId.DeniedNetworkDomains,
+      | typeof AgentNetworkDomainSettingId.AllowedNetworkDomains
+      | typeof AgentNetworkDomainSettingId.DeniedNetworkDomains,
   ): string[] | undefined {
     const patterns = this._host.getSandboxSetting<string[]>(settingId) ?? [];
     const normalizedPatterns: string[] = [];

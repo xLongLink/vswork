@@ -233,9 +233,9 @@ export type ClientModelSourceAction =
   RootModelSourceRegisterRequestedAction | RootModelSourceRemovedAction;
 
 /** Whether `action` is a {@link ClientModelSourceAction}. */
-export function isClientModelSourceAction(action: {
-  readonly type: string;
-}): action is ClientModelSourceAction {
+export function isClientModelSourceAction(
+  action: StateAction,
+): action is ClientModelSourceAction {
   return (
     action.type === ActionType.RootModelSourceRegisterRequested ||
     action.type === ActionType.RootModelSourceRemoved

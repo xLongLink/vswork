@@ -309,13 +309,16 @@ function readDisableConditions(
       );
     }
     const kind = readRequiredString(item, "kind");
-    if (kind === AutomationDisableConditionKind.AfterDate) {
+    if (kind === "afterDate") {
       assertKnownProperties(
         item,
         new Set(["kind", "date"]),
         "disableConditions.",
       );
-      return { kind, date: readRequiredString(item, "date") };
+      return {
+        kind: AutomationDisableConditionKind.AfterDate,
+        date: readRequiredString(item, "date"),
+      };
     }
     throw new AutomationBlueprintParseError(
       "invalidField",

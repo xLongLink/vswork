@@ -154,7 +154,7 @@ export function createCustomizationMigrationAgentPrompt(
 }
 
 function getAgentMigrationScope(source: string): string {
-  return source === PromptsStorage.local ? "workspace" : source;
+  return source === "local" ? "workspace" : source;
 }
 
 /**

@@ -777,10 +777,11 @@ export function createExtHostComments(
       commentToReveal ??= this._commentsMap.get(this._comments[0])!;
       let preserveFocus: boolean = true;
       let focusReply: boolean = false;
-      if (options?.focus === types.CommentThreadFocus.Reply) {
+      const focus: types.CommentThreadFocus | undefined = options?.focus;
+      if (focus === types.CommentThreadFocus.Reply) {
         focusReply = true;
         preserveFocus = false;
-      } else if (options?.focus === types.CommentThreadFocus.Comment) {
+      } else if (focus === types.CommentThreadFocus.Comment) {
         preserveFocus = false;
       }
       return proxy.$revealCommentThread(
@@ -1155,7 +1156,7 @@ export function createExtHostComments(
   }
 
   function convertToCollapsibleState(
-    kind: vscode.CommentThreadCollapsibleState | undefined,
+    kind: types.CommentThreadCollapsibleState | undefined,
   ): languages.CommentThreadCollapsibleState {
     if (kind !== undefined) {
       switch (kind) {
@@ -1177,7 +1178,7 @@ export function createExtHostComments(
         }
       | undefined,
   ): languages.CommentThreadState {
-    let resolvedKind: vscode.CommentThreadState | undefined;
+    let resolvedKind: types.CommentThreadState | undefined;
     if (typeof kind === "object") {
       resolvedKind = kind.resolved;
     } else {
@@ -1204,7 +1205,7 @@ export function createExtHostComments(
         }
       | undefined,
   ): languages.CommentThreadApplicability {
-    let applicabilityKind: vscode.CommentThreadApplicability | undefined =
+    let applicabilityKind: types.CommentThreadApplicability | undefined =
       undefined;
     if (typeof kind === "object") {
       applicabilityKind = kind.applicability;

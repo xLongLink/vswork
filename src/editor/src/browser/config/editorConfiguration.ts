@@ -361,10 +361,11 @@ class ValidatedEditorOptions implements IValidatedEditorOptions {
 export class ComputedEditorOptions implements IComputedEditorOptions {
   private readonly _values: unknown[] = [];
   public _read<T>(id: EditorOption): T {
-    if (id >= this._values.length) {
+    const index: number = id;
+    if (index >= this._values.length) {
       throw new Error("Cannot read uninitialized value");
     }
-    return this._values[id] as T;
+    return this._values[index] as T;
   }
   public get<T extends EditorOption>(
     id: T,

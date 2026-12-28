@@ -46,14 +46,15 @@ export type ChatFetchResponseType =
  * Mirror of the Copilot extension's `FilterReason` (see
  * `extensions/copilot/src/platform/networking/common/openai.ts`).
  */
-export const enum FilterReason {
-  Hate = "hate",
-  SelfHarm = "self_harm",
-  Sexual = "sexual",
-  Violence = "violence",
-  Copyright = "snippy",
-  Prompt = "prompt",
-}
+export const FilterReason = {
+  Hate: "hate",
+  SelfHarm: "self_harm",
+  Sexual: "sexual",
+  Violence: "violence",
+  Copyright: "snippy",
+  Prompt: "prompt",
+} as const;
+export type FilterReason = (typeof FilterReason)[keyof typeof FilterReason];
 
 /**
  * Raw error payload forwarded from an agent host harness. This is the

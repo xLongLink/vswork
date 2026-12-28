@@ -19,10 +19,12 @@ import {
 } from "../codeReviewService.js";
 import { IFeedbackPullRequest } from "@vswork/agents/common/meta/agentFeedbackAnnotations.js";
 
-export const enum SessionEditorCommentSource {
-  AgentFeedback = "agentFeedback",
-  PRReview = "prReview",
-}
+export const SessionEditorCommentSource = {
+  AgentFeedback: "agentFeedback",
+  PRReview: "prReview",
+} as const;
+export type SessionEditorCommentSource =
+  (typeof SessionEditorCommentSource)[keyof typeof SessionEditorCommentSource];
 
 export interface ISessionEditorComment {
   readonly id: string;

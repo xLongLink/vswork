@@ -1670,6 +1670,7 @@ class UnifiedEnvironmentVariableCollection extends Disposable {
     }
     const key = this.getKey(variable, mutator.scope);
     const current = this.map.get(key);
+    const type: IEnvironmentVariableMutator["type"] = mutator.type;
     const newOptions = mutator.options
       ? {
           applyAtProcessCreation:
@@ -1683,7 +1684,7 @@ class UnifiedEnvironmentVariableCollection extends Disposable {
     if (
       !current ||
       current.value !== mutator.value ||
-      current.type !== mutator.type ||
+      current.type !== type ||
       current.options?.applyAtProcessCreation !==
         newOptions.applyAtProcessCreation ||
       current.options?.applyAtShellIntegration !==

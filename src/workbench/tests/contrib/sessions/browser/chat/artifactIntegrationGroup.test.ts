@@ -1078,7 +1078,7 @@ suite("Artifact Integration Groups", () => {
     const reference = f.member(snapshot("ref"));
     const item = (
       member: IArtifactIntegrationGroupMember,
-      kind = SessionChatPillKind.Artifacts,
+      kind: SessionChatPillKind = SessionChatPillKind.Artifacts,
       isArtifact = true,
     ): IArtifactIntegrationPillItem => ({
       entry: member.entry,

@@ -212,7 +212,7 @@ async function openSessionDefault(
       | undefined;
     // The Agents window keeps its own presentation: the setting is shared with it
     if (
-      configurationService.getValue<string>(
+      configurationService.getValue<ChatViewSessionsOpenChatIn>(
         ChatConfiguration.ChatViewSessionsOpenChatIn,
       ) === ChatViewSessionsOpenChatIn.EditorArea &&
       !environmentService.isSessionsWindow

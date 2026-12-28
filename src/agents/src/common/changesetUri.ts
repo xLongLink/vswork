@@ -165,16 +165,17 @@ export function formatBranchChangesetDescription(
 const CHANGESET_PATH_SEGMENT = "/changeset/";
 
 /** Discriminates the well-known changeset URI shapes. */
-export const enum ChangesetKind {
-  Branch = "branch",
-  Uncommitted = "uncommitted",
-  Session = "session",
-  Turn = "turn",
-  Compare = "compare-turns",
-  WorkingSet = "working-set",
+export const ChangesetKind = {
+  Branch: "branch",
+  Uncommitted: "uncommitted",
+  Session: "session",
+  Turn: "turn",
+  Compare: "compare-turns",
+  WorkingSet: "working-set",
   /** Producer-defined id we don't recognise (single-segment only). */
-  Unknown = "unknown",
-}
+  Unknown: "unknown",
+} as const;
+export type ChangesetKind = (typeof ChangesetKind)[keyof typeof ChangesetKind];
 
 /**
  * Resolves the selectable catalogue for a chat and the owner of each entry.
@@ -256,7 +257,9 @@ export function resolveChatChangesetCatalogue(
 
 /** Changeset kinds that can represent a session's default changes view. */
 export type DefaultChangesetKind =
-  ChangesetKind.Branch | ChangesetKind.Uncommitted | ChangesetKind.Session;
+  | typeof ChangesetKind.Branch
+  | typeof ChangesetKind.Uncommitted
+  | typeof ChangesetKind.Session;
 
 /** Selects the configured default changeset, falling back to the first catalogue entry. */
 export function selectDefaultChangeset<T extends Pick<Changeset, "changeKind">>(
@@ -447,19 +450,19 @@ interface IChangesetAddress {
 type ParsedChangesetUri = IChangesetAddress &
   (
     | {
-        readonly kind: ChangesetKind.Turn;
+        readonly kind: typeof ChangesetKind.Turn;
         readonly sessionUri: undefined;
         readonly turnId: string;
       }
     | {
-        readonly kind: ChangesetKind.Compare;
+        readonly kind: typeof ChangesetKind.Compare;
         readonly originalTurnId: string;
         readonly modifiedTurnId: string;
       }
     | {
         readonly kind: Exclude<
           ChangesetKind,
-          ChangesetKind.Turn | ChangesetKind.Compare
+          typeof ChangesetKind.Turn | typeof ChangesetKind.Compare
         >;
       }
   );

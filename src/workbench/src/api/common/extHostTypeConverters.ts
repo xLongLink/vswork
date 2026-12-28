@@ -421,14 +421,15 @@ export namespace TabSelector {
 }
 
 export namespace DiagnosticTag {
-  export function from(value: vscode.DiagnosticTag): MarkerTag | undefined {
+  export function from(value: types.DiagnosticTag): MarkerTag | undefined {
     switch (value) {
       case types.DiagnosticTag.Unnecessary:
         return MarkerTag.Unnecessary;
       case types.DiagnosticTag.Deprecated:
         return MarkerTag.Deprecated;
+      default:
+        return undefined;
     }
-    return undefined;
   }
   export function to(value: MarkerTag): vscode.DiagnosticTag | undefined {
     switch (value) {
@@ -508,7 +509,7 @@ export namespace DiagnosticRelatedInformation {
   }
 }
 export namespace DiagnosticSeverity {
-  export function from(value: number): MarkerSeverity {
+  export function from(value: types.DiagnosticSeverity): MarkerSeverity {
     switch (value) {
       case types.DiagnosticSeverity.Error:
         return MarkerSeverity.Error;
@@ -518,8 +519,9 @@ export namespace DiagnosticSeverity {
         return MarkerSeverity.Info;
       case types.DiagnosticSeverity.Hint:
         return MarkerSeverity.Hint;
+      default:
+        return MarkerSeverity.Error;
     }
-    return MarkerSeverity.Error;
   }
 
   export function to(value: MarkerSeverity): types.DiagnosticSeverity {
@@ -539,7 +541,7 @@ export namespace DiagnosticSeverity {
 }
 
 export namespace ViewColumn {
-  export function from(column?: vscode.ViewColumn): EditorGroupColumn {
+  export function from(column?: types.ViewColumn): EditorGroupColumn {
     if (typeof column === "number" && column >= types.ViewColumn.One) {
       return column - 1; // adjust zero index (ViewColumn.ONE => 0)
     }
@@ -2072,7 +2074,7 @@ export namespace WorkbenchMode {
 
 export namespace TextEditorLineNumbersStyle {
   export function from(
-    style: vscode.TextEditorLineNumbersStyle,
+    style: types.TextEditorLineNumbersStyle,
   ): RenderLineNumbersType {
     switch (style) {
       case types.TextEditorLineNumbersStyle.Off:
@@ -2104,7 +2106,7 @@ export namespace TextEditorLineNumbersStyle {
 }
 
 export namespace EndOfLine {
-  export function from(eol: vscode.EndOfLine): EndOfLineSequence | undefined {
+  export function from(eol: types.EndOfLine): EndOfLineSequence | undefined {
     if (eol === types.EndOfLine.CRLF) {
       return EndOfLineSequence.CRLF;
     } else if (eol === types.EndOfLine.LF) {
@@ -2125,7 +2127,7 @@ export namespace EndOfLine {
 
 export namespace ProgressLocation {
   export function from(
-    loc: vscode.ProgressLocation | { viewId: string },
+    loc: types.ProgressLocation | { viewId: string },
   ): MainProgressLocation | string {
     if (typeof loc === "object") {
       return loc.viewId;
@@ -2138,8 +2140,9 @@ export namespace ProgressLocation {
         return MainProgressLocation.Window;
       case types.ProgressLocation.Notification:
         return MainProgressLocation.Notification;
+      default:
+        throw new Error(`Unknown 'ProgressLocation'`);
     }
-    throw new Error(`Unknown 'ProgressLocation'`);
   }
 }
 
@@ -2165,7 +2168,7 @@ export namespace FoldingRange {
 
 export namespace FoldingRangeKind {
   export function from(
-    kind: vscode.FoldingRangeKind | undefined,
+    kind: types.FoldingRangeKind | undefined,
   ): languages.FoldingRangeKind | undefined {
     if (kind) {
       switch (kind) {
@@ -2373,7 +2376,7 @@ export namespace NotebookCellExecutionSummary {
 }
 
 export namespace NotebookCellKind {
-  export function from(data: vscode.NotebookCellKind): notebooks.CellKind {
+  export function from(data: types.NotebookCellKind): notebooks.CellKind {
     switch (data) {
       case types.NotebookCellKind.Markup:
         return notebooks.CellKind.Markup;
@@ -2590,9 +2593,10 @@ export namespace NotebookStatusBarItem {
       typeof item.command === "string"
         ? { title: "", command: item.command }
         : item.command;
+    const alignment: types.NotebookCellStatusBarAlignment = item.alignment;
     return {
       alignment:
-        item.alignment === types.NotebookCellStatusBarAlignment.Left
+        alignment === types.NotebookCellStatusBarAlignment.Left
           ? notebooks.CellStatusbarAlignment.Left
           : notebooks.CellStatusbarAlignment.Right,
       command: commandsConverter.toInternal(command, disposables), // TODO@roblou
@@ -3205,7 +3209,7 @@ export namespace LanguageModelChatMessageRole {
   }
 
   export function from(
-    role: vscode.LanguageModelChatMessageRole,
+    role: types.LanguageModelChatMessageRole,
   ): chatProvider.ChatMessageRole {
     switch (role) {
       case types.LanguageModelChatMessageRole.System:
@@ -3214,8 +3218,9 @@ export namespace LanguageModelChatMessageRole {
         return chatProvider.ChatMessageRole.User;
       case types.LanguageModelChatMessageRole.Assistant:
         return chatProvider.ChatMessageRole.Assistant;
+      default:
+        return chatProvider.ChatMessageRole.User;
     }
-    return chatProvider.ChatMessageRole.User;
   }
 }
 
@@ -3626,7 +3631,7 @@ export namespace ChatResponseConfirmationPart {
 
 export namespace ChatResponseQuestionCarouselPart {
   function questionTypeToString(
-    type: vscode.ChatQuestionType,
+    type: types.ChatQuestionType,
   ): "text" | "singleSelect" | "multiSelect" {
     switch (type) {
       case types.ChatQuestionType.Text:
@@ -4880,7 +4885,7 @@ export namespace ChatPromptReference {
         variable.isURL,
       );
     } else if (variable.kind === "diagnostic") {
-      const filterSeverity =
+      const filterSeverity: vscode.DiagnosticSeverity | undefined =
         variable.filterSeverity &&
         DiagnosticSeverity.to(variable.filterSeverity);
       const filterUri =
@@ -5327,7 +5332,7 @@ export namespace InlineCompletionEndOfLifeReason {
 
 export namespace InlineCompletionHintStyle {
   export function from(
-    value: vscode.InlineCompletionDisplayLocationKind,
+    value: types.InlineCompletionDisplayLocationKind,
   ): languages.InlineCompletionHintStyle {
     if (value === types.InlineCompletionDisplayLocationKind.Label) {
       return languages.InlineCompletionHintStyle.Label;
@@ -5578,14 +5583,14 @@ export namespace AiSettingsSearch {
   }
 
   function fromSettingsSearchResultKind(
-    kind: number,
+    kind: types.SettingsSearchResultKind,
   ): AiSettingsSearchResultKind {
     switch (kind) {
-      case AiSettingsSearchResultKind.EMBEDDED:
+      case types.SettingsSearchResultKind.EMBEDDED:
         return AiSettingsSearchResultKind.EMBEDDED;
-      case AiSettingsSearchResultKind.LLM_RANKED:
+      case types.SettingsSearchResultKind.LLM_RANKED:
         return AiSettingsSearchResultKind.LLM_RANKED;
-      case AiSettingsSearchResultKind.CANCELED:
+      case types.SettingsSearchResultKind.CANCELED:
         return AiSettingsSearchResultKind.CANCELED;
       default:
         throw new Error("Unknown AiSettingsSearchResultKind");
@@ -5665,7 +5670,9 @@ export namespace McpServerDefinition {
 }
 
 export namespace SourceControlInputBoxValidationType {
-  export function from(type: number): InputValidationType {
+  export function from(
+    type: types.SourceControlInputBoxValidationType,
+  ): InputValidationType {
     switch (type) {
       case types.SourceControlInputBoxValidationType.Error:
         return InputValidationType.Error;
@@ -5720,20 +5727,20 @@ export namespace ChatHookCommand {
 
 export namespace ChatSessionItem {
   function convertStatus(
-    status: vscode.ChatSessionStatus | undefined,
+    status: types.ChatSessionStatus | undefined,
   ): ChatSessionStatus | undefined {
     if (status === undefined) {
       return undefined;
     }
 
     switch (status) {
-      case 0: // vscode.ChatSessionStatus.Failed
+      case types.ChatSessionStatus.Failed:
         return ChatSessionStatus.Failed;
-      case 1: // vscode.ChatSessionStatus.Completed
+      case types.ChatSessionStatus.Completed:
         return ChatSessionStatus.Completed;
-      case 2: // vscode.ChatSessionStatus.InProgress
+      case types.ChatSessionStatus.InProgress:
         return ChatSessionStatus.InProgress;
-      case 3: // vscode.ChatSessionStatus.NeedsInput
+      case types.ChatSessionStatus.NeedsInput:
         return ChatSessionStatus.NeedsInput;
       default:
         return undefined;

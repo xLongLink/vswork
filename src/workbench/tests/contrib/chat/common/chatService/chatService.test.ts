@@ -6026,7 +6026,9 @@ suite("ChatService", () => {
         };
       }
 
-      function builtinModeInfo(kind: ChatModeKind.Ask | ChatModeKind.Agent) {
+      function builtinModeInfo(
+        kind: typeof ChatModeKind.Ask | typeof ChatModeKind.Agent,
+      ) {
         return {
           kind,
           isBuiltin: true,

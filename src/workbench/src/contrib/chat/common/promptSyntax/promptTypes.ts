@@ -141,13 +141,14 @@ export function getPromptsTypeForLanguageId(
 /**
  * What the prompt is used for.
  */
-export enum PromptsType {
-  instructions = "instructions",
-  prompt = "prompt",
-  agent = "agent",
-  skill = "skill",
-  hook = "hook",
-}
+export const PromptsType = {
+  instructions: "instructions",
+  prompt: "prompt",
+  agent: "agent",
+  skill: "skill",
+  hook: "hook",
+} as const;
+export type PromptsType = (typeof PromptsType)[keyof typeof PromptsType];
 export function isValidPromptType(type: string): type is PromptsType {
   return Object.values(PromptsType).includes(type as PromptsType);
 }

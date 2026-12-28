@@ -406,10 +406,9 @@ export class InternalTerminalShellIntegration extends Disposable {
     // Get the matching pending execution, how strict this is depends on the confidence of the
     // command line
     let currentExecution: InternalTerminalShellExecution | undefined;
-    if (
-      commandLine.confidence ===
-      TerminalShellExecutionCommandLineConfidence.High
-    ) {
+    const confidence: TerminalShellExecutionCommandLineConfidence =
+      commandLine.confidence;
+    if (confidence === TerminalShellExecutionCommandLineConfidence.High) {
       for (const [i, execution] of this._pendingExecutions.entries()) {
         if (execution.value.commandLine.value === commandLine.value) {
           currentExecution = execution;

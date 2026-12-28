@@ -41,11 +41,11 @@ import { Iterable } from "@vswork/core/common/iterator.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { EditorOption } from "../../../common/config/editorOptions.js";
 
-enum ModelProvider {
-  OUTLINE_MODEL = "outlineModel",
-  FOLDING_PROVIDER_MODEL = "foldingProviderModel",
-  INDENTATION_MODEL = "indentationModel",
-}
+const ModelProvider = {
+  OUTLINE_MODEL: "outlineModel",
+  FOLDING_PROVIDER_MODEL: "foldingProviderModel",
+  INDENTATION_MODEL: "indentationModel",
+} as const;
 
 enum Status {
   VALID,

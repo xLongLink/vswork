@@ -141,10 +141,11 @@ export const viewsContainersContribution: IJSONSchema = {
   additionalProperties: false,
 };
 
-enum ViewType {
-  Tree = "tree",
-  Webview = "webview",
-}
+const ViewType = {
+  Tree: "tree",
+  Webview: "webview",
+} as const;
+type ViewType = (typeof ViewType)[keyof typeof ViewType];
 
 interface IUserFriendlyViewDescriptor {
   type?: ViewType;

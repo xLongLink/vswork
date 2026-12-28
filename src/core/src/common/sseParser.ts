@@ -38,12 +38,12 @@ export interface ISSEEvent {
  */
 export type SSEEventHandler = (event: ISSEEvent) => void;
 
-const enum Chr {
-  CR = 13, // '\r'
-  LF = 10, // '\n'
-  COLON = 58, // ':'
-  SPACE = 32, // ' '
-}
+const Chr = {
+  CR: 13, // '\r'
+  LF: 10, // '\n'
+  COLON: 58, // ':'
+  SPACE: 32, // ' '
+} as const;
 
 /**
  * Parser for Server-Sent Events (SSE) streams.

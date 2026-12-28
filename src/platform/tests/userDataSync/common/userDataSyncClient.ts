@@ -626,7 +626,9 @@ export class UserDataSyncTestServer implements IRequestService {
       return this.toResponse(501);
     }
 
-    const resourceKey = ALL_SERVER_RESOURCES.find((key) => key === resource);
+    const resourceKey = ALL_SERVER_RESOURCES.find(
+      (key: string) => key === resource,
+    );
     if (resourceKey) {
       const data = collectionData.get(resourceKey);
       if (ref && data?.ref !== ref) {
@@ -658,7 +660,9 @@ export class UserDataSyncTestServer implements IRequestService {
     if (!collectionData) {
       return this.toResponse(501);
     }
-    const resourceKey = ALL_SERVER_RESOURCES.find((key) => key === resource);
+    const resourceKey = ALL_SERVER_RESOURCES.find(
+      (key: string) => key === resource,
+    );
     if (resourceKey) {
       const data = collectionData.get(resourceKey);
       if (
@@ -686,7 +690,9 @@ export class UserDataSyncTestServer implements IRequestService {
       return this.toResponse(501);
     }
 
-    const resourceKey = ALL_SERVER_RESOURCES.find((key) => key === resource);
+    const resourceKey = ALL_SERVER_RESOURCES.find(
+      (key: string) => key === resource,
+    );
     if (resourceKey) {
       collectionData.delete(resourceKey);
       return this.toResponse(200);

@@ -98,14 +98,16 @@ export const enum InboxPriorityOrder {
 export const SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING =
   "sessions.list.showAutomationSessions";
 
-export const enum AutomationSessionsListMode {
+export const AutomationSessionsListMode = {
   /** Every automation session is listed. */
-  Always = "always",
+  Always: "always",
   /** An automation session is listed once the user sends a message in it. */
-  AfterReply = "afterReply",
+  AfterReply: "afterReply",
   /** Automation sessions are only listed when the user shows them. */
-  Never = "never",
-}
+  Never: "never",
+} as const;
+export type AutomationSessionsListMode =
+  (typeof AutomationSessionsListMode)[keyof typeof AutomationSessionsListMode];
 
 /** Whether agents get tools to read and organize the Agents window Sessions list. */
 export const SESSIONS_LIST_AGENT_TOOLS_SETTING =

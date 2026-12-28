@@ -240,8 +240,9 @@ export function normalizeSessionConfigValue(
   if (property === "approvalMode" && policyRestricted && value !== "manual") {
     return "manual";
   }
+  const autoApproveKey: string = SessionConfigKey.AutoApprove;
   if (
-    property === SessionConfigKey.AutoApprove &&
+    property === autoApproveKey &&
     isAutoApproveValuePolicyRestricted(value, policyRestricted)
   ) {
     return ChatPermissionLevel.Default;

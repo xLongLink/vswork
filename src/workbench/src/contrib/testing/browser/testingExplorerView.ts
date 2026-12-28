@@ -1786,14 +1786,13 @@ class TestsFilter implements ITreeFilter<TestExplorerTreeElement> {
       return TreeVisibility.Hidden;
     }
 
-    switch (
-      Math.min(
-        this.testFilterText(element),
-        this.testLocation(element),
-        this.testState(element),
-        this.testTags(element),
-      )
-    ) {
+    const result: FilterResult = Math.min(
+      this.testFilterText(element),
+      this.testLocation(element),
+      this.testState(element),
+      this.testTags(element),
+    );
+    switch (result) {
       case FilterResult.Exclude:
         return TreeVisibility.Hidden;
       case FilterResult.Include:

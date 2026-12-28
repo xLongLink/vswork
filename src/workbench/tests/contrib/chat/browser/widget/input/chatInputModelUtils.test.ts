@@ -146,7 +146,7 @@ function createVendorModel(
 // the functions under test, so these tests state only the surface-specific part.
 function supportedHere(
   location = ChatAgentLocation.Chat,
-  mode = ChatModeKind.Ask,
+  mode: ChatModeKind = ChatModeKind.Ask,
 ) {
   return (model: ILanguageModelChatMetadataAndIdentifier) =>
     isModelSupportedForMode(model, mode) &&

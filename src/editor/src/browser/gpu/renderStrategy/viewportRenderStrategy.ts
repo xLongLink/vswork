@@ -68,7 +68,8 @@ export class ViewportRenderStrategy extends BaseRenderStrategy {
   readonly type = "viewport";
   readonly wgsl: string = fullFileRenderStrategyWgsl;
 
-  private _cellBindBufferLineCapacity = Constants.CellBindBufferInitialCapacity;
+  private _cellBindBufferLineCapacity: number =
+    Constants.CellBindBufferInitialCapacity;
   private _cellBindBuffer!: GPUBuffer;
 
   /**

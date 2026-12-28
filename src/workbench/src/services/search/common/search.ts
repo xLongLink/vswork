@@ -505,11 +505,13 @@ export const enum SearchSortOrder {
   CountAscending = "countAscending",
 }
 
-export const enum SemanticSearchBehavior {
-  Auto = "auto",
-  Manual = "manual",
-  RunOnEmpty = "runOnEmpty",
-}
+export const SemanticSearchBehavior = {
+  Auto: "auto",
+  Manual: "manual",
+  RunOnEmpty: "runOnEmpty",
+} as const;
+export type SemanticSearchBehavior =
+  (typeof SemanticSearchBehavior)[keyof typeof SemanticSearchBehavior];
 
 export interface ISearchConfigurationProperties {
   exclude: glob.IExpression;

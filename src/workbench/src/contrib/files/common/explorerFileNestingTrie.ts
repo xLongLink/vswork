@@ -227,12 +227,14 @@ export class SufTrie {
   }
 }
 
-const enum SubstitutionType {
-  capture = "capture",
-  basename = "basename",
-  dirname = "dirname",
-  extname = "extname",
-}
+const SubstitutionType = {
+  capture: "capture",
+  basename: "basename",
+  dirname: "dirname",
+  extname: "extname",
+} as const;
+type SubstitutionType =
+  (typeof SubstitutionType)[keyof typeof SubstitutionType];
 
 const substitutionStringTokenizer =
   /\$[({](capture|basename|dirname|extname)[)}]/g;

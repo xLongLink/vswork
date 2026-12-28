@@ -227,7 +227,7 @@ export class ParcelWatcher
 {
   private static readonly MAP_PARCEL_WATCHER_ACTION_TO_FILE_CHANGE = new Map<
     parcelWatcher.EventType,
-    number
+    FileChangeType
   >([
     ["create", FileChangeType.ADDED],
     ["update", FileChangeType.UPDATED],

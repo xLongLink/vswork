@@ -14,20 +14,25 @@ import {
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import { TerminalSettingId } from "@vswork/platform/terminal/common/terminal.js";
 
-export const enum TerminalSuggestSettingId {
-  Enabled = "terminal.integrated.suggest.enabled",
-  QuickSuggestions = "terminal.integrated.suggest.quickSuggestions",
-  SuggestOnTriggerCharacters = "terminal.integrated.suggest.suggestOnTriggerCharacters",
-  RunOnEnter = "terminal.integrated.suggest.runOnEnter",
-  WindowsExecutableExtensions = "terminal.integrated.suggest.windowsExecutableExtensions",
-  Providers = "terminal.integrated.suggest.providers",
-  ShowStatusBar = "terminal.integrated.suggest.showStatusBar",
-  CdPath = "terminal.integrated.suggest.cdPath",
-  InlineSuggestion = "terminal.integrated.suggest.inlineSuggestion",
-  UpArrowNavigatesHistory = "terminal.integrated.suggest.upArrowNavigatesHistory",
-  SelectionMode = "terminal.integrated.suggest.selectionMode",
-  InsertTrailingSpace = "terminal.integrated.suggest.insertTrailingSpace",
-}
+export const TerminalSuggestSettingId = {
+  Enabled: "terminal.integrated.suggest.enabled",
+  QuickSuggestions: "terminal.integrated.suggest.quickSuggestions",
+  SuggestOnTriggerCharacters:
+    "terminal.integrated.suggest.suggestOnTriggerCharacters",
+  RunOnEnter: "terminal.integrated.suggest.runOnEnter",
+  WindowsExecutableExtensions:
+    "terminal.integrated.suggest.windowsExecutableExtensions",
+  Providers: "terminal.integrated.suggest.providers",
+  ShowStatusBar: "terminal.integrated.suggest.showStatusBar",
+  CdPath: "terminal.integrated.suggest.cdPath",
+  InlineSuggestion: "terminal.integrated.suggest.inlineSuggestion",
+  UpArrowNavigatesHistory:
+    "terminal.integrated.suggest.upArrowNavigatesHistory",
+  SelectionMode: "terminal.integrated.suggest.selectionMode",
+  InsertTrailingSpace: "terminal.integrated.suggest.insertTrailingSpace",
+} as const;
+export type TerminalSuggestSettingId =
+  (typeof TerminalSuggestSettingId)[keyof typeof TerminalSuggestSettingId];
 
 export const windowsDefaultExecutableExtensions: string[] = [
   "exe", // Executable file

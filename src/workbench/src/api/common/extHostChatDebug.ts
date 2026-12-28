@@ -176,6 +176,7 @@ export class ExtHostChatDebug
     switch (kind) {
       case "toolCall": {
         const e = event as vscode.ChatDebugToolCallEvent;
+        const toolResult: ChatDebugToolCallResult | undefined = e.result;
         return {
           ...base,
           kind: "toolCall",
@@ -184,9 +185,9 @@ export class ExtHostChatDebug
           input: e.input,
           output: e.output,
           result:
-            e.result === ChatDebugToolCallResult.Success
+            toolResult === ChatDebugToolCallResult.Success
               ? "success"
-              : e.result === ChatDebugToolCallResult.Error
+              : toolResult === ChatDebugToolCallResult.Error
                 ? "error"
                 : undefined,
           durationInMillis: e.durationInMillis,
@@ -220,17 +221,18 @@ export class ExtHostChatDebug
       }
       case "subagentInvocation": {
         const e = event as vscode.ChatDebugSubagentInvocationEvent;
+        const status: ChatDebugSubagentStatus | undefined = e.status;
         return {
           ...base,
           kind: "subagentInvocation",
           agentName: e.agentName,
           description: e.description,
           status:
-            e.status === ChatDebugSubagentStatus.Running
+            status === ChatDebugSubagentStatus.Running
               ? "running"
-              : e.status === ChatDebugSubagentStatus.Completed
+              : status === ChatDebugSubagentStatus.Completed
                 ? "completed"
-                : e.status === ChatDebugSubagentStatus.Failed
+                : status === ChatDebugSubagentStatus.Failed
                   ? "failed"
                   : undefined,
           durationInMillis: e.durationInMillis,
@@ -304,10 +306,11 @@ export class ExtHostChatDebug
         };
       case "messageContent": {
         const msg = result as vscode.ChatDebugEventMessageContent;
+        const messageType: ChatDebugMessageContentType = msg.type;
         return {
           kind: "message",
           type:
-            msg.type === ChatDebugMessageContentType.User ? "user" : "agent",
+            messageType === ChatDebugMessageContentType.User ? "user" : "agent",
           message: msg.message,
           sections: msg.sections.map((s) => ({
             name: s.name,
@@ -341,13 +344,14 @@ export class ExtHostChatDebug
       }
       case "toolCallContent": {
         const tc = result as vscode.ChatDebugEventToolCallContent;
+        const toolResult: ChatDebugToolCallResult | undefined = tc.result;
         return {
           kind: "toolCall",
           toolName: tc.toolName,
           result:
-            tc.result === ChatDebugToolCallResult.Success
+            toolResult === ChatDebugToolCallResult.Success
               ? "success"
-              : tc.result === ChatDebugToolCallResult.Error
+              : toolResult === ChatDebugToolCallResult.Error
                 ? "error"
                 : undefined,
           durationInMillis: tc.durationInMillis,

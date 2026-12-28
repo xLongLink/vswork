@@ -377,13 +377,16 @@ export class ExtHostMcpService
               .capabilities as MCP.ServerCapabilities,
             instructions: castAs2.metadata.instructions,
             serverInfo: castAs2.metadata.serverInfo as MCP.Implementation,
-            tools: castAs2.metadata.tools?.map((t) => ({
-              availability:
-                t.availability === McpToolAvailability.Dynamic
-                  ? McpServerStaticToolAvailability.Dynamic
-                  : McpServerStaticToolAvailability.Initial,
-              definition: t.definition as MCP.Tool,
-            })),
+            tools: castAs2.metadata.tools?.map((t) => {
+              const availability: McpToolAvailability = t.availability;
+              return {
+                availability:
+                  availability === McpToolAvailability.Dynamic
+                    ? McpServerStaticToolAvailability.Dynamic
+                    : McpServerStaticToolAvailability.Initial,
+                definition: t.definition as MCP.Tool,
+              };
+            }),
           };
         }
 

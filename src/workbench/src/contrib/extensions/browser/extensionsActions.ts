@@ -345,7 +345,7 @@ export class PromptExtensionInstallFailureAction extends Action {
         ExtensionManagementErrorCode.Malicious,
         ExtensionManagementErrorCode.Deprecated,
         ExtensionManagementErrorCode.NotAllowed,
-      ].includes(<ExtensionManagementErrorCode>this.error.name)
+      ].some((code) => code === this.error.name)
     ) {
       await this.dialogService.info(getErrorMessage(this.error));
       return;

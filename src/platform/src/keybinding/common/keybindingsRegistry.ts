@@ -88,14 +88,16 @@ export interface IExtensionKeybindingRule {
   isBuiltinExtension?: boolean;
 }
 
-export const enum KeybindingWeight {
-  EditorCore = 0,
-  EditorContrib = 100,
-  WorkbenchContrib = 200,
-  SessionsContrib = 250,
-  BuiltinExtension = 300,
-  ExternalExtension = 400,
-}
+export const KeybindingWeight = {
+  EditorCore: 0,
+  EditorContrib: 100,
+  WorkbenchContrib: 200,
+  SessionsContrib: 250,
+  BuiltinExtension: 300,
+  ExternalExtension: 400,
+} as const;
+export type KeybindingWeight =
+  (typeof KeybindingWeight)[keyof typeof KeybindingWeight];
 
 export interface ICommandAndKeybindingRule<
   Args extends unknown[] = unknown[],

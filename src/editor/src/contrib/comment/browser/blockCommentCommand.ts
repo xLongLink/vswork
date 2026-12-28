@@ -55,11 +55,11 @@ export class BlockCommentCommand implements ICommand {
       if (codeA === codeB) {
         continue;
       }
-      if (codeA >= CharCode.A && codeA <= CharCode.Z && codeA + 32 === codeB) {
+      if (codeA >= CharCode.A && codeA <= CharCode.Z && codeB - codeA === 32) {
         // codeA is upper-case variant of codeB
         continue;
       }
-      if (codeB >= CharCode.A && codeB <= CharCode.Z && codeB + 32 === codeA) {
+      if (codeB >= CharCode.A && codeB <= CharCode.Z && codeA - codeB === 32) {
         // codeB is upper-case variant of codeA
         continue;
       }

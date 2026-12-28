@@ -49,7 +49,7 @@ export class ExtHostStatusBarEntry implements vscode.StatusBarItem {
   private _extension?: IExtensionDescription;
 
   private _id?: string;
-  private _alignment: number;
+  private _alignment: ExtHostStatusBarAlignment;
   private _priority?: number;
 
   private _disposed: boolean = false;

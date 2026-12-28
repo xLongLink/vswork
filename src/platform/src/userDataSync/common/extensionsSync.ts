@@ -1020,7 +1020,7 @@ export class LocalExtensionsProvider {
             ExtensionManagementErrorCode.IncompatibleApi,
             ExtensionManagementErrorCode.IncompatibleTargetPlatform,
             ExtensionManagementErrorCode.NotAllowed,
-          ].includes(error.code)
+          ].some((code) => code === error.code)
         ) {
           this.logService.info(
             `${syncResourceLogLabel}: Skipped synchronizing extension because the compatible extension is not found.`,

@@ -241,11 +241,13 @@ export interface IGalleryExtensionProperties {
 }
 
 /** Who made the blocking statement: the marketplace, or a policy scoped to this tenant. */
-export const enum ExtensionBlockingOrigin {
+export const ExtensionBlockingOrigin = {
   /** Also the degraded value for any origin this client does not recognize, being the more severe. */
-  Service = "service",
-  Policy = "policy",
-}
+  Service: "service",
+  Policy: "policy",
+} as const;
+export type ExtensionBlockingOrigin =
+  (typeof ExtensionBlockingOrigin)[keyof typeof ExtensionBlockingOrigin];
 
 export const enum ExtensionBlockingScope {
   Extension = "extension",
@@ -385,16 +387,17 @@ export interface ILocalExtension extends IExtension {
   size: number;
 }
 
-export const enum SortBy {
-  NoneOrRelevance = "NoneOrRelevance",
-  LastUpdatedDate = "LastUpdatedDate",
-  Title = "Title",
-  PublisherName = "PublisherName",
-  InstallCount = "InstallCount",
-  PublishedDate = "PublishedDate",
-  AverageRating = "AverageRating",
-  WeightedRating = "WeightedRating",
-}
+export const SortBy = {
+  NoneOrRelevance: "NoneOrRelevance",
+  LastUpdatedDate: "LastUpdatedDate",
+  Title: "Title",
+  PublisherName: "PublisherName",
+  InstallCount: "InstallCount",
+  PublishedDate: "PublishedDate",
+  AverageRating: "AverageRating",
+  WeightedRating: "WeightedRating",
+} as const;
+export type SortBy = (typeof SortBy)[keyof typeof SortBy];
 
 export const enum SortOrder {
   Default = 0,
@@ -402,16 +405,17 @@ export const enum SortOrder {
   Descending = 2,
 }
 
-export const enum FilterType {
-  Category = "Category",
-  ExtensionId = "ExtensionId",
-  ExtensionName = "ExtensionName",
-  ExcludeWithFlags = "ExcludeWithFlags",
-  Featured = "Featured",
-  SearchText = "SearchText",
-  Tag = "Tag",
-  Target = "Target",
-}
+export const FilterType = {
+  Category: "Category",
+  ExtensionId: "ExtensionId",
+  ExtensionName: "ExtensionName",
+  ExcludeWithFlags: "ExcludeWithFlags",
+  Featured: "Featured",
+  SearchText: "SearchText",
+  Tag: "Tag",
+  Target: "Target",
+} as const;
+export type FilterType = (typeof FilterType)[keyof typeof FilterType];
 
 export interface IQueryOptions {
   text?: string;
@@ -635,42 +639,44 @@ export class ExtensionGalleryError extends Error {
   }
 }
 
-export const enum ExtensionManagementErrorCode {
-  NotFound = "NotFound",
-  Unsupported = "Unsupported",
-  Deprecated = "Deprecated",
-  Malicious = "Malicious",
-  Incompatible = "Incompatible",
-  IncompatibleApi = "IncompatibleApi",
-  IncompatibleTargetPlatform = "IncompatibleTargetPlatform",
-  ReleaseVersionNotFound = "ReleaseVersionNotFound",
-  Invalid = "Invalid",
-  Download = "Download",
-  DownloadSignature = "DownloadSignature",
-  DownloadFailedWriting = ExtensionGalleryErrorCode.DownloadFailedWriting,
-  UpdateMetadata = "UpdateMetadata",
-  Extract = "Extract",
-  Scanning = "Scanning",
-  ScanningExtension = "ScanningExtension",
-  ReadRemoved = "ReadRemoved",
-  UnsetRemoved = "UnsetRemoved",
-  Delete = "Delete",
-  Rename = "Rename",
-  IntializeDefaultProfile = "IntializeDefaultProfile",
-  AddToProfile = "AddToProfile",
-  InstalledExtensionNotFound = "InstalledExtensionNotFound",
-  PostInstall = "PostInstall",
-  CorruptZip = "CorruptZip",
-  IncompleteZip = "IncompleteZip",
-  PackageNotSigned = "PackageNotSigned",
-  SignatureVerificationInternal = "SignatureVerificationInternal",
-  SignatureVerificationFailed = "SignatureVerificationFailed",
-  NotAllowed = "NotAllowed",
-  Gallery = "Gallery",
-  Cancelled = "Cancelled",
-  Unknown = "Unknown",
-  Internal = "Internal",
-}
+export const ExtensionManagementErrorCode = {
+  NotFound: "NotFound",
+  Unsupported: "Unsupported",
+  Deprecated: "Deprecated",
+  Malicious: "Malicious",
+  Incompatible: "Incompatible",
+  IncompatibleApi: "IncompatibleApi",
+  IncompatibleTargetPlatform: "IncompatibleTargetPlatform",
+  ReleaseVersionNotFound: "ReleaseVersionNotFound",
+  Invalid: "Invalid",
+  Download: "Download",
+  DownloadSignature: "DownloadSignature",
+  DownloadFailedWriting: ExtensionGalleryErrorCode.DownloadFailedWriting,
+  UpdateMetadata: "UpdateMetadata",
+  Extract: "Extract",
+  Scanning: "Scanning",
+  ScanningExtension: "ScanningExtension",
+  ReadRemoved: "ReadRemoved",
+  UnsetRemoved: "UnsetRemoved",
+  Delete: "Delete",
+  Rename: "Rename",
+  IntializeDefaultProfile: "IntializeDefaultProfile",
+  AddToProfile: "AddToProfile",
+  InstalledExtensionNotFound: "InstalledExtensionNotFound",
+  PostInstall: "PostInstall",
+  CorruptZip: "CorruptZip",
+  IncompleteZip: "IncompleteZip",
+  PackageNotSigned: "PackageNotSigned",
+  SignatureVerificationInternal: "SignatureVerificationInternal",
+  SignatureVerificationFailed: "SignatureVerificationFailed",
+  NotAllowed: "NotAllowed",
+  Gallery: "Gallery",
+  Cancelled: "Cancelled",
+  Unknown: "Unknown",
+  Internal: "Internal",
+} as const;
+export type ExtensionManagementErrorCode =
+  (typeof ExtensionManagementErrorCode)[keyof typeof ExtensionManagementErrorCode];
 
 export enum ExtensionSignatureVerificationCode {
   NotSigned = "NotSigned",

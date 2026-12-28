@@ -112,7 +112,7 @@ function isUserDefined(storage: PromptsStorage): boolean {
 function isUserDefinedMcpCollection(
   collection: McpCollectionDefinition,
 ): boolean {
-  const order = collection.order;
+  const order: McpCollectionSortOrder = collection.order;
   return (
     order === McpCollectionSortOrder.User ||
     order === McpCollectionSortOrder.WorkspaceFolder ||

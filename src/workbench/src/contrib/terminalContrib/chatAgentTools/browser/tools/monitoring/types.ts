@@ -51,11 +51,12 @@ export enum OutputMonitorState {
   Cancelled = "Cancelled",
 }
 
-export const enum PollingConsts {
-  MinIdleEvents = 2, // Minimum number of idle checks before considering the terminal idle
-  MinPollingDuration = 500,
-  FirstPollingMaxDuration = 20000, // 20 seconds
-  ExtendedPollingMaxDuration = 120000, // 2 minutes
-  MaxPollingIntervalDuration = 10000, // 10 seconds - grows via exponential backoff
-  MaxRecursionCount = 5,
-}
+export const PollingConsts = {
+  MinIdleEvents: 2, // Minimum number of idle checks before considering the terminal idle
+  MinPollingDuration: 500,
+  FirstPollingMaxDuration: 20000, // 20 seconds
+  ExtendedPollingMaxDuration: 120000, // 2 minutes
+  MaxPollingIntervalDuration: 10000, // 10 seconds - grows via exponential backoff
+  MaxRecursionCount: 5,
+} as const;
+export type PollingConsts = (typeof PollingConsts)[keyof typeof PollingConsts];

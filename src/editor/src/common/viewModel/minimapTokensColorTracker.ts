@@ -44,7 +44,7 @@ export class MinimapTokensColorTracker extends Disposable {
     const colorMap = TokenizationRegistry.getColorMap();
     if (!colorMap) {
       this._colors = [];
-      for (let i = 0; i <= ColorId.DefaultBackground; i++) {
+      for (let i = ColorId.None; i <= ColorId.DefaultBackground; i++) {
         this._colors[i] = RGBA8.Empty;
       }
       this._backgroundIsLight = true;
@@ -68,7 +68,10 @@ export class MinimapTokensColorTracker extends Disposable {
   }
 
   public getColor(colorId: ColorId): RGBA8 {
-    if (colorId < ColorId.DefaultForeground || colorId >= this._colors.length) {
+    if (
+      colorId < ColorId.DefaultForeground ||
+      colorId + 1 > this._colors.length
+    ) {
       // background color (basically invisible)
       colorId = ColorId.DefaultBackground;
     }

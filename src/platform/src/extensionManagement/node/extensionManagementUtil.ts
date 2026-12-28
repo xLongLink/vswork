@@ -13,7 +13,8 @@ import {
 import { IExtensionManifest } from "../../extensions/common/extensions.js";
 
 export function fromExtractError(e: Error): ExtensionManagementError {
-  let errorCode = ExtensionManagementErrorCode.Extract;
+  let errorCode: ExtensionManagementErrorCode =
+    ExtensionManagementErrorCode.Extract;
   if (e instanceof ExtractError) {
     if (e.type === "CorruptZip") {
       errorCode = ExtensionManagementErrorCode.CorruptZip;

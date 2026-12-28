@@ -13,12 +13,14 @@ export enum ColorScheme {
   HIGH_CONTRAST_LIGHT = "hcLight",
 }
 
-export enum ThemeTypeSelector {
-  VS = "vs",
-  VS_DARK = "vs-dark",
-  HC_BLACK = "hc-black",
-  HC_LIGHT = "hc-light",
-}
+export const ThemeTypeSelector = {
+  VS: "vs",
+  VS_DARK: "vs-dark",
+  HC_BLACK: "hc-black",
+  HC_LIGHT: "hc-light",
+} as const;
+export type ThemeTypeSelector =
+  (typeof ThemeTypeSelector)[keyof typeof ThemeTypeSelector];
 
 export function isHighContrast(scheme: ColorScheme): boolean {
   return (

@@ -77,13 +77,15 @@ export type RepositoryContent =
   FileContent | DirectoryContent | SymlinkContent | SubmoduleContent;
 
 /** Well-known mode strings returned by the Git trees API. */
-export const enum GitTreeEntryMode {
-  File = "100644",
-  ExecutableFile = "100755",
-  Directory = "040000",
-  SymbolicLink = "120000",
-  Submodule = "160000",
-}
+export const GitTreeEntryMode = {
+  File: "100644",
+  ExecutableFile: "100755",
+  Directory: "040000",
+  SymbolicLink: "120000",
+  Submodule: "160000",
+} as const;
+export type GitTreeEntryMode =
+  (typeof GitTreeEntryMode)[keyof typeof GitTreeEntryMode];
 
 /** A Git tree entry, including symlinks and submodule commits. */
 export interface GitTreeEntry {

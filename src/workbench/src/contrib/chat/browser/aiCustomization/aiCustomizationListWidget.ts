@@ -3099,8 +3099,8 @@ export class AICustomizationListWidget extends Disposable {
     disposables: DisposableStore,
   ): void {
     if (
-      entry.groupKey !== PromptsStorage.local &&
-      entry.groupKey !== PromptsStorage.user &&
+      entry.groupKey !== AICustomizationSources.local &&
+      entry.groupKey !== AICustomizationSources.user &&
       !isAICustomizationWorkspaceGroupKey(entry.groupKey)
     ) {
       return;
@@ -3124,7 +3124,7 @@ export class AICustomizationListWidget extends Disposable {
     workspaceFolder?: URI,
   ): void {
     const workspaceGroup =
-      groupKey === PromptsStorage.local ||
+      groupKey === AICustomizationSources.local ||
       isAICustomizationWorkspaceGroupKey(groupKey);
     const target = workspaceGroup ? "workspace" : "user";
     const hasWorkspace = this.hasActiveWorkspace();

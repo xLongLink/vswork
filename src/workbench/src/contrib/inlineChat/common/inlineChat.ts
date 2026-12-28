@@ -26,13 +26,15 @@ import { NOTEBOOK_IS_ACTIVE_EDITOR } from "../../notebook/common/notebookContext
 
 // settings
 
-export const enum InlineChatConfigKeys {
-  NotebookAgent = "inlineChat.notebookAgent",
-  DefaultModel = "inlineChat.defaultModel",
-  Affordance = "inlineChat.affordance",
-  FixDiagnostics = "inlineChat.fixDiagnostics",
-  AskInChat = "inlineChat.askInChat",
-}
+export const InlineChatConfigKeys = {
+  NotebookAgent: "inlineChat.notebookAgent",
+  DefaultModel: "inlineChat.defaultModel",
+  Affordance: "inlineChat.affordance",
+  FixDiagnostics: "inlineChat.fixDiagnostics",
+  AskInChat: "inlineChat.askInChat",
+} as const;
+export type InlineChatConfigKeys =
+  (typeof InlineChatConfigKeys)[keyof typeof InlineChatConfigKeys];
 
 export const INLINE_CHAT_ID = "editor.contrib.inlineChatController";
 

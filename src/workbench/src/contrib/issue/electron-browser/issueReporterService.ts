@@ -142,7 +142,9 @@ export class IssueReporter extends BaseIssueReporterService {
     super.setEventHandlers();
 
     this.addEventListener("issue-type", "change", (event: Event) => {
-      const issueType = parseInt((<HTMLInputElement>event.target).value);
+      const issueType: IssueType = parseInt(
+        (<HTMLInputElement>event.target).value,
+      );
       this.issueReporterModel.update({ issueType: issueType });
       if (
         issueType === IssueType.PerformanceIssue &&

@@ -13,10 +13,12 @@ import { hasKey } from "@vswork/core/common/types.js";
 import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
 import "./media/chatActivityLabelTransition.css";
 
-const enum ActivityLabelWipe {
-  Out = "chat-activity-label-wipe-out",
-  In = "chat-activity-label-wipe-in",
-}
+const ActivityLabelWipe = {
+  Out: "chat-activity-label-wipe-out",
+  In: "chat-activity-label-wipe-in",
+} as const;
+type ActivityLabelWipe =
+  (typeof ActivityLabelWipe)[keyof typeof ActivityLabelWipe];
 
 /**
  * Supplies the label that a {@link ChatActivityLabelTransition} animates.

@@ -161,6 +161,7 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
 
       soonHandle = disposableTimeout(() => {
         commandDisposables.clear();
+        const severity: LanguageStatusSeverity = data.severity;
         this._proxy.$setLanguageStatus(handle, {
           id: fullyQualifiedId,
           name: data.name ?? extension.displayName ?? extension.name,
@@ -172,9 +173,9 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
           label: data.text,
           detail: data.detail ?? "",
           severity:
-            data.severity === LanguageStatusSeverity.Error
+            severity === LanguageStatusSeverity.Error
               ? Severity.Error
-              : data.severity === LanguageStatusSeverity.Warning
+              : severity === LanguageStatusSeverity.Warning
                 ? Severity.Warning
                 : Severity.Info,
           command:

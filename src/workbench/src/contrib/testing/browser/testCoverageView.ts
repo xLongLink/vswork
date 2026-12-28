@@ -160,10 +160,11 @@ export class TestCoverageView extends ViewPane {
       themeService,
       hoverService,
     );
-    const storedOrder = this.storageService.getNumber(
-      "testing.coverageSortOrder",
-      StorageScope.WORKSPACE,
-    );
+    const storedOrder: CoverageSortOrder | undefined =
+      this.storageService.getNumber(
+        "testing.coverageSortOrder",
+        StorageScope.WORKSPACE,
+      );
     if (
       storedOrder !== undefined &&
       storedOrder >= CoverageSortOrder.Coverage &&

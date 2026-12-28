@@ -259,7 +259,7 @@ export class TaskService extends AbstractTaskService {
         return this._taskSystem!.terminateAll().then(
           (responses) => {
             let success = true;
-            let code: number | undefined = undefined;
+            let code: TerminateResponseCode | undefined = undefined;
             for (const response of responses) {
               success = success && response.success;
               // We only have a code in the old output runner which only has one task

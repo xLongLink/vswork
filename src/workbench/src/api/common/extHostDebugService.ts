@@ -744,6 +744,7 @@ export abstract class ExtHostDebugServiceBase
     const testRunMeta =
       options.testRun && this._testing.getMetadataForRun(options.testRun);
 
+    const consoleMode: DebugConsoleMode | undefined = options.consoleMode;
     return this._debugServiceProxy.$startDebugging(
       folder ? folder.uri : undefined,
       nameOrConfig,
@@ -753,7 +754,7 @@ export abstract class ExtHostDebugServiceBase
           : undefined,
         lifecycleManagedByParent: options.lifecycleManagedByParent,
         repl:
-          options.consoleMode === DebugConsoleMode.MergeWithParent
+          consoleMode === DebugConsoleMode.MergeWithParent
             ? "mergeWithParent"
             : "separate",
         noDebug: options.noDebug,

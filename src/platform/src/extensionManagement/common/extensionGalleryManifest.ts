@@ -17,22 +17,24 @@ export const enum ExtensionGalleryResourceType {
   ContactSupportUri = "ContactSupportUri",
 }
 
-export const enum Flag {
-  None = "None",
-  IncludeVersions = "IncludeVersions",
-  IncludeFiles = "IncludeFiles",
-  IncludeCategoryAndTags = "IncludeCategoryAndTags",
-  IncludeSharedAccounts = "IncludeSharedAccounts",
-  IncludeVersionProperties = "IncludeVersionProperties",
-  ExcludeNonValidated = "ExcludeNonValidated",
-  IncludeInstallationTargets = "IncludeInstallationTargets",
-  IncludeAssetUri = "IncludeAssetUri",
-  IncludeStatistics = "IncludeStatistics",
-  IncludeLatestVersionOnly = "IncludeLatestVersionOnly",
-  Unpublished = "Unpublished",
-  IncludeNameConflictInfo = "IncludeNameConflictInfo",
-  IncludeLatestPrereleaseAndStableVersionOnly = "IncludeLatestPrereleaseAndStableVersionOnly",
-}
+export const Flag = {
+  None: "None",
+  IncludeVersions: "IncludeVersions",
+  IncludeFiles: "IncludeFiles",
+  IncludeCategoryAndTags: "IncludeCategoryAndTags",
+  IncludeSharedAccounts: "IncludeSharedAccounts",
+  IncludeVersionProperties: "IncludeVersionProperties",
+  ExcludeNonValidated: "ExcludeNonValidated",
+  IncludeInstallationTargets: "IncludeInstallationTargets",
+  IncludeAssetUri: "IncludeAssetUri",
+  IncludeStatistics: "IncludeStatistics",
+  IncludeLatestVersionOnly: "IncludeLatestVersionOnly",
+  Unpublished: "Unpublished",
+  IncludeNameConflictInfo: "IncludeNameConflictInfo",
+  IncludeLatestPrereleaseAndStableVersionOnly:
+    "IncludeLatestPrereleaseAndStableVersionOnly",
+} as const;
+export type Flag = (typeof Flag)[keyof typeof Flag];
 
 export type ExtensionGalleryManifestResource = {
   readonly id: string;

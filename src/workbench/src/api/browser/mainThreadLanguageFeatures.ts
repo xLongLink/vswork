@@ -97,7 +97,7 @@ import {
   MainThreadLanguageFeaturesShape,
 } from "../common/extHost.protocol.js";
 import type { Proxied } from "../../services/extensions/common/proxyIdentifier.js";
-import { InlineCompletionEndOfLifeReasonKind } from "../common/extHostTypes.js";
+
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
   DataChannelForwardingTelemetryService,
@@ -2637,18 +2637,21 @@ class ExtensionBackedInlineCompletionsProvider
       partiallyAcceptedCharactersSinceOriginal:
         lifetimeSummary.partiallyAcceptedCharactersSinceOriginal,
       superseded:
-        reason.kind === InlineCompletionEndOfLifeReasonKind.Ignored &&
+        reason.kind === languages.InlineCompletionEndOfLifeReasonKind.Ignored &&
         !!reason.supersededBy,
       reason:
-        reason.kind === InlineCompletionEndOfLifeReasonKind.Accepted
+        reason.kind === languages.InlineCompletionEndOfLifeReasonKind.Accepted
           ? "accepted"
-          : reason.kind === InlineCompletionEndOfLifeReasonKind.Rejected
+          : reason.kind ===
+              languages.InlineCompletionEndOfLifeReasonKind.Rejected
             ? "rejected"
-            : reason.kind === InlineCompletionEndOfLifeReasonKind.Ignored
+            : reason.kind ===
+                languages.InlineCompletionEndOfLifeReasonKind.Ignored
               ? "ignored"
               : undefined,
       acceptedAlternativeAction:
-        reason.kind === InlineCompletionEndOfLifeReasonKind.Accepted &&
+        reason.kind ===
+          languages.InlineCompletionEndOfLifeReasonKind.Accepted &&
         reason.alternativeAction,
       noSuggestionReason: undefined,
       notShownReason: lifetimeSummary.notShownReason,

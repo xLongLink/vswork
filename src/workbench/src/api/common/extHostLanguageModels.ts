@@ -858,7 +858,8 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
   ) {
     const internalMessages: IChatMessage[] = [];
     for (const message of messages) {
-      if (message.role === extHostTypes.LanguageModelChatMessageRole.System) {
+      const role: extHostTypes.LanguageModelChatMessageRole = message.role;
+      if (role === extHostTypes.LanguageModelChatMessageRole.System) {
         checkProposedApiEnabled(extension, "languageModelSystem");
       }
       internalMessages.push(

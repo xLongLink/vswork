@@ -246,7 +246,7 @@ suite("Notification center transitions", () => {
     configuration: TestConfigurationService,
     position: NotificationsPosition,
   ): Promise<void> {
-    const key = NotificationsSettings.NOTIFICATIONS_POSITION;
+    const key: string = NotificationsSettings.NOTIFICATIONS_POSITION;
     await configuration.setUserConfiguration(key, position);
     configuration.onDidChangeConfigurationEmitter.fire({
       source: ConfigurationTarget.USER,
