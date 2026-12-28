@@ -287,7 +287,6 @@ fi
 prepare_suite() { # <name> <folder>
 	mkdir -p "$2/User"
 	cp "$VSCODEUSERDATADIR/User/settings.json" "$2/User/settings.json"
-	# .vscode-test.js also reads these arguments, for the suites that `bun run test-extension` runs.
 	export API_TESTS_EXTRA_ARGS="$API_TESTS_BASE_ARGS --logsPath=$VSCODELOGSDIR/$1 --user-data-dir=$2"
 }
 
