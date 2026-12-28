@@ -2607,7 +2607,7 @@ flakySuite("Disk File Service", function () {
     assert.ok(provider);
     assert.ok(hasOpenReadWriteCloseCapability(provider));
 
-    const writePromises = Promise.all(
+    await Promise.all(
       ["0", "00", "000", "0000", "00000"].map(async (offset) => {
         const content = offset + newContent;
         const contentBuffer = VSBuffer.fromString(content).buffer;
@@ -2637,8 +2637,6 @@ flakySuite("Disk File Service", function () {
         }
       }),
     );
-
-    await Promise.all([writePromises]);
   });
 
   test("provider - write barrier is partitioned per resource", async () => {

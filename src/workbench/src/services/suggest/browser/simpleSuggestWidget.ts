@@ -26,6 +26,7 @@ import {
   TimeoutTimer,
 } from "@vswork/core/common/async.js";
 import { Emitter, Event, PauseableEmitter } from "@vswork/core/common/event.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   MutableDisposable,
   Disposable,
@@ -608,7 +609,7 @@ export class SimpleSuggestWidget<
             this.element.domNode.classList.remove("docs-side");
           }
         })
-        .catch();
+        .catch(onUnexpectedError);
     }
 
     this._ctxFirstSuggestionFocused.set(index === 0);

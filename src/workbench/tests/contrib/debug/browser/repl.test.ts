@@ -176,7 +176,7 @@ suite("Debug - REPL", () => {
     assert.strictEqual(child3.getReplElements().length, 1);
   });
 
-  test("repl expressions", () => {
+  test("repl expressions", async () => {
     const session = disposables.add(createTestSession(model));
     assert.strictEqual(session.getReplElements().length, 0);
     model.addSession(session);
@@ -194,15 +194,17 @@ suite("Debug - REPL", () => {
       true,
     );
     const replModel = new ReplModel(configurationService);
-    replModel.addReplExpression(session, stackFrame, "myVariable").then();
-    replModel.addReplExpression(session, stackFrame, "myVariable").then();
-    replModel.addReplExpression(session, stackFrame, "myVariable").then();
+    const evaluations = Array.from({ length: 3 }, () =>
+      replModel.addReplExpression(session, stackFrame, "myVariable"),
+    );
 
     assert.strictEqual(replModel.getReplElements().length, 3);
     replModel.getReplElements().forEach((re) => {
       assert.strictEqual((<ReplEvaluationInput>re).value, "myVariable");
     });
 
+    await Promise.all(evaluations);
+    assert.strictEqual(replModel.getReplElements().length, 6);
     replModel.removeReplExpressions();
     assert.strictEqual(replModel.getReplElements().length, 0);
   });

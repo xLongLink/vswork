@@ -824,12 +824,10 @@ export async function showToolsPicker(
 
   treePicker.show();
 
-  await Promise.race([
-    Event.toPromise(
-      Event.any(treePicker.onDidHide, didAcceptFinalItem.event),
-      store,
-    ),
-  ]);
+  await Event.toPromise(
+    Event.any(treePicker.onDidHide, didAcceptFinalItem.event),
+    store,
+  );
 
   // Send telemetry about tool selection changes
   sendDidChangeEvent(
