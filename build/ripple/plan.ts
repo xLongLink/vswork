@@ -5,7 +5,7 @@
 
 import { appendFileSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
-import { dependencyImpact, runnerImpact, type PackageConfig, type RunnerScript } from './packageImpact.ts';
+import { dependencyImpact, runnerImpact, runnerScripts, type PackageConfig, type RunnerRoot } from './packageImpact.ts';
 
 interface Config {
 	modules: string[];
@@ -69,27 +69,34 @@ export function fullSuiteReason(
 	const scanner = new Bun.Transpiler({ loader: 'ts', trimUnusedImports: true, deadCodeElimination: false });
 	if (impact.packages.length || [...changed].some(file => isScript(file) && !isModule(file))) {
 		const exclusions = [...groups, ...Object.values(config.runEveryIntegrationTest).map(patterns)];
-		const scripts = new Map<string, RunnerScript>();
+		const roots: RunnerRoot[] = [];
 		for (const file of files) {
 			const group = isScript(file) && groups.find(g => g.matches(file));
 			if (group) {
-				scripts.set(file, { path: file, group: group.reason, scope: 'all', imports: [] });
+				roots.push({ path: file, group: group.reason, scope: 'all' });
 			}
 		}
-		for (const script of scripts.values()) {
-			for (const { path } of scanner.scanImports(read(script.path))) {
+		const scan = (file: string) => {
+			const imports: string[] = [];
+			const targets: string[] = [];
+			for (const { path } of scanner.scanImports(read(file))) {
 				if (!path.startsWith('.')) {
-					script.imports.push(path);
+					imports.push(path);
 					continue;
 				}
-				const target = resolveScript(posix.join(posix.dirname(script.path), path), files);
-				if (!target || scripts.has(target) || !isScript(target) || isModule(target) || exclusions.some(g => g.excludes(target))) {
-					continue;
+				const target = resolveScript(posix.join(posix.dirname(file), path), files);
+				if (target && isScript(target) && !isModule(target) && !exclusions.some(g => g.excludes(target))) {
+					targets.push(target);
 				}
-				scripts.set(target, { path: target, group: script.group, scope: 'all', loadedBy: script.path, imports: [] });
 			}
+			return { imports, targets };
+		};
+		const walk = runnerScripts(roots);
+		let batch = walk.next();
+		while (!batch.done) {
+			batch = walk.next(batch.value.map(scan));
 		}
-		const { runAll } = runnerImpact(packages, impact, scripts.values(), changed);
+		const { runAll } = runnerImpact(packages, impact, batch.value, changed);
 		if (runAll) {
 			return runAll;
 		}
