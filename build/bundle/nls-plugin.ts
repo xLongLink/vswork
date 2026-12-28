@@ -214,7 +214,7 @@ function transformToPlaceholders(
   for (const { call, isLocalize2 } of allCalls.reverse()) {
     const keyParsed = parseLocalizeKeyOrValue(call.key) as
       string | { key: string; comment: string[] };
-    const messageParsed = parseLocalizeKeyOrValue(call.value);
+    const messageParsed = parseLocalizeKeyOrValue(call.value) as string;
     const keyString = typeof keyParsed === "string" ? keyParsed : keyParsed.key;
 
     // Use different placeholder prefix for localize vs localize2
