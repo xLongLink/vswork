@@ -96,7 +96,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/ripple/target/release/ripple
-          key: ripple-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build/ripple/Cargo.*', 'build/ripple/rust-toolchain.toml', 'build/ripple/src/**/*.rs', 'build/ripple/packageImpact.ts') }}
+          key: ripple-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build/ripple/Cargo.*', 'build/ripple/rust-toolchain.toml', 'build/ripple/src/**/*.rs', 'build/ripple/*.ts') }}
       - name: Plan affected tests (full suite on failure)
         id: ripple
         if: steps.plan.outcome == 'success' && steps.plan.outputs.semantic == 'true'

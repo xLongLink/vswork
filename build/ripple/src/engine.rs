@@ -6,7 +6,7 @@
 //! Snapshots at arbitrary commits, change detection between two snapshots, and test selection.
 
 use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
 use anyhow::Result;
@@ -15,17 +15,11 @@ use rayon::prelude::*;
 use crate::analyze::{ExportTarget, FileFacts, analyze, name_id};
 use crate::config::Config;
 use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
-use crate::git::{BlobReader, Change, ls_tree};
+use crate::git::{Change, Snapshots};
 use crate::graph::{Entry, Graph, Scratch, Snapshot};
 
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
-
-/// Reads text blobs of the repository at `repo`.
-pub fn blob_texts(repo: &Path) -> Result<impl FnMut(&str) -> Result<String>> {
-	let mut reader = BlobReader::new(repo)?;
-	Ok(move |oid: &str| Ok(String::from_utf8(reader.read(oid)?)?))
-}
 
 /// Supply Bun with the manifest changes and runtime imports from the selected Git snapshot.
 fn dependency_impact(
@@ -219,20 +213,20 @@ fn harness_reached(
 }
 
 pub struct Engine<'c> {
-	pub repo: PathBuf,
+	pub snapshots: Snapshots,
 	pub config: &'c Config,
 	cache: HashMap<Arc<str>, Arc<FileFacts>>,
 	pub analyzed: usize,
 }
 
 impl<'c> Engine<'c> {
-	pub fn new(repo: PathBuf, config: &'c Config) -> Self {
-		Self {
-			repo,
+	pub fn new(repo: &Path, config: &'c Config) -> Result<Self> {
+		Ok(Self {
+			snapshots: Snapshots::new(repo)?,
 			config,
 			cache: HashMap::new(),
 			analyzed: 0,
-		}
+		})
 	}
 
 	fn entry(&self, path: &str, oid: &str) -> Entry {
@@ -245,7 +239,9 @@ impl<'c> Engine<'c> {
 	}
 
 	pub fn snapshot(&mut self, rev: &str) -> Result<Snapshot> {
-		let mut entries: Vec<Entry> = ls_tree(&self.repo, rev, &[])?
+		let mut entries: Vec<Entry> = self
+			.snapshots
+			.tree(rev)?
 			.into_iter()
 			.map(|(p, o)| self.entry(&p, &o))
 			.collect();
@@ -253,6 +249,25 @@ impl<'c> Engine<'c> {
 		let mut snap = Snapshot { entries };
 		self.fill(&mut snap)?;
 		Ok(snap)
+	}
+
+	pub fn select(
+		&mut self,
+		base: &Snapshot,
+		bg: &Graph,
+		head: &Snapshot,
+		hg: &Graph,
+		changes: &[Change],
+	) -> Result<Selection> {
+		select(
+			self.config,
+			&mut |oid| self.snapshots.text(oid),
+			base,
+			bg,
+			head,
+			hg,
+			changes,
+		)
 	}
 
 	/// The snapshot after applying a commit's changes.
@@ -283,7 +298,7 @@ impl<'c> Engine<'c> {
 		Ok(snap)
 	}
 
-	/// Analyzes every module that is not cached yet, in parallel, one `git cat-file` per worker.
+	/// Analyze uncached modules in parallel as Bun streams their contents in request order.
 	fn fill(&mut self, snap: &mut Snapshot) -> Result<()> {
 		let mut seen = HashSet::new();
 		let missing: Vec<(Arc<str>, Arc<str>)> = snap
@@ -295,25 +310,28 @@ impl<'c> Engine<'c> {
 			.map(|e| (e.path.clone(), e.oid.clone()))
 			.collect();
 		if !missing.is_empty() {
-			let chunk = (missing.len() / (rayon::current_num_threads() * 4)).max(1);
-			let (repo, config) = (&self.repo, self.config);
-			let results: Vec<Vec<(Arc<str>, Arc<FileFacts>)>> = missing
-				.par_chunks(chunk)
-				.map(|files| -> Result<Vec<(Arc<str>, Arc<FileFacts>)>> {
-					let mut reader = BlobReader::new(repo)?;
-					files
-						.iter()
-						.map(|(path, oid)| {
-							let data = reader.read(oid)?;
-							Ok((
-								oid.clone(),
-								Arc::new(analyze(path, &String::from_utf8_lossy(&data), config)),
-							))
-						})
-						.collect()
+			let ids: Vec<_> = missing.iter().map(|(_, oid)| oid.as_ref()).collect();
+			self.snapshots.request_blobs(&ids)?;
+			let config = self.config;
+			let results: Vec<_> = missing
+				.into_iter()
+				.scan(false, |failed, (path, oid)| {
+					if *failed {
+						return None;
+					}
+					let data = self.snapshots.next_blob();
+					*failed = data.is_err();
+					Some((path, oid, data))
+				})
+				.par_bridge()
+				.map(|(path, oid, data)| -> Result<_> {
+					Ok((
+						oid,
+						Arc::new(analyze(&path, &String::from_utf8_lossy(&data?), config)),
+					))
 				})
 				.collect::<Result<_>>()?;
-			for (oid, facts) in results.into_iter().flatten() {
+			for (oid, facts) in results {
 				self.analyzed += 1;
 				self.cache.insert(oid, facts);
 			}
@@ -485,7 +503,7 @@ fn dependent_tests(snap: &Snapshot, graph: &Graph, seeds: &[u32], out: &mut Hash
 	}
 }
 
-pub fn select(
+fn select(
 	config: &Config,
 	read: &mut ReadBlob,
 	base: &Snapshot,
