@@ -103,7 +103,7 @@ run_suites() {
 	# the Electron of another lane while it runs. Prepare them once, before the lanes start.
 	if [[ -z "$VSCODE_SKIP_PRELAUNCH" ]]; then
 		# Bun can leave inherited pipes nonblocking, breaking large suite log writes.
-		(set -o pipefail; bun "$ROOT/build/lib/preLaunch.ts" 2>&1 | cat)
+		(set -o pipefail; bun "$ROOT/build/shared/launch.ts" 2>&1 | cat)
 		export VSCODE_SKIP_PRELAUNCH=1
 	fi
 

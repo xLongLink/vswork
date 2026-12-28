@@ -105,18 +105,14 @@ async function launchServer(options: LaunchOptions) {
 
     logger.log(`Starting built server from '${serverLocation}'`);
   } else {
-    serverLocation = join(
-      root,
-      `build/scripts/code-server.${process.platform === "win32" ? "bat" : "sh"}`,
-    );
-
-    logger.log(`Starting server out of sources from '${serverLocation}'`);
+    serverLocation = "bun";
+    args.unshift(join(root, "src/server/build/dev.mts"));
   }
 
   logger.log(`Storing log files into '${serverLogsPath}'`);
 
   logger.log(`Command line: '${serverLocation}' ${args.join(" ")}`);
-  const shell: boolean = process.platform === "win32";
+  const shell = !!codeServerPath && process.platform === "win32";
   const serverProcess = spawn(serverLocation, args, { env, shell });
 
   logger.log(

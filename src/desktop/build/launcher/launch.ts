@@ -645,13 +645,13 @@ async function hasGitHubSession(
 }
 
 /**
- * Runs build/lib/preLaunch.ts, which ensures Electron, compiled output and built-in extensions.
+ * Ensures Electron, compiled output and built-in extensions are available.
  */
 function runPreLaunch(repo: string, logFile: string): Promise<boolean> {
   log("running pre-launch (ensures electron + compiled output + built-ins)...");
   const logFd = openSync(logFile, "a");
   return new Promise<boolean>((resolve) => {
-    const child = spawn(process.execPath, ["build/lib/preLaunch.ts"], {
+    const child = spawn(process.execPath, ["build/shared/launch.ts"], {
       cwd: repo,
       stdio: ["ignore", logFd, logFd],
     });

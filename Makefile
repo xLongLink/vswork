@@ -4,11 +4,11 @@
 
 PORT ?= 8080-8090
 
-web: build
-	./build/scripts/code-server.sh --host localhost --port "$(PORT)" --launch
+web:
+	bun run --cwd src/server dev --host localhost --port "$(PORT)" --launch
 
-desktop: build
-	./build/scripts/code.sh
+desktop:
+	bun run --cwd src/desktop dev $(ARGS)
 
 install:
 	bun run setup

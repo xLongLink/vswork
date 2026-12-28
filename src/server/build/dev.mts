@@ -3,10 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  parseServerArgs,
-  startServer,
-} from "../../../build/scripts/startServer.mts";
+import { parseServerArgs, startServer } from "@vswork/build/startServer";
+import { prepareLaunch } from "@vswork/build/launch";
 import path from "node:path";
 import open from "open";
 
@@ -15,12 +13,15 @@ const entryPoint = path.join(
   "../../../out/server-main.js",
 );
 
-function main() {
+async function main() {
   const { values: args, forwarded, enabled } = parseServerArgs("launch");
+  await prepareLaunch("server");
+  process.env.NODE_ENV = "development";
+  process.env.VSCODE_DEV = "1";
 
   if (args.help) {
     console.log(
-      "./build/scripts/code-server.sh|bat [options]\n" +
+      "bun run --cwd src/server dev [options]\n" +
         " --launch              Opens a browser",
     );
     startServer(entryPoint, ["--help"]);
@@ -36,4 +37,4 @@ function main() {
   );
 }
 
-main();
+await main();

@@ -288,14 +288,12 @@ async function launchServer(
       console.log(`Starting built server from '${serverLocation}'`);
     }
   } else {
-    serverLocation = path.join(
-      root,
-      `build/scripts/code-server.${process.platform === "win32" ? "bat" : "sh"}`,
-    );
+    serverLocation = "bun";
+    serverArgs.unshift(path.join(root, "src/server/build/dev.mts"));
     process.env.VSCODE_DEV = "1";
 
     if (debug) {
-      console.log(`Starting server out of sources from '${serverLocation}'`);
+      console.log(`Starting server out of sources from '${serverArgs[0]}'`);
     }
   }
 
@@ -307,7 +305,8 @@ async function launchServer(
   let serverStderr = "";
 
   const stdio: cp.StdioOptions = debug ? "pipe" : ["ignore", "pipe", "pipe"];
-  const shell: boolean = process.platform === "win32";
+  const shell =
+    !!process.env.VSCODE_REMOTE_SERVER_PATH && process.platform === "win32";
   const serverProcess = cp.spawn(serverLocation, serverArgs, {
     env,
     stdio,

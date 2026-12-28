@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { shouldDownloadElectron } from "./electronVersion.ts";
+import { shouldDownloadElectron } from "../lib/electronVersion.ts";
 
 const rootDir = path.resolve(import.meta.dirname, "..", "..");
 
@@ -18,18 +18,27 @@ async function runBun(...args: string[]) {
   }
 }
 
-if (import.meta.main) {
+export async function prepareLaunch(target: "desktop" | "server" | "cli") {
+  if (process.env.VSCODE_SKIP_PRELAUNCH) {
+    return;
+  }
   if (!existsSync(path.join(rootDir, "node_modules/.bun"))) {
     await runBun("install", "--frozen-lockfile");
   }
-  if (shouldDownloadElectron(rootDir)) {
+  if (target !== "server" && shouldDownloadElectron(rootDir)) {
     await runBun("run", "electron");
   }
-  if (!existsSync(path.join(rootDir, "out"))) {
+  if (target !== "cli") {
+    await runBun("run", "build");
+  } else if (!existsSync(path.join(rootDir, "out"))) {
     await runBun("run", "compile");
   }
 
   // Can't require this until after dependencies are installed
-  const { getBuiltInExtensions } = await import("./builtInExtensions.ts");
+  const { getBuiltInExtensions } = await import("../lib/builtInExtensions.ts");
   await getBuiltInExtensions();
+}
+
+if (import.meta.main) {
+  await prepareLaunch("cli");
 }

@@ -933,16 +933,22 @@ suite("Cloud Sandbox install setup", () => {
   });
 
   test("the dev launcher uses the existing shared-memory workaround for Linux Cloud Sandboxes", (t) => {
-    if (process.platform === "win32") {
-      t.skip("The development launcher uses bash.");
+    if (process.platform !== "linux") {
+      t.skip("Linux Cloud Sandbox");
       return;
     }
     const root = fixture(t);
-    fs.mkdirSync(path.join(root, "build/scripts"), { recursive: true });
-    fs.copyFileSync(
-      path.join(repositoryRoot, "build/scripts/code.sh"),
-      path.join(root, "build/scripts/code.sh"),
-    );
+    for (const file of [
+      "build/scripts/code.sh",
+      "src/desktop/build/dev.ts",
+      "build/shared/launch.ts",
+      "build/lib/electronVersion.ts",
+      "build/npm/nativeBuildEnv.ts",
+    ]) {
+      const target = path.join(root, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(path.join(repositoryRoot, file), target);
+    }
     fs.mkdirSync(path.join(root, ".build/electron"), { recursive: true });
     fs.writeFileSync(
       path.join(root, "product.json"),
@@ -953,38 +959,37 @@ suite("Cloud Sandbox install setup", () => {
       '#!/bin/sh\nprintf "%s\\n" "$@"\n',
       { mode: 0o755 },
     );
-    const result = spawnSync(
-      "bash",
-      [
-        "-c",
-        'OSTYPE=linux-gnu; source "$0" --test-launch',
-        path.join(root, "build/scripts/code.sh"),
-      ],
-      {
-        encoding: "utf8",
-        timeout: 10_000,
-        env: {
-          ...process.env,
-          GITHUB_ENVIRONMENT_ID: "environment",
-          VSCODE_SKIP_PRELAUNCH: "1",
+    const launch = (...args: string[]) => {
+      const result = spawnSync(
+        "bash",
+        [path.join(root, "build/scripts/code.sh"), ...args],
+        {
+          encoding: "utf8",
+          timeout: 10_000,
+          env: {
+            ...process.env,
+            GITHUB_ENVIRONMENT_ID: "environment",
+            VSCODE_SKIP_PRELAUNCH: "1",
+          },
         },
-      },
-    );
+      );
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout.trim().split("\n");
+    };
+    assert.deepStrictEqual(launch("--test-launch"), [
+      ".",
+      "--disable-extension=vscode.vscode-api-tests",
+      "--disable-dev-shm-usage",
+      "--test-launch",
+    ]);
     assert.deepStrictEqual(
-      {
-        status: result.status,
-        args: result.stdout.trim().split("\n"),
-      },
-      {
-        status: 0,
-        args: [
-          ".",
-          "--disable-extension=vscode.vscode-api-tests",
-          "--disable-dev-shm-usage",
-          "--test-launch",
-        ],
-      },
-      result.stderr,
+      launch("--extensionTestsPath", "folder with spaces"),
+      [
+        ".",
+        "--disable-dev-shm-usage",
+        "--extensionTestsPath",
+        "folder with spaces",
+      ],
     );
   });
 

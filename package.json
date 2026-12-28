@@ -36,7 +36,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun src/desktop/build/dev.ts",
+    "dev": "bun run --cwd src/desktop dev",
     "test": "bun run --cwd build test",
     "test-browser": "bun run playwright-install && bun test/unit/browser/index.ts",
     "test-browser-no-install": "bun test/unit/browser/index.ts",
@@ -68,7 +68,7 @@
     "update-grammars": "bun build/npm/update-all-grammars.ts",
     "update-localization-extension": "bun build/npm/update-localization-extension.ts",
     "mixin-telemetry-docs": "bun build/npm/mixin-telemetry-docs.ts",
-    "smoketest": "bun build/lib/preLaunch.ts && bun run --cwd test/smoke compile && bun run smoketest-no-compile",
+    "smoketest": "bun build/shared/launch.ts && bun run --cwd test/smoke compile && bun run smoketest-no-compile",
     "smoketest-no-compile": "bun run --cwd test/smoke test/index.mts",
     "download-builtin-extensions": "bun build/lib/builtInExtensions.ts",
     "download-builtin-extensions-cg": "bun build/lib/builtInExtensionsCG.ts",
