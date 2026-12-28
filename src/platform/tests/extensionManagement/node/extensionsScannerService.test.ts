@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { emptyExtensionMap } from "../../../src/extensionManagement/common/extensionManagementUtil.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -42,7 +43,7 @@ import {
   UserDataProfilesService,
 } from "../../../src/userDataProfile/common/userDataProfile.js";
 
-let translations: Translations = Object.create(null);
+let translations: Translations = emptyExtensionMap();
 const ROOT = URI.file("/ROOT");
 
 // Comfortably longer than the throttle the scanner uses before it validates a cache hit

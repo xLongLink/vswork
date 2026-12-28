@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { emptyExtensionMap } from "./extensionManagementUtil.js";
+import { isStringArray } from "@vswork/core/common/types.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
@@ -54,7 +56,7 @@ export class ImplicitActivationEventsImpl {
   public createActivationEventsMap(
     extensionDescriptions: IExtensionDescription[],
   ): { [extensionId: string]: string[] } {
-    const result: { [extensionId: string]: string[] } = Object.create(null);
+    const result: { [extensionId: string]: string[] } = emptyExtensionMap();
     for (const extensionDescription of extensionDescriptions) {
       const activationEvents = this.readActivationEvents(extensionDescription);
       if (activationEvents.length > 0) {
@@ -73,7 +75,7 @@ export class ImplicitActivationEventsImpl {
       return [];
     }
 
-    const activationEvents: string[] = Array.isArray(desc.activationEvents)
+    const activationEvents: string[] = isStringArray(desc.activationEvents)
       ? desc.activationEvents.slice(0)
       : [];
 

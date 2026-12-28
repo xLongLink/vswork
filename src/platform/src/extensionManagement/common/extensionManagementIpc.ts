@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "./extensionManagementUtil.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { cloneAndChange } from "@vswork/core/common/objects.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -32,6 +33,7 @@ import {
   DidUpdateExtensionMetadata,
   UninstallExtensionInfo,
   IAllowedExtensionsService,
+  isIExtensionIdentifier,
 } from "./extensionManagement.js";
 import {
   ExtensionType,
@@ -91,18 +93,40 @@ function transformIncomingOptions<
     : options;
 }
 
+function isLocalExtension(value: unknown): value is ILocalExtension {
+  return (
+    isRecord(value) &&
+    isIExtensionIdentifier(value.identifier) &&
+    URI.isUri(value.location) &&
+    isRecord(value.manifest)
+  );
+}
+
 function transformOutgoingExtension(
   extension: ILocalExtension,
   transformer: IURITransformer | null,
 ): ILocalExtension {
-  return transformer
-    ? cloneAndChange(extension, (value) =>
-        value instanceof URI
-          ? transformer.transformOutgoingURI(value)
-          : undefined,
-      )
-    : extension;
+  if (!transformer) {
+    return extension;
+  }
+  const transformed: unknown = cloneAndChange(extension, (value) =>
+    value instanceof URI ? transformer.transformOutgoingURI(value) : undefined,
+  );
+  if (!isLocalExtension(transformed)) {
+    throw new Error("Invalid extension");
+  }
+  return transformed;
 }
+
+type ExtensionCommand = {
+  [
+    K in keyof IExtensionManagementService
+  ]: IExtensionManagementService[K] extends (
+    ...args: infer A
+  ) => Promise<unknown>
+    ? [command: K, args: A]
+    : never;
+}[keyof IExtensionManagementService];
 
 export class ExtensionManagementChannel<
   TContext = RemoteAgentConnectionContext | string,
@@ -146,8 +170,8 @@ export class ExtensionManagementChannel<
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  listen(context: any, event: string): Event<any> {
+  listen<T>(context: TContext, event: string): Event<T>;
+  listen(context: TContext, event: string): Event<unknown> {
     const uriTransformer = this.getUriTransformer(context);
     switch (event) {
       case "onInstallExtension": {
@@ -224,8 +248,11 @@ export class ExtensionManagementChannel<
     throw new Error("Invalid listen");
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async call(context: any, command: string, args?: any): Promise<any> {
+  call<T>(context: TContext, command: string, args?: unknown): Promise<T>;
+  async call(
+    context: TContext,
+    ...[command, args]: ExtensionCommand
+  ): Promise<unknown> {
     const uriTransformer: IURITransformer | null =
       this.getUriTransformer(context);
     switch (command) {
@@ -683,13 +710,16 @@ export class ExtensionManagementChannelClient
 export class ExtensionTipsChannel implements IServerChannel {
   constructor(private service: IExtensionTipsService) {}
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  listen(_context: any, _event: string): Event<any> {
+  listen<T>(_context: unknown, _event: string): Event<T> {
     throw new Error("Invalid listen");
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  call(context: any, command: string, args?: any): Promise<any> {
+  call<T>(context: unknown, command: string, args?: unknown): Promise<T>;
+  call(
+    context: unknown,
+    command: string,
+    args: [UriComponents],
+  ): Promise<unknown> {
     switch (command) {
       case "getConfigBasedTips":
         return this.service.getConfigBasedTips(URI.revive(args[0]));

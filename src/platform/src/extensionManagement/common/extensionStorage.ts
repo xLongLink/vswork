@@ -16,12 +16,13 @@ import {
   adoptToGalleryExtensionId,
   areSameExtensions,
   getExtensionId,
+  isRecord,
 } from "./extensionManagementUtil.js";
 import { IProductService } from "../../product/common/productService.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { ILogService } from "../../log/common/log.js";
 import { IExtension } from "../../extensions/common/extensions.js";
-import { isString } from "@vswork/core/common/types.js";
+import { isString, isStringArray } from "@vswork/core/common/types.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import {
   IExtensionManagementService,
@@ -222,7 +223,8 @@ export class ExtensionStorageService
     const jsonValue = this.getExtensionStateRaw(extension, global);
     if (jsonValue) {
       try {
-        return JSON.parse(jsonValue);
+        const state: unknown = JSON.parse(jsonValue);
+        return isRecord(state) ? state : undefined;
       } catch (error) {
         // Do not fail this call but log it for diagnostics
         // https://github.com/microsoft/vscode/issues/132777
@@ -301,10 +303,13 @@ export class ExtensionStorageService
       ExtensionStorageService.toKey(extensionIdWithVersion),
       StorageScope.PROFILE,
     );
-    const extensionKeysForSyncFromStorage = extensionKeysForSyncFromStorageValue
+    const storedKeys: unknown = extensionKeysForSyncFromStorageValue
       ? JSON.parse(extensionKeysForSyncFromStorageValue)
       : undefined;
 
+    const extensionKeysForSyncFromStorage = isStringArray(storedKeys)
+      ? storedKeys
+      : undefined;
     return extensionKeysForSyncFromStorage && extensionKeysForSyncFromProduct
       ? distinct([
           ...extensionKeysForSyncFromStorage,
@@ -336,8 +341,14 @@ export class ExtensionStorageService
       "[]",
     );
     try {
-      const migrationList = JSON.parse(value);
-      if (Array.isArray(migrationList)) {
+      const migrationList: unknown = JSON.parse(value);
+      if (
+        Array.isArray(migrationList) &&
+        migrationList.every(
+          (pair: unknown): pair is [string, string] =>
+            isStringArray(pair) && pair.length === 2,
+        )
+      ) {
         return migrationList;
       }
     } catch {

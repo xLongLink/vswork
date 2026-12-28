@@ -29,6 +29,7 @@ import {
   getExtensionId,
   getGalleryExtensionId,
   getIdAndVersion,
+  asExtensionError,
 } from "./extensionManagementUtil.js";
 import {
   ExtensionType,
@@ -211,7 +212,7 @@ export class ExtensionManagementCLI {
             try {
               await this.installVSIX(vsix, installOptions, force, installed);
             } catch (err) {
-              this.logger.error(err);
+              this.logger.error(asExtensionError(err));
               failed.push(vsix.toString());
             }
           }),
@@ -426,7 +427,7 @@ export class ExtensionManagementCLI {
             return;
           }
         } catch (err) {
-          this.logger.error(err.message || err.stack || err);
+          this.logger.error(getErrorMessage(err));
           failed.push(id);
           return;
         }
@@ -536,7 +537,7 @@ export class ExtensionManagementCLI {
       throw new Error("Invalid vsix");
     }
 
-    const valid = await this.validateVSIX(
+    const valid = this.validateVSIX(
       manifest,
       force,
       installOptions.profileLocation,
@@ -603,12 +604,12 @@ export class ExtensionManagementCLI {
     return true;
   }
 
-  private async validateVSIX(
+  private validateVSIX(
     manifest: IExtensionManifest,
     force: boolean,
     profileLocation: URI | undefined,
     installedExtensions: ILocalExtension[],
-  ): Promise<boolean> {
+  ): boolean {
     const extensionIdentifier = {
       id: getGalleryExtensionId(manifest.publisher, manifest.name),
     };

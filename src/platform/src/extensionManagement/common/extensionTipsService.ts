@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isStringArray } from "@vswork/core/common/types.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isNonEmptyArray } from "@vswork/core/common/arrays.js";
 import {
@@ -27,7 +28,7 @@ import { Event } from "@vswork/core/common/event.js";
 import { join } from "@vswork/core/common/path.js";
 import { isWindows } from "@vswork/core/common/platform.js";
 import { env } from "@vswork/core/common/process.js";
-import { areSameExtensions } from "./extensionManagementUtil.js";
+import { areSameExtensions, isRecord } from "./extensionManagementUtil.js";
 import {
   IExtensionRecommendationNotificationService,
   RecommendationsNotificationResult,
@@ -552,13 +553,14 @@ export abstract class AbstractNativeExtensionTipsService extends ExtensionTipsSe
   }
 
   private getPromptedExecutableTips(): IStringDictionary<string[]> {
-    return JSON.parse(
+    const tips: unknown = JSON.parse(
       this.storageService.get(
         promptedExecutableTipsStorageKey,
         StorageScope.APPLICATION,
         "{}",
       ),
     );
+    return isPromptedTips(tips) ? tips : {};
   }
 
   private addToRecommendedExecutables(
@@ -659,3 +661,7 @@ export abstract class AbstractNativeExtensionTipsService extends ExtensionTipsSe
 }
 
 //#endregion
+
+function isPromptedTips(value: unknown): value is IStringDictionary<string[]> {
+  return isRecord(value) && Object.values(value).every(isStringArray);
+}

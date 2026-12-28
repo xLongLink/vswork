@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asExtensionError } from "../common/extensionManagementUtil.js";
 import { ChildProcess, fork } from "child_process";
 import { Limiter } from "@vswork/core/common/async.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
@@ -54,7 +55,7 @@ export class ExtensionsLifecycle extends Disposable {
             extension.identifier.id,
             extension.manifest.version,
           );
-          this.logService.error(error);
+          this.logService.error(asExtensionError(error));
         }
       });
     }
@@ -65,7 +66,7 @@ export class ExtensionsLifecycle extends Disposable {
         "Error while removing extension storage path",
         extension.identifier.id,
       );
-      this.logService.error(error);
+      this.logService.error(asExtensionError(error));
     }
   }
 
@@ -119,7 +120,7 @@ export class ExtensionsLifecycle extends Disposable {
           timeoutHandler = null;
         }
         if (error) {
-          e(error);
+          e(new Error(error));
         } else {
           c(undefined);
         }
@@ -144,7 +145,7 @@ export class ExtensionsLifecycle extends Disposable {
         timeoutHandler = setTimeout(() => {
           timeoutHandler = null;
           extensionLifecycleProcess.kill();
-          e("timed out");
+          e(new Error("timed out"));
         }, 5000);
       }
     });

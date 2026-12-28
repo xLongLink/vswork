@@ -43,8 +43,17 @@ export interface IExtensionSignatureVerificationService {
   ): Promise<IExtensionSignatureVerificationResult | undefined>;
 }
 
-declare namespace vsceSign {
-  export function verify(
+function isVsceSign(value: unknown): value is VsceSign {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    "verify" in value &&
+    typeof value.verify === "function"
+  );
+}
+
+interface VsceSign {
+  verify(
     vsixFilePath: string,
     signatureArchiveFilePath: string,
     verbose: boolean,
@@ -64,14 +73,14 @@ export interface ExtensionSignatureVerificationResult {
 export class ExtensionSignatureVerificationService implements IExtensionSignatureVerificationService {
   declare readonly _serviceBrand: undefined;
 
-  private moduleLoadingPromise: Promise<typeof vsceSign> | undefined;
+  private moduleLoadingPromise: Promise<VsceSign> | undefined;
 
   constructor(
     @ILogService private readonly logService: ILogService,
     @ITelemetryService private readonly telemetryService: ITelemetryService,
   ) {}
 
-  private vsceSign(): Promise<typeof vsceSign> {
+  private vsceSign(): Promise<VsceSign> {
     if (!this.moduleLoadingPromise) {
       this.moduleLoadingPromise = this.resolveVsceSign();
     }
@@ -79,9 +88,13 @@ export class ExtensionSignatureVerificationService implements IExtensionSignatur
     return this.moduleLoadingPromise;
   }
 
-  private async resolveVsceSign(): Promise<typeof vsceSign> {
+  private async resolveVsceSign(): Promise<VsceSign> {
     const mod = "@vscode/vsce-sign";
-    return import(mod);
+    const module: unknown = await import(mod);
+    if (!isVsceSign(module)) {
+      throw new Error("Missing vsce-sign verify function");
+    }
+    return module;
   }
 
   public async verify(
@@ -91,7 +104,7 @@ export class ExtensionSignatureVerificationService implements IExtensionSignatur
     signatureArchiveFilePath: string,
     clientTargetPlatform?: TargetPlatform,
   ): Promise<IExtensionSignatureVerificationResult | undefined> {
-    let module: typeof vsceSign;
+    let module: VsceSign;
 
     try {
       module = await this.vsceSign();

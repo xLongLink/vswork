@@ -51,17 +51,26 @@ export class ExtensionGalleryManifestIPCService
     super(productService);
     server.registerChannel("extensionGalleryManifest", {
       listen: () => Event.None,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      call: async (context: any, command: string, args?: any): Promise<any> => {
-        switch (command) {
-          case "setExtensionGalleryManifest":
-            return Promise.resolve(
-              this.setExtensionGalleryManifest(args[0], args[1], args[2]),
-            );
-        }
-        throw new Error("Invalid call");
-      },
+      call: this.call.bind(this),
     });
+  }
+
+  private call<T>(
+    context: unknown,
+    command: string,
+    args?: unknown,
+  ): Promise<T>;
+  private async call(
+    context: unknown,
+    command: string,
+    args: Parameters<
+      ExtensionGalleryManifestIPCService["setExtensionGalleryManifest"]
+    >,
+  ): Promise<void> {
+    if (command !== "setExtensionGalleryManifest") {
+      throw new Error("Invalid call");
+    }
+    return Promise.resolve(this.setExtensionGalleryManifest(...args));
   }
 
   override async getExtensionGalleryManifest(): Promise<IExtensionGalleryManifest | null> {

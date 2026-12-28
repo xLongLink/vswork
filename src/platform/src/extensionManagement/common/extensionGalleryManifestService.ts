@@ -50,11 +50,11 @@ export class ExtensionGalleryManifestService
     super();
   }
 
-  async getExtensionGalleryManifest(): Promise<IExtensionGalleryManifest | null> {
+  getExtensionGalleryManifest(): Promise<IExtensionGalleryManifest | null> {
     const extensionsGallery = this.productService.extensionsGallery as
       ExtensionGalleryConfig | undefined;
     if (!extensionsGallery?.serviceUrl) {
-      return null;
+      return Promise.resolve(null);
     }
 
     const resources = [
@@ -226,7 +226,7 @@ export class ExtensionGalleryManifestService
       },
     ];
 
-    return {
+    return Promise.resolve({
       version: "",
       resources,
       capabilities: {
@@ -239,25 +239,28 @@ export class ExtensionGalleryManifestService
           allPublicRepositorySigned: true,
         },
       },
-    };
+    });
   }
 
-  async getAccessToken(targetUrl: string): Promise<string | undefined> {
+  getAccessToken(targetUrl: string): Promise<string | undefined> {
     const accessToken = this.extensionGalleryAccessToken;
     const serviceIndexUrl = this.extensionGalleryServiceIndexUrl;
     if (!accessToken || !serviceIndexUrl) {
-      return undefined;
+      return Promise.resolve(undefined);
     }
     try {
       const target = URI.parse(targetUrl);
       const serviceIndex = URI.parse(serviceIndexUrl);
-      return target.scheme === "https" &&
-        serviceIndex.scheme === "https" &&
-        target.authority.toLowerCase() === serviceIndex.authority.toLowerCase()
-        ? accessToken
-        : undefined;
+      return Promise.resolve(
+        target.scheme === "https" &&
+          serviceIndex.scheme === "https" &&
+          target.authority.toLowerCase() ===
+            serviceIndex.authority.toLowerCase()
+          ? accessToken
+          : undefined,
+      );
     } catch {
-      return undefined;
+      return Promise.resolve(undefined);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { isUndefinedOrNull } from "@vswork/core/common/types.js";
@@ -12,8 +13,12 @@ import {
   IExtensionManagementService,
   IGlobalExtensionEnablementService,
   InstallOperation,
+  isIExtensionIdentifier,
 } from "./extensionManagement.js";
-import { areSameExtensions } from "./extensionManagementUtil.js";
+import {
+  areSameExtensions,
+  emptyExtensionMap,
+} from "./extensionManagementUtil.js";
 import {
   IProfileStorageValueChangeEvent,
   IStorageService,
@@ -64,34 +69,38 @@ export class GlobalExtensionEnablementService
     );
   }
 
-  async enableExtension(
+  enableExtension(
     extension: IExtensionIdentifier,
     source?: string,
   ): Promise<boolean> {
-    if (this._removeFromDisabledExtensions(extension)) {
-      this._onDidChangeEnablement.fire({ extensions: [extension], source });
-      return true;
-    }
-    return false;
+    return asPromise(() => {
+      const changed = this._removeFromDisabledExtensions(extension);
+      if (changed) {
+        this._onDidChangeEnablement.fire({ extensions: [extension], source });
+      }
+      return changed;
+    });
   }
 
-  async disableExtension(
+  disableExtension(
     extension: IExtensionIdentifier,
     source?: string,
   ): Promise<boolean> {
-    if (this._addToDisabledExtensions(extension)) {
-      this._onDidChangeEnablement.fire({ extensions: [extension], source });
-      return true;
-    }
-    return false;
+    return asPromise(() => {
+      const changed = this._addToDisabledExtensions(extension);
+      if (changed) {
+        this._onDidChangeEnablement.fire({ extensions: [extension], source });
+      }
+      return changed;
+    });
   }
 
   getDisabledExtensions(): IExtensionIdentifier[] {
     return this._getExtensions(DISABLED_EXTENSIONS_STORAGE_PATH);
   }
 
-  async getDisabledExtensionsAsync(): Promise<IExtensionIdentifier[]> {
-    return this.getDisabledExtensions();
+  getDisabledExtensionsAsync(): Promise<IExtensionIdentifier[]> {
+    return asPromise(() => this.getDisabledExtensions());
   }
 
   private _addToDisabledExtensions(identifier: IExtensionIdentifier): boolean {
@@ -138,7 +147,7 @@ export class GlobalExtensionEnablementService
 }
 
 export class StorageManager extends Disposable {
-  private storage: { [key: string]: string } = Object.create(null);
+  private storage: { [key: string]: string } = emptyExtensionMap();
 
   private _onDidChange: Emitter<IExtensionIdentifier[]> = this._register(
     new Emitter<IExtensionIdentifier[]>(),
@@ -166,7 +175,10 @@ export class StorageManager extends Disposable {
     } else {
       value = this._get(key, scope);
     }
-    return JSON.parse(value);
+    const extensions: unknown = JSON.parse(value);
+    return Array.isArray(extensions) && extensions.every(isIExtensionIdentifier)
+      ? extensions
+      : [];
   }
 
   set(key: string, value: IExtensionIdentifier[], scope: StorageScope): void {

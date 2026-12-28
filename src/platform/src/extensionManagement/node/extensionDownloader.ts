@@ -26,6 +26,7 @@ import {
 import {
   ExtensionKey,
   groupByExtension,
+  asExtensionError,
 } from "../common/extensionManagementUtil.js";
 import { fromExtractError } from "./extensionManagementUtil.js";
 import { IExtensionSignatureVerificationService } from "./extensionSignatureVerificationService.js";
@@ -136,7 +137,7 @@ export class ExtensionsDownloader extends Disposable {
           // Delete the downloaded vsix if VSIX or signature archive is invalid
           await this.delete(location);
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(asExtensionError(error));
         }
         throw new ExtensionManagementError(
           CorruptZipMessage,
@@ -149,7 +150,7 @@ export class ExtensionsDownloader extends Disposable {
         // Delete the downloaded VSIX if signature archive download fails
         await this.delete(location);
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(asExtensionError(error));
       }
       throw error;
     } finally {
@@ -158,7 +159,7 @@ export class ExtensionsDownloader extends Disposable {
           // Delete signature archive always
           await this.delete(signatureArchiveLocation);
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(asExtensionError(error));
         }
       }
     }
@@ -405,9 +406,10 @@ export class ExtensionsDownloader extends Disposable {
         });
       } catch (error) {
         if (
-          toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+          toFileOperationResult(asExtensionError(error)) !==
+          FileOperationResult.FILE_NOT_FOUND
         ) {
-          this.logService.error(error);
+          this.logService.error(asExtensionError(error));
         }
       }
 
@@ -456,7 +458,7 @@ export class ExtensionsDownloader extends Disposable {
         );
       }
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(asExtensionError(e));
     }
   }
 
