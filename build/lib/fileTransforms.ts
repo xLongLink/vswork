@@ -6,7 +6,7 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { BuildFile as File } from "./buildFiles.ts";
-import { createGlobFilter } from "./changedFiles.ts";
+import { createGlobFilter } from "./glob.ts";
 import { mapStreamSync } from "./streams.ts";
 
 export function matchesFile(pattern: string | string[], dot = false) {

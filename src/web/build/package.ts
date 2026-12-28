@@ -6,7 +6,7 @@ import path from "node:path";
 import packageJson from "../../../package.json" with { type: "json" };
 import product from "../../../product.json" with { type: "json" };
 import { writeApiProposalNames } from "../../../build/lib/apiProposalNames.ts";
-import { createGlobFilter } from "../../../build/lib/changedFiles.ts";
+import { createGlobFilter } from "../../../build/lib/glob.ts";
 import { writeISODate } from "../../../build/lib/date.ts";
 import { getFlatProductionDependencies } from "../../../build/lib/dependencies.ts";
 import { runBundle } from "../../../build/bundle/run.ts";

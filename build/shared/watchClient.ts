@@ -12,15 +12,15 @@ import { runTypeScript } from "../lib/typescript.ts";
 import { watchBuild } from "../lib/watchBuild.ts";
 
 const watchProposals = () =>
-  watchBuild("src/vscode-dts", async () => writeApiProposalNames());
+  watchBuild("src/vscode-dts", () => writeApiProposalNames());
 const watchExtensionPoints = () =>
   watchBuild(
     "src/workbench/src",
-    async () => writeExtensionPointNames(),
+    () => writeExtensionPointNames(),
     (file) => file.endsWith(".ts"),
   );
 const watchCodicons = () =>
-  watchBuild("node_modules/@vscode/codicons/dist", async () => copyCodicons());
+  watchBuild("node_modules/@vscode/codicons/dist", () => copyCodicons());
 
 async function watchClient() {
   new MonacoGenerator(true).execute();
