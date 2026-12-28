@@ -294,7 +294,7 @@ suite('Sessions presentation entry isolation', () => {
 	test('mobile embedder and mock bootstrap share the Agents mobile entry', () => {
 		const entries = [
 			'src/sessions/src/agents.web.mobile.main.internal.ts',
-			'src/sessions/src/test/agents.web.mobile.test.internal.ts',
+			'src/sessions/tests/agents.web.mobile.test.internal.ts',
 		];
 		assert.deepStrictEqual(entries.filter(entry => collectSourceDependencies(entry)
 			.has('src/sessions/src/agents.web.mobile.main.ts')), entries);

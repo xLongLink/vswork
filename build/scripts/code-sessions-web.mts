@@ -80,7 +80,7 @@ function getSessionsHTML(host: string, port: number, cssModules: string[], useMo
 
 	// When --mock is passed, load the E2E mock extension
 	const additionalBuiltinExtensions = useMock
-		? `additionalBuiltinExtensions: [{ scheme: 'http', authority: '${host}:${port}', path: '/src/sessions/src/test/e2e/extensions/sessions-e2e-mock' }],`
+		? `additionalBuiltinExtensions: [{ scheme: 'http', authority: '${host}:${port}', path: '/src/sessions/tests/e2e/extensions/sessions-e2e-mock' }],`
 		: '';
 
 	// The mobile entry point is a separate, allow-listed bundle with its own

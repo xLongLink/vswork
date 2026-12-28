@@ -3,6 +3,8 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./tests/*.js": "./tests/*.ts",
+		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
 		"./*": "./src/*"
 	},

@@ -9,7 +9,7 @@
 	"ban-function-calls": [
 		"../../src/workbench/src/api/worker/extHostExtensionService.ts",
 		"../../src/workbench/src/contrib/notebook/browser/view/renderers/webviewPreloads.ts",
-		"../../src/workbench/src/services/keybinding/test/node/keyboardMapperTestUtils.ts"
+		"../../src/workbench/tests/services/keybinding/node/keyboardMapperTestUtils.ts"
 	],
 	"ban-trustedtypes-createpolicy": [
 		"../../src/desktop/src/electron-browser/workbench/workbench.ts",
@@ -29,7 +29,7 @@
 	"ban-domparser-parsefromstring": [
 		"../../src/core/src/browser/htmlToMarkdown.ts",
 		"../../src/core/src/browser/markdownRenderer.ts",
-		"../../src/core/src/test/browser/markdownRenderer.test.ts"
+		"../../src/core/tests/browser/markdownRenderer.test.ts"
 	],
 	"ban-element-setattribute": [
 		"**/*.ts"

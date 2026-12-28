@@ -124,7 +124,7 @@ suite('code-prefer-event-or-observable configuration', () => {
 			'src/platform/src/agentHost/node/codex/codexAgent.ts',
 			'src/workbench/src/api/common/extHostMcp.ts',
 			'src/workbench/src/api/browser/mainThreadAuthentication.ts',
-			'src/workbench/src/api/test/browser/mainThreadMcp.test.ts',
+			'src/workbench/tests/api/browser/mainThreadMcp.test.ts',
 		];
 		assert.deepStrictEqual(await severities(files), [['error'], ['error'], ['error'], ['error'], ['error'], undefined, undefined, undefined, undefined, undefined]);
 	});

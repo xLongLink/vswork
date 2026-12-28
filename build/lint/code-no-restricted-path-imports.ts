@@ -5,6 +5,7 @@
 
 import type { Context, CreateRule, ESTree, Location, RuleMeta, Scope, Visitor } from '@oxlint/plugins';
 import { posix, resolve, win32 } from 'path';
+import { workspacePath } from '../shared/layout.ts';
 import { createImportRuleListener, matchesPath } from './utils.ts';
 
 interface RestrictedPath {
@@ -28,7 +29,7 @@ export function resolveImport(root: string, filename: string, specifier: string)
 	} else if (pathApi.isAbsolute(value)) {
 		resolved = value;
 	} else if (value.startsWith('@vswork/')) {
-		resolved = pathApi.join(root, value.replace(/^@vswork\/([^/]+)\//, 'src/$1/src/'));
+		resolved = pathApi.join(root, 'src', workspacePath(value));
 	} else if (value.startsWith('vs/')) {
 		resolved = pathApi.join(root, 'src', value);
 	} else {

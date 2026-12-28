@@ -8,9 +8,9 @@ import * as ts from 'typescript';
 import * as path from 'path';
 
 function moduleSpecifier(from: vscode.Uri, to: vscode.Uri): string {
-	const target = vscode.workspace.asRelativePath(to).replaceAll('\\', '/').match(/^src\/([^/]+)\/src\/(.+)\.ts$/);
-	if (target && !from.path.includes(`/src/${target[1]}/src/`)) {
-		return `@vswork/${target[1]}/${target[2]}.js`;
+	const target = vscode.workspace.asRelativePath(to).replaceAll('\\', '/').match(/^src\/([^/]+)\/(src|tests)\/(.+)\.ts$/);
+	if (target && !from.path.includes(`/src/${target[1]}/`)) {
+		return `@vswork/${target[1]}/${target[2] === 'tests' ? 'tests/' : ''}${target[3]}.js`;
 	}
 	const relative = path.posix.relative(path.posix.dirname(from.path), to.path).replace(/\.ts$/, '.js');
 	return relative.startsWith('.') ? relative : `./${relative}`;
@@ -56,7 +56,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 		private _refresh(clear: boolean) {
 			// TODO@jrieken LATEST API! findFiles2New
-			this._currentRun = vscode.workspace.findFiles('src/*/src/**/*.ts', '{**/node_modules/**,**/extensions/**}').then(all => {
+			this._currentRun = vscode.workspace.findFiles('src/*/{src,tests}/**/*.ts', '{**/node_modules/**,**/extensions/**}').then(all => {
 				if (clear) {
 					this._index.clear();
 				}

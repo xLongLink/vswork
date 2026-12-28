@@ -3,9 +3,11 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./tests/*.js": "./tests/*.ts",
+		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
 		"./*": "./src/*",
-		"./test/common/filters.perf.data.js": "./src/test/common/filters.perf.data.js",
+		"./tests/common/filters.perf.data.js": "./tests/common/filters.perf.data.js",
 		"./common/jsonc-parser.js": "./src/common/jsonc-parser.js",
 		"./common/yaml-parser.js": "./src/common/yaml-parser.js",
 		"./common/semver/semver.js": "./src/common/semver/semver.js",

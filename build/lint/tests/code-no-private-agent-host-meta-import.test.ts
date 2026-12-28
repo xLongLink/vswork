@@ -62,7 +62,7 @@ testRule('code-no-private-agent-host-meta-import', {
 			},
 			{
 				name: `${directory} parsing test`,
-				filename: `${repositoryRoot}/src/platform/src/agentHost/test/common/metadata.test.ts`,
+				filename: `${repositoryRoot}/src/platform/tests/agentHost/common/metadata.test.ts`,
 				code: `import { metadata } from '${metadataAlias}/${directory}/copilotdMetadata.js';`,
 			},
 			{

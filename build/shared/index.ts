@@ -49,7 +49,7 @@ async function dependencies(root: string, components: string[], tests: boolean) 
 export async function buildComponents(components: string[], outDir?: string, tests = false, repoRoot = process.cwd()) {
 	const root = path.join(repoRoot, 'src');
 	const names = await dependencies(root, components, tests);
-	const { sources, resources } = clientFiles(tests ? [] : ['**/test/**'], root, names, !!outDir);
+	const { sources, resources } = clientFiles(tests ? [] : ['*/tests/**'], root, names, !!outDir);
 	await Promise.all(names.map(name => rm(path.join(root, name, 'dist'), { recursive: true, force: true })));
 	const assembly = new Map<string, string>();
 	function destination(source: string) {

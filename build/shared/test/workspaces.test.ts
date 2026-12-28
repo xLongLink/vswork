@@ -48,7 +48,7 @@ test('components can build from declared dependencies without a production cycle
 		for (const { path: id } of scanner.scanImports(readFileSync(file, 'utf8'))) {
 			if (id.startsWith('@vswork/')) {
 				const dependency = id.split('/').slice(0, 2).join('/');
-				const version = pkg.dependencies[dependency] ?? (source.includes('/test/') ? pkg.devDependencies?.[dependency] : undefined);
+				const version = pkg.dependencies[dependency] ?? (source.startsWith(`${name}/tests/`) ? pkg.devDependencies?.[dependency] : undefined);
 				assert.equal(version, 'workspace:*', `${source} imports undeclared ${dependency}`);
 			} else if (id.startsWith('.')) {
 				const target = path.posix.join(path.posix.dirname(source), id);
