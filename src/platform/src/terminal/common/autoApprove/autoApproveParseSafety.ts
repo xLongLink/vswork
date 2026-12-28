@@ -8,6 +8,9 @@
  * The command can still run after the user confirms it.
  */
 // TODO: Consolidate fragmented terminal auto-approval parsing and policy helpers. https://github.com/microsoft/vscode/issues/329028
-export function shouldRequireConfirmationForAutoApproveParse(language: 'bash' | 'powershell', hasError: boolean): boolean {
-	return language === 'powershell' && hasError;
+export function shouldRequireConfirmationForAutoApproveParse(
+  language: "bash" | "powershell",
+  hasError: boolean,
+): boolean {
+  return language === "powershell" && hasError;
 }

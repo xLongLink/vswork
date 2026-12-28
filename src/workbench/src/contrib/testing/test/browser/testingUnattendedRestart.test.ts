@@ -3,28 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { getTestingUnattendedRestartBlocker } from '../../browser/testingUnattendedRestart.js';
+import assert from "assert";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { getTestingUnattendedRestartBlocker } from "../../browser/testingUnattendedRestart.js";
 
-suite('getTestingUnattendedRestartBlocker', () => {
-	ensureNoDisposablesAreLeakedInTestSuite();
+suite("getTestingUnattendedRestartBlocker", () => {
+  ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('blocks while tests run', () => {
-		const completed = { completedAt: 1 };
-		const running = { completedAt: undefined };
+  test("blocks while tests run", () => {
+    const completed = { completedAt: 1 };
+    const running = { completedAt: undefined };
 
-		assert.deepStrictEqual(
-			{
-				noResults: getTestingUnattendedRestartBlocker([]),
-				completed: getTestingUnattendedRestartBlocker([completed]),
-				running: getTestingUnattendedRestartBlocker([running, completed])
-			},
-			{
-				noResults: undefined,
-				completed: undefined,
-				running: 'testing.runInProgress'
-			}
-		);
-	});
+    assert.deepStrictEqual(
+      {
+        noResults: getTestingUnattendedRestartBlocker([]),
+        completed: getTestingUnattendedRestartBlocker([completed]),
+        running: getTestingUnattendedRestartBlocker([running, completed]),
+      },
+      {
+        noResults: undefined,
+        completed: undefined,
+        running: "testing.runInProgress",
+      },
+    );
+  });
 });

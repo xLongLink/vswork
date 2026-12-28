@@ -3,65 +3,73 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '@vswork/core/common/event.js';
+import { Event } from "@vswork/core/common/event.js";
 import {
-	INotification,
-	INotificationHandle,
-	INotificationService,
-	INotificationSource,
-	INotificationSourceFilter,
-	IPromptChoice,
-	IPromptOptions,
-	IStatusHandle,
-	IStatusMessageOptions,
-	NoOpNotification,
-	NotificationMessage,
-	NotificationsFilter,
-	Severity
-} from '../../common/notification.js';
+  INotification,
+  INotificationHandle,
+  INotificationService,
+  INotificationSource,
+  INotificationSourceFilter,
+  IPromptChoice,
+  IPromptOptions,
+  IStatusHandle,
+  IStatusMessageOptions,
+  NoOpNotification,
+  NotificationMessage,
+  NotificationsFilter,
+  Severity,
+} from "../../common/notification.js";
 
 export class TestNotificationService implements INotificationService {
-	readonly onDidChangeFilter: Event<void> = Event.None;
+  readonly onDidChangeFilter: Event<void> = Event.None;
 
-	declare readonly _serviceBrand: undefined;
+  declare readonly _serviceBrand: undefined;
 
-	private static readonly NO_OP: INotificationHandle = new NoOpNotification();
+  private static readonly NO_OP: INotificationHandle = new NoOpNotification();
 
-	info(message: NotificationMessage): INotificationHandle {
-		return this.notify({ severity: Severity.Info, message });
-	}
+  info(message: NotificationMessage): INotificationHandle {
+    return this.notify({ severity: Severity.Info, message });
+  }
 
-	warn(message: NotificationMessage): INotificationHandle {
-		return this.notify({ severity: Severity.Warning, message });
-	}
+  warn(message: NotificationMessage): INotificationHandle {
+    return this.notify({ severity: Severity.Warning, message });
+  }
 
-	error(error: NotificationMessage): INotificationHandle {
-		return this.notify({ severity: Severity.Error, message: error });
-	}
+  error(error: NotificationMessage): INotificationHandle {
+    return this.notify({ severity: Severity.Error, message: error });
+  }
 
-	notify(notification: INotification): INotificationHandle {
-		return TestNotificationService.NO_OP;
-	}
+  notify(notification: INotification): INotificationHandle {
+    return TestNotificationService.NO_OP;
+  }
 
-	prompt(severity: Severity, message: NotificationMessage, choices: IPromptChoice[], options?: IPromptOptions): INotificationHandle {
-		return TestNotificationService.NO_OP;
-	}
+  prompt(
+    severity: Severity,
+    message: NotificationMessage,
+    choices: IPromptChoice[],
+    options?: IPromptOptions,
+  ): INotificationHandle {
+    return TestNotificationService.NO_OP;
+  }
 
-	status(message: NotificationMessage, options?: IStatusMessageOptions): IStatusHandle {
-		return {
-			close: () => {}
-		};
-	}
+  status(
+    message: NotificationMessage,
+    options?: IStatusMessageOptions,
+  ): IStatusHandle {
+    return {
+      close: () => {},
+    };
+  }
 
-	setFilter(): void {}
+  setFilter(): void {}
 
-	getFilter(source?: INotificationSource | undefined): NotificationsFilter {
-		return NotificationsFilter.OFF;
-	}
+  getFilter(source?: INotificationSource | undefined): NotificationsFilter {
+    return NotificationsFilter.OFF;
+  }
 
-	getFilters(): INotificationSourceFilter[] {
-		return [];
-	}
+  getFilters(): INotificationSourceFilter[] {
+    return [];
+  }
 
-	removeFilter(sourceId: string): void {}
+  removeFilter(sourceId: string): void {}
 }

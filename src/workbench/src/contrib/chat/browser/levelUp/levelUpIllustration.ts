@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { htmlAttributeEncodeValue } from '@vswork/core/common/strings.js';
-import { generateUuid } from '@vswork/core/common/uuid.js';
-import { localize } from '@vswork/core/nls.js';
-import type { ILevelUpIllustration } from '../../common/levelUp/illustrations/illustrationKit.js';
+import { htmlAttributeEncodeValue } from "@vswork/core/common/strings.js";
+import { generateUuid } from "@vswork/core/common/uuid.js";
+import { localize } from "@vswork/core/nls.js";
+import type { ILevelUpIllustration } from "../../common/levelUp/illustrations/illustrationKit.js";
 
 /** Height in pixels of the row above an illustration that holds its playback button. */
 export const PLAYBACK_ROW_HEIGHT = 28;
@@ -18,22 +18,26 @@ export const PLAYBACK_ROW_HEIGHT = 28;
  * is reduced, only its final frame shows. The webview posts an `ILevelUpAnimationMessage` when the user
  * changes the playback and when the animation finishes.
  */
-export function renderIllustration(illustration: ILevelUpIllustration, altText: string): string {
-	const nonce = generateUuid();
-	const labels = {
-		playing: localize('levelUp.illustration.pause', 'Pause Animation'),
-		paused: localize('levelUp.illustration.play', 'Play Animation'),
-		ended: localize('levelUp.illustration.restart', 'Restart Animation')
-	};
-	// Shown next to the icon. Each is part of the matching label, so that both name the button alike.
-	const texts = {
-		playing: localize('levelUp.illustration.pauseText', 'Pause'),
-		paused: localize('levelUp.illustration.playText', 'Play'),
-		ended: localize('levelUp.illustration.restartText', 'Restart')
-	};
-	const toScript = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c');
+export function renderIllustration(
+  illustration: ILevelUpIllustration,
+  altText: string,
+): string {
+  const nonce = generateUuid();
+  const labels = {
+    playing: localize("levelUp.illustration.pause", "Pause Animation"),
+    paused: localize("levelUp.illustration.play", "Play Animation"),
+    ended: localize("levelUp.illustration.restart", "Restart Animation"),
+  };
+  // Shown next to the icon. Each is part of the matching label, so that both name the button alike.
+  const texts = {
+    playing: localize("levelUp.illustration.pauseText", "Pause"),
+    paused: localize("levelUp.illustration.playText", "Play"),
+    ended: localize("levelUp.illustration.restartText", "Restart"),
+  };
+  const toScript = (value: object) =>
+    JSON.stringify(value).replace(/</g, "\\u003c");
 
-	return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 		<html>
 			<head>
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">

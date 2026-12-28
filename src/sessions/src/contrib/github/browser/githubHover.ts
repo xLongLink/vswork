@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-	appendGitHubHoverTitle,
-	getGitHubHoverDate,
-	getGitHubHoverDescription,
-	getGitHubHoverTitle,
-	getGitHubHoverTitleParts
-} from '@vswork/workbench/contrib/github/browser/githubResourceHover.js';
+  appendGitHubHoverTitle,
+  getGitHubHoverDate,
+  getGitHubHoverDescription,
+  getGitHubHoverTitle,
+  getGitHubHoverTitleParts,
+} from "@vswork/workbench/contrib/github/browser/githubResourceHover.js";

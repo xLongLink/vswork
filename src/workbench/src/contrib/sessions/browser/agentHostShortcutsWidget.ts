@@ -3,17 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import './media/agentHostToolbar.css';
-import * as DOM from '@vswork/core/browser/dom.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { HiddenItemStrategy, MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { Menus } from './menus.js';
+import "./media/agentHostToolbar.css";
+import * as DOM from "@vswork/core/browser/dom.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import {
+  HiddenItemStrategy,
+  MenuWorkbenchToolBar,
+} from "@vswork/platform/actions/browser/toolbar.js";
+import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+import { Menus } from "./menus.js";
 
 const $ = DOM.$;
 
 export interface IAgentHostShortcutsWidgetOptions {
-	readonly onDidChangeLayout?: () => void;
+  readonly onDidChangeLayout?: () => void;
 }
 
 /**
@@ -25,40 +28,52 @@ export interface IAgentHostShortcutsWidgetOptions {
  * picker today, and phone layout uses the mobile titlebar pill instead).
  */
 export class AgentHostShortcutsWidget extends Disposable {
-	constructor(
-		container: HTMLElement,
-		options: IAgentHostShortcutsWidgetOptions | undefined,
-		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) {
-		super();
+  constructor(
+    container: HTMLElement,
+    options: IAgentHostShortcutsWidgetOptions | undefined,
+    @IInstantiationService
+    private readonly instantiationService: IInstantiationService,
+  ) {
+    super();
 
-		this._render(container, options);
-	}
+    this._render(container, options);
+  }
 
-	private _render(parent: HTMLElement, options: IAgentHostShortcutsWidgetOptions | undefined): void {
-		// Separates the picker from the customizations above it, mirroring the
-		// split view's separator between sessions and customizations — but
-		// static, since this section is not resizable.
-		DOM.append(parent, $('.agent-host-toolbar-separator'));
+  private _render(
+    parent: HTMLElement,
+    options: IAgentHostShortcutsWidgetOptions | undefined,
+  ): void {
+    // Separates the picker from the customizations above it, mirroring the
+    // split view's separator between sessions and customizations — but
+    // static, since this section is not resizable.
+    DOM.append(parent, $(".agent-host-toolbar-separator"));
 
-		const container = DOM.append(parent, $('.agent-host-toolbar'));
+    const container = DOM.append(parent, $(".agent-host-toolbar"));
 
-		const toolbarContainer = DOM.append(container, $('.agent-host-toolbar-content'));
+    const toolbarContainer = DOM.append(
+      container,
+      $(".agent-host-toolbar-content"),
+    );
 
-		const toolbar = this._register(
-			this.instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SidebarAgentHost, {
-				hiddenItemStrategy: HiddenItemStrategy.NoHide,
-				toolbarOptions: { primaryGroup: () => true },
-				telemetrySource: 'sidebarAgentHost'
-			})
-		);
+    const toolbar = this._register(
+      this.instantiationService.createInstance(
+        MenuWorkbenchToolBar,
+        toolbarContainer,
+        Menus.SidebarAgentHost,
+        {
+          hiddenItemStrategy: HiddenItemStrategy.NoHide,
+          toolbarOptions: { primaryGroup: () => true },
+          telemetrySource: "sidebarAgentHost",
+        },
+      ),
+    );
 
-		// Re-layout when toolbar items change (e.g. once host discovery
-		// completes and the picker swaps from "Searching…" to a real host).
-		this._register(
-			toolbar.onDidChangeMenuItems(() => {
-				options?.onDidChangeLayout?.();
-			})
-		);
-	}
+    // Re-layout when toolbar items change (e.g. once host discovery
+    // completes and the picker swaps from "Searching…" to a real host).
+    this._register(
+      toolbar.onDidChangeMenuItems(() => {
+        options?.onDidChangeLayout?.();
+      }),
+    );
+  }
 }

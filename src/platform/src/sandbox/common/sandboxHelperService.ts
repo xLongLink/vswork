@@ -3,20 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { createDecorator } from "../../instantiation/common/instantiation.js";
 
-export const ISandboxHelperService = createDecorator<ISandboxHelperService>('sandboxHelperService');
+export const ISandboxHelperService = createDecorator<ISandboxHelperService>(
+  "sandboxHelperService",
+);
 
 export interface ISandboxDependencyStatus {
-	readonly bubblewrapInstalled: boolean;
-	readonly bubblewrapUsable: boolean;
-	readonly socatInstalled: boolean;
-	readonly bubblewrapError?: string;
-	readonly dependencyInstallCommand?: string;
-	readonly apparmorRestrictsUnprivilegedUserNamespaces?: boolean;
+  readonly bubblewrapInstalled: boolean;
+  readonly bubblewrapUsable: boolean;
+  readonly socatInstalled: boolean;
+  readonly bubblewrapError?: string;
+  readonly dependencyInstallCommand?: string;
+  readonly apparmorRestrictsUnprivilegedUserNamespaces?: boolean;
 }
 
 export interface ISandboxHelperService {
-	readonly _serviceBrand: undefined;
-	checkSandboxDependencies(): Promise<ISandboxDependencyStatus | undefined>;
+  readonly _serviceBrand: undefined;
+  checkSandboxDependencies(): Promise<ISandboxDependencyStatus | undefined>;
 }

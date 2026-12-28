@@ -3,5 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export type { ICustomizationOrganizationMeta } from './vscode/customizationOrganizationMeta.js';
-export { readCustomizationOrganizationMeta, withCustomizationOrganizationMeta } from './vscode/customizationOrganizationMeta.js';
+export type { ICustomizationOrganizationMeta } from "./vscode/customizationOrganizationMeta.js";
+export {
+  readCustomizationOrganizationMeta,
+  withCustomizationOrganizationMeta,
+} from "./vscode/customizationOrganizationMeta.js";

@@ -4,10 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 /** Compatibility capability restricted to the extension notification and progress bridges. */
-export const legacyExtensionLinkParsing = Symbol('legacyExtensionLinkParsing');
+export const legacyExtensionLinkParsing = Symbol("legacyExtensionLinkParsing");
 
 export type LegacyExtensionLinkParsing = typeof legacyExtensionLinkParsing;
 
-export function isLegacyExtensionLinkParsing(value: unknown): value is LegacyExtensionLinkParsing {
-	return value === legacyExtensionLinkParsing;
+export function isLegacyExtensionLinkParsing(
+  value: unknown,
+): value is LegacyExtensionLinkParsing {
+  return value === legacyExtensionLinkParsing;
 }

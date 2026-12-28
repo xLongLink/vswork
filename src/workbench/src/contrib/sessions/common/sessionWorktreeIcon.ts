@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '@vswork/core/common/codicons.js';
+import { Codicon } from "@vswork/core/common/codicons.js";
 
 /**
  * The icon of a git worktree of a repository wherever the editor window shows one: a location of the window's folder,

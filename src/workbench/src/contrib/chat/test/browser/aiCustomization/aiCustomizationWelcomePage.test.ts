@@ -3,40 +3,73 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
+import assert from "assert";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
 import {
-	CustomizationMarketplaceConfiguration,
-	CustomizationMarketplaceSources,
-	getVisibleCustomizationMarketplaceSources
-} from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
-import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
+  CustomizationMarketplaceConfiguration,
+  CustomizationMarketplaceSources,
+  getVisibleCustomizationMarketplaceSources,
+} from "@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js";
+import { TestConfigurationService } from "@vswork/platform/configuration/test/common/testConfigurationService.js";
 
-suite('AICustomizationWelcomePage', () => {
-	ensureNoDisposablesAreLeakedInTestSuite();
+suite("AICustomizationWelcomePage", () => {
+  ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('Marketplace visibility is independent of public feed and connector enablement', () => {
-		const cases = [
-			{ marketplace: false, publicFeed: false, connectors: false, discover: false },
-			{ marketplace: false, publicFeed: true, connectors: false, discover: false },
-			{ marketplace: false, publicFeed: false, connectors: true, discover: false },
-			{ marketplace: true, publicFeed: false, connectors: false, discover: true },
-			{ marketplace: true, publicFeed: true, connectors: false, discover: true },
-			{ marketplace: true, publicFeed: false, connectors: true, discover: true }
-		];
-		assert.deepStrictEqual(
-			cases.map(
-				({ marketplace, publicFeed, connectors }) =>
-					getVisibleCustomizationMarketplaceSources(
-						new TestConfigurationService({
-							[CustomizationMarketplaceConfiguration.MarketplaceEnabled]: marketplace,
-							[CustomizationMarketplaceConfiguration.AgentFinderPublicFeedEnabled]: publicFeed,
-							[CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled]: connectors
-						}),
-						Object.values(CustomizationMarketplaceSources)
-					).length > 0
-			),
-			cases.map(({ discover }) => discover)
-		);
-	});
+  test("Marketplace visibility is independent of public feed and connector enablement", () => {
+    const cases = [
+      {
+        marketplace: false,
+        publicFeed: false,
+        connectors: false,
+        discover: false,
+      },
+      {
+        marketplace: false,
+        publicFeed: true,
+        connectors: false,
+        discover: false,
+      },
+      {
+        marketplace: false,
+        publicFeed: false,
+        connectors: true,
+        discover: false,
+      },
+      {
+        marketplace: true,
+        publicFeed: false,
+        connectors: false,
+        discover: true,
+      },
+      {
+        marketplace: true,
+        publicFeed: true,
+        connectors: false,
+        discover: true,
+      },
+      {
+        marketplace: true,
+        publicFeed: false,
+        connectors: true,
+        discover: true,
+      },
+    ];
+    assert.deepStrictEqual(
+      cases.map(
+        ({ marketplace, publicFeed, connectors }) =>
+          getVisibleCustomizationMarketplaceSources(
+            new TestConfigurationService({
+              [CustomizationMarketplaceConfiguration.MarketplaceEnabled]:
+                marketplace,
+              [CustomizationMarketplaceConfiguration.AgentFinderPublicFeedEnabled]:
+                publicFeed,
+              [CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled]:
+                connectors,
+            }),
+            Object.values(CustomizationMarketplaceSources),
+          ).length > 0,
+      ),
+      cases.map(({ discover }) => discover),
+    );
+  });
 });

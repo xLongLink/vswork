@@ -3,7 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { RemoteStartEntry } from './remoteStartEntry.js';
+import {
+  registerWorkbenchContribution2,
+  WorkbenchPhase,
+} from "../../../common/contributions.js";
+import { RemoteStartEntry } from "./remoteStartEntry.js";
 
-registerWorkbenchContribution2(RemoteStartEntry.ID, RemoteStartEntry, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+  RemoteStartEntry.ID,
+  RemoteStartEntry,
+  WorkbenchPhase.AfterRestored,
+);

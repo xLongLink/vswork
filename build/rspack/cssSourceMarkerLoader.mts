@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import * as path from 'path';
+import * as path from "path";
 
 /**
  * Prepends a marker comment with the CSS module's repo-relative source path.
@@ -17,7 +17,12 @@ import * as path from 'path';
  * `this.rootContext` is the rspack `context` option (the repo root), so no
  * `__dirname` handling is needed.
  */
-export default function cssSourceMarkerLoader(this: { resourcePath: string; rootContext: string }, source: string): string {
-	const rel = path.relative(this.rootContext, this.resourcePath).replace(/\\/g, '/');
-	return `/* @css-source: ${rel} */\n${source}`;
+export default function cssSourceMarkerLoader(
+  this: { resourcePath: string; rootContext: string },
+  source: string,
+): string {
+  const rel = path
+    .relative(this.rootContext, this.resourcePath)
+    .replace(/\\/g, "/");
+  return `/* @css-source: ${rel} */\n${source}`;
 }

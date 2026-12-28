@@ -3,4 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export { isAgentMergeMessage, toAgentMergeMessageMeta } from './vscode/agentMergeMessageMeta.js';
+export {
+  isAgentMergeMessage,
+  toAgentMergeMessageMeta,
+} from "./vscode/agentMergeMessageMeta.js";

@@ -3,51 +3,67 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
-import { autorun, observableFromEvent } from '@vswork/core/common/observable.js';
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { IAllowedMcpServersService, mcpAccessConfig, McpAccessValue } from '@vswork/platform/mcp/common/mcpManagement.js';
-import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
-import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { mcpDiscoveryRegistry } from '../common/discovery/mcpDiscovery.js';
+import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
+import {
+  autorun,
+  observableFromEvent,
+} from "@vswork/core/common/observable.js";
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+import {
+  IAllowedMcpServersService,
+  mcpAccessConfig,
+  McpAccessValue,
+} from "@vswork/platform/mcp/common/mcpManagement.js";
+import { observableConfigValue } from "@vswork/platform/observable/common/platformObservableUtils.js";
+import { IWorkbenchContribution } from "../../../common/contributions.js";
+import { mcpDiscoveryRegistry } from "../common/discovery/mcpDiscovery.js";
 
 export class McpDiscovery extends Disposable implements IWorkbenchContribution {
-	public static readonly ID = 'workbench.contrib.mcp.discovery';
+  public static readonly ID = "workbench.contrib.mcp.discovery";
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IConfigurationService configurationService: IConfigurationService,
-		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService
-	) {
-		super();
+  constructor(
+    @IInstantiationService instantiationService: IInstantiationService,
+    @IConfigurationService configurationService: IConfigurationService,
+    @IAllowedMcpServersService
+    allowedMcpServersService: IAllowedMcpServersService,
+  ) {
+    super();
 
-		const mcpAccessValue = observableConfigValue(mcpAccessConfig, McpAccessValue.All, configurationService);
-		const hasManagedAllowlist = observableFromEvent(
-			this,
-			allowedMcpServersService.onDidChangeAllowedMcpServers,
-			() => allowedMcpServersService.hasManagedAllowlist
-		);
-		const store = this._register(new DisposableStore());
+    const mcpAccessValue = observableConfigValue(
+      mcpAccessConfig,
+      McpAccessValue.All,
+      configurationService,
+    );
+    const hasManagedAllowlist = observableFromEvent(
+      this,
+      allowedMcpServersService.onDidChangeAllowedMcpServers,
+      () => allowedMcpServersService.hasManagedAllowlist,
+    );
+    const store = this._register(new DisposableStore());
 
-		this._register(
-			autorun(reader => {
-				store.clear();
-				const value = mcpAccessValue.read(reader);
-				const managedAllowlist = hasManagedAllowlist.read(reader);
-				if (value === McpAccessValue.None) {
-					return;
-				}
-				for (const descriptor of mcpDiscoveryRegistry.getAll()) {
-					const mcpDiscovery = instantiationService.createInstance(descriptor);
-					if (value === McpAccessValue.Registry && !managedAllowlist && !mcpDiscovery.fromGallery) {
-						mcpDiscovery.dispose();
-						continue;
-					}
-					store.add(mcpDiscovery);
-					mcpDiscovery.start();
-				}
-			})
-		);
-	}
+    this._register(
+      autorun((reader) => {
+        store.clear();
+        const value = mcpAccessValue.read(reader);
+        const managedAllowlist = hasManagedAllowlist.read(reader);
+        if (value === McpAccessValue.None) {
+          return;
+        }
+        for (const descriptor of mcpDiscoveryRegistry.getAll()) {
+          const mcpDiscovery = instantiationService.createInstance(descriptor);
+          if (
+            value === McpAccessValue.Registry &&
+            !managedAllowlist &&
+            !mcpDiscovery.fromGallery
+          ) {
+            mcpDiscovery.dispose();
+            continue;
+          }
+          store.add(mcpDiscovery);
+          mcpDiscovery.start();
+        }
+      }),
+    );
+  }
 }

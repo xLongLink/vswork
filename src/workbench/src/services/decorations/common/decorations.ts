@@ -3,15 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { Event } from '@vswork/core/common/event.js';
-import { ColorIdentifier } from '@vswork/platform/theme/common/colorRegistry.js';
-import { IDisposable } from '@vswork/core/common/lifecycle.js';
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
-import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { Event } from "@vswork/core/common/event.js";
+import { ColorIdentifier } from "@vswork/platform/theme/common/colorRegistry.js";
+import { IDisposable } from "@vswork/core/common/lifecycle.js";
+import { CancellationToken } from "@vswork/core/common/cancellation.js";
+import { ThemeIcon } from "@vswork/core/common/themables.js";
 
-export const IDecorationsService = createDecorator<IDecorationsService>('IFileDecorationsService');
+export const IDecorationsService = createDecorator<IDecorationsService>(
+  "IFileDecorationsService",
+);
 
 /**
  * Stable marker class set on a label alongside the generated, per-color
@@ -21,53 +23,56 @@ export const IDecorationsService = createDecorator<IDecorationsService>('IFileDe
  * class mutation in the workbench pay style invalidation, so use this marker
  * instead.
  */
-export const DECORATION_LABEL_COLOR_CLASS = 'monaco-decoration-itemColor';
+export const DECORATION_LABEL_COLOR_CLASS = "monaco-decoration-itemColor";
 
 /**
  * Stable marker class set on a label with generated badge classes.
  */
-export const DECORATION_BADGE_CLASS = 'monaco-decoration-badge';
+export const DECORATION_BADGE_CLASS = "monaco-decoration-badge";
 
 /**
  * Stable marker class set on a label with a text decoration badge.
  */
-export const DECORATION_TEXT_BADGE_CLASS = 'monaco-decoration-text-badge';
+export const DECORATION_TEXT_BADGE_CLASS = "monaco-decoration-text-badge";
 
 export interface IDecorationData {
-	readonly weight?: number;
-	readonly color?: ColorIdentifier;
-	readonly letter?: string | ThemeIcon;
-	readonly tooltip?: string;
-	readonly strikethrough?: boolean;
-	readonly bubble?: boolean;
+  readonly weight?: number;
+  readonly color?: ColorIdentifier;
+  readonly letter?: string | ThemeIcon;
+  readonly tooltip?: string;
+  readonly strikethrough?: boolean;
+  readonly bubble?: boolean;
 }
 
 export interface IDecoration extends IDisposable {
-	readonly tooltip: string;
-	readonly strikethrough: boolean;
-	readonly labelClassName: string;
-	readonly badgeClassName: string;
-	readonly iconClassName: string;
-	readonly isTextBadge: boolean;
-	readonly badgeText?: string;
+  readonly tooltip: string;
+  readonly strikethrough: boolean;
+  readonly labelClassName: string;
+  readonly badgeClassName: string;
+  readonly iconClassName: string;
+  readonly isTextBadge: boolean;
+  readonly badgeText?: string;
 }
 
 export interface IDecorationsProvider {
-	readonly label: string;
-	readonly onDidChange: Event<readonly URI[]>;
-	provideDecorations(uri: URI, token: CancellationToken): IDecorationData | Promise<IDecorationData | undefined> | undefined;
+  readonly label: string;
+  readonly onDidChange: Event<readonly URI[]>;
+  provideDecorations(
+    uri: URI,
+    token: CancellationToken,
+  ): IDecorationData | Promise<IDecorationData | undefined> | undefined;
 }
 
 export interface IResourceDecorationChangeEvent {
-	affectsResource(uri: URI): boolean;
+  affectsResource(uri: URI): boolean;
 }
 
 export interface IDecorationsService {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 
-	readonly onDidChangeDecorations: Event<IResourceDecorationChangeEvent>;
+  readonly onDidChangeDecorations: Event<IResourceDecorationChangeEvent>;
 
-	registerDecorationsProvider(provider: IDecorationsProvider): IDisposable;
+  registerDecorationsProvider(provider: IDecorationsProvider): IDisposable;
 
-	getDecoration(uri: URI, includeChildren: boolean): IDecoration | undefined;
+  getDecoration(uri: URI, includeChildren: boolean): IDecoration | undefined;
 }

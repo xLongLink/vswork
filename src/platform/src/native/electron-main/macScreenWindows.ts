@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { execFile } from 'child_process';
-import * as fs from 'fs';
-import { tmpdir } from 'os';
-import { join } from '@vswork/core/common/path.js';
-import { generateUuid } from '@vswork/core/common/uuid.js';
-import { ILogService } from '../../log/common/log.js';
-import { IScreenWindow, IScreenWindows } from '../common/appWindows.js';
+import { execFile } from "child_process";
+import * as fs from "fs";
+import { tmpdir } from "os";
+import { join } from "@vswork/core/common/path.js";
+import { generateUuid } from "@vswork/core/common/uuid.js";
+import { ILogService } from "../../log/common/log.js";
+import { IScreenWindow, IScreenWindows } from "../common/appWindows.js";
 
 /**
  * Lists the normal windows of macOS with Core Graphics, front to back, including those on other Spaces, from JavaScript
@@ -75,32 +75,41 @@ const MAX_RECENT_APPLICATIONS = 4;
 const CAPTURE_TIMEOUT = 5000;
 
 /** Lists the windows of macOS and the applications that the user used, or returns `undefined` when it can't. */
-export async function getMacScreenWindows(logService: ILogService): Promise<IScreenWindows | undefined> {
-	const [windows, recentPids] = await Promise.all([
-		run('/usr/bin/osascript', ['-l', 'JavaScript', '-e', SCRIPT]).then(output => (output === undefined ? undefined : parseScreenWindows(output))),
-		getRecentPids()
-	]);
-	if (!windows) {
-		logService.warn('[AppWindows] Listing the windows on screen failed, so captures do not show where the window is.');
-		return undefined;
-	}
-	return { ...windows, recentPids };
+export async function getMacScreenWindows(
+  logService: ILogService,
+): Promise<IScreenWindows | undefined> {
+  const [windows, recentPids] = await Promise.all([
+    run("/usr/bin/osascript", ["-l", "JavaScript", "-e", SCRIPT]).then(
+      (output) =>
+        output === undefined ? undefined : parseScreenWindows(output),
+    ),
+    getRecentPids(),
+  ]);
+  if (!windows) {
+    logService.warn(
+      "[AppWindows] Listing the windows on screen failed, so captures do not show where the window is.",
+    );
+    return undefined;
+  }
+  return { ...windows, recentPids };
 }
 
 /** The processes of the visible applications, from the one in front to the one used longest ago, as Launch Services orders them. */
 async function getRecentPids(): Promise<number[]> {
-	const list = await run('/usr/bin/lsappinfo', ['visibleProcessList']);
-	const applications = Array.from(list?.matchAll(/(?<asn>ASN:0x[0-9a-f]+-0x[0-9a-f]+)/gi) ?? [], match => match.groups?.asn).slice(
-		0,
-		MAX_RECENT_APPLICATIONS
-	);
-	const pids = await Promise.all(
-		applications.map(async asn => {
-			const info = asn ? await run('/usr/bin/lsappinfo', ['info', '-only', 'pid', asn]) : undefined;
-			return Number(/"pid"=(?<pid>\d+)/.exec(info ?? '')?.groups?.pid);
-		})
-	);
-	return pids.filter(pid => Number.isInteger(pid) && pid > 0);
+  const list = await run("/usr/bin/lsappinfo", ["visibleProcessList"]);
+  const applications = Array.from(
+    list?.matchAll(/(?<asn>ASN:0x[0-9a-f]+-0x[0-9a-f]+)/gi) ?? [],
+    (match) => match.groups?.asn,
+  ).slice(0, MAX_RECENT_APPLICATIONS);
+  const pids = await Promise.all(
+    applications.map(async (asn) => {
+      const info = asn
+        ? await run("/usr/bin/lsappinfo", ["info", "-only", "pid", asn])
+        : undefined;
+      return Number(/"pid"=(?<pid>\d+)/.exec(info ?? "")?.groups?.pid);
+    }),
+  );
+  return pids.filter((pid) => Number.isInteger(pid) && pid > 0);
 }
 
 /**
@@ -108,63 +117,90 @@ async function getRecentPids(): Promise<number[]> {
  * stream, a single screenshot doesn't make macOS mark the window as shared, and it also captures windows on other
  * Spaces. Returns `undefined` when the capture failed.
  */
-export async function captureMacWindow(windowId: number, logService: ILogService): Promise<Buffer | undefined> {
-	const file = join(tmpdir(), `vscode-window-${generateUuid()}.png`);
-	try {
-		await new Promise<void>((resolve, reject) => {
-			execFile('/usr/sbin/screencapture', [`-l${windowId}`, '-o', '-x', '-tpng', file], { timeout: CAPTURE_TIMEOUT }, error =>
-				error ? reject(error) : resolve()
-			);
-		});
-		return await fs.promises.readFile(file);
-	} catch (error) {
-		logService.error('[AppWindows] Capturing the window failed:', error);
-		return undefined;
-	} finally {
-		await fs.promises.rm(file, { force: true });
-	}
+export async function captureMacWindow(
+  windowId: number,
+  logService: ILogService,
+): Promise<Buffer | undefined> {
+  const file = join(tmpdir(), `vscode-window-${generateUuid()}.png`);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      execFile(
+        "/usr/sbin/screencapture",
+        [`-l${windowId}`, "-o", "-x", "-tpng", file],
+        { timeout: CAPTURE_TIMEOUT },
+        (error) => (error ? reject(error) : resolve()),
+      );
+    });
+    return await fs.promises.readFile(file);
+  } catch (error) {
+    logService.error("[AppWindows] Capturing the window failed:", error);
+    return undefined;
+  } finally {
+    await fs.promises.rm(file, { force: true });
+  }
 }
 
-function run(command: string, args: readonly string[]): Promise<string | undefined> {
-	return new Promise(resolve => {
-		execFile(command, args, { timeout: TIMEOUT, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) => resolve(error ? undefined : stdout));
-	});
+function run(
+  command: string,
+  args: readonly string[],
+): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    execFile(
+      command,
+      args,
+      { timeout: TIMEOUT, maxBuffer: 8 * 1024 * 1024 },
+      (error, stdout) => resolve(error ? undefined : stdout),
+    );
+  });
 }
 
-function parseScreenWindows(output: string): Omit<IScreenWindows, 'recentPids'> | undefined {
-	let value: unknown;
-	try {
-		value = JSON.parse(output);
-	} catch {
-		return undefined;
-	}
-	const list = typeof value === 'object' && value !== null ? (value as { readonly frontmostPid?: unknown; readonly windows?: unknown }) : undefined;
-	if (!list || !Array.isArray(list.windows)) {
-		return undefined;
-	}
-	return { frontmostPid: typeof list.frontmostPid === 'number' ? list.frontmostPid : undefined, windows: list.windows.filter(isScreenWindow) };
+function parseScreenWindows(
+  output: string,
+): Omit<IScreenWindows, "recentPids"> | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(output);
+  } catch {
+    return undefined;
+  }
+  const list =
+    typeof value === "object" && value !== null
+      ? (value as {
+          readonly frontmostPid?: unknown;
+          readonly windows?: unknown;
+        })
+      : undefined;
+  if (!list || !Array.isArray(list.windows)) {
+    return undefined;
+  }
+  return {
+    frontmostPid:
+      typeof list.frontmostPid === "number" ? list.frontmostPid : undefined,
+    windows: list.windows.filter(isScreenWindow),
+  };
 }
 
 function isScreenWindow(value: unknown): value is IScreenWindow {
-	if (typeof value !== 'object' || value === null) {
-		return false;
-	}
-	const window = value as Partial<Record<keyof IScreenWindow, unknown>>;
-	const bounds = window.bounds as Partial<Record<keyof IScreenWindow['bounds'], unknown>> | undefined;
-	return (
-		typeof window.id === 'number' &&
-		typeof window.pid === 'number' &&
-		typeof window.layer === 'number' &&
-		typeof window.alpha === 'number' &&
-		typeof window.onScreen === 'boolean' &&
-		(window.onSpace === undefined || typeof window.onSpace === 'boolean') &&
-		(window.title === undefined || typeof window.title === 'string') &&
-		(window.appPath === undefined || typeof window.appPath === 'string') &&
-		typeof bounds === 'object' &&
-		bounds !== null &&
-		typeof bounds.x === 'number' &&
-		typeof bounds.y === 'number' &&
-		typeof bounds.width === 'number' &&
-		typeof bounds.height === 'number'
-	);
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const window = value as Partial<Record<keyof IScreenWindow, unknown>>;
+  const bounds = window.bounds as
+    Partial<Record<keyof IScreenWindow["bounds"], unknown>> | undefined;
+  return (
+    typeof window.id === "number" &&
+    typeof window.pid === "number" &&
+    typeof window.layer === "number" &&
+    typeof window.alpha === "number" &&
+    typeof window.onScreen === "boolean" &&
+    (window.onSpace === undefined || typeof window.onSpace === "boolean") &&
+    (window.title === undefined || typeof window.title === "string") &&
+    (window.appPath === undefined || typeof window.appPath === "string") &&
+    typeof bounds === "object" &&
+    bounds !== null &&
+    typeof bounds.x === "number" &&
+    typeof bounds.y === "number" &&
+    typeof bounds.width === "number" &&
+    typeof bounds.height === "number"
+  );
 }

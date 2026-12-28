@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { ChatInputRequest } from '@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js';
+import type { ChatInputRequest } from "@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js";
 
 /**
  * Why the agent requested chat input.
@@ -13,10 +13,10 @@ import type { ChatInputRequest } from '@vswork/platform/agentHost/common/state/p
  * metadata bag.
  */
 export const enum ChatInputRequestPurpose {
-	AskUser = 'askUser',
-	Elicitation = 'elicitation',
-	PlanReview = 'planReview',
-	ShellAuthentication = 'shellAuthentication'
+  AskUser = "askUser",
+  Elicitation = "elicitation",
+  PlanReview = "planReview",
+  ShellAuthentication = "shellAuthentication",
 }
 
 /**
@@ -24,34 +24,43 @@ export const enum ChatInputRequestPurpose {
  * carried verbatim through the protocol as JSON, so an extra bag survives the
  * round-trip.
  */
-type ChatInputRequestWithMeta = ChatInputRequest & { _meta?: Record<string, unknown> };
+type ChatInputRequestWithMeta = ChatInputRequest & {
+  _meta?: Record<string, unknown>;
+};
 
-const PURPOSE_META_KEY = 'purpose';
+const PURPOSE_META_KEY = "purpose";
 
-function isChatInputRequestPurpose(value: unknown): value is ChatInputRequestPurpose {
-	return (
-		value === ChatInputRequestPurpose.AskUser ||
-		value === ChatInputRequestPurpose.Elicitation ||
-		value === ChatInputRequestPurpose.PlanReview ||
-		value === ChatInputRequestPurpose.ShellAuthentication
-	);
+function isChatInputRequestPurpose(
+  value: unknown,
+): value is ChatInputRequestPurpose {
+  return (
+    value === ChatInputRequestPurpose.AskUser ||
+    value === ChatInputRequestPurpose.Elicitation ||
+    value === ChatInputRequestPurpose.PlanReview ||
+    value === ChatInputRequestPurpose.ShellAuthentication
+  );
 }
 
 /** Reads the purpose an input request was created with, if it was classified. */
-export function readChatInputRequestPurpose(request: ChatInputRequest): ChatInputRequestPurpose | undefined {
-	const meta = (request as ChatInputRequestWithMeta)._meta;
-	if (!meta) {
-		return undefined;
-	}
-	const purpose = meta[PURPOSE_META_KEY];
-	return isChatInputRequestPurpose(purpose) ? purpose : undefined;
+export function readChatInputRequestPurpose(
+  request: ChatInputRequest,
+): ChatInputRequestPurpose | undefined {
+  const meta = (request as ChatInputRequestWithMeta)._meta;
+  if (!meta) {
+    return undefined;
+  }
+  const purpose = meta[PURPOSE_META_KEY];
+  return isChatInputRequestPurpose(purpose) ? purpose : undefined;
 }
 
 /** Returns a copy of `request` classified with `purpose`. */
-export function withChatInputRequestPurpose<T extends ChatInputRequest>(request: T, purpose: ChatInputRequestPurpose): T {
-	const meta = (request as ChatInputRequestWithMeta)._meta;
-	return {
-		...request,
-		_meta: { ...meta, [PURPOSE_META_KEY]: purpose }
-	};
+export function withChatInputRequestPurpose<T extends ChatInputRequest>(
+  request: T,
+  purpose: ChatInputRequestPurpose,
+): T {
+  const meta = (request as ChatInputRequestWithMeta)._meta;
+  return {
+    ...request,
+    _meta: { ...meta, [PURPOSE_META_KEY]: purpose },
+  };
 }

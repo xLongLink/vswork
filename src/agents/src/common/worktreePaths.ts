@@ -3,27 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename } from '@vswork/core/common/path.js';
-import { basename as resourceBasename, dirname, isEqual, isEqualOrParent, joinPath, normalizePath } from '@vswork/core/common/resources.js';
-import { URI } from '@vswork/core/common/uri.js';
+import { basename } from "@vswork/core/common/path.js";
+import {
+  basename as resourceBasename,
+  dirname,
+  isEqual,
+  isEqualOrParent,
+  joinPath,
+  normalizePath,
+} from "@vswork/core/common/resources.js";
+import { URI } from "@vswork/core/common/uri.js";
 
 /** Branch-name prefix for worktree-isolated agent sessions. */
-export const AGENT_BRANCH_PREFIX = 'agents/';
+export const AGENT_BRANCH_PREFIX = "agents/";
 
 /** Whether a branch uses the legacy agent namespace without a preceding configured prefix. */
 export function isUnprefixedAgentWorktreeBranch(branch: string): boolean {
-	return branch.lastIndexOf(AGENT_BRANCH_PREFIX) === 0;
+  return branch.lastIndexOf(AGENT_BRANCH_PREFIX) === 0;
 }
 
 /**
  * Recognizes legacy unprefixed branches, or prefixed branches whose generated name matches the recorded worktree directory.
  * Legacy records lack a separate prefix, so prefixed branches must retain their creation-time directory name.
  */
-export function isAgentWorktreeBranch(branch: string, worktree: URI, repositoryRoot: URI): boolean {
-	if (isUnprefixedAgentWorktreeBranch(branch)) {
-		return true;
-	}
-	return isEqual(getRepositoryRootFromWorktree(worktree), repositoryRoot) && branch.endsWith(`${AGENT_BRANCH_PREFIX}${resourceBasename(worktree)}`);
+export function isAgentWorktreeBranch(
+  branch: string,
+  worktree: URI,
+  repositoryRoot: URI,
+): boolean {
+  if (isUnprefixedAgentWorktreeBranch(branch)) {
+    return true;
+  }
+  return (
+    isEqual(getRepositoryRootFromWorktree(worktree), repositoryRoot) &&
+    branch.endsWith(`${AGENT_BRANCH_PREFIX}${resourceBasename(worktree)}`)
+  );
 }
 
 /**
@@ -36,7 +50,11 @@ export function isAgentWorktreeBranch(branch: string, worktree: URI, repositoryR
  * eligible to inherit trust from its base repository).
  */
 export function getWorktreesRoot(repositoryRoot: URI): URI {
-	return URI.joinPath(repositoryRoot, '..', `${basename(repositoryRoot.fsPath)}.worktrees`);
+  return URI.joinPath(
+    repositoryRoot,
+    "..",
+    `${basename(repositoryRoot.fsPath)}.worktrees`,
+  );
 }
 
 /**
@@ -51,10 +69,16 @@ export function getWorktreesRoot(repositoryRoot: URI): URI {
  * worktree under it. Paths are normalized first so an equivalent spelling of the
  * container (e.g. a trailing `.`) cannot slip past the strict-descendant check.
  */
-export function isWorktreeUnderRepository(candidate: URI, repositoryRoot: URI): boolean {
-	const worktreesRoot = normalizePath(getWorktreesRoot(repositoryRoot));
-	const normalizedCandidate = normalizePath(candidate);
-	return isEqualOrParent(normalizedCandidate, worktreesRoot) && !isEqual(normalizedCandidate, worktreesRoot);
+export function isWorktreeUnderRepository(
+  candidate: URI,
+  repositoryRoot: URI,
+): boolean {
+  const worktreesRoot = normalizePath(getWorktreesRoot(repositoryRoot));
+  const normalizedCandidate = normalizePath(candidate);
+  return (
+    isEqualOrParent(normalizedCandidate, worktreesRoot) &&
+    !isEqual(normalizedCandidate, worktreesRoot)
+  );
 }
 
 /**
@@ -65,12 +89,14 @@ export function isWorktreeUnderRepository(candidate: URI, repositoryRoot: URI): 
  * so it applies to mapped remote URIs as well.
  */
 export function getRepositoryRootFromWorktree(worktree: URI): URI | undefined {
-	const worktreesRoot = dirname(worktree);
-	const worktreesRootName = resourceBasename(worktreesRoot);
-	const suffix = '.worktrees';
-	if (!worktreesRootName.endsWith(suffix) || isEqual(worktreesRoot, worktree)) {
-		return undefined;
-	}
-	const repositoryName = worktreesRootName.slice(0, -suffix.length);
-	return repositoryName ? joinPath(dirname(worktreesRoot), repositoryName) : undefined;
+  const worktreesRoot = dirname(worktree);
+  const worktreesRootName = resourceBasename(worktreesRoot);
+  const suffix = ".worktrees";
+  if (!worktreesRootName.endsWith(suffix) || isEqual(worktreesRoot, worktree)) {
+    return undefined;
+  }
+  const repositoryName = worktreesRootName.slice(0, -suffix.length);
+  return repositoryName
+    ? joinPath(dirname(worktreesRoot), repositoryName)
+    : undefined;
 }

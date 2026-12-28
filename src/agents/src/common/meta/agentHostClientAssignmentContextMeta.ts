@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-	AgentHostClientAssignmentContextMetaKey,
-	ClientAssignmentContextChangedNotification,
-	readAgentHostClientAssignmentContext,
-	readClientAssignmentContextChangedParams,
-	servesAgentHostClientAssignmentContext,
-	withAgentHostClientAssignmentContext,
-	type IClientAssignmentContextChangedParams
-} from './vscode/agentHostClientAssignmentContextMeta.js';
+  AgentHostClientAssignmentContextMetaKey,
+  ClientAssignmentContextChangedNotification,
+  readAgentHostClientAssignmentContext,
+  readClientAssignmentContextChangedParams,
+  servesAgentHostClientAssignmentContext,
+  withAgentHostClientAssignmentContext,
+  type IClientAssignmentContextChangedParams,
+} from "./vscode/agentHostClientAssignmentContextMeta.js";

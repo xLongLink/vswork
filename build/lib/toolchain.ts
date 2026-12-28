@@ -3,10 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 
 export function getPinnedBunVersion(root: string): string {
-	const { packageManager } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-	return /^bun@(\d+\.\d+\.\d+)$/.exec(packageManager)?.[1] ?? '';
+  const { packageManager } = JSON.parse(
+    fs.readFileSync(path.join(root, "package.json"), "utf8"),
+  );
+  return /^bun@(\d+\.\d+\.\d+)$/.exec(packageManager)?.[1] ?? "";
 }

@@ -3,60 +3,78 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { ResourceMap } from '@vswork/core/common/map.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { mock } from '@vswork/core/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { PastePayload } from '@vswork/editor/browser/editorBrowser.js';
-import { CursorsController } from '@vswork/editor/common/cursor/cursor.js';
-import { Handler, ITriggerEditorOperationEvent } from '@vswork/editor/common/editorCommon.js';
-import { NotebookMultiCursorController } from '../../../browser/contrib/multicursor/notebookMulticursor.js';
-import { ICellViewModel } from '../../../browser/notebookBrowser.js';
+import assert from "assert";
+import { ResourceMap } from "@vswork/core/common/map.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { mock } from "@vswork/core/test/common/mock.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { PastePayload } from "@vswork/editor/browser/editorBrowser.js";
+import { CursorsController } from "@vswork/editor/common/cursor/cursor.js";
+import {
+  Handler,
+  ITriggerEditorOperationEvent,
+} from "@vswork/editor/common/editorCommon.js";
+import { NotebookMultiCursorController } from "../../../browser/contrib/multicursor/notebookMulticursor.js";
+import { ICellViewModel } from "../../../browser/notebookBrowser.js";
 
 interface TestNotebookMultiCursorController {
-	handleEditorOperationEvent(event: ITriggerEditorOperationEvent): void;
+  handleEditorOperationEvent(event: ITriggerEditorOperationEvent): void;
 }
 
-suite('NotebookMultiCursorController', () => {
-	ensureNoDisposablesAreLeakedInTestSuite();
+suite("NotebookMultiCursorController", () => {
+  ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('forwards block paste to mirrored cells', () => {
-		const anchorCell = new (class extends mock<ICellViewModel>() {
-			override readonly handle = 1;
-			override readonly uri = URI.parse('test:///notebook/cell1');
-		})();
-		const mirroredCell = new (class extends mock<ICellViewModel>() {
-			override readonly handle = 2;
-			override readonly uri = URI.parse('test:///notebook/cell2');
-		})();
-		const mirroredController: CursorsController = Object.create(CursorsController.prototype);
-		let mirroredIsBlock: boolean | undefined;
-		mirroredController.paste = (_eventsCollector, _text, _pasteOnNewLine, _multicursorText, _source, isBlock) => {
-			mirroredIsBlock = isBlock;
-		};
+  test("forwards block paste to mirrored cells", () => {
+    const anchorCell = new (class extends mock<ICellViewModel>() {
+      override readonly handle = 1;
+      override readonly uri = URI.parse("test:///notebook/cell1");
+    })();
+    const mirroredCell = new (class extends mock<ICellViewModel>() {
+      override readonly handle = 2;
+      override readonly uri = URI.parse("test:///notebook/cell2");
+    })();
+    const mirroredController: CursorsController = Object.create(
+      CursorsController.prototype,
+    );
+    let mirroredIsBlock: boolean | undefined;
+    mirroredController.paste = (
+      _eventsCollector,
+      _text,
+      _pasteOnNewLine,
+      _multicursorText,
+      _source,
+      isBlock,
+    ) => {
+      mirroredIsBlock = isBlock;
+    };
 
-		const cursorsControllers = new ResourceMap<CursorsController>();
-		cursorsControllers.set(mirroredCell.uri, mirroredController);
-		const controller: TestNotebookMultiCursorController = Object.assign(Object.create(NotebookMultiCursorController.prototype), {
-			anchorCell: [anchorCell, Object.create(null)],
-			trackedCells: [{ cellViewModel: anchorCell }, { cellViewModel: mirroredCell }],
-			cursorsControllers
-		});
+    const cursorsControllers = new ResourceMap<CursorsController>();
+    cursorsControllers.set(mirroredCell.uri, mirroredController);
+    const controller: TestNotebookMultiCursorController = Object.assign(
+      Object.create(NotebookMultiCursorController.prototype),
+      {
+        anchorCell: [anchorCell, Object.create(null)],
+        trackedCells: [
+          { cellViewModel: anchorCell },
+          { cellViewModel: mirroredCell },
+        ],
+        cursorsControllers,
+      },
+    );
 
-		const event: ITriggerEditorOperationEvent = {
-			handlerId: Handler.Paste,
-			payload: {
-				text: 'A\nBC\nD',
-				pasteOnNewLine: false,
-				multicursorText: ['A', 'BC', 'D'],
-				mode: null,
-				isBlock: true
-			} satisfies PastePayload,
-			source: 'keyboard'
-		};
-		controller.handleEditorOperationEvent(event);
+    const event: ITriggerEditorOperationEvent = {
+      handlerId: Handler.Paste,
+      payload: {
+        text: "A\nBC\nD",
+        pasteOnNewLine: false,
+        multicursorText: ["A", "BC", "D"],
+        mode: null,
+        isBlock: true,
+      } satisfies PastePayload,
+      source: "keyboard",
+    };
+    controller.handleEditorOperationEvent(event);
 
-		assert.strictEqual(mirroredIsBlock, true);
-	});
+    assert.strictEqual(mirroredIsBlock, true);
+  });
 });

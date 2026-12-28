@@ -3,41 +3,47 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { toDisposable } from '@vswork/core/common/lifecycle.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { NullLogService } from '@vswork/platform/log/common/log.js';
-import { FocusTracker } from '../../../browser/controller/editContext/native/nativeEditContextUtils.js';
-import { registerTestIframe } from '@vswork/core/test/browser/testWindow.js';
+import assert from "assert";
+import { toDisposable } from "@vswork/core/common/lifecycle.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { NullLogService } from "@vswork/platform/log/common/log.js";
+import { FocusTracker } from "../../../browser/controller/editContext/native/nativeEditContextUtils.js";
+import { registerTestIframe } from "@vswork/core/test/browser/testWindow.js";
 
-suite('NativeEditContextUtils', () => {
-	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite("NativeEditContextUtils", () => {
+  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('tracks focus in the DOM node owner document', () => {
-		const iframe = document.createElement('iframe');
-		document.body.appendChild(iframe);
-		disposables.add(toDisposable(() => iframe.remove()));
-		disposables.add(registerTestIframe(iframe));
+  test("tracks focus in the DOM node owner document", () => {
+    const iframe = document.createElement("iframe");
+    document.body.appendChild(iframe);
+    disposables.add(toDisposable(() => iframe.remove()));
+    disposables.add(registerTestIframe(iframe));
 
-		const target = iframe.contentDocument!.createElement('div');
-		target.tabIndex = 0;
-		iframe.contentDocument!.body.appendChild(target);
+    const target = iframe.contentDocument!.createElement("div");
+    target.tabIndex = 0;
+    iframe.contentDocument!.body.appendChild(target);
 
-		let focused = false;
-		const tracker = disposables.add(new FocusTracker(new NullLogService(), target, value => (focused = value)));
-		tracker.focus();
+    let focused = false;
+    const tracker = disposables.add(
+      new FocusTracker(
+        new NullLogService(),
+        target,
+        (value) => (focused = value),
+      ),
+    );
+    tracker.focus();
 
-		assert.deepStrictEqual(
-			{
-				activeElement: iframe.contentDocument!.activeElement === target,
-				focused,
-				trackerFocused: tracker.isFocused
-			},
-			{
-				activeElement: true,
-				focused: true,
-				trackerFocused: true
-			}
-		);
-	});
+    assert.deepStrictEqual(
+      {
+        activeElement: iframe.contentDocument!.activeElement === target,
+        focused,
+        trackerFocused: tracker.isFocused,
+      },
+      {
+        activeElement: true,
+        focused: true,
+        trackerFocused: true,
+      },
+    );
+  });
 });

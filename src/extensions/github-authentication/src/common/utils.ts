@@ -3,13 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EventEmitter, Event, Disposable } from 'vscode';
+import { EventEmitter, Event, Disposable } from "vscode";
 
 export interface PromiseAdapter<T, U> {
-	(value: T, resolve: (value: U | PromiseLike<U>) => void, reject: (reason: any) => void): any;
+  (
+    value: T,
+    resolve: (value: U | PromiseLike<U>) => void,
+    reject: (reason: any) => void,
+  ): any;
 }
 
-const passthrough = (value: any, resolve: (value?: any) => void) => resolve(value);
+const passthrough = (value: any, resolve: (value?: any) => void) =>
+  resolve(value);
 
 /**
  * Return a promise that resolves with the next emitted event, or with some future
@@ -25,73 +30,76 @@ const passthrough = (value: any, resolve: (value?: any) => void) => resolve(valu
  * @param adapter controls resolution of the returned promise
  * @returns a promise that resolves or rejects as specified by the adapter
  */
-export function promiseFromEvent<T, U>(event: Event<T>, adapter: PromiseAdapter<T, U> = passthrough): { promise: Promise<U>; cancel: EventEmitter<void> } {
-	let subscription: Disposable;
-	const cancel = new EventEmitter<void>();
-	return {
-		promise: new Promise<U>((resolve, reject) => {
-			cancel.event(_ => reject('Cancelled'));
-			subscription = event((value: T) => {
-				try {
-					Promise.resolve(adapter(value, resolve, reject)).catch(reject);
-				} catch (error) {
-					reject(error);
-				}
-			});
-		}).then(
-			(result: U) => {
-				subscription.dispose();
-				return result;
-			},
-			error => {
-				subscription.dispose();
-				throw error;
-			}
-		),
-		cancel
-	};
+export function promiseFromEvent<T, U>(
+  event: Event<T>,
+  adapter: PromiseAdapter<T, U> = passthrough,
+): { promise: Promise<U>; cancel: EventEmitter<void> } {
+  let subscription: Disposable;
+  const cancel = new EventEmitter<void>();
+  return {
+    promise: new Promise<U>((resolve, reject) => {
+      cancel.event((_) => reject("Cancelled"));
+      subscription = event((value: T) => {
+        try {
+          Promise.resolve(adapter(value, resolve, reject)).catch(reject);
+        } catch (error) {
+          reject(error);
+        }
+      });
+    }).then(
+      (result: U) => {
+        subscription.dispose();
+        return result;
+      },
+      (error) => {
+        subscription.dispose();
+        throw error;
+      },
+    ),
+    cancel,
+  };
 }
 
 export function arrayEquals<T>(
-	one: ReadonlyArray<T> | undefined,
-	other: ReadonlyArray<T> | undefined,
-	itemEquals: (a: T, b: T) => boolean = (a, b) => a === b
+  one: ReadonlyArray<T> | undefined,
+  other: ReadonlyArray<T> | undefined,
+  itemEquals: (a: T, b: T) => boolean = (a, b) => a === b,
 ): boolean {
-	if (one === other) {
-		return true;
-	}
+  if (one === other) {
+    return true;
+  }
 
-	if (!one || !other) {
-		return false;
-	}
+  if (!one || !other) {
+    return false;
+  }
 
-	if (one.length !== other.length) {
-		return false;
-	}
+  if (one.length !== other.length) {
+    return false;
+  }
 
-	for (let i = 0, len = one.length; i < len; i++) {
-		if (!itemEquals(one[i], other[i])) {
-			return false;
-		}
-	}
+  for (let i = 0, len = one.length; i < len; i++) {
+    if (!itemEquals(one[i], other[i])) {
+      return false;
+    }
+  }
 
-	return true;
+  return true;
 }
 
 export class StopWatch {
-	private _startTime: number = Date.now();
-	private _stopTime: number = -1;
+  private _startTime: number = Date.now();
+  private _stopTime: number = -1;
 
-	public stop(): void {
-		this._stopTime = Date.now();
-	}
+  public stop(): void {
+    this._stopTime = Date.now();
+  }
 
-	public elapsed(): number {
-		if (this._stopTime !== -1) {
-			return this._stopTime - this._startTime;
-		}
-		return Date.now() - this._startTime;
-	}
+  public elapsed(): number {
+    if (this._stopTime !== -1) {
+      return this._stopTime - this._startTime;
+    }
+    return Date.now() - this._startTime;
+  }
 }
 
 /**
@@ -99,12 +107,12 @@ export class StopWatch {
  * next. The same as `Sequencer` in `src/vs/base/common/async.ts`.
  */
 export class Sequencer {
-	private current: Promise<unknown> = Promise.resolve(null);
+  private current: Promise<unknown> = Promise.resolve(null);
 
-	queue<T>(promiseTask: () => Promise<T>): Promise<T> {
-		return (this.current = this.current.then(
-			() => promiseTask(),
-			() => promiseTask()
-		));
-	}
+  queue<T>(promiseTask: () => Promise<T>): Promise<T> {
+    return (this.current = this.current.then(
+      () => promiseTask(),
+      () => promiseTask(),
+    ));
+  }
 }
