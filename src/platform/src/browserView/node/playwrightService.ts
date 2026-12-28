@@ -593,7 +593,8 @@ class PlaywrightSession extends Disposable {
       );
     }
 
-    let result, error;
+    let result;
+    let error;
     try {
       result = await this._runAgainstPage(pageId, wrappedCallback);
     } catch (err: unknown) {
@@ -715,7 +716,8 @@ class PlaywrightSession extends Disposable {
       return promise;
     });
 
-    let result, error;
+    let result;
+    let error;
     let interrupted = false;
 
     try {

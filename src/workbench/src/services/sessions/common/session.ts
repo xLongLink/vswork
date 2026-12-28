@@ -1605,8 +1605,8 @@ export function sessionFileChangesEqual(
   }
 
   for (let i = 0; i < a.length; i++) {
-    const x = a[i],
-      y = b[i];
+    const x = a[i];
+    const y = b[i];
     if (x === y) {
       continue;
     }

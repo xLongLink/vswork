@@ -246,11 +246,11 @@ class TestExtensionGalleryManifestService implements IExtensionGalleryManifestSe
 
 suite("Extension Gallery Service", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-  let fileService: IFileService,
-    environmentService: IEnvironmentService,
-    storageService: IStorageService,
-    productService: IProductService,
-    configurationService: IConfigurationService;
+  let fileService: IFileService;
+  let environmentService: IEnvironmentService;
+  let storageService: IStorageService;
+  let productService: IProductService;
+  let configurationService: IConfigurationService;
 
   setup(() => {
     const serviceMachineIdResource = joinPath(

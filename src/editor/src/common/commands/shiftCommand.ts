@@ -163,8 +163,8 @@ export class ShiftCommand implements ICommand {
       }
 
       // keep track of previous line's "miss-alignment"
-      let previousLineExtraSpaces = 0,
-        extraSpaces = 0;
+      let previousLineExtraSpaces = 0;
+      let extraSpaces = 0;
       for (
         let lineNumber = startLine;
         lineNumber <= endLine;

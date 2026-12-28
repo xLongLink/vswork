@@ -199,9 +199,9 @@ export class ExtensionService
   private async _scanWebExtensions(): Promise<IExtensionDescription[]> {
     if (!this._scanWebExtensionsPromise) {
       this._scanWebExtensionsPromise = (async () => {
-        const system: IExtensionDescription[] = [],
-          user: IExtensionDescription[] = [],
-          development: IExtensionDescription[] = [];
+        const system: IExtensionDescription[] = [];
+        const user: IExtensionDescription[] = [];
+        const development: IExtensionDescription[] = [];
         try {
           await Promise.all([
             this._webExtensionsScannerService

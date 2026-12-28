@@ -632,9 +632,9 @@ registerAction2(
       }
 
       const historyItem = historyItems[0];
-      let title: string | undefined,
-        historyItemId: string | undefined,
-        historyItemParentId: string | undefined;
+      let title: string | undefined;
+      let historyItemId: string | undefined;
+      let historyItemParentId: string | undefined;
 
       if (
         historyItemRemoteRef &&
@@ -1747,7 +1747,8 @@ export class SCMHistoryTreeDataSource
       const historyItemViewModel = inputOrElement.historyItemViewModel;
       const historyItem = historyItemViewModel.historyItem;
 
-      let historyItemId: string, historyItemParentId: string | undefined;
+      let historyItemId: string;
+      let historyItemParentId: string | undefined;
 
       if (
         historyItemViewModel.kind === "incoming-changes" ||

@@ -175,7 +175,8 @@ export class ModePickerActionItem extends ChatInputPickerActionViewItem {
       const toolbarActions: IAction[] = [];
       if (mode.kind === ChatModeKind.Agent && !isDisabledViaPolicy) {
         if (mode.uri) {
-          let label, icon;
+          let label;
+          let icon;
           if (mode.source?.storage === PromptsStorage.extension) {
             icon = Codicon.file;
             label = localize(

@@ -180,10 +180,10 @@ export class ExtHostDocumentData extends MirrorTextModel {
       );
     }
 
-    const lineEnding = this._eol,
-      startLineIndex = range.start.line,
-      endLineIndex = range.end.line,
-      resultLines: string[] = [];
+    const lineEnding = this._eol;
+    const startLineIndex = range.start.line;
+    const endLineIndex = range.end.line;
+    const resultLines: string[] = [];
 
     resultLines.push(
       this._lines[startLineIndex].substring(range.start.character),

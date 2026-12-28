@@ -403,8 +403,8 @@ function parseRange(
 ): { start: number; end: number } | undefined {
   const match = strRange.match(/^(\d+)-(\d+)$/);
   if (match) {
-    const start = parseInt(match[1], 10),
-      end = parseInt(match[2], 10);
+    const start = parseInt(match[1], 10);
+    const end = parseInt(match[2], 10);
     if (start > 0 && start <= end && end <= 65535) {
       return { start, end };
     }

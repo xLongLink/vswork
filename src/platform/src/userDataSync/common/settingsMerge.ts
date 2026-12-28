@@ -42,8 +42,8 @@ export function getIgnoredSettings(
   } else {
     value = getIgnoredSettingsFromConfig(configurationService);
   }
-  const added: string[] = [],
-    removed: string[] = [...getDisallowedIgnoredSettings()];
+  const added: string[] = [];
+  const removed: string[] = [...getDisallowedIgnoredSettings()];
   if (Array.isArray(value)) {
     for (const key of value) {
       if (key.startsWith("-")) {

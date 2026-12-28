@@ -249,8 +249,8 @@ export function rtrim(haystack: string, needle: string): string {
     return haystack;
   }
 
-  const needleLen = needle.length,
-    haystackLen = haystack.length;
+  const needleLen = needle.length;
+  const haystackLen = haystack.length;
 
   if (needleLen === 1) {
     let end = haystackLen;

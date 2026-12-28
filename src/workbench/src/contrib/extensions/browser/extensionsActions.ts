@@ -2388,10 +2388,10 @@ export class ManageExtensionAction extends DropDownExtensionAction {
       this.contextKeyService,
       this.instantiationService,
     );
-    const themeActions: IAction[] = [],
-      installActions: IAction[] = [],
-      updateActions: IAction[] = [],
-      otherActionGroups: IAction[][] = [];
+    const themeActions: IAction[] = [];
+    const installActions: IAction[] = [];
+    const updateActions: IAction[] = [];
+    const otherActionGroups: IAction[][] = [];
     for (const [group, actions] of contextMenuActionsGroups) {
       if (group === INSTALL_ACTIONS_GROUP) {
         installActions.push(

@@ -79,17 +79,17 @@ suite("ExtensionStorageMigration", () => {
   });
 
   test("migrate extension storage", async () => {
-    const fromExtensionId = "pub.from",
-      toExtensionId = "pub.to",
-      storageMigratedKey = `extensionStorage.migrate.${fromExtensionId}-${toExtensionId}`;
+    const fromExtensionId = "pub.from";
+    const toExtensionId = "pub.to";
+    const storageMigratedKey = `extensionStorage.migrate.${fromExtensionId}-${toExtensionId}`;
     const extensionStorageService = instantiationService.get(
-        IExtensionStorageService,
-      ),
-      fileService = instantiationService.get(IFileService),
-      storageService = instantiationService.get(IStorageService),
-      userDataProfilesService = instantiationService.get(
-        IUserDataProfilesService,
-      );
+      IExtensionStorageService,
+    );
+    const fileService = instantiationService.get(IFileService);
+    const storageService = instantiationService.get(IStorageService);
+    const userDataProfilesService = instantiationService.get(
+      IUserDataProfilesService,
+    );
 
     extensionStorageService.setExtensionState(
       fromExtensionId,
@@ -189,17 +189,17 @@ suite("ExtensionStorageMigration", () => {
   });
 
   test("migrate extension storage when does not exist", async () => {
-    const fromExtensionId = "pub.from",
-      toExtensionId = "pub.to",
-      storageMigratedKey = `extensionStorage.migrate.${fromExtensionId}-${toExtensionId}`;
+    const fromExtensionId = "pub.from";
+    const toExtensionId = "pub.to";
+    const storageMigratedKey = `extensionStorage.migrate.${fromExtensionId}-${toExtensionId}`;
     const extensionStorageService = instantiationService.get(
-        IExtensionStorageService,
-      ),
-      fileService = instantiationService.get(IFileService),
-      storageService = instantiationService.get(IStorageService),
-      userDataProfilesService = instantiationService.get(
-        IUserDataProfilesService,
-      );
+      IExtensionStorageService,
+    );
+    const fileService = instantiationService.get(IFileService);
+    const storageService = instantiationService.get(IStorageService);
+    const userDataProfilesService = instantiationService.get(
+      IUserDataProfilesService,
+    );
 
     await migrateExtensionStorage(
       fromExtensionId,

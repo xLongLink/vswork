@@ -1296,9 +1296,9 @@ suite("Event utils", () => {
     test("once", () => {
       const emitter = ds.add(new Emitter<void>());
 
-      let counter1 = 0,
-        counter2 = 0,
-        counter3 = 0;
+      let counter1 = 0;
+      let counter2 = 0;
+      let counter3 = 0;
 
       const listener1 = emitter.event(() => counter1++);
       const listener2 = Event.once(emitter.event)(() => counter2++);

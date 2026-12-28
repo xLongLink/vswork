@@ -11,11 +11,11 @@ suite("Collections", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   test("groupBy", () => {
-    const group1 = "a",
-      group2 = "b";
-    const value1 = 1,
-      value2 = 2,
-      value3 = 3;
+    const group1 = "a";
+    const group2 = "b";
+    const value1 = 1;
+    const value2 = 2;
+    const value3 = 3;
     const source = [
       { key: group1, value: value1 },
       { key: group1, value: value2 },

@@ -1726,8 +1726,8 @@ class MultiRunTestDecoration
       return tests.filter((e) => labelCount.get(e.currentLabel)! > 1);
     };
 
-    let conflicts,
-      hasParent = true;
+    let conflicts;
+    let hasParent = true;
     while ((conflicts = getLabelConflicts(testItems)).length && hasParent) {
       for (const conflict of conflicts) {
         if (conflict.parent) {

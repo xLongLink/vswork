@@ -1268,8 +1268,8 @@ class Extensions extends Disposable {
     galleryExtensions: IGalleryExtension[],
   ): [Extension, IGalleryExtension][] {
     const mappedExtensions: [Extension, IGalleryExtension][] = [];
-    const byUUID = new Map<string, IGalleryExtension>(),
-      byID = new Map<string, IGalleryExtension>();
+    const byUUID = new Map<string, IGalleryExtension>();
+    const byID = new Map<string, IGalleryExtension>();
     for (const gallery of galleryExtensions) {
       byUUID.set(gallery.identifier.uuid, gallery);
       byID.set(gallery.identifier.id.toLowerCase(), gallery);
@@ -1386,9 +1386,9 @@ class Extensions extends Disposable {
         if (extensions.length === 1) {
           result.push(extensions[0]);
         } else {
-          let workspaceExtension: ILocalExtension | undefined,
-            userExtension: ILocalExtension | undefined,
-            systemExtension: ILocalExtension | undefined;
+          let workspaceExtension: ILocalExtension | undefined;
+          let userExtension: ILocalExtension | undefined;
+          let systemExtension: ILocalExtension | undefined;
           for (const extension of extensions) {
             if (extension.isWorkspaceScoped) {
               workspaceExtension = extension;

@@ -393,7 +393,8 @@ export function comparePaths(
 
   const lastOne = oneParts.length - 1;
   const lastOther = otherParts.length - 1;
-  let endOne: boolean, endOther: boolean;
+  let endOne: boolean;
+  let endOther: boolean;
 
   for (let i = 0; ; i++) {
     endOne = lastOne === i;

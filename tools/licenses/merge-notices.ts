@@ -76,7 +76,9 @@ function parseNoticeFile(filePath: string): NoticeEntry[] {
     }
 
     const match = headerLine.match(/^(.+?)\s+([\d][^\s]*)\s+-\s+(.+)$/);
-    let name: string, version: string, license: string;
+    let name: string;
+    let version: string;
+    let license: string;
     let url = "";
 
     if (match) {

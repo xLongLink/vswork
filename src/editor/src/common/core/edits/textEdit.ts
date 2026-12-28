@@ -407,7 +407,8 @@ export class TextEdit {
         ensureHead();
 
         if (headIsInfinite) {
-          let distLine: number, distCol: number;
+          let distLine: number;
+          let distCol: number;
           if (currentPosInS1Line === r2Start.lineNumber) {
             distLine = 0;
             distCol = r2Start.column - currentPosInS1Col;
@@ -428,7 +429,8 @@ export class TextEdit {
           break;
         }
 
-        let headEndInS1Line: number, headEndInS1Col: number;
+        let headEndInS1Line: number;
+        let headEndInS1Col: number;
         if (headLengthLine === 0) {
           headEndInS1Line = currentPosInS1Line;
           headEndInS1Col = currentPosInS1Col + headLengthCol;
@@ -445,7 +447,8 @@ export class TextEdit {
         }
 
         if (r2StartIsBeforeHeadEnd) {
-          let splitLenLine: number, splitLenCol: number;
+          let splitLenLine: number;
+          let splitLenCol: number;
           if (currentPosInS1Line === r2Start.lineNumber) {
             splitLenLine = 0;
             splitLenCol = r2Start.column - currentPosInS1Col;
@@ -454,7 +457,8 @@ export class TextEdit {
             splitLenCol = r2Start.column - 1;
           }
 
-          let remainingLenLine: number, remainingLenCol: number;
+          let remainingLenLine: number;
+          let remainingLenCol: number;
           if (splitLenLine === headLengthLine) {
             remainingLenLine = 0;
             remainingLenCol = headLengthCol - splitLenCol;
@@ -484,7 +488,8 @@ export class TextEdit {
             headSrcRangeStartLine = headSrcRangeEndLine;
             headSrcRangeStartCol = headSrcRangeEndCol;
           } else {
-            let splitPosLine: number, splitPosCol: number;
+            let splitPosLine: number;
+            let splitPosCol: number;
             if (splitLenLine === 0) {
               splitPosLine = headSrcRangeStartLine;
               splitPosCol = headSrcRangeStartCol + splitLenCol;
@@ -538,7 +543,8 @@ export class TextEdit {
         ensureHead();
 
         if (headIsInfinite) {
-          let distLine: number, distCol: number;
+          let distLine: number;
+          let distCol: number;
           if (currentPosInS1Line === r2End.lineNumber) {
             distLine = 0;
             distCol = r2End.column - currentPosInS1Col;
@@ -547,7 +553,8 @@ export class TextEdit {
             distCol = r2End.column - 1;
           }
 
-          let rangeInS0EndLine: number, rangeInS0EndCol: number;
+          let rangeInS0EndLine: number;
+          let rangeInS0EndCol: number;
           if (distLine === 0) {
             rangeInS0EndLine = headSrcRangeStartLine;
             rangeInS0EndCol = headSrcRangeStartCol + distCol;
@@ -571,7 +578,8 @@ export class TextEdit {
           break;
         }
 
-        let headEndInS1Line: number, headEndInS1Col: number;
+        let headEndInS1Line: number;
+        let headEndInS1Col: number;
         if (headLengthLine === 0) {
           headEndInS1Line = currentPosInS1Line;
           headEndInS1Col = currentPosInS1Col + headLengthCol;
@@ -588,7 +596,8 @@ export class TextEdit {
         }
 
         if (r2EndIsBeforeHeadEnd) {
-          let splitLenLine: number, splitLenCol: number;
+          let splitLenLine: number;
+          let splitLenCol: number;
           if (currentPosInS1Line === r2End.lineNumber) {
             splitLenLine = 0;
             splitLenCol = r2End.column - currentPosInS1Col;
@@ -597,7 +606,8 @@ export class TextEdit {
             splitLenCol = r2End.column - 1;
           }
 
-          let remainingLenLine: number, remainingLenCol: number;
+          let remainingLenLine: number;
+          let remainingLenCol: number;
           if (splitLenLine === headLengthLine) {
             remainingLenLine = 0;
             remainingLenCol = headLengthCol - splitLenCol;
@@ -622,7 +632,8 @@ export class TextEdit {
             headSrcRangeStartLine = headSrcRangeEndLine;
             headSrcRangeStartCol = headSrcRangeEndCol;
           } else {
-            let splitPosLine: number, splitPosCol: number;
+            let splitPosLine: number;
+            let splitPosCol: number;
             if (splitLenLine === 0) {
               splitPosLine = headSrcRangeStartLine;
               splitPosCol = headSrcRangeStartCol + splitLenCol;

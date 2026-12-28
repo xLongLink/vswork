@@ -106,7 +106,10 @@ export class Rect {
     bottom?: number,
     left?: number,
   ): Rect {
-    let marginLeft, marginRight, marginTop, marginBottom;
+    let marginLeft;
+    let marginRight;
+    let marginTop;
+    let marginBottom;
 
     // Single margin value
     if (

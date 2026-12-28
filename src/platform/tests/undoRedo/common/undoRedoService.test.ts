@@ -171,12 +171,12 @@ suite("UndoRedoService", () => {
       })(),
     );
 
-    let undoCall1 = 0,
-      undoCall11 = 0,
-      undoCall12 = 0;
-    let redoCall1 = 0,
-      redoCall11 = 0,
-      redoCall12 = 0;
+    let undoCall1 = 0;
+    let undoCall11 = 0;
+    let undoCall12 = 0;
+    let redoCall1 = 0;
+    let redoCall11 = 0;
+    let redoCall12 = 0;
     const element1: IUndoRedoElement = {
       type: UndoRedoElementType.Workspace,
       resources: [resource1, resource2],

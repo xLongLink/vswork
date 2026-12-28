@@ -1216,7 +1216,8 @@ export class JoinLinesAction extends EditorAction {
       const startLineNumber = selection.startLineNumber;
       const startColumn = 1;
       let columnDeltaOffset = 0;
-      let endLineNumber: number, endColumn: number;
+      let endLineNumber: number;
+      let endColumn: number;
 
       const selectionEndPositionOffset =
         model.getLineLength(selection.endLineNumber) - selection.endColumn;

@@ -56,7 +56,8 @@ class TestEnvironmentService extends AbstractNativeEnvironmentService {
 suite("UserDataProfileMainService", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
   let testObject: UserDataProfilesMainService;
-  let environmentService: TestEnvironmentService, stateService: StateService;
+  let environmentService: TestEnvironmentService;
+  let stateService: StateService;
 
   setup(async () => {
     const logService = new NullLogService();

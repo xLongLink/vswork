@@ -841,7 +841,9 @@ class DecorationCSSRules {
 
   private _buildCSS(): void {
     const options = this._providerArgs.options;
-    let unthemedCSS: string, lightCSS: string, darkCSS: string;
+    let unthemedCSS: string;
+    let lightCSS: string;
+    let darkCSS: string;
     switch (this._ruleType) {
       case ModelDecorationCSSRuleType.ClassName:
         unthemedCSS = this.getCSSTextForModelDecorationClassName(options);

@@ -501,9 +501,9 @@ suite("ExtHostDocumentData updates line mapping", () => {
   ): void {
     const allText = doc.getText();
 
-    let line = 0,
-      character = 0,
-      previousIsCarriageReturn = false;
+    let line = 0;
+    let character = 0;
+    let previousIsCarriageReturn = false;
     for (let offset = 0; offset <= allText.length; offset++) {
       // The position coordinate system cannot express the position between \r and \n
       const position: Position = new Position(

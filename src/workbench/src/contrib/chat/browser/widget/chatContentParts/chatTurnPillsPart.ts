@@ -114,8 +114,8 @@ export class ChatTurnPillsContentPart
             ? EMPTY_DIFF_STATS
             : (lastValue ?? EMPTY_DIFF_STATS);
         }
-        let insertions = 0,
-          deletions = 0;
+        let insertions = 0;
+        let deletions = 0;
         for (const diff of diffs) {
           insertions += diff.added;
           deletions += diff.removed;

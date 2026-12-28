@@ -11,8 +11,8 @@ suite("Color", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   test("isLighterColor", () => {
-    const color1 = new Color(new HSLA(60, 1, 0.5, 1)),
-      color2 = new Color(new HSLA(0, 0, 0.753, 1));
+    const color1 = new Color(new HSLA(60, 1, 0.5, 1));
+    const color2 = new Color(new HSLA(0, 0, 0.753, 1));
 
     assert.ok(color1.isLighterThan(color2));
 
@@ -21,8 +21,8 @@ suite("Color", () => {
   });
 
   test("getLighterColor", () => {
-    const color1 = new Color(new HSLA(60, 1, 0.5, 1)),
-      color2 = new Color(new HSLA(0, 0, 0.753, 1));
+    const color1 = new Color(new HSLA(60, 1, 0.5, 1));
+    const color2 = new Color(new HSLA(0, 0, 0.753, 1));
 
     assert.deepStrictEqual(
       color1.hsla,
@@ -47,15 +47,15 @@ suite("Color", () => {
   });
 
   test("isDarkerColor", () => {
-    const color1 = new Color(new HSLA(60, 1, 0.5, 1)),
-      color2 = new Color(new HSLA(0, 0, 0.753, 1));
+    const color1 = new Color(new HSLA(60, 1, 0.5, 1));
+    const color2 = new Color(new HSLA(0, 0, 0.753, 1));
 
     assert.ok(color2.isDarkerThan(color1));
   });
 
   test("getDarkerColor", () => {
-    const color1 = new Color(new HSLA(60, 1, 0.5, 1)),
-      color2 = new Color(new HSLA(0, 0, 0.753, 1));
+    const color1 = new Color(new HSLA(60, 1, 0.5, 1));
+    const color2 = new Color(new HSLA(0, 0, 0.753, 1));
 
     assert.deepStrictEqual(
       color2.hsla,

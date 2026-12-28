@@ -866,12 +866,12 @@ export class LcsDiff {
     midModifiedArr: number[],
     quitEarlyArr: boolean[],
   ) {
-    let originalIndex = 0,
-      modifiedIndex = 0;
-    let diagonalForwardStart = 0,
-      diagonalForwardEnd = 0;
-    let diagonalReverseStart = 0,
-      diagonalReverseEnd = 0;
+    let originalIndex = 0;
+    let modifiedIndex = 0;
+    let diagonalForwardStart = 0;
+    let diagonalForwardEnd = 0;
+    let diagonalReverseStart = 0;
+    let diagonalReverseEnd = 0;
 
     // To traverse the edit graph and produce the proper LCS, our actual
     // start position is just outside the given boundary

@@ -174,7 +174,8 @@ async function doResolveUnixShellEnv(
 
     // handle popular non-POSIX shells
     const name = basename(systemShellUnix);
-    let command: string, shellArgs: Array<string>;
+    let command: string;
+    let shellArgs: Array<string>;
     const extraArgs = "";
     if (/^(?:pwsh|powershell)(?:-preview)?$/.test(name)) {
       // Older versions of PowerShell removes double quotes sometimes so we use "double single quotes" which is how

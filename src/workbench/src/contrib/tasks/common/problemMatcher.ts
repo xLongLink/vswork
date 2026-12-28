@@ -1243,10 +1243,10 @@ export class ProblemPatternParser extends Parser {
       );
       return false;
     }
-    let file: boolean = false,
-      message: boolean = false,
-      location: boolean = false,
-      line: boolean = false;
+    let file: boolean = false;
+    let message: boolean = false;
+    let location: boolean = false;
+    let line: boolean = false;
     const locationKind =
       values[0].kind === undefined
         ? ProblemLocationKind.Location

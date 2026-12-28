@@ -345,8 +345,8 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             const outputService = accessor.get(IOutputService);
             const quickInputService = accessor.get(IQuickInputService);
 
-            const extensionLogs: IOutputChannelDescriptor[] = [],
-              logs: IOutputChannelDescriptor[] = [];
+            const extensionLogs: IOutputChannelDescriptor[] = [];
+            const logs: IOutputChannelDescriptor[] = [];
             for (const channel of outputService.getChannelDescriptors()) {
               if (channel.log && !channel.user) {
                 if (channel.extensionId) {
@@ -452,8 +452,8 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
           async run(accessor: ServicesAccessor): Promise<void> {
             const outputService = accessor.get(IOutputService);
             const quickInputService = accessor.get(IQuickInputService);
-            const extensionChannels = [],
-              coreChannels = [];
+            const extensionChannels = [];
+            const coreChannels = [];
             for (const channel of outputService.getChannelDescriptors()) {
               if (channel.extensionId) {
                 extensionChannels.push(channel);
@@ -808,8 +808,8 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
           async run(accessor: ServicesAccessor): Promise<void> {
             const outputService = accessor.get(IOutputService);
             const quickInputService = accessor.get(IQuickInputService);
-            const extensionLogs = [],
-              logs = [];
+            const extensionLogs = [];
+            const logs = [];
             for (const channel of outputService.getChannelDescriptors()) {
               if (channel.log) {
                 if (channel.extensionId) {
@@ -1064,9 +1064,9 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
           ): Promise<void> {
             const outputService = accessor.get(IOutputService);
             const quickInputService = accessor.get(IQuickInputService);
-            const extensionLogs: IOutputChannelDescriptor[] = [],
-              logs: IOutputChannelDescriptor[] = [],
-              userLogs: IOutputChannelDescriptor[] = [];
+            const extensionLogs: IOutputChannelDescriptor[] = [];
+            const logs: IOutputChannelDescriptor[] = [];
+            const userLogs: IOutputChannelDescriptor[] = [];
             for (const channel of outputService.getChannelDescriptors()) {
               if (channel.log) {
                 if (channel.extensionId) {

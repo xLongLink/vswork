@@ -297,7 +297,8 @@ export class BrowserWindowDriver implements IWindowDriver {
 
     const { left, top } = getTopLeftOffset(element as HTMLElement);
     const { width, height } = getClientArea(element as HTMLElement);
-    let x: number, y: number;
+    let x: number;
+    let y: number;
 
     if (offset) {
       x = left + offset.x;

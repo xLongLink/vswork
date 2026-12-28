@@ -2242,9 +2242,9 @@ export function filterEnabledExtensions(
   extensions: IExtensionDescription[],
   ignoreWorkspaceTrust: boolean,
 ): IExtensionDescription[] {
-  const enabledExtensions: IExtensionDescription[] = [],
-    extensionsToCheck: IExtensionDescription[] = [],
-    mappedExtensions: IExtension[] = [];
+  const enabledExtensions: IExtensionDescription[] = [];
+  const extensionsToCheck: IExtensionDescription[] = [];
+  const mappedExtensions: IExtension[] = [];
   for (const extension of extensions) {
     if (extension.isUnderDevelopment) {
       // Never disable extensions under development

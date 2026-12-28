@@ -56,7 +56,8 @@ suite("Editor Core - Range", () => {
   });
 
   test("compareRangesUsingEnds", () => {
-    let a: Range, b: Range;
+    let a: Range;
+    let b: Range;
 
     a = new Range(1, 1, 1, 3);
     b = new Range(1, 2, 1, 4);

@@ -288,8 +288,8 @@ function getReplaceRange(
 ) {
   const node = location.previousNode;
   if (node) {
-    const nodeStart = document.positionAt(node.offset),
-      nodeEnd = document.positionAt(node.offset + node.length);
+    const nodeStart = document.positionAt(node.offset);
+    const nodeEnd = document.positionAt(node.offset + node.length);
     if (
       nodeStart.isBeforeOrEqual(position) &&
       nodeEnd.isAfterOrEqual(position)

@@ -2107,8 +2107,8 @@ export class Repository implements Disposable {
   private commitOperationGetOptimisticResourceGroups(
     opts: CommitOptions,
   ): GitResourceGroups {
-    let untrackedGroup: Resource[] | undefined = undefined,
-      workingTreeGroup: Resource[] | undefined = undefined;
+    let untrackedGroup: Resource[] | undefined = undefined;
+    let workingTreeGroup: Resource[] | undefined = undefined;
 
     if (opts.all === "tracked") {
       workingTreeGroup = this.workingTreeChanges.filter(
@@ -2687,8 +2687,8 @@ export class Repository implements Disposable {
           ),
         )
       ) {
-        let counter = 0,
-          uniqueWorktreePath: string;
+        let counter = 0;
+        let uniqueWorktreePath: string;
         do {
           uniqueWorktreePath = `${worktreePath}-${++counter}`;
         } while (
@@ -4467,10 +4467,10 @@ export class Repository implements Disposable {
       }
     }
 
-    const indexGroup: Resource[] = [],
-      mergeGroup: Resource[] = [],
-      untrackedGroup: Resource[] = [],
-      workingTreeGroup: Resource[] = [];
+    const indexGroup: Resource[] = [];
+    const mergeGroup: Resource[] = [];
+    const untrackedGroup: Resource[] = [];
+    const workingTreeGroup: Resource[] = [];
 
     status.forEach((raw) => {
       const uri = Uri.file(path.join(this.repository.root, raw.path));

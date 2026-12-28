@@ -523,7 +523,8 @@ export class SmoothScrollingOperation {
   ): IAnimation {
     const delta = Math.abs(from - to);
     if (delta > 2.5 * viewportSize) {
-      let stop1: number, stop2: number;
+      let stop1: number;
+      let stop2: number;
       if (from < to) {
         // scroll to 75% of the viewportSize
         stop1 = from + 0.75 * viewportSize;

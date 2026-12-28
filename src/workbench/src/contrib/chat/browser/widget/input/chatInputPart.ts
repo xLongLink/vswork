@@ -9019,8 +9019,8 @@ export class ChatInputPart
       const entries = editSessionEntriesObs.read(reader);
       const sessionEntries = sessionEntriesObs.read(reader);
 
-      let added = 0,
-        removed = 0;
+      let added = 0;
+      let removed = 0;
 
       if (entries.length > 0) {
         for (const entry of entries) {

@@ -147,7 +147,9 @@ export class HSLA {
   static toRGBA(hsla: HSLA): RGBA {
     const h = hsla.h / 360;
     const { s, l, a } = hsla;
-    let r: number, g: number, b: number;
+    let r: number;
+    let g: number;
+    let b: number;
 
     if (s === 0) {
       r = g = b = l; // achromatic

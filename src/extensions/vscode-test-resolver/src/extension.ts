@@ -437,8 +437,8 @@ export function activate(context: vscode.ExtensionContext) {
       return new Promise<vscode.ResolvedAuthority>((res, _rej) => {
         const proxyServer = net.createServer((proxySocket) => {
           outputChannel.appendLine(`Proxy connection accepted`);
-          let remoteReady = true,
-            localReady = true;
+          let remoteReady = true;
+          let localReady = true;
           const remoteSocket = net.createConnection({ port: serverAddr.port });
           const onSocketError = (error: NodeJS.ErrnoException) => {
             if (!isExpectedSocketCloseError(error)) {

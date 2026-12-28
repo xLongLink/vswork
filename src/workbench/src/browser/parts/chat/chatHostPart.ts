@@ -138,10 +138,10 @@ export class ChatHostPart extends Part {
     super.layout(width, height, top, left);
 
     // With floating panels the part floats as a card, as the editor beside it does, and reserves the same margins
-    let marginLeft = 0,
-      marginRight = 0,
-      marginTop = 0,
-      marginBottom = 0;
+    let marginLeft = 0;
+    let marginRight = 0;
+    let marginTop = 0;
+    let marginBottom = 0;
     if (this.layoutService.isFloatingPanelsEnabled()) {
       ({ left: marginLeft, right: marginRight } =
         getFloatingPaneCompositeHorizontalMargins(

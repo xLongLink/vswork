@@ -239,8 +239,8 @@ export abstract class AbstractExtensionResourceLoaderService
   }
 
   protected _isWebExtensionResourceEndPoint(uri: URI): boolean {
-    const uriPath = uri.path,
-      serverRootPath = RemoteAuthorities.getServerRootPath();
+    const uriPath = uri.path;
+    const serverRootPath = RemoteAuthorities.getServerRootPath();
     // test if the path starts with the server root path followed by the web extension resource end point segment
     return (
       uriPath.startsWith(serverRootPath) &&

@@ -1854,8 +1854,8 @@ export class SplitView<
   }
 
   private areViewsDistributed() {
-    let min = undefined,
-      max = undefined;
+    let min = undefined;
+    let max = undefined;
 
     for (const view of this.viewItems) {
       min = min === undefined ? view.size : Math.min(min, view.size);

@@ -294,11 +294,11 @@ interface ICamelCaseAnalysis {
 // Heuristic to avoid computing camel case matcher for words that don't
 // look like camelCaseWords.
 function analyzeCamelCaseWord(word: string): ICamelCaseAnalysis {
-  let upper = 0,
-    lower = 0,
-    alpha = 0,
-    numeric = 0,
-    code = 0;
+  let upper = 0;
+  let lower = 0;
+  let alpha = 0;
+  let numeric = 0;
+  let code = 0;
 
   for (let i = 0; i < word.length; i++) {
     code = word.charCodeAt(i);
@@ -343,10 +343,10 @@ function isCamelCaseWord(analysis: ICamelCaseAnalysis): boolean {
 // Heuristic to avoid computing camel case matcher for words that don't
 // look like camel case patterns.
 function isCamelCasePattern(word: string): boolean {
-  let upper = 0,
-    lower = 0,
-    code = 0,
-    whitespace = 0;
+  let upper = 0;
+  let lower = 0;
+  let code = 0;
+  let whitespace = 0;
 
   for (let i = 0; i < word.length; i++) {
     code = word.charCodeAt(i);

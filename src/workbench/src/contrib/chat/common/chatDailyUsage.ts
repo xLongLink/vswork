@@ -169,12 +169,12 @@ export class ChatDailyUsage {
     const today = getUtcDay(now);
     const { days, lastMessage, messagesTotal, sessionsTotal, activeDaysTotal } =
       this.read();
-    let messagesLast7Days = 0,
-      messagesLast30Days = 0,
-      sessionsLast7Days = 0,
-      sessionsLast30Days = 0,
-      activeDaysLast7Days = 0,
-      activeDaysLast30Days = 0;
+    let messagesLast7Days = 0;
+    let messagesLast30Days = 0;
+    let sessionsLast7Days = 0;
+    let sessionsLast30Days = 0;
+    let activeDaysLast7Days = 0;
+    let activeDaysLast30Days = 0;
     for (const [day, messages, sessions] of days) {
       const age = today - day;
       if (age < 0 || age >= retainedDays) {

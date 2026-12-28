@@ -121,8 +121,8 @@ suite("ChatImageReveal", () => {
     pace: RevealPace,
     virtualTime: number,
   ): Promise<void> {
-    let low = 0,
-      high = pace.duration;
+    let low = 0;
+    let high = pace.duration;
     for (let iteration = 0; iteration < 40; iteration++) {
       const middle = (low + high) / 2;
       if (pace.virtualAt(middle) < virtualTime) {

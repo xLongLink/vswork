@@ -48,8 +48,8 @@ suite("Cache", () => {
   });
 
   test("should retry cancellations", () => {
-    let counter1 = 0,
-      counter2 = 0;
+    let counter1 = 0;
+    let counter2 = 0;
 
     const cache = new Cache((token) => {
       counter1++;

@@ -131,8 +131,8 @@ export class PromptHeader {
         startOffset: number;
         endOffset: number;
       }): Range => {
-        const startPos = transformer.getPosition(startOffset),
-          endPos = transformer.getPosition(endOffset);
+        const startPos = transformer.getPosition(startOffset);
+        const endPos = transformer.getPosition(endOffset);
         const headerDelta = this.range.startLineNumber - 1;
         return new Range(
           startPos.lineNumber + headerDelta,

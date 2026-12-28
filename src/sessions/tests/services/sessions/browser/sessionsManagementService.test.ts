@@ -20091,9 +20091,9 @@ suite("SessionsManagementService", () => {
     });
 
     test(`routes chat and session moves to the owning provider with the provider's session ids and chat resources`, async () => {
-      const main = chat("A", "main"),
-        peer = chat("A", "peer"),
-        mainB = chat("B", "main");
+      const main = chat("A", "main");
+      const peer = chat("A", "peer");
+      const mainB = chat("B", "main");
       const sessionA = stubSession({
         sessionId: "A",
         providerId: "test",
@@ -20195,10 +20195,10 @@ suite("SessionsManagementService", () => {
     });
 
     function setup() {
-      const mainA = chat("A", "main"),
-        moved = chat("A", "moved"),
-        mainB = chat("B", "main"),
-        arrived = chat("B", "moved");
+      const mainA = chat("A", "main");
+      const moved = chat("A", "moved");
+      const mainB = chat("B", "main");
+      const arrived = chat("B", "moved");
       const chatsA = observableValue<readonly IChat[]>("chatsA", [
         mainA,
         moved,

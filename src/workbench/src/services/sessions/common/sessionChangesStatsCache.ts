@@ -139,8 +139,8 @@ function readChangesStats(
 function readFileChangesStats(
   changes: readonly ISessionFileChange[],
 ): ISessionChangesStats {
-  let insertions = 0,
-    deletions = 0;
+  let insertions = 0;
+  let deletions = 0;
   for (const change of changes) {
     insertions += change.insertions;
     deletions += change.deletions;

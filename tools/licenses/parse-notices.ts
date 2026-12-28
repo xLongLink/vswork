@@ -129,7 +129,9 @@ export function parseNoticeFile(filePath: string): NoticeEntry[] {
 
     // Parse: "name version - license" or just "name"
     const match = headerLine.match(/^(.+?)\s+([\d][^\s]*)\s+-\s+(.+)$/);
-    let name: string, version: string, license: string;
+    let name: string;
+    let version: string;
+    let license: string;
     if (match) {
       name = match[1];
       version = match[2];

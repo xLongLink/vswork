@@ -77,9 +77,9 @@ export function createLineStarts(r: number[], str: string): LineStarts {
   r.length = 0;
   r[0] = 0;
   let rLength = 1;
-  let cr = 0,
-    lf = 0,
-    crlf = 0;
+  let cr = 0;
+  let lf = 0;
+  let crlf = 0;
   let isBasicASCII = true;
   for (let i = 0, len = str.length; i < len; i++) {
     const chr = str.charCodeAt(i);

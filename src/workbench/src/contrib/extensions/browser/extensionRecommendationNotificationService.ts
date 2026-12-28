@@ -623,8 +623,8 @@ export class ExtensionRecommendationNotificationService
         const installExtensions = async (isMachineScoped: boolean) => {
           this.extensionsWorkbenchService.openSearch(searchValue);
           onDidInstallRecommendedExtensions(extensions);
-          const galleryExtensions: IGalleryExtension[] = [],
-            resourceExtensions: IExtension[] = [];
+          const galleryExtensions: IGalleryExtension[] = [];
+          const resourceExtensions: IExtension[] = [];
           for (const extension of extensions) {
             if (extension.gallery) {
               galleryExtensions.push(extension.gallery);
