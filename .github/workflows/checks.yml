@@ -27,7 +27,6 @@ on:
       - 'src/desktop/packaging/**'
       - 'src/editor/packaging/**'
       - 'src/server/docker/**'
-      - 'build/ripple/**'
       - 'src/artcraft/**'
       - '.github/actions/prepare-linux/**'
       - '.github/actions/prepare-runtime/**'
@@ -64,89 +63,10 @@ jobs:
       CACHE_ONLY: ${{ github.event_name == 'push' && !inputs.revision }}
     outputs:
       lightweight: ${{ steps.scope.outputs.lightweight }}
-      client: ${{ steps.scope.outputs.client }}
       artcraft: ${{ steps.scope.outputs.artcraft }}
-      suites: ${{ steps.matrix.outputs.suites }}
-      selected: ${{ steps.matrix.outputs.selected }}
-      plan: ${{ steps.upload.outcome == 'success' }}
-      extensions: ${{ steps.matrix.outputs.extensions }}
-      extensionSuites: ${{ steps.scope.outputs.extensionSuites }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.revision || github.sha }}
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version-file: package.json
-      - name: Classify changes
-        id: scope
-        if: env.BASE_SHA != ''
-        run: bun build/ci/scope.ts "$BASE_SHA"
-      - name: Validate GitHub workflows
-        if: steps.scope.outputs.workflows == 'true' || env.BASE_SHA == ''
-        run: |
-          curl --retry 3 -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.9/actionlint_1.7.9_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
-          echo "233b280d05e100837f4af1433c7b40a5dcb306e3aa68fb4f17f8a7f45a7df7b4  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" -shellcheck=''
-      - name: Check full-suite dependencies
-        id: plan
-        if: steps.scope.outputs.lightweight != 'true' && env.BASE_SHA != ''
-        continue-on-error: true
-        run: bun build/ripple/plan.ts "$BASE_SHA"
-      - name: Cache Ripple
-        if: steps.plan.outcome == 'success' && steps.plan.outputs.semantic == 'true'
-        uses: actions/cache@v4
-        with:
-          path: build/ripple/target/release/ripple
-          key: ripple-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build/ripple/Cargo.*', 'build/ripple/rust-toolchain.toml', 'build/ripple/src/**/*.rs', 'build/ripple/*.ts') }}
-      - name: Plan affected tests (full suite on failure)
-        id: ripple
-        if: steps.plan.outcome == 'success' && steps.plan.outputs.semantic == 'true'
-        continue-on-error: true
-        run: |
-          test -x build/ripple/target/release/ripple || (cd build/ripple && cargo build --release --locked)
-          mkdir -p .build/test-plan
-          build/ripple/target/release/ripple plan --config build/ripple/vscode.jsonc --base "$BASE_SHA" --head HEAD > .build/test-plan/plan.json
-      - name: Select suites and mandatory regressions
-        id: matrix
-        if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true'
-        env:
-          SCOPE: ${{ toJSON(steps.scope.outputs) }}
-          SELECTED: ${{ steps.ripple.outcome == 'success' && steps.ripple.outputs.select == 'true' }}
-        run: bun build/ci/suites.ts
-      - name: Restore Electron file timings
-        if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: .build/test-plan/timings.json
-          key: electron-timings-${{ github.run_id }}
-          restore-keys: electron-timings-
-      - name: Seed slow files on a timing cache miss
-        if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true' && hashFiles('.build/test-plan/timings.json') == ''
-        run: |
-          mkdir -p .build/test-plan
-          cp build/ci/electron-timings.json .build/test-plan/timings.json
-      - uses: actions/upload-artifact@v4
-        id: upload
-        if: steps.matrix.outputs.selected == 'true' || hashFiles('.build/test-plan/timings.json') != ''
-        with:
-          name: test-plan
-          path: |
-            .build/test-plan/*.txt
-            .build/test-plan/timings.json
-          include-hidden-files: true
-          if-no-files-found: error
-          overwrite: true
-
-  dependencies:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      CACHE_ONLY: ${{ github.event_name == 'push' && !inputs.revision }}
-    outputs:
+      suites: ${{ steps.scope.outputs.suites }}
+      directories: ${{ steps.scope.outputs.directories }}
+      extensions: ${{ env.CACHE_ONLY != 'true' && steps.scope.outputs.extensions == 'true' }}
       electron: ${{ steps.install.outputs.electron }}
       shared: ${{ steps.share.outcome == 'success' }}
       warm: ${{ steps.warm.outputs.suites }}
@@ -160,9 +80,16 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
-      - id: scope
-        if: env.BASE_SHA != ''
+      - name: Classify changes
+        id: scope
         run: bun build/ci/scope.ts "$BASE_SHA"
+      - name: Validate GitHub workflows
+        if: steps.scope.outputs.workflows == 'true' || env.BASE_SHA == ''
+        run: |
+          curl --retry 3 -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.9/actionlint_1.7.9_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "233b280d05e100837f4af1433c7b40a5dcb306e3aa68fb4f17f8a7f45a7df7b4  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck=''
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
         run: |
@@ -220,34 +147,36 @@ jobs:
           echo "suites=$(jq -cn '$ARGS.positional' --args "${suites[@]}")" >> "$GITHUB_OUTPUT"
 
   tests:
-    needs: [prepare, dependencies]
-    if: needs.prepare.outputs.lightweight != 'true' && needs.dependencies.outputs.warm != '[]'
+    needs: prepare
+    if: needs.prepare.outputs.lightweight != 'true' && needs.prepare.outputs.warm != '[]'
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(needs.dependencies.outputs.warm || needs.prepare.outputs.suites) }}
+        suite: ${{ fromJSON(needs.prepare.outputs.warm || needs.prepare.outputs.suites) }}
     name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       SUITE: ${{ matrix.suite }}
-      RUNTIME: ${{ matrix.suite != 'quality' && matrix.suite != 'build' && matrix.suite != 'cache-artcraft' }}
+      RUNTIME: ${{ matrix.suite != 'quality' && matrix.suite != 'build' && matrix.suite != 'cli' && matrix.suite != 'web' && matrix.suite != 'cache-artcraft' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: ${{ matrix.suite == 'quality' && 2 || 1 }}
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        if: (needs.prepare.outputs.selected == 'true' && (matrix.suite == 'node' || matrix.suite == 'integration')) || (startsWith(matrix.suite, 'electron-') && needs.prepare.outputs.plan == 'true')
-        with:
-          name: test-plan
-          path: .build/test-plan
       - name: Prepare test environment
+        if: matrix.suite != 'cli'
         uses: ./.github/actions/prepare-linux
         with:
           build-only: ${{ matrix.suite == 'quality' || startsWith(matrix.suite, 'cache-') }}
           token: ${{ github.token }}
+      - name: Test CLI
+        if: matrix.suite == 'cli'
+        run: cargo test --locked --manifest-path src/cli/Cargo.toml
+      - name: Check mobile web boundary
+        if: matrix.suite == 'web'
+        run: bun run --cwd src/web test
       - name: Check build tools
         if: matrix.suite == 'build'
         env:
@@ -257,8 +186,6 @@ jobs:
           bun run --cwd build test
       - name: Check formatting, hygiene and client types
         if: matrix.suite == 'quality'
-        env:
-          CLIENT: ${{ needs.prepare.outputs.client }}
         run: |
           args=()
           if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
@@ -266,10 +193,8 @@ jobs:
           jobs=("$!")
           bun run hygiene "${args[@]}" &
           jobs+=("$!")
-          if [[ -z "$BASE_SHA" || "$CLIENT" == true ]]; then
-            bun run check &
-            jobs+=("$!")
-          fi
+          bun run check &
+          jobs+=("$!")
           status=0
           for job in "${jobs[@]}"; do wait "$job" || status=$?; done
           exit "$status"
@@ -295,17 +220,17 @@ jobs:
         if: env.RUNTIME == 'true'
         with:
           suite: ${{ matrix.suite }}
-          client-key: ${{ needs.dependencies.outputs.clientKey }}
-          electron: ${{ needs.dependencies.outputs.electron }}
-          shared: ${{ needs.dependencies.outputs.shared }}
+          client-key: ${{ needs.prepare.outputs.clientKey }}
+          electron: ${{ needs.prepare.outputs.electron }}
+          shared: ${{ needs.prepare.outputs.shared }}
       - name: Cache ArtCraft archive
-        if: matrix.suite == 'cache-artcraft' || (startsWith(matrix.suite, 'electron-1-') && (env.BASE_SHA == '' || needs.prepare.outputs.artcraft == 'true'))
+        if: matrix.suite == 'cache-artcraft' || (matrix.suite == 'electron' && needs.prepare.outputs.artcraft == 'true')
         uses: actions/cache@v4
         with:
           path: .build/artcraft.tar.gz
           key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
       - name: Verify ArtCraft engines
-        if: matrix.suite == 'cache-artcraft' || (startsWith(matrix.suite, 'electron-1-') && (env.BASE_SHA == '' || needs.prepare.outputs.artcraft == 'true'))
+        if: matrix.suite == 'cache-artcraft' || (matrix.suite == 'electron' && needs.prepare.outputs.artcraft == 'true')
         run: |
           mkdir -p out/vs
           ARTCRAFT_ARCHIVE=.build/artcraft.tar.gz bash src/artcraft/build/install.sh .
@@ -320,30 +245,33 @@ jobs:
             }
           }
           JS
+      - name: Collect component tests
+        if: needs.prepare.outputs.directories != '' && (matrix.suite == 'node' || matrix.suite == 'electron' || matrix.suite == 'integration')
+        env:
+          DIRECTORIES: ${{ needs.prepare.outputs.directories }}
+        run: |
+          read -ra dirs <<< "$DIRECTORIES"
+          git ls-files -- "${dirs[@]}" > "$RUNNER_TEMP/tests.txt"
+          test -s "$RUNNER_TEMP/tests.txt"
+          echo "TEST_LIST=$RUNNER_TEMP/tests.txt" >> "$GITHUB_ENV"
       - name: Run unit tests
-        if: matrix.suite == 'node' || startsWith(matrix.suite, 'electron-')
+        if: matrix.suite == 'node' || matrix.suite == 'electron'
         env:
           TMPDIR: ${{ runner.temp }}
-          UNIT_ARGS: ${{ needs.prepare.outputs.selected == 'true' && '--runList .build/test-plan/unit.txt' || '' }}
         shell: bash
         run: |
           if [[ "$SUITE" == node ]]; then
-            bun run test-node --workers 4 $UNIT_ARGS
+            bun run test-node --workers 4 ${TEST_LIST:+--runList "$TEST_LIST"}
           else
             export VSWORK_ELECTRON_REPORT="$RUNNER_TEMP/reports"
             mkdir -p "$VSWORK_ELECTRON_REPORT"
-            shard=${SUITE#electron-}
-            export VSWORK_ELECTRON_SHARD=${shard/-//}
-            if [[ -f .build/test-plan/timings.json ]]; then
-              export VSWORK_ELECTRON_TIMINGS="$PWD/.build/test-plan/timings.json"
-            fi
-            xvfb-run -a ./build/scripts/test.sh --workers 4 $UNIT_ARGS
+            xvfb-run -a ./build/scripts/test.sh --workers 4 ${TEST_LIST:+--runList "$TEST_LIST"}
           fi | tee "$RUNNER_TEMP/unit.log"
           grep -Eq '([2-9]|[1-9][0-9]+) passing' "$RUNNER_TEMP/unit.log"
       - uses: actions/upload-artifact@v4
-        if: "!cancelled() && startsWith(matrix.suite, 'electron-') && (failure() || needs.prepare.outputs.selected != 'true')"
+        if: failure() && matrix.suite == 'electron'
         with:
-          name: report-${{ matrix.suite }}-attempt-${{ needs.prepare.outputs.selected == 'true' && github.run_attempt || 'full' }}
+          name: report-electron-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reports/*.json
           retention-days: 7
           overwrite: true
@@ -351,23 +279,10 @@ jobs:
         if: matrix.suite == 'integration'
         env:
           TMPDIR: ${{ runner.temp }}
-        run: |
-          args=()
-          if [[ -s .build/test-plan/integration.txt ]]; then args=(--runList .build/test-plan/integration.txt); fi
-          xvfb-run -a ./build/scripts/test-integration.sh --only-node-tests "${args[@]}"
-      - name: Run extension host suites
-        if: matrix.suite == 'extensions'
-        env:
-          TMPDIR: ${{ runner.temp }}
-          INTEGRATION_TEST_PARALLEL: '3'
-          EXTENSION_SUITES: ${{ needs.prepare.outputs.extensionSuites }}
-        run: |
-          IFS=, read -ra suites <<< "$EXTENSION_SUITES"
-          bun run build-fast-extensions "${suites[@]}"
-          xvfb-run -a ./build/scripts/test-integration.sh --only-extension-host-tests --suite "$EXTENSION_SUITES"
+        run: xvfb-run -a ./build/scripts/test-integration.sh --only-node-tests ${TEST_LIST:+--runList "$TEST_LIST"}
 
   compile-extensions:
-    needs: [prepare, dependencies]
+    needs: prepare
     if: needs.prepare.outputs.extensions == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -395,7 +310,7 @@ jobs:
           overwrite: true
 
   extensions:
-    needs: [prepare, dependencies, compile-extensions]
+    needs: [prepare, compile-extensions]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -413,9 +328,9 @@ jobs:
       - uses: ./.github/actions/prepare-runtime
         with:
           suite: extensions
-          client-key: ${{ needs.dependencies.outputs.clientKey }}
-          electron: ${{ needs.dependencies.outputs.electron }}
-          shared: ${{ needs.dependencies.outputs.shared }}
+          client-key: ${{ needs.prepare.outputs.clientKey }}
+          electron: ${{ needs.prepare.outputs.electron }}
+          shared: ${{ needs.prepare.outputs.shared }}
       - uses: actions/download-artifact@v4
         with:
           name: compiled-extensions
@@ -440,35 +355,16 @@ jobs:
       os: ${{ matrix.os }}
       revision: ${{ github.sha }}
 
-  timings:
-    needs: [prepare, tests]
-    if: needs.prepare.outputs.selected != 'true' && (github.event_name != 'push' || inputs.revision != '')
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: report-electron-*-attempt-full
-          path: reports
-      - name: Collect Electron timings
-        run: |
-          mkdir -p .build/test-plan
-          jq -se 'reduce (.[].durations | to_entries[]) as $item
-            ({}; .[$item.key] += $item.value) | select(length > 0)' reports/*/*.json > .build/test-plan/timings.json
-      - uses: actions/cache/save@v4
-        with:
-          key: electron-timings-${{ github.run_id }}
-          path: .build/test-plan/timings.json
-
   checks:
     name: VSWork PR tests
-    needs: [prepare, dependencies, tests, extensions, desktop]
+    needs: [prepare, tests, extensions, desktop]
     if: always() && (github.event_name != 'push' || inputs.revision != '')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
         if: needs.tests.result == 'failure'
         with:
-          pattern: report-electron-*-attempt-${{ needs.prepare.outputs.selected == 'true' && github.run_attempt || 'full' }}
+          pattern: report-electron-attempt-${{ github.run_attempt }}
           path: reports
       - name: Restore previous Electron failures
         if: needs.tests.result == 'failure'
@@ -501,7 +397,6 @@ jobs:
           path: failures.json
       - run: |
           test '${{ needs.prepare.result }}' = success
-          test '${{ needs.dependencies.result }}' = success
           test '${{ needs.tests.result }}' = '${{ needs.prepare.outputs.lightweight == 'true' && 'skipped' || 'success' }}'
           test '${{ needs.extensions.result }}' = '${{ needs.prepare.outputs.extensions == 'true' && 'success' || 'skipped' }}'
           test '${{ needs.desktop.result }}' = '${{ (github.event_name == 'pull_request' || inputs.revision) && 'skipped' || 'success' }}'

@@ -44,7 +44,7 @@ jobs:
           gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --limit 500 --json id,ref,key,createdAt,lastAccessedAt |
             jq -r '
               map(select(.ref == "refs/heads/main" and
-                (.key | test("^(bun-Linux-X64|installed-v1-ubuntu24-X64|installed-v[23]-ubuntu24-x64-(root|build|runtimes)|client|electron(-Linux-X64-[0-9.]+-[0-9]+)?|native-ubuntu24-X64)-[a-f0-9]{64}$|^electron-timings-[a-f0-9]{40}$")))) |
+                (.key | test("^(bun-Linux-X64|installed-v1-ubuntu24-X64|installed-v[23]-ubuntu24-x64-(root|build|runtimes)|client|electron(-Linux-X64-[0-9.]+-[0-9]+)?|native-ubuntu24-X64)-[a-f0-9]{64}$")))) |
               group_by(.key | sub("(-[0-9.]+-[0-9]+)?-[a-f0-9]{40,64}$"; ""))[] |
               (max_by(.createdAt).id) as $newest |
               sort_by(.lastAccessedAt) | reverse | .[2:][] |

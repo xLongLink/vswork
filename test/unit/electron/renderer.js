@@ -72,7 +72,7 @@ const path = require("path");
 const util = require("util");
 const coverage = require("../coverage.ts");
 const { trackTestFiles, distributeTestFiles } = require("../parallel.mts");
-const { findTestFiles, selectShard } = require("./testFiles.ts");
+const { findTestFiles } = require("./testFiles.ts");
 const { runtimePath } = require("../../../build/shared/layout.ts");
 const { pathToFileURL } = require("url");
 
@@ -154,19 +154,7 @@ async function createCoverageReport(opts) {
 }
 
 async function loadModules(modules) {
-  let preloaded = 0;
-  for (const [index, file] of modules.entries()) {
-    // Keep one batch ahead without evaluating modules outside their Mocha registration boundaries.
-    if (process.env.VSWORK_ELECTRON_SHARD && index % 32 === 0) {
-      for (const next of modules.slice(preloaded, index + 64)) {
-        const link = document.createElement("link");
-        link.rel = "modulepreload";
-        link.href = new URL(`./${next}.js`, globalThis._VSCODE_FILE_ROOT).href;
-        link.onload = link.onerror = () => link.remove();
-        document.head.appendChild(link);
-      }
-      preloaded = index + 64;
-    }
+  for (const file of modules) {
     mocha.suite.emit(
       Mocha.Suite.constants.EVENT_FILE_PRE_REQUIRE,
       globalThis,
@@ -666,57 +654,12 @@ async function runTests(opts) {
   }
 
   // a worker process of a parallel run (see parallel.mts) only runs the test files it claims
-  const shard = process.env.VSWORK_ELECTRON_SHARD;
-  let testFiles =
-    opts.workerDir || shard ? trackTestFiles(mocha.suite) : undefined;
+  const testFiles = opts.workerDir ? trackTestFiles(mocha.suite) : undefined;
 
   await loadTests(opts);
 
   if (opts.testShard) {
     shardTests(mocha.suite, opts.testShard);
-  }
-
-  if (shard && testFiles) {
-    const timingFile = process.env.VSWORK_ELECTRON_TIMINGS;
-    const timings = timingFile
-      ? JSON.parse(fs.readFileSync(timingFile, "utf8"))
-      : {};
-    const shared = new Set();
-    for (const [file, { suites, tests }] of testFiles) {
-      if (
-        !shard.endsWith("/1") &&
-        timings[file] >= 30000 &&
-        !tests.length &&
-        suites.length
-      ) {
-        for (const suite of suites) {
-          shardTests(suite, shard);
-        }
-        shared.add(file);
-      }
-    }
-    const selected = selectShard([...testFiles.keys()], shard, timings, shared);
-    // Keep registrations from all modules, but let workers claim only this shard's files.
-    const excluded = new Set();
-    for (const [file, { suites, tests }] of testFiles) {
-      if (!selected.has(file)) {
-        testFiles.delete(file);
-        for (const item of [...suites, ...tests]) {
-          excluded.add(item);
-        }
-      }
-    }
-    mocha.suite.suites = mocha.suite.suites.filter(
-      (suite) => !excluded.has(suite),
-    );
-    mocha.suite.tests = mocha.suite.tests.filter((test) => !excluded.has(test));
-    if (timingFile) {
-      // selectShard yields the slowest files first. Only reorder the worker queue after registration.
-      const registered = testFiles;
-      testFiles = new Map(
-        Array.from(selected, (file) => [file, registered.get(file)]),
-      );
-    }
   }
 
   if (opts.workerDir && testFiles) {
@@ -727,15 +670,13 @@ async function runTests(opts) {
   }
 
   const report = process.env.VSWORK_ELECTRON_REPORT;
-  /** @type {Map<string, number>} */
-  const durations = new Map();
   /** @type {{file: string, title: string}[]} */
   const failures = [];
   const runner = mocha.run(async () => {
     if (report) {
       fs.writeFileSync(
         path.join(report, `worker-${opts.worker || 0}.json`),
-        JSON.stringify({ durations: Object.fromEntries(durations), failures }),
+        JSON.stringify({ failures }),
       );
     }
     await createCoverageReport(opts);
@@ -745,17 +686,6 @@ async function runTests(opts) {
 
   runner.on("test", (test) => (currentTest = test));
   if (report) {
-    /** @param {Mocha.Runnable} runnable */
-    const recordDuration = (runnable) => {
-      if (runnable.file) {
-        durations.set(
-          runnable.file,
-          (durations.get(runnable.file) ?? 0) + (runnable.duration ?? 0),
-        );
-      }
-    };
-    runner.on("test end", recordDuration);
-    runner.on("hook end", recordDuration);
     runner.on("fail", (test) =>
       failures.push({ file: test.file ?? "", title: test.fullTitle() }),
     );
