@@ -281,7 +281,7 @@ jobs:
           bun lint --no-script --format unix --max-warnings 0 ${BASE_SHA:+--changed="$BASE_SHA"} > "$report" || status=$?
           summary=$(tail -n 1 "$report")
           if [[ "$status" == 1 && "$summary" =~ ^[0-9]+\ problems?$ ]]; then
-            if grep -m 10 -E '\[Error/(no-async-promise-executor|no-cond-assign|no-dupe-else-if|no-duplicate-imports|no-object-constructor|no-self-compare|no-sequences|no-useless-rename)\]$' "$report"; then
+            if grep -m 10 -E '\[Error/(no-async-promise-executor|no-cond-assign|no-dupe-else-if|no-duplicate-imports|no-object-constructor|no-self-compare|no-sequences|no-useless-catch|no-useless-rename)\]$' "$report"; then
               echo "::error::Resolve the lint regressions listed above."
               exit 1
             fi

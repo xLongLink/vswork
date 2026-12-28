@@ -130,42 +130,38 @@ export function registerChatExportActions() {
         }
 
         const content = await fileService.readFile(inputPath);
-        try {
-          const importedData = parseChatImport(content.value.toString());
+        const importedData = parseChatImport(content.value.toString());
 
-          let sessionResource: URI;
-          let resolvedTarget: typeof ChatViewPaneTarget | PreferredGroup;
-          let options: IChatEditorOptions;
+        let sessionResource: URI;
+        let resolvedTarget: typeof ChatViewPaneTarget | PreferredGroup;
+        let options: IChatEditorOptions;
 
-          if (opts?.target === "chatViewPane") {
-            const modelRef = chatService.loadSessionFromData(
-              importedData,
-              "ChatImportExport#importToChatView",
-            );
-            try {
-              sessionResource = modelRef.object.sessionResource;
-              resolvedTarget = ChatViewPaneTarget;
-              options = { pinned: true };
-              await widgetService.openSession(
-                sessionResource,
-                resolvedTarget,
-                options,
-              );
-            } finally {
-              modelRef.dispose();
-            }
-          } else {
-            sessionResource = ChatEditorInput.getNewEditorUri();
-            resolvedTarget = ACTIVE_GROUP;
-            options = { target: { data: importedData }, pinned: true };
+        if (opts?.target === "chatViewPane") {
+          const modelRef = chatService.loadSessionFromData(
+            importedData,
+            "ChatImportExport#importToChatView",
+          );
+          try {
+            sessionResource = modelRef.object.sessionResource;
+            resolvedTarget = ChatViewPaneTarget;
+            options = { pinned: true };
             await widgetService.openSession(
               sessionResource,
               resolvedTarget,
               options,
             );
+          } finally {
+            modelRef.dispose();
           }
-        } catch (err) {
-          throw err;
+        } else {
+          sessionResource = ChatEditorInput.getNewEditorUri();
+          resolvedTarget = ACTIVE_GROUP;
+          options = { target: { data: importedData }, pinned: true };
+          await widgetService.openSession(
+            sessionResource,
+            resolvedTarget,
+            options,
+          );
         }
       }
     },
