@@ -8,24 +8,20 @@ import { splitFiles } from "./changedFiles.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 
-export function checkFormatting(
-  paths: readonly string[],
-  input?: Buffer,
-): boolean {
+export function checkFormatting(paths: readonly string[]): boolean {
   let valid = true;
   for (const batch of splitFiles(paths)) {
-    const args = input ? ["--stdin-filepath", batch[0]] : batch;
     const result = Bun.spawnSync(
       [
         process.execPath,
         "fmt",
         "--check",
         "--no-error-on-unmatched-pattern",
-        ...args,
+        ...batch,
       ],
       {
         cwd: root,
-        stdin: input ?? "ignore",
+        stdin: "ignore",
         windowsHide: true,
       },
     );
@@ -37,7 +33,7 @@ export function checkFormatting(
     }
     if (!result.success) {
       valid = false;
-      console.error(input ? batch[0] : result.stdout.toString().trim());
+      console.error(result.stdout.toString().trim());
     }
   }
   return valid;
