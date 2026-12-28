@@ -107,6 +107,20 @@ class TestRevealEmptyWorkingSetLayoutController extends BaseLayoutController {
 
 const noOtherEditorParts = upcastPartial<IEditorGroupsService>({ parts: [] });
 
+function storedEntry(raw: string, resource: string): Record<string, unknown> {
+  const entries: unknown = JSON.parse(raw);
+  assert.ok(Array.isArray(entries));
+  const entry: unknown = entries.find(
+    (value: unknown) => isEntry(value) && value.sessionResource === resource,
+  );
+  assert.ok(isEntry(entry), "Missing layout for " + resource);
+  return entry;
+}
+
+function isEntry(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
 suite("BaseLayoutController", () => {
   const store = new DisposableStore();
   let harness: ITestLayoutHarness;
@@ -787,9 +801,7 @@ suite("BaseLayoutController", () => {
       StorageScope.WORKSPACE,
     );
     assert.ok(stored, "layout state should be written");
-    const entry = JSON.parse(stored).find(
-      (e: any) => e.sessionResource === "session:1",
-    );
+    const entry = storedEntry(stored, "session:1");
     assert.strictEqual(entry.panelViewContainerId, "view.a");
   });
 
@@ -1697,10 +1709,7 @@ suite("BaseLayoutController", () => {
       StorageScope.WORKSPACE,
     );
     assert.ok(stored, "layout state should be written");
-    const entry = JSON.parse(stored).find(
-      (e: any) => e.sessionResource === "session:1",
-    );
-    assert.ok(entry, "session 1 entry should be persisted");
+    const entry = storedEntry(stored, "session:1");
     assert.strictEqual(
       entry.editorPartHidden,
       undefined,
@@ -2373,11 +2382,7 @@ suite("BaseLayoutController", () => {
     );
     assert.ok(newStored, "new key should be written after migration");
 
-    const parsed = JSON.parse(newStored);
-    const entry = parsed.find(
-      (e: any) => e.sessionResource === "session:legacy",
-    );
-    assert.ok(entry);
+    const entry = storedEntry(newStored, "session:legacy");
     assert.deepStrictEqual(entry.viewState, {
       auxiliaryBarVisible: false,
       auxiliaryBarActiveViewContainerId: "legacy.view",

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
@@ -121,11 +122,11 @@ export class ReadSessionComparisonTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "sessionComparison.readTool.invocationMessage",
         "Reading attempt comparison",
@@ -134,15 +135,19 @@ export class ReadSessionComparisonTool implements IToolImpl {
         "sessionComparison.readTool.pastTenseMessage",
         "Read attempt comparison",
       ),
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
+    return asPromise(() => this.run(invocation));
+  }
+
+  private run(invocation: IToolInvocation): IToolResult {
     const input = parseReadInput(invocation.parameters);
     if (!input) {
       return toolError("The comparison manifest input is invalid.");
@@ -446,11 +451,11 @@ export class CompleteSessionComparisonTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "sessionComparison.tool.invocationMessage",
         "Submitting attempt comparison",
@@ -459,15 +464,19 @@ export class CompleteSessionComparisonTool implements IToolImpl {
         "sessionComparison.tool.pastTenseMessage",
         "Submitted attempt comparison",
       ),
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
+    return asPromise(() => this.run(invocation));
+  }
+
+  private run(invocation: IToolInvocation): IToolResult {
     const input = parseInput(invocation.parameters);
     if (typeof input === "string") {
       return toolError(`The comparison verdict input is invalid. ${input}`);
@@ -919,7 +928,7 @@ function toManifestVerdict(
   const texts = evaluator
     ? [
         verdict.explanation,
-        ...Object.values(verdict.rationale ?? {}),
+        ...Object.values({ ...verdict.rationale }),
         ...verdict.conflicts,
         ...verdict.attempts.flatMap((attempt) => [
           attempt.summary,

@@ -272,14 +272,14 @@ suite("PinnedCanvasService", () => {
         },
         openCanvas: async (_session, chat, canvas, instanceId, openOptions) => {
           openedCanvases.push(
-            `${chat.resource} ${canvas.extensionId}/${canvas.canvasId}#${instanceId}${openOptions?.retryDeniedConsent ? " (retry declined consent)" : ""}`,
+            `${chat.resource.toString()} ${canvas.extensionId}/${canvas.canvasId}#${instanceId}${openOptions?.retryDeniedConsent ? " (retry declined consent)" : ""}`,
           );
           await options.openCanvas?.();
         },
         closeCanvas: async (session, chat, canvas) => {
           await options.closeCompleted;
           await options.closeCanvas?.(canvas);
-          lifecycle.push(`close ${canvas.resource}`);
+          lifecycle.push(`close ${canvas.resource.toString()}`);
           canvasClosed.fire({
             session,
             chatResource: chat.resource,
@@ -288,7 +288,7 @@ suite("PinnedCanvasService", () => {
         },
         archiveSession: (session) =>
           asPromise(() => {
-            lifecycle.push(`archive session ${session.resource}`);
+            lifecycle.push(`archive session ${session.resource.toString()}`);
             (session.isArchived as ISettableObservable<boolean>).set(
               true,
               undefined,
@@ -296,7 +296,7 @@ suite("PinnedCanvasService", () => {
           }),
         archiveChat: (_session, chat) =>
           asPromise(() => {
-            lifecycle.push(`archive chat ${chat.resource}`);
+            lifecycle.push(`archive chat ${chat.resource.toString()}`);
           }),
       }),
     );
@@ -305,7 +305,7 @@ suite("PinnedCanvasService", () => {
       upcastPartial<ISessionsNavigationService>({
         closeArchivedChat: (_session, chat) =>
           asPromise(() => {
-            lifecycle.push(`close archived chat ${chat.resource}`);
+            lifecycle.push(`close archived chat ${chat.resource.toString()}`);
           }),
       }),
     );
@@ -420,6 +420,7 @@ suite("PinnedCanvasService", () => {
     const pinned = harness.service.pin(reference(session, chat, canvas));
     harness.setLive(canvas, canvas.resource);
     const raw = harness.storage.get(STORAGE_KEY, StorageScope.WORKSPACE)!;
+    const stored: unknown = JSON.parse(raw);
     const afterPin = {
       pinned,
       entries: harness.snapshot(),
@@ -427,11 +428,11 @@ suite("PinnedCanvasService", () => {
       tracked: harness.service.getTrackedCanvas(
         reference(session, chat, canvas),
       )?.title,
-      contextKey: harness.contextKeyService.getContextKeyValue(
-        CanvasesPinnedToSidebarContext.key,
+      contextKey: CanvasesPinnedToSidebarContext.getValue(
+        harness.contextKeyService,
       ),
       observed: [...harness.observed],
-      stored: JSON.parse(raw),
+      stored,
       persistsSource: raw.includes("token=secret"),
       persistsResource: raw.includes(canvas.resource.toString()),
     };
@@ -1957,15 +1958,15 @@ suite("PinnedCanvasService", () => {
           state: PinnedCanvasState.Pending,
           reconnecting: true,
           chatObservations: [
-            `observe ${chat.resource}`,
-            `release ${chat.resource}`,
+            `observe ${chat.resource.toString()}`,
+            `release ${chat.resource.toString()}`,
           ],
         },
         state: PinnedCanvasState.Live,
         reconnecting: false,
         chatObservations: [
-          `observe ${chat.resource}`,
-          `release ${chat.resource}`,
+          `observe ${chat.resource.toString()}`,
+          `release ${chat.resource.toString()}`,
         ],
       },
     );
@@ -1997,13 +1998,13 @@ suite("PinnedCanvasService", () => {
         whileRestoring: {
           state: PinnedCanvasState.Pending,
           reconnecting: true,
-          chatObservations: [`observe ${chat.resource}`],
+          chatObservations: [`observe ${chat.resource.toString()}`],
         },
         state: PinnedCanvasState.Live,
         reconnecting: false,
         chatObservations: [
-          `observe ${chat.resource}`,
-          `release ${chat.resource}`,
+          `observe ${chat.resource.toString()}`,
+          `release ${chat.resource.toString()}`,
         ],
       },
     );
@@ -2027,12 +2028,15 @@ suite("PinnedCanvasService", () => {
         state: entry.state.get(),
       },
       {
-        whileDisabled: [`observe ${chat.resource}`, `release ${chat.resource}`],
+        whileDisabled: [
+          `observe ${chat.resource.toString()}`,
+          `release ${chat.resource.toString()}`,
+        ],
         chatObservations: [
-          `observe ${chat.resource}`,
-          `release ${chat.resource}`,
-          `observe ${chat.resource}`,
-          `release ${chat.resource}`,
+          `observe ${chat.resource.toString()}`,
+          `release ${chat.resource.toString()}`,
+          `observe ${chat.resource.toString()}`,
+          `release ${chat.resource.toString()}`,
         ],
         state: PinnedCanvasState.Live,
       },

@@ -142,68 +142,70 @@ export class DesktopLayoutController extends BaseLayoutController {
   }
 
   private get _ctx(): IDesktopLayoutContext {
-    if (!this._context) {
-      const that = this;
-      this._context = {
-        get isRestoringSessionLayout() {
-          return that._isRestoringSessionLayout;
-        },
-        withSessionLayoutRestore: (work) =>
-          that._withSessionLayoutRestore(work),
-        onDidEndSessionLayoutRestore: that.onDidEndSessionLayoutRestore,
-        get togglingSidePane() {
-          return that._togglingSidePane;
-        },
-        get multipleSessionsVisibleObs() {
-          return that.multipleSessionsVisibleObs;
-        },
-        get multipleChatsVisibleObs() {
-          return that.multipleChatsVisibleObs;
-        },
-        get multipleChatsShownObs() {
-          return that.multipleChatsShownObs;
-        },
-        multiplePanesVisibleObs: derived(
-          (reader) => that._sessionsService.panes.read(reader).length > 1,
-        ),
-        get activeSessionResourceObs() {
-          return that.activeSessionResourceObs;
-        },
-        hasSavedWorkingSet: (sessionResource) =>
-          that._workingSets.has(sessionResource),
-        completeChangesEditorTransition: () => {
-          if (that._changesEditorTransitionPhase === "reconciling") {
-            const shown = that._shownByMainWindow();
-            // An uncreated workspace-less composer has no Changes editor to await.
-            if (
-              shown &&
-              isSessionCreated(shown.session) &&
-              !isQuickChatShown(shown) &&
-              !getLayoutWorkspace(shown)
-            ) {
-              return;
-            }
-            that._setChangesEditorTransitionPhase("idle");
+    return (this._context ??= DesktopLayoutController._createContext(this));
+  }
+
+  private static _createContext(
+    controller: DesktopLayoutController,
+  ): IDesktopLayoutContext {
+    return {
+      get isRestoringSessionLayout() {
+        return controller._isRestoringSessionLayout;
+      },
+      withSessionLayoutRestore: (work) =>
+        controller._withSessionLayoutRestore(work),
+      onDidEndSessionLayoutRestore: controller.onDidEndSessionLayoutRestore,
+      get togglingSidePane() {
+        return controller._togglingSidePane;
+      },
+      get multipleSessionsVisibleObs() {
+        return controller.multipleSessionsVisibleObs;
+      },
+      get multipleChatsVisibleObs() {
+        return controller.multipleChatsVisibleObs;
+      },
+      get multipleChatsShownObs() {
+        return controller.multipleChatsShownObs;
+      },
+      multiplePanesVisibleObs: derived(
+        (reader) => controller._sessionsService.panes.read(reader).length > 1,
+      ),
+      get activeSessionResourceObs() {
+        return controller.activeSessionResourceObs;
+      },
+      hasSavedWorkingSet: (sessionResource) =>
+        controller._workingSets.has(sessionResource),
+      completeChangesEditorTransition: () => {
+        if (controller._changesEditorTransitionPhase === "reconciling") {
+          const shown = controller._shownByMainWindow();
+          // An uncreated workspace-less composer has no Changes editor to await.
+          if (
+            shown &&
+            isSessionCreated(shown.session) &&
+            !isQuickChatShown(shown) &&
+            !getLayoutWorkspace(shown)
+          ) {
+            return;
           }
-        },
-        chatLayoutActive: (reader) => that._chatLayoutActive(reader),
-        chatLayoutSuspended: (reader) => that._chatLayoutSuspended(reader),
-        get sharedChatLayout() {
-          return that._sharedChatLayout;
-        },
-        shownByMainWindow: (reader) => that._shownByMainWindow(reader),
-        get mainWindowSession() {
-          return that._mainWindowSession;
-        },
-        ownerKeyFor: (shown, reader) => that._ownerKeyFor(shown, reader),
-        compositionKeyFor: (shown, reader) =>
-          that._compositionKeyFor(shown, reader),
-        get compositionStore() {
-          return that._compositionStore!;
-        },
-      };
-    }
-    return this._context;
+          controller._setChangesEditorTransitionPhase("idle");
+        }
+      },
+      chatLayoutActive: (reader) => controller._chatLayoutActive(reader),
+      chatLayoutSuspended: (reader) => controller._chatLayoutSuspended(reader),
+      get sharedChatLayout() {
+        return controller._sharedChatLayout;
+      },
+      shownByMainWindow: (reader) => controller._shownByMainWindow(reader),
+      get mainWindowSession() {
+        return controller._mainWindowSession;
+      },
+      ownerKeyFor: (shown, reader) => controller._ownerKeyFor(shown, reader),
+      compositionKeyFor: (shown, reader) =>
+        controller._compositionKeyFor(shown, reader),
+      get compositionStore() {
+        return controller._compositionStore!;
+      },
+    };
   }
 
   // --- Side-pane visibility + detail content + Toggle Details ---

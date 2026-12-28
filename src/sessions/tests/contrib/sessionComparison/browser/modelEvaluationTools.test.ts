@@ -4,6 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
+import {
+  parseResult,
+  record,
+  records,
+  stringValue,
+} from "./toolResultTestUtils.js";
 import { renderMarkdown } from "@vswork/core/browser/markdownRenderer.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
@@ -531,10 +537,11 @@ suite("ModelEvaluationTools", () => {
       true,
     );
     assert.ok(isMarkdownString(output.toolResultMessage));
-    const message: IMarkdownString = JSON.parse(
+    const message: unknown = JSON.parse(
       JSON.stringify(output.toolResultMessage),
     );
-    const opened: { command: string; args: string[] }[] = [];
+    assert.ok(isMarkdownString(message));
+    const opened: { command: string; args: unknown }[] = [];
     const rendered = store.add(
       renderMarkdown(message, {
         ...getChatMarkdownRenderOptions(),
@@ -542,7 +549,7 @@ suite("ModelEvaluationTools", () => {
           const command = URI.parse(href);
           opened.push({
             command: command.path,
-            args: JSON.parse(decodeURIComponent(command.query)),
+            args: JSON.parse(decodeURIComponent(command.query)) as unknown,
           });
         },
       }),
@@ -575,7 +582,7 @@ suite("ModelEvaluationTools", () => {
         focused: mainWindow.document.activeElement === link,
         initiallyOpened,
         opened,
-        comparisonId: JSON.parse(text(output)).comparisonId,
+        comparisonId: parseResult(text(output)).comparisonId,
       },
       {
         trusted: { enabledCommands: [OPEN_SESSION_COMPARISON_COMMAND_ID] },
@@ -829,7 +836,7 @@ suite("ModelEvaluationTools", () => {
         },
         values: {},
       }));
-    const discovery: { harnesses: { sessionTypeId: string }[] } = JSON.parse(
+    const discovery = parseResult(
       text(await invoke(fixture.tool("getComparisonModels"), {})),
     );
     await assert.rejects(
@@ -851,7 +858,9 @@ suite("ModelEvaluationTools", () => {
     );
     assert.deepStrictEqual(
       {
-        types: discovery.harnesses.map((harness) => harness.sessionTypeId),
+        types: records(discovery.harnesses).map(
+          (harness) => harness.sessionTypeId,
+        ),
         launches: fixture.launches,
       },
       {
@@ -859,7 +868,9 @@ suite("ModelEvaluationTools", () => {
         launches: [],
       },
     );
-    const resolve = fixture.provider.resolveSessionConfigForCreation;
+    const resolve = fixture.provider.resolveSessionConfigForCreation.bind(
+      fixture.provider,
+    );
     fixture.provider.resolveSessionConfigForCreation = async (
       workspace,
       type,
@@ -884,7 +895,9 @@ suite("ModelEvaluationTools", () => {
   test("allows workspace metadata refresh while resolving capabilities but rejects a changed project", async () => {
     const fixture = setup();
     const workspace = fixture.chatWorkspace.get()!;
-    const resolve = fixture.provider.resolveSessionConfigForCreation;
+    const resolve = fixture.provider.resolveSessionConfigForCreation.bind(
+      fixture.provider,
+    );
     let root = project;
     fixture.provider.resolveSessionConfigForCreation = async (
       target,
@@ -1113,11 +1126,9 @@ suite("ModelEvaluationTools", () => {
       modelTarget: "copilotcli",
       desiredModelResolution: { kind: "available", model: fixture.model },
     });
-    const output: {
-      harnesses: {
-        models: { modelId: string; configurationSchema?: object }[];
-      }[];
-    } = JSON.parse(text(await invoke(fixture.tool("getComparisonModels"), {})));
+    const output = parseResult(
+      text(await invoke(fixture.tool("getComparisonModels"), {})),
+    );
     fixture.provider.getComparisonPermissionOptionForSession = () => ({
       id: "default",
       label: "Default",
@@ -1135,7 +1146,7 @@ suite("ModelEvaluationTools", () => {
       ),
       /permissions/,
     );
-    assert.deepStrictEqual(output.harnesses[0].models, [
+    assert.deepStrictEqual(records(output.harnesses)[0].models, [
       {
         modelId: "model",
         configurationSchema: fixture.model.metadata.configurationSchema,
@@ -1230,8 +1241,9 @@ suite("ModelEvaluationTools", () => {
           model: desired === fusion.identifier ? fusion : fixture.model,
         },
       });
-      const output: { harnesses: { models: { modelId: string }[] }[] } =
-        JSON.parse(text(await invoke(fixture.tool("getComparisonModels"), {})));
+      const output = parseResult(
+        text(await invoke(fixture.tool("getComparisonModels"), {})),
+      );
       const fusionSelection = {
         sessionTypeId: "copilotcli",
         modelId: fusion.identifier,
@@ -1250,7 +1262,9 @@ suite("ModelEvaluationTools", () => {
       const launched = fixture.launches[0];
       assert.deepStrictEqual(
         {
-          discovered: output.harnesses[0].models.map((model) => model.modelId),
+          discovered: records(records(output.harnesses)[0].models).map(
+            (model) => model.modelId,
+          ),
           participants: [
             launched.attempts[1].harness,
             launched.judgeHarness,
@@ -1383,14 +1397,11 @@ suite("ModelEvaluationTools", () => {
       undefined,
     );
     const tool = fixture.tool("listModelComparisons");
-    const first: {
-      comparisons: { comparisonId: string }[];
-      nextCursor: string;
-    } = JSON.parse(text(await invoke(tool, { scope: "window" })));
-    const second: { comparisons: { comparisonId: string }[] } = JSON.parse(
+    const first = parseResult(text(await invoke(tool, { scope: "window" })));
+    const second = parseResult(
       text(await invoke(tool, { scope: "window", cursor: first.nextCursor })),
     );
-    const archived: { comparisons: { comparisonId: string }[] } = JSON.parse(
+    const archived = parseResult(
       text(
         await invoke(tool, {
           scope: "window",
@@ -1401,9 +1412,11 @@ suite("ModelEvaluationTools", () => {
     );
     assert.deepStrictEqual(
       {
-        first: first.comparisons.map((item) => item.comparisonId),
-        second: second.comparisons.map((item) => item.comparisonId),
-        archived: archived.comparisons.map((item) => item.comparisonId),
+        first: records(first.comparisons).map((item) => item.comparisonId),
+        second: records(second.comparisons).map((item) => item.comparisonId),
+        archived: records(archived.comparisons).map(
+          (item) => item.comparisonId,
+        ),
       },
       {
         first: Array.from({ length: 25 }, (_, index) => `c${25 - index}`),
@@ -1431,14 +1444,12 @@ suite("ModelEvaluationTools", () => {
       );
     const unscoped = await invokeWithoutCaller({});
     const window = await invokeWithoutCaller({ scope: "window" });
-    const page: { comparisons: { comparisonId: string }[] } = JSON.parse(
-      text(window),
-    );
+    const page = parseResult(text(window));
     assert.deepStrictEqual(
       {
         unscopedError: unscoped.toolResultError,
         windowError: window.toolResultError,
-        comparisons: page.comparisons.map((item) => item.comparisonId),
+        comparisons: records(page.comparisons).map((item) => item.comparisonId),
       },
       {
         unscopedError:
@@ -1491,13 +1502,8 @@ suite("ModelEvaluationTools", () => {
         progress,
         CancellationToken.None,
       );
-      const page: {
-        comparisons: {
-          comparisonId: string;
-          originatingChatResource?: string;
-        }[];
-      } = JSON.parse(text(output));
-      return page.comparisons.map((item) => [
+      const page = parseResult(text(output));
+      return records(page.comparisons).map((item) => [
         item.comparisonId,
         item.originatingChatResource,
       ]);
@@ -1533,7 +1539,7 @@ suite("ModelEvaluationTools", () => {
   test("discovers and reads comparisons with the authoritative caller independently of rendering context", async () => {
     const fixture = setup();
     fixture.comparisons.set([comparison()], undefined);
-    const results: { workspace?: string; comparisonId?: string }[] = [];
+    const results: { workspace: unknown; comparisonId: unknown }[] = [];
     for (const context of [
       undefined,
       { sessionResource: URI.parse("test:/different-rendering-chat") },
@@ -1558,8 +1564,7 @@ suite("ModelEvaluationTools", () => {
           CancellationToken.None,
         );
         assert.strictEqual(output.toolResultError, undefined);
-        const parsed: { workspace?: string; comparisonId?: string } =
-          JSON.parse(text(output));
+        const parsed = parseResult(text(output));
         results.push({
           workspace: parsed.workspace,
           comparisonId: parsed.comparisonId,
@@ -1627,18 +1632,7 @@ suite("ModelEvaluationTools", () => {
       ],
     });
     fixture.comparisons.set([item], undefined);
-    const output: {
-      judge: string;
-      next?: string;
-      attempts: {
-        attemptNumber: number;
-        status: string;
-        launchError?: string;
-        completion?: object;
-        sessionContextTarget?: string;
-      }[];
-      participants: { sessionContextTarget?: string }[];
-    } = JSON.parse(
+    const output = parseResult(
       text(
         await invoke(fixture.tool("readModelComparison"), {
           comparisonId: item.id,
@@ -1649,14 +1643,14 @@ suite("ModelEvaluationTools", () => {
       {
         judge: output.judge,
         next: output.next,
-        attempts: output.attempts.map((attempt) => ({
+        attempts: records(output.attempts).map((attempt) => ({
           number: attempt.attemptNumber,
           status: attempt.status,
           error: attempt.launchError,
           completion: attempt.completion,
           target: attempt.sessionContextTarget,
         })),
-        judgeTarget: output.participants[2].sessionContextTarget,
+        judgeTarget: records(output.participants)[2].sessionContextTarget,
       },
       {
         judge: "error",
@@ -1716,22 +1710,18 @@ suite("ModelEvaluationTools", () => {
       ],
       undefined,
     );
-    const output: {
-      attempts: {
-        sessionContextTarget?: string;
-        sessionContextUnavailableReason?: string;
-      }[];
-    } = JSON.parse(
+    const output = parseResult(
       text(
         await invoke(fixture.tool("readModelComparison"), {
           comparisonId: "comparison",
         }),
       ),
     );
+    const attempt = records(output.attempts)[0];
     assert.deepStrictEqual(
       {
-        target: output.attempts[0].sessionContextTarget,
-        unavailable: !!output.attempts[0].sessionContextUnavailableReason,
+        target: attempt.sessionContextTarget,
+        unavailable: !!attempt.sessionContextUnavailableReason,
       },
       { target: undefined, unavailable: true },
     );
@@ -1760,26 +1750,21 @@ suite("ModelEvaluationTools", () => {
       ],
       undefined,
     );
-    const output: {
-      verdict: {
-        truncated: boolean;
-        explanation: string;
-        conflicts: string[];
-        recommendedAttemptNumber: number;
-      };
-    } = JSON.parse(
+    const output = parseResult(
       text(
         await invoke(fixture.tool("readModelComparison"), {
           comparisonId: "comparison",
         }),
       ),
     );
+    const verdict = record(output.verdict);
+    assert.ok(Array.isArray(verdict.conflicts));
     assert.deepStrictEqual(
       {
-        truncated: output.verdict.truncated,
-        explanationLength: output.verdict.explanation.length,
-        conflicts: output.verdict.conflicts.length,
-        recommendedAttempt: output.verdict.recommendedAttemptNumber,
+        truncated: verdict.truncated,
+        explanationLength: stringValue(verdict.explanation).length,
+        conflicts: verdict.conflicts.length,
+        recommendedAttempt: verdict.recommendedAttemptNumber,
       },
       {
         truncated: true,

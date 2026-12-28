@@ -1140,8 +1140,8 @@ export abstract class BaseLayoutController extends Disposable {
     for (const key of keys) {
       try {
         this._chatLayoutOwnerKeys.registerPersistedKey(key);
-      } catch (error) {
-        this._logService.error(error);
+      } catch (error: unknown) {
+        this._logService.error(error instanceof Error ? error : String(error));
       }
     }
   }
@@ -1608,8 +1608,8 @@ export abstract class BaseLayoutController extends Disposable {
           this._legacyReferencedWorkingSetIds.add(entry.editorWorkingSet.id);
         }
       }
-    } catch (error) {
-      this._logService.error(error);
+    } catch (error: unknown) {
+      this._logService.error(error instanceof Error ? error : String(error));
     }
   }
 
@@ -1631,9 +1631,11 @@ export abstract class BaseLayoutController extends Disposable {
           : (JSON.parse(raw) as ISessionLayoutEntry[]);
         this._applySessionLayoutEntries(entries);
         return;
-      } catch (error) {
+      } catch (error: unknown) {
         if (this._isLayoutStateVersioned) {
-          this._logService.error(error);
+          this._logService.error(
+            error instanceof Error ? error : String(error),
+          );
         }
         this._storageService.remove(
           this._layoutStateStorageKey,
@@ -1654,7 +1656,9 @@ export abstract class BaseLayoutController extends Disposable {
             JSON.parse(legacyPresentationRaw) as ISessionLayoutEntry[],
           );
           return;
-        } catch {}
+        } catch {
+          // Fall back to the legacy working sets.
+        }
       }
     }
 

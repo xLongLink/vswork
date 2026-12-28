@@ -262,19 +262,15 @@ export class ModelEvaluationTool implements IToolImpl {
     const caller = this.caller(
       context.originatingChatResource ?? context.chatSessionResource,
     );
+    const parameters = record(context.parameters);
     const store = new DisposableStore();
     let options: IStartSessionComparisonOptions;
     try {
-      options = await this.prepareCreation(
-        record(context.parameters),
-        caller,
-        store,
-        token,
-      );
+      options = await this.prepareCreation(parameters, caller, store, token);
     } finally {
       store.dispose();
     }
-    this.preparedCreations.set(context.parameters, {
+    this.preparedCreations.set(parameters, {
       caller: caller.chat.resource,
       options,
     });
@@ -737,12 +733,9 @@ export class ModelEvaluationTool implements IToolImpl {
         "Provide a nonempty prompt and between two and ten attempts.",
       );
     }
+    const attempts: unknown[] = input.attempts;
     const selectedTypes = new Set<string>();
-    for (const selection of [
-      ...input.attempts,
-      input.judge,
-      input.synthesizer,
-    ]) {
+    for (const selection of [...attempts, input.judge, input.synthesizer]) {
       if (selection !== undefined) {
         const type = record(selection).sessionTypeId;
         if (typeof type !== "string") {
@@ -842,7 +835,7 @@ export class ModelEvaluationTool implements IToolImpl {
       workspace,
       prompt: input.prompt,
       branch: typeof branch === "string" ? branch.trim() : undefined,
-      attempts: input.attempts.map((selection) => ({
+      attempts: attempts.map((selection) => ({
         id: generateUuid(),
         harness: resolve(selection),
       })),

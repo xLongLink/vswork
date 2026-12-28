@@ -147,6 +147,29 @@ import "../../../../src/contrib/editor/browser/editor.contribution.js";
 const noOtherEditorParts = upcastPartial<IEditorGroupsService>({ parts: [] });
 
 suite("DesktopLayoutController", () => {
+  function storedProfiles() {
+    const profiles: unknown = JSON.parse(
+      harness.storageService.get(
+        "sessions.singlePane.sidePaneVisibility",
+        StorageScope.WORKSPACE,
+      ) ?? "",
+    );
+    assert.ok(
+      profiles && typeof profiles === "object" && "existingSession" in profiles,
+    );
+    return profiles;
+  }
+
+  function storedExistingProfile() {
+    const profile = storedProfiles().existingSession;
+    assert.ok(
+      profile &&
+        typeof profile === "object" &&
+        "auxiliaryBarVisible" in profile,
+    );
+    return profile;
+  }
+
   const store = new DisposableStore();
   let harness: ITestLayoutHarness;
 
@@ -495,12 +518,7 @@ suite("DesktopLayoutController", () => {
           );
           const savedDetails =
             mode === "session-shared"
-              ? JSON.parse(
-                  harness.storageService.get(
-                    "sessions.singlePane.sidePaneVisibility",
-                    StorageScope.WORKSPACE,
-                  )!,
-                ).existingSession.auxiliaryBarVisible
+              ? storedExistingProfile().auxiliaryBarVisible
               : controller.getComposition(committed)?.auxiliaryBar;
           harness.selectedChangesObs.set(
             [makeChange("/repo/first.ts")],
@@ -619,8 +637,8 @@ suite("DesktopLayoutController", () => {
         const state = () => ({
           editor: harness.partVisibility.get(Parts.EDITOR_PART),
           details: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-          hasDockedDetails: harness.contextKeyService.getContextKeyValue(
-            HasDockedDetailsContext.key,
+          hasDockedDetails: HasDockedDetailsContext.getValue(
+            harness.contextKeyService,
           ),
         });
         const withChanges = state();
@@ -882,7 +900,7 @@ suite("DesktopLayoutController", () => {
     createDesktopController({ activateAux: true });
     await timeout(0);
     const hasDockedDetails = () =>
-      harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key);
+      HasDockedDetailsContext.getValue(harness.contextKeyService);
 
     assert.strictEqual(
       hasDockedDetails(),
@@ -1096,7 +1114,7 @@ suite("DesktopLayoutController", () => {
     );
     await timeout(0);
     assert.strictEqual(
-      harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+      HasDockedDetailsContext.getValue(harness.contextKeyService),
       true,
     );
 
@@ -1104,7 +1122,7 @@ suite("DesktopLayoutController", () => {
     await timeout(0);
 
     assert.strictEqual(
-      harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+      HasDockedDetailsContext.getValue(harness.contextKeyService),
       false,
     );
   });
@@ -1113,7 +1131,7 @@ suite("DesktopLayoutController", () => {
     createDesktopController({ activateAux: true });
     await timeout(0);
     const hasDockedDetails = () =>
-      harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key);
+      HasDockedDetailsContext.getValue(harness.contextKeyService);
 
     const session = makeSession(URI.parse("session:1"));
     harness.activeSessionObs.set(session, undefined);
@@ -1175,7 +1193,7 @@ suite("DesktopLayoutController", () => {
     createDesktopController({ activateAux: true });
     await timeout(0);
     const hasDockedDetails = () =>
-      harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key);
+      HasDockedDetailsContext.getValue(harness.contextKeyService);
 
     const session = makeSession(URI.parse("session:1"));
     harness.activeSessionObs.set(session, undefined);
@@ -1299,8 +1317,8 @@ suite("DesktopLayoutController", () => {
 
     assert.deepStrictEqual(
       {
-        hasDockedDetails: harness.contextKeyService.getContextKeyValue(
-          HasDockedDetailsContext.key,
+        hasDockedDetails: HasDockedDetailsContext.getValue(
+          harness.contextKeyService,
         ),
         detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
       },
@@ -1319,8 +1337,8 @@ suite("DesktopLayoutController", () => {
 
     assert.deepStrictEqual(
       {
-        hasDockedDetails: harness.contextKeyService.getContextKeyValue(
-          HasDockedDetailsContext.key,
+        hasDockedDetails: HasDockedDetailsContext.getValue(
+          harness.contextKeyService,
         ),
         detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
         filesDetailsOpened: harness.openedViewContainers.includes(
@@ -1424,8 +1442,8 @@ suite("DesktopLayoutController", () => {
     await timeout(0);
     const externalFile = {
       detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-      hasDockedDetails: harness.contextKeyService.getContextKeyValue(
-        HasDockedDetailsContext.key,
+      hasDockedDetails: HasDockedDetailsContext.getValue(
+        harness.contextKeyService,
       ),
     };
 
@@ -1446,8 +1464,8 @@ suite("DesktopLayoutController", () => {
     await timeout(0);
     const utilityEditor = {
       detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-      hasDockedDetails: harness.contextKeyService.getContextKeyValue(
-        HasDockedDetailsContext.key,
+      hasDockedDetails: HasDockedDetailsContext.getValue(
+        harness.contextKeyService,
       ),
     };
 
@@ -1578,8 +1596,8 @@ suite("DesktopLayoutController", () => {
         await timeout(0);
         const floating = {
           visible: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-          available: harness.contextKeyService.getContextKeyValue(
-            HasDockedDetailsContext.key,
+          available: HasDockedDetailsContext.getValue(
+            harness.contextKeyService,
           ),
           files: harness.openedViewContainers.includes(
             SESSIONS_FILES_CONTAINER_ID,
@@ -2122,12 +2140,7 @@ suite("DesktopLayoutController", () => {
       assert.deepStrictEqual(
         {
           inComposer,
-          existingProfile: JSON.parse(
-            harness.storageService.get(
-              "sessions.singlePane.sidePaneVisibility",
-              StorageScope.WORKSPACE,
-            ) ?? "",
-          ).existingSession,
+          existingProfile: storedExistingProfile(),
           afterSwitchBack: {
             editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
             detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
@@ -2541,8 +2554,8 @@ suite("DesktopLayoutController", () => {
         auxiliaryBarVisible: harness.partVisibility.get(
           Parts.AUXILIARYBAR_PART,
         ),
-        hasDockedDetails: harness.contextKeyService.getContextKeyValue(
-          HasDockedDetailsContext.key,
+        hasDockedDetails: HasDockedDetailsContext.getValue(
+          harness.contextKeyService,
         ),
         revealCalls: harness.setPartHiddenCalls.filter((call) => !call.hidden),
       },
@@ -3004,12 +3017,7 @@ suite("DesktopLayoutController", () => {
           detailChanges: harness.openedViewContainers,
           workingSetChanges: harness.applyWorkingSetCalls,
           editorPreserved: !editor || harness.activeEditorInput === editor,
-          sharedVisibility: JSON.parse(
-            harness.storageService.get(
-              "sessions.singlePane.sidePaneVisibility",
-              StorageScope.WORKSPACE,
-            ) ?? "",
-          ).existingSession,
+          sharedVisibility: storedExistingProfile(),
         },
         {
           editorVisible: scenario.visible,
@@ -3174,12 +3182,7 @@ suite("DesktopLayoutController", () => {
         auxiliaryBarVisible: harness.partVisibility.get(
           Parts.AUXILIARYBAR_PART,
         ),
-        profiles: JSON.parse(
-          harness.storageService.get(
-            "sessions.singlePane.sidePaneVisibility",
-            StorageScope.WORKSPACE,
-          ) ?? "",
-        ),
+        profiles: storedProfiles(),
       },
       {
         editorVisible: true,
@@ -3683,16 +3686,16 @@ suite("DesktopLayoutController", () => {
     assert.ok(harness.activeEditorInput);
     harness.onDidActiveEditorChange.fire();
 
-    const before = harness.contextKeyService.getContextKeyValue(
-      DesktopChangesEditorTransitionContext.key,
+    const before = DesktopChangesEditorTransitionContext.getValue(
+      harness.contextKeyService,
     );
     const during: boolean[] = [];
     harness.onApplyWorkingSet = () => {
       harness.activeEditorInput = undefined;
       harness.onDidActiveEditorChange.fire();
       during.push(
-        harness.contextKeyService.getContextKeyValue(
-          DesktopChangesEditorTransitionContext.key,
+        DesktopChangesEditorTransitionContext.getValue(
+          harness.contextKeyService,
         ) === true,
       );
     };
@@ -3701,8 +3704,8 @@ suite("DesktopLayoutController", () => {
       undefined,
     );
     await settle();
-    const after = harness.contextKeyService.getContextKeyValue(
-      DesktopChangesEditorTransitionContext.key,
+    const after = DesktopChangesEditorTransitionContext.getValue(
+      harness.contextKeyService,
     );
 
     assert.deepStrictEqual(
@@ -3741,20 +3744,20 @@ suite("DesktopLayoutController", () => {
     harness.onDidActiveEditorChange.fire();
     const whileWaitingForWorkspace = {
       workingSetsApplied: harness.applyWorkingSetCalls.length,
-      keepChangesHeader: harness.contextKeyService.getContextKeyValue(
-        DesktopChangesEditorTransitionContext.key,
+      keepChangesHeader: DesktopChangesEditorTransitionContext.getValue(
+        harness.contextKeyService,
       ),
     };
     harness.activeEditorInput = store.add(
       new TestStubEditorInput(URI.file("/repo/file.ts")),
     );
     harness.onDidActiveEditorChange.fire();
-    const whileFileIsActive = harness.contextKeyService.getContextKeyValue(
-      DesktopChangesEditorTransitionContext.key,
+    const whileFileIsActive = DesktopChangesEditorTransitionContext.getValue(
+      harness.contextKeyService,
     );
     harness.activeSessionObs.set(undefined, undefined);
-    const afterLeaving = harness.contextKeyService.getContextKeyValue(
-      DesktopChangesEditorTransitionContext.key,
+    const afterLeaving = DesktopChangesEditorTransitionContext.getValue(
+      harness.contextKeyService,
     );
 
     assert.deepStrictEqual(
@@ -3812,14 +3815,14 @@ suite("DesktopLayoutController", () => {
       harness.activeEditorInput = undefined;
       harness.onDidActiveEditorChange.fire();
       harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
-      const beforeHydration = harness.contextKeyService.getContextKeyValue(
-        DesktopChangesEditorTransitionContext.key,
+      const beforeHydration = DesktopChangesEditorTransitionContext.getValue(
+        harness.contextKeyService,
       );
       workspace.set(first.workspace.get(), undefined);
       await settle();
       const afterHydration = {
-        keepChangesHeader: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesEditorTransitionContext.key,
+        keepChangesHeader: DesktopChangesEditorTransitionContext.getValue(
+          harness.contextKeyService,
         ),
         editorVisible: harness.layoutService.isVisible(
           Parts.EDITOR_PART,
@@ -3872,11 +3875,11 @@ suite("DesktopLayoutController", () => {
 
     assert.deepStrictEqual(
       {
-        changesTabAvailable: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabAvailableContext.key,
+        changesTabAvailable: DesktopChangesTabAvailableContext.getValue(
+          harness.contextKeyService,
         ),
-        filesTabAvailable: harness.contextKeyService.getContextKeyValue(
-          DesktopFilesTabAvailableContext.key,
+        filesTabAvailable: DesktopFilesTabAvailableContext.getValue(
+          harness.contextKeyService,
         ),
         changesTab: hasChangesTab(),
         filesTab: hasFilesTab(),
@@ -3905,8 +3908,8 @@ suite("DesktopLayoutController", () => {
     harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
     await settle();
     const describe = () => ({
-      changesTabAvailable: harness.contextKeyService.getContextKeyValue(
-        DesktopChangesTabAvailableContext.key,
+      changesTabAvailable: DesktopChangesTabAvailableContext.getValue(
+        harness.contextKeyService,
       ),
       changesTab: hasChangesTab(),
       filesTab: hasFilesTab(),
@@ -3969,11 +3972,11 @@ suite("DesktopLayoutController", () => {
 
     assert.deepStrictEqual(
       {
-        changesTabAvailable: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabAvailableContext.key,
+        changesTabAvailable: DesktopChangesTabAvailableContext.getValue(
+          harness.contextKeyService,
         ),
-        filesTabAvailable: harness.contextKeyService.getContextKeyValue(
-          DesktopFilesTabAvailableContext.key,
+        filesTabAvailable: DesktopFilesTabAvailableContext.getValue(
+          harness.contextKeyService,
         ),
         changesTab: hasChangesTab(),
       },
@@ -4011,9 +4014,7 @@ suite("DesktopLayoutController", () => {
     );
 
     assert.strictEqual(
-      harness.contextKeyService.getContextKeyValue(
-        DesktopChangesEditorTransitionContext.key,
-      ),
+      DesktopChangesEditorTransitionContext.getValue(harness.contextKeyService),
       false,
     );
   });
@@ -4032,11 +4033,11 @@ suite("DesktopLayoutController", () => {
       {
         editorCount: harness.activeGroupEditors.length,
         changesOpenRequests: harness.openChangesEditorCalls.length,
-        changesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabMissingContext.key,
+        changesTabMissing: DesktopChangesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
-        filesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopFilesTabMissingContext.key,
+        filesTabMissing: DesktopFilesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
       },
       {
@@ -4296,8 +4297,8 @@ suite("DesktopLayoutController", () => {
       {
         hasChangesTab: hasChangesTab(),
         hasFilesTab: hasFilesTab(),
-        changesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabMissingContext.key,
+        changesTabMissing: DesktopChangesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
       },
       {
@@ -5810,11 +5811,11 @@ suite("DesktopLayoutController", () => {
     assert.deepStrictEqual(
       {
         editorCount: harness.activeGroupEditors.length,
-        changesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabMissingContext.key,
+        changesTabMissing: DesktopChangesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
-        filesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopFilesTabMissingContext.key,
+        filesTabMissing: DesktopFilesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
       },
       { editorCount: 0, changesTabMissing: true, filesTabMissing: true },
@@ -6018,9 +6019,7 @@ suite("DesktopLayoutController", () => {
       (e) => !(e instanceof EmptyFileEditorInput) && e.resource !== undefined,
     )!;
     assert.strictEqual(
-      harness.contextKeyService.getContextKeyValue(
-        DesktopChangesTabMissingContext.key,
-      ),
+      DesktopChangesTabMissingContext.getValue(harness.contextKeyService),
       false,
     );
 
@@ -6036,11 +6035,11 @@ suite("DesktopLayoutController", () => {
     assert.deepStrictEqual(
       {
         hasChangesTab: hasChangesTab(),
-        changesTabAvailable: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabAvailableContext.key,
+        changesTabAvailable: DesktopChangesTabAvailableContext.getValue(
+          harness.contextKeyService,
         ),
-        changesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabMissingContext.key,
+        changesTabMissing: DesktopChangesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
       },
       {
@@ -6065,9 +6064,7 @@ suite("DesktopLayoutController", () => {
       (e) => e instanceof EmptyFileEditorInput,
     )!;
     assert.strictEqual(
-      harness.contextKeyService.getContextKeyValue(
-        DesktopFilesTabMissingContext.key,
-      ),
+      DesktopFilesTabMissingContext.getValue(harness.contextKeyService),
       false,
     );
 
@@ -6083,11 +6080,11 @@ suite("DesktopLayoutController", () => {
     assert.deepStrictEqual(
       {
         hasFilesTab: hasFilesTab(),
-        filesTabAvailable: harness.contextKeyService.getContextKeyValue(
-          DesktopFilesTabAvailableContext.key,
+        filesTabAvailable: DesktopFilesTabAvailableContext.getValue(
+          harness.contextKeyService,
         ),
-        filesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopFilesTabMissingContext.key,
+        filesTabMissing: DesktopFilesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
       },
       { hasFilesTab: false, filesTabAvailable: true, filesTabMissing: true },
@@ -6115,9 +6112,7 @@ suite("DesktopLayoutController", () => {
     harness.onDidEditorsChange.fire();
     await settle();
     assert.strictEqual(
-      harness.contextKeyService.getContextKeyValue(
-        DesktopChangesTabMissingContext.key,
-      ),
+      DesktopChangesTabMissingContext.getValue(harness.contextKeyService),
       true,
     );
 
@@ -6137,8 +6132,8 @@ suite("DesktopLayoutController", () => {
     assert.deepStrictEqual(
       {
         hasChangesTab: hasChangesTab(),
-        changesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabMissingContext.key,
+        changesTabMissing: DesktopChangesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
       },
       { hasChangesTab: true, changesTabMissing: false },
@@ -6493,11 +6488,11 @@ suite("DesktopLayoutController", () => {
     assert.deepStrictEqual(
       {
         editorCount: harness.activeGroupEditors.length,
-        changesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopChangesTabMissingContext.key,
+        changesTabMissing: DesktopChangesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
-        filesTabMissing: harness.contextKeyService.getContextKeyValue(
-          DesktopFilesTabMissingContext.key,
+        filesTabMissing: DesktopFilesTabMissingContext.getValue(
+          harness.contextKeyService,
         ),
       },
       { editorCount: 0, changesTabMissing: true, filesTabMissing: true },

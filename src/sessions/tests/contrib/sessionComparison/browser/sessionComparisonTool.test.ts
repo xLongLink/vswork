@@ -4,6 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
+import {
+  parseResult,
+  record,
+  records,
+  stringValue,
+} from "./toolResultTestUtils.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   constObservable,
@@ -334,7 +340,7 @@ suite("SessionComparisonTool", () => {
       judgeResource,
     );
 
-    assert.deepStrictEqual(JSON.parse(getText(result)), {
+    assert.deepStrictEqual(parseResult(getText(result)), {
       comparisonId: "comparison",
       originalTask: "Implement the feature",
       baseBranch: "main",
@@ -392,14 +398,14 @@ suite("SessionComparisonTool", () => {
       }),
     );
 
-    const result = JSON.parse(
+    const result = parseResult(
       getText(await invoke(tool, { comparisonId: hashedId }, judgeResource)),
     );
 
     assert.deepStrictEqual(
       {
         comparisonId: result.comparisonId,
-        attemptCount: result.attempts.length,
+        attemptCount: records(result.attempts).length,
       },
       {
         comparisonId: comparison.id,
@@ -451,25 +457,18 @@ suite("SessionComparisonTool", () => {
       { comparisonId: comparison.id },
       chat.resource,
     );
-    const manifest = JSON.parse(
+    const manifest = parseResult(
       getText(await invoke(tool, { comparisonId: comparison.id }, judgeChat)),
     );
     assert.deepStrictEqual(
       {
         denied: getText(denied),
-        attempts: manifest.attempts.map(
-          (entry: {
-            status: string;
-            sessionContextTarget: string;
-            worktree: { workingDirectory: string };
-            harness: { currentModelId: string };
-          }) => ({
-            status: entry.status,
-            target: entry.sessionContextTarget,
-            folder: entry.worktree.workingDirectory,
-            model: entry.harness.currentModelId,
-          }),
-        ),
+        attempts: records(manifest.attempts).map((entry) => ({
+          status: entry.status,
+          target: entry.sessionContextTarget,
+          folder: record(entry.worktree).workingDirectory,
+          model: record(entry.harness).currentModelId,
+        })),
       },
       {
         denied:
@@ -536,7 +535,7 @@ suite("SessionComparisonTool", () => {
         getSessionContextReference: (resource) => resource.toString(),
       }),
     );
-    const manifest = JSON.parse(
+    const manifest = parseResult(
       getText(
         await invoke(
           tool,
@@ -546,12 +545,10 @@ suite("SessionComparisonTool", () => {
       ),
     );
     assert.deepStrictEqual(
-      manifest.attempts.map(
-        (entry: { changesSummary?: object; changedFilesStatus: string }) => ({
-          summary: entry.changesSummary,
-          files: entry.changedFilesStatus,
-        }),
-      ),
+      records(manifest.attempts).map((entry) => ({
+        summary: entry.changesSummary,
+        files: entry.changedFilesStatus,
+      })),
       [
         { summary: undefined, files: "unavailable" },
         {
@@ -586,7 +583,7 @@ suite("SessionComparisonTool", () => {
       }),
     );
     const completeTool = new CompleteSessionComparisonTool(service);
-    const manifest = JSON.parse(
+    const manifest = parseResult(
       getText(
         await invoke(readTool, { comparisonId: comparison.id }, originalJudge),
       ),
@@ -612,7 +609,7 @@ suite("SessionComparisonTool", () => {
         },
       ],
     };
-    const accepted = JSON.parse(
+    const accepted = parseResult(
       getText(await invoke(completeTool, input, originalJudge)),
     );
     const denied = await invoke(completeTool, input, originalAttempt);
@@ -698,9 +695,9 @@ suite("SessionComparisonTool", () => {
 
     assert.deepStrictEqual(
       {
-        judgeManifest: JSON.parse(getText(judgeManifest)).comparisonId,
-        synthesisManifest: JSON.parse(getText(synthesisManifest)).comparisonId,
-        verdict: JSON.parse(getText(verdict)),
+        judgeManifest: parseResult(getText(judgeManifest)).comparisonId,
+        synthesisManifest: parseResult(getText(synthesisManifest)).comparisonId,
+        verdict: parseResult(getText(verdict)),
         recommended: submitted?.recommendedParticipantId,
         synthesisDenied: getText(synthesisDenied),
       },
@@ -794,7 +791,7 @@ suite("SessionComparisonTool", () => {
 
     assert.deepStrictEqual(
       {
-        read: JSON.parse(
+        read: parseResult(
           getText(
             await invoke(
               readTool,
@@ -804,7 +801,7 @@ suite("SessionComparisonTool", () => {
             ),
           ),
         ).comparisonId,
-        complete: JSON.parse(
+        complete: parseResult(
           getText(
             await invoke(
               completeTool,
@@ -904,12 +901,16 @@ suite("SessionComparisonTool", () => {
       );
       currentModelId.set(scenario.currentModelId, undefined);
 
-      const result = JSON.parse(
+      const result = parseResult(
         getText(
           await invoke(tool, { comparisonId: comparison.id }, judgeResource),
         ),
       );
-      const harness = result.attempts[0].harness;
+      const harness = record(records(result.attempts)[0].harness);
+      const warning =
+        harness.modelSelectionWarning === undefined
+          ? undefined
+          : stringValue(harness.modelSelectionWarning);
       assert.deepStrictEqual(
         {
           model: harness.model,
@@ -917,13 +918,12 @@ suite("SessionComparisonTool", () => {
           currentModelId: harness.currentModelId,
           reasoningEffort: harness.reasoningEffort,
           modelSelectionDiffers: harness.modelSelectionDiffers,
-          warnsAboutAttribution: harness.modelSelectionWarning?.includes(
+          warnsAboutAttribution: warning?.includes(
             "avoid attributing the entire attempt to one model",
           ),
-          distinguishesSelectionFromUsage:
-            harness.modelSelectionWarning?.includes(
-              "not a history of models actually used",
-            ),
+          distinguishesSelectionFromUsage: warning?.includes(
+            "not a history of models actually used",
+          ),
           launchModelId: comparison.participants[0].harness.modelId,
         },
         {
@@ -986,7 +986,7 @@ suite("SessionComparisonTool", () => {
       synthesisResource,
     );
 
-    assert.deepStrictEqual(JSON.parse(getText(result)).synthesisPlan, {
+    assert.deepStrictEqual(parseResult(getText(result)).synthesisPlan, {
       instructions: "Preserve the public API and add focused tests.",
     });
   });
@@ -1051,21 +1051,24 @@ suite("SessionComparisonTool", () => {
       }),
     );
 
-    const result = JSON.parse(
+    const result = parseResult(
       getText(
         await invoke(tool, { comparisonId: comparison.id }, synthesisResource),
       ),
     );
 
+    const verdict = record(result.verdict);
+    const conflicts = verdict.conflicts;
+    assert.ok(Array.isArray(conflicts));
     assert.deepStrictEqual(
       {
-        attemptNumbers: result.attempts.map(
-          (attempt: { attemptNumber: number }) => attempt.attemptNumber,
+        attemptNumbers: records(result.attempts).map(
+          (attempt) => attempt.attemptNumber,
         ),
-        recommendedAttemptNumber: result.verdict.recommendedAttemptNumber,
-        conflictLength: result.verdict.conflicts[0].length,
-        verdictAttemptNumbers: result.verdict.attempts.map(
-          (attempt: { attemptNumber: number }) => attempt.attemptNumber,
+        recommendedAttemptNumber: verdict.recommendedAttemptNumber,
+        conflictLength: stringValue(conflicts[0]).length,
+        verdictAttemptNumbers: records(verdict.attempts).map(
+          (attempt) => attempt.attemptNumber,
         ),
       },
       {
@@ -1130,7 +1133,7 @@ suite("SessionComparisonTool", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: parseResult(getText(result)),
         recommendedParticipantId: submitted?.recommendedParticipantId,
         attemptParticipantId: submitted?.attempts[0].participantId,
         validation: submitted?.attempts[0].validation,
@@ -1218,7 +1221,7 @@ suite("SessionComparisonTool", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: parseResult(getText(result)),
         submitted: !!submitted,
         submittedComparisonId,
       },
@@ -1338,7 +1341,7 @@ suite("SessionComparisonTool", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: parseResult(getText(result)),
         rationale: submitted?.rationale,
         validation: submitted?.attempts[0].validation,
       },
@@ -1568,9 +1571,9 @@ suite("SessionComparisonTool", () => {
 
     assert.deepStrictEqual(
       {
-        result: JSON.parse(getText(result)),
+        result: parseResult(getText(result)),
         explanationLength: submitted?.explanation.length,
-        rationaleLengths: Object.values(submitted?.rationale ?? {}).map(
+        rationaleLengths: Object.values({ ...submitted?.rationale }).map(
           (point) => point.length,
         ),
       },

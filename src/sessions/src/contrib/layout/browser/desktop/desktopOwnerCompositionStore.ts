@@ -156,8 +156,8 @@ export class DesktopOwnerCompositionStore {
         });
       });
       staged.forEach((state, ownerKey) => target.set(ownerKey, state));
-    } catch (error) {
-      this._logService.error(error);
+    } catch (error: unknown) {
+      this._logService.error(error instanceof Error ? error : String(error));
       this._storageService.remove(storageKey, StorageScope.WORKSPACE);
     }
   }

@@ -86,10 +86,14 @@ export class DesktopVisibilityProfileStore {
       return;
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (
-        this._isVisibilityState(parsed?.newSession) &&
-        this._isVisibilityState(parsed?.existingSession)
+        parsed &&
+        typeof parsed === "object" &&
+        "newSession" in parsed &&
+        "existingSession" in parsed &&
+        this._isVisibilityState(parsed.newSession) &&
+        this._isVisibilityState(parsed.existingSession)
       ) {
         this._profiles = {
           newSession: parsed.newSession,
@@ -106,11 +110,14 @@ export class DesktopVisibilityProfileStore {
   }
 
   private _isVisibilityState(
-    value:
-      { editorVisible?: unknown; auxiliaryBarVisible?: unknown } | undefined,
+    value: unknown,
   ): value is ISidePaneVisibilityState {
     return (
-      typeof value?.editorVisible === "boolean" &&
+      !!value &&
+      typeof value === "object" &&
+      "editorVisible" in value &&
+      "auxiliaryBarVisible" in value &&
+      typeof value.editorVisible === "boolean" &&
       typeof value.auxiliaryBarVisible === "boolean"
     );
   }

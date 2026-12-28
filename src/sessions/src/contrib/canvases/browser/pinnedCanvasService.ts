@@ -5,7 +5,7 @@
 
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -78,6 +78,10 @@ import {
 } from "@vswork/workbench/common/canvasReference.js";
 
 const PINNED_CANVASES_STORAGE_KEY = "sessions.pinnedCanvases";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
 
 interface IStoredPinnedCanvas {
   readonly providerId: string;
@@ -927,18 +931,20 @@ export class PinnedCanvasService
     this.sessionsListModelService.showCanvasSessions([session]);
   }
 
-  async show(target: PinnedCanvasTarget): Promise<void> {
-    const pin = this.getPin(target);
-    if (!pin) {
-      return;
-    }
-    transaction((tx) => {
-      this.selectedId.set(pin.id, tx);
-      this.reconnectPin(pin, tx);
-    });
-    this.save();
-    this.customViewService.showCustomView(PINNED_CANVAS_PAGE_ID, {
-      state: pin.id,
+  show(target: PinnedCanvasTarget): Promise<void> {
+    return asPromise(() => {
+      const pin = this.getPin(target);
+      if (!pin) {
+        return;
+      }
+      transaction((tx) => {
+        this.selectedId.set(pin.id, tx);
+        this.reconnectPin(pin, tx);
+      });
+      this.save();
+      this.customViewService.showCustomView(PINNED_CANVAS_PAGE_ID, {
+        state: pin.id,
+      });
     });
   }
 
@@ -1422,14 +1428,19 @@ export class PinnedCanvasService
       return;
     }
     try {
-      const stored = JSON.parse(raw) as IStoredPinnedCanvases;
-      if (stored.version !== 1 || !Array.isArray(stored.pins)) {
+      const stored: unknown = JSON.parse(raw);
+      if (
+        !isRecord(stored) ||
+        stored.version !== 1 ||
+        !Array.isArray(stored.pins)
+      ) {
         return;
       }
       const pins: PinnedCanvas[] = [];
       for (const value of stored.pins.slice(0, MAX_PINNED_CANVASES)) {
         if (
-          typeof value?.providerId !== "string" ||
+          !isRecord(value) ||
+          typeof value.providerId !== "string" ||
           typeof value.session !== "string" ||
           typeof value.chat !== "string" ||
           typeof value.instanceId !== "string"

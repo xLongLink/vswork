@@ -1080,7 +1080,7 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
   }
 
   private _registerToggleDetailsAction(): IDisposable {
-    const that = this;
+    const toggleDetails = () => this.toggleDetails();
     const action = registerAction2(
       class extends Action2 {
         constructor() {
@@ -1134,7 +1134,7 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
             return;
           }
 
-          that.toggleDetails();
+          toggleDetails();
         }
       },
     );
