@@ -16,7 +16,6 @@ import { nodeModuleGlobs } from "../../config/nodeModules.ts";
 import { createGlobFilter } from "../changedFiles.ts";
 import {
   getProductionDependencies,
-  getMixedInDistroDependencies,
   toFlatProductionDependencies,
   toPackagedLayout,
 } from "../dependencies.ts";
@@ -72,48 +71,6 @@ suite("dependencies", () => {
     assert.throws(
       () => getProductionDependencies(root),
       /Missing dependency b/,
-    );
-  });
-
-  test("takes the distro dependencies from where the mixin copied them, without the distro node_modules", (t) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-dependencies-"));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const folder = path.join(root, "remote");
-    const distroFolder = path.join(root, ".build", "distro", "npm", "remote");
-    fs.mkdirSync(distroFolder, { recursive: true });
-    fs.writeFileSync(
-      path.join(distroFolder, "package.json"),
-      JSON.stringify({
-        dependencies: {
-          vsda: "1.0.0",
-          "@vscode/vsce-sign": "2.1.1",
-          "not-mixed-in": "1.0.0",
-        },
-      }),
-    );
-    for (const name of ["vsda", "@vscode/vsce-sign", "other"]) {
-      fs.mkdirSync(path.join(folder, "node_modules", name), {
-        recursive: true,
-      });
-    }
-
-    assert.deepStrictEqual(
-      {
-        mixedIn: getMixedInDistroDependencies(folder, distroFolder).map(
-          (dependency) => path.relative(root, dependency),
-        ),
-        noDistro: getMixedInDistroDependencies(
-          folder,
-          path.join(root, ".build", "distro", "npm", "missing"),
-        ),
-      },
-      {
-        mixedIn: [
-          path.join("remote", "node_modules", "vsda"),
-          path.join("remote", "node_modules", "@vscode", "vsce-sign"),
-        ],
-        noDistro: [],
-      },
     );
   });
 
@@ -230,7 +187,7 @@ suite("dependencies", () => {
       folder: path.join(root, "node_modules", "b", "node_modules", "uuid"),
       source: uuid.source,
     };
-    const distro = {
+    const hoisted = {
       folder: path.join(root, "node_modules", "vsda"),
       source: path.join(root, "node_modules", "vsda"),
     };
@@ -243,12 +200,12 @@ suite("dependencies", () => {
       path.join(uuid.source, "index.js"),
       "//# sourceMappingURL=index.js.map",
     );
-    write(path.join(distro.source, "index.js"), "vsda");
+    write(path.join(hoisted.source, "index.js"), "vsda");
     const files = [
       path.join(a.source, "index.js"),
       path.join(a.source, "node_modules", ".bin", "uuid"),
       path.join(uuid.source, "index.js"),
-      path.join(distro.source, "index.js"),
+      path.join(hoisted.source, "index.js"),
     ].map(
       (file) =>
         new BuildFile({
@@ -261,7 +218,7 @@ suite("dependencies", () => {
     // Like `rewriteSourceMappingURL`, change each file synchronously, from its packaged path.
     const packaged = await collectStream<BuildFile>(
       Readable.from(files)
-        .pipe(toPackagedLayout([a, uuid, b, bUuid, distro]))
+        .pipe(toPackagedLayout([a, uuid, b, bUuid, hoisted]))
         .pipe(
           mapStreamSync((file: BuildFile) => {
             file.contents = Buffer.from(

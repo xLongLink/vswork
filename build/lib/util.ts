@@ -13,8 +13,6 @@ import { matchesFile } from "./fileTransforms.ts";
 import path from "path";
 import fs from "fs";
 import { BuildFile } from "./buildFiles.ts";
-import type { Transform } from "stream";
-import * as tar from "tar";
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
@@ -132,37 +130,4 @@ export function getVersionedResourcesFolder(
   const useVersionedUpdate =
     platform === "win32" && productJson.win32VersionedUpdate;
   return useVersionedUpdate ? commit.substring(0, 10) : "";
-}
-
-export function untar(): Transform {
-  return through(function (this: ThroughStream, f: BuildFile) {
-    if (!f.contents || !Buffer.isBuffer(f.contents)) {
-      this.emit("error", new Error("Expected file with Buffer contents"));
-      return;
-    }
-
-    const self = this;
-    const parser = new tar.Parser();
-
-    parser.on("entry", (entry: tar.ReadEntry) => {
-      if (entry.type === "File") {
-        const chunks: Buffer[] = [];
-        entry.on("data", (chunk: Buffer) => chunks.push(chunk));
-        entry.on("end", () => {
-          const file = new BuildFile({
-            path: entry.path,
-            contents: Buffer.concat(chunks),
-            mode: entry.mode,
-            mtime: entry.mtime,
-          });
-          self.push(file);
-        });
-      } else {
-        entry.resume();
-      }
-    });
-
-    parser.on("error", (err: Error) => self.emit("error", err));
-    parser.end(f.contents);
-  }) as Transform;
 }

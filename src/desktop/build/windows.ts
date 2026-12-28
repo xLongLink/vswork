@@ -28,11 +28,8 @@ const innoSetupPath = path.join(
   "ISCC.exe",
 );
 const signWin32Path = path.join(
-  repoPath,
-  "build",
-  "lib",
-  "signing",
-  "sign-win32.ts",
+  import.meta.dirname,
+  "../packaging/win32/sign.ts",
 );
 
 async function packageInnoSetup(

@@ -19,7 +19,6 @@ suite("PolicyExport Integration Tests", () => {
       this.skip();
     }
 
-    // The canonical export launches both product entrypoints.
     this.timeout(120000);
 
     // FileAccess.asFileUri('') points to the 'out' directory.
@@ -28,15 +27,11 @@ suite("PolicyExport Integration Tests", () => {
       rootPath,
       "build/lib/policies/exportPolicyData.ts",
     );
-    const fixturePath = join(
-      rootPath,
-      "src/workbench/tests/contrib/policyExport/node/extensionPolicyFixture.json",
-    );
     await execFile("node", [exportScript, "--check", "--skip-transpile"], {
       cwd: rootPath,
       env: {
         ...process.env,
-        DISTRO_PRODUCT_JSON: fixturePath,
+        DISTRO_PRODUCT_JSON: "",
         VSCODE_SKIP_PRELAUNCH: "1",
       },
       maxBuffer: 10 * 1024 * 1024,

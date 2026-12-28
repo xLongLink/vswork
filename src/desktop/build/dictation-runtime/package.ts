@@ -9,10 +9,6 @@
  * Callable as both a Node library (`buildOne(...)`) and a thin
  * CLI (bottom of this file).
  *
- * The library form is what `produce.ts` calls during the per-platform
- * "Dictation runtime: build + upload" pipeline step; the CLI form is for local
- * one-off builds.
- *
  * The Foundry Local addons and library are copied from the pinned
  * `foundry-local-sdk` package's `prebuilds/` (which ships every target), and
  * the ONNX libraries are fetched from NuGet for the requested target's RID via

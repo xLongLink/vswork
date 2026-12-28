@@ -319,18 +319,16 @@ const config = {
     : undefined,
 };
 
-export async function extractElectron(
+async function extractElectron(
   destination: string,
   platform: string,
   arch: string,
-  artifactSuffix?: "symbols" | "pdb",
 ) {
   const archive = await downloadArtifact({
     artifactName: "electron",
     version: electronVersion,
     platform,
     arch: arch === "armhf" ? "armv7l" : arch,
-    artifactSuffix,
     checksums,
   });
   await new Bun.Archive(Bun.file(archive)).extract(destination);

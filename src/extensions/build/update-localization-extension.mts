@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as i18n from "../lib/i18n.ts";
+import * as i18n from "../../../build/lib/i18n.ts";
 import fs from "fs";
 import path from "path";
-import { readFiles, writeFiles } from "../lib/buildFiles.ts";
+import { readFiles, writeFiles } from "../../../build/lib/buildFiles.ts";
 import { parseArgs } from "node:util";
 
 interface PackageJson {

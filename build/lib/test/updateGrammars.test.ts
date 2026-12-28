@@ -27,7 +27,10 @@ test("grammar updates run in the extension directory and propagate integration f
     "@exit /b 23\r\n",
   );
 
-  const script = join(import.meta.dirname, "../../npm/update-all-grammars.ts");
+  const script = join(
+    import.meta.dirname,
+    "../../../src/extensions/build/update-all-grammars.mts",
+  );
   const result = await Bun.$`bun ${script}`.cwd(root).quiet().nothrow();
   assert.equal(result.exitCode, 23, result.stderr.toString());
   assert.equal(

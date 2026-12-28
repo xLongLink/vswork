@@ -11,7 +11,7 @@ import {
   getEsrpStallTimeoutMs,
   main,
   runWithEsrpStallGuard,
-} from "../../lib/signing/sign.ts";
+} from "../../../src/desktop/packaging/win32/sign.ts";
 
 function fakeEsrp(script: string): string[] {
   return ["-e", script];
@@ -74,7 +74,7 @@ suite("ESRP stall guard", () => {
       },
     );
 
-    for (const type of ["sign-windows", "sign-darwin", "sign-pgp"]) {
+    for (const type of ["sign-windows", "sign-windows-appx"]) {
       await main([
         "/task/6.1.3/net6.0/esrpcli.dll",
         type,
