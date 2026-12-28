@@ -21,7 +21,6 @@ import {
   EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
   EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
   ExtensionUntrustedWorkspaceSupportType,
-  IExtensionContributions,
   IExtensionManifest,
 } from "@vswork/platform/extensions/common/extensions.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
@@ -304,7 +303,7 @@ suite("ExtensionManifestPropertiesService - SessionsWindowSupport", () => {
     ) =>
       getExtensionManifest({
         name,
-        contributes: contributes as IExtensionContributions,
+        contributes: contributes,
         ...properties,
       });
     const manifests = [
@@ -556,7 +555,7 @@ suite("ExtensionManifestPropertiesService - SessionsWindowSupport", () => {
       getExtensionManifest({
         name,
         main: "./out/extension.js",
-        contributes: contributes as IExtensionContributions,
+        contributes: contributes,
         ...properties,
       });
     const manifests = [
@@ -641,7 +640,7 @@ suite("ExtensionManifestPropertiesService - SessionsWindowSupport", () => {
       getExtensionManifest({
         name,
         main: "./out/extension.js",
-        contributes: contributes as IExtensionContributions,
+        contributes: contributes,
         ...properties,
       });
     const manifests = [
@@ -723,7 +722,7 @@ suite("ExtensionManifestPropertiesService - SessionsWindowSupport", () => {
       getExtensionManifest({
         name,
         main: "./out/extension.js",
-        contributes: contributes as IExtensionContributions,
+        contributes: contributes,
         ...properties,
       });
     const manifests = [
@@ -788,7 +787,7 @@ suite("ExtensionManifestPropertiesService - SessionsWindowSupport", () => {
     const features = (contributes: Record<string, unknown>) =>
       getSessionsWindowMissingFeatures(
         getExtensionManifest({
-          contributes: contributes as IExtensionContributions,
+          contributes: contributes,
         }),
       );
 

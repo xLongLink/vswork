@@ -101,10 +101,7 @@ export class DefaultConfiguration extends BaseDefaultConfiguration {
     if (environmentService.options?.configurationDefaults) {
       this.configurationRegistry.registerDefaultConfigurations([
         {
-          overrides: environmentService.options
-            .configurationDefaults as IStringDictionary<
-            IStringDictionary<unknown>
-          >,
+          overrides: environmentService.options.configurationDefaults,
         },
       ]);
     }

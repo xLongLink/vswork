@@ -59,11 +59,12 @@ export class ExtHostChatInputNotification {
       id,
 
       get severity(): vscode.ChatInputNotificationSeverity {
-        return state.severity as number as vscode.ChatInputNotificationSeverity;
+        const severity: number = state.severity;
+        return severity;
       },
       set severity(value: vscode.ChatInputNotificationSeverity) {
-        state.severity =
-          value as number as extHostProtocol.ChatInputNotificationSeverityDto;
+        const severity: number = value;
+        state.severity = severity;
         syncState();
       },
 

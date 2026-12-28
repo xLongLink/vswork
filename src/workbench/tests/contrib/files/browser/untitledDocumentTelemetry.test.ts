@@ -18,7 +18,6 @@ import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.j
 import { NullTelemetryService } from "@vswork/platform/telemetry/common/telemetryUtils.js";
 import { ChangeLanguageAction } from "../../../../src/browser/parts/editor/editorStatus.js";
 import { LanguageDetectionLanguageEventSource } from "../../../../src/services/languageDetection/common/languageDetectionWorkerService.js";
-import { UntitledTextEditorService } from "../../../../src/services/untitled/common/untitledTextEditorService.js";
 import {
   TestServiceAccessor,
   TestTextFileService,
@@ -44,9 +43,7 @@ suite("UntitledDocumentTelemetry", () => {
         events.push({ name, data }),
     } as unknown as ITelemetryService);
     accessor = instantiationService.createInstance(TestServiceAccessor);
-    disposables.add(
-      accessor.untitledTextEditorService as UntitledTextEditorService,
-    );
+    disposables.add(accessor.untitledTextEditorService);
     disposables.add(
       accessor.languageService.registerLanguage({ id: "markdown" }),
     );

@@ -549,7 +549,7 @@ export class MergeConflictGutterItemView
     this._register(
       autorun((reader) => {
         /** @description Update Checkbox */
-        const item = this.item.read(reader)!;
+        const item = this.item.read(reader);
         const value = item.toggleState.read(reader);
         const iconMap: Record<
           InputState,
@@ -609,7 +609,7 @@ export class MergeConflictGutterItemView
       checkBox.onChange(() => {
         transaction((tx) => {
           /** @description Handle Checkbox Change */
-          this.item.get()!.setState(checkBox.checked, tx);
+          this.item.get().setState(checkBox.checked, tx);
         });
       }),
     );

@@ -398,11 +398,11 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 
     this.avatarElement = append(
       container,
-      $("img.sessions-account-titlebar-widget-avatar", {
+      $<HTMLImageElement>("img.sessions-account-titlebar-widget-avatar", {
         alt: localize("accountAvatarAltFallback", "Account profile image"),
         draggable: "false",
       }),
-    ) as HTMLImageElement;
+    );
     this.avatarElement.decoding = "async";
     this.avatarElement.referrerPolicy = "no-referrer";
     this.iconElement = append(
@@ -804,12 +804,15 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
       if (loadedAvatarUrl) {
         const avatar = append(
           copilotIdentity,
-          $("img.sessions-account-titlebar-panel-provider-avatar", {
-            alt: this.getAvatarAltText(true),
-            draggable: "false",
-            src: loadedAvatarUrl,
-          }),
-        ) as HTMLImageElement;
+          $<HTMLImageElement>(
+            "img.sessions-account-titlebar-panel-provider-avatar",
+            {
+              alt: this.getAvatarAltText(true),
+              draggable: "false",
+              src: loadedAvatarUrl,
+            },
+          ),
+        );
         avatar.decoding = "async";
         avatar.referrerPolicy = "no-referrer";
       } else {

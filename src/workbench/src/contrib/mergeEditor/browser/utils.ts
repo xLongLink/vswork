@@ -146,7 +146,7 @@ export class PersistentStore<T> {
       const value = this.storageService.get(this.key, StorageScope.PROFILE);
       if (value !== undefined) {
         try {
-          this.value = JSON.parse(value) as any;
+          this.value = JSON.parse(value);
         } catch (e) {
           onUnexpectedError(e);
         }

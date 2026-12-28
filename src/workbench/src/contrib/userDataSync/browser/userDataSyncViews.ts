@@ -699,8 +699,7 @@ abstract class UserDataSyncActivityViewDataProvider<
   protected async getChildrenForSyncResourceTreeItem(
     element: SyncResourceHandleTreeItem,
   ): Promise<ITreeItem[]> {
-    const syncResourceHandle = (<SyncResourceHandleTreeItem>element)
-      .syncResourceHandle;
+    const syncResourceHandle = element.syncResourceHandle;
     const associatedResources =
       await this.userDataSyncResourceProviderService.getAssociatedResources(
         syncResourceHandle,

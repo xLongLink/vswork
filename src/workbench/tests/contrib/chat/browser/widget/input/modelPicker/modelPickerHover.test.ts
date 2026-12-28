@@ -52,7 +52,7 @@ suite("ModelPickerHover", () => {
           endsAt: "2026-07-20T23:59:59Z",
           message: "Do not render this text",
         },
-      } as ILanguageModelChatMetadata;
+      };
       const hover = getModelHoverContent(
         model,
         false,
@@ -102,7 +102,7 @@ suite("ModelPickerHover", () => {
             endsAt,
             message: "Limited time offer",
           },
-        } as ILanguageModelChatMetadata;
+        };
         const hover = getModelHoverContent(
           model,
           false,
@@ -148,7 +148,7 @@ suite("ModelPickerHover", () => {
       detail: "Research preview",
       tooltip:
         "HydraFusion routes the first eligible turn and may use multiple models.",
-    } as ILanguageModelChatMetadata;
+    };
     const hover = getModelHoverContent(model, true, undefined, openerService);
     assert.ok(hover);
     disposables.add(hover.disposable);
@@ -204,7 +204,7 @@ suite("ModelPickerHover", () => {
       ...model.metadata,
       warningText: { degradation: "Currently degraded" },
       infoText: { model_relocated: "GPT-4.1 now serves from a new region." },
-    } as ILanguageModelChatMetadata;
+    };
 
     const hover = getModelHoverContent(
       model,
@@ -241,7 +241,7 @@ suite("ModelPickerHover", () => {
       ...model.metadata,
       tooltip: deprecation,
       warningText: { model_pending_deprecation: deprecation },
-    } as ILanguageModelChatMetadata;
+    };
 
     const hover = getModelHoverContent(
       model,
@@ -297,7 +297,7 @@ suite("ModelPickerHover", () => {
             },
           },
         },
-      } as ILanguageModelChatMetadata;
+      };
 
       const hover = getModelHoverContent(
         model,

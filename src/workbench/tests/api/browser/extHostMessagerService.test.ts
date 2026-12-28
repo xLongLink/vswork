@@ -445,14 +445,14 @@ suite("ExtHostMessageService", function () {
             assert.strictEqual(message, "h");
             assert.strictEqual(buttons!.length, 1);
             assert.strictEqual(
-              (cancelButton as IPromptButton<unknown>)!.label,
+              (cancelButton as IPromptButton<unknown>).label,
               "Cancel",
             );
             return Promise.resolve({
               result: buttons![0].run({ checkboxChecked: false }),
             });
           }
-        })() as IDialogService,
+        })(),
         new TestExtensionService(),
       );
 
@@ -472,12 +472,12 @@ suite("ExtHostMessageService", function () {
         new (class extends mock<IDialogService>() {
           override prompt(prompt: IPrompt<any>) {
             return Promise.resolve({
-              result: (prompt.cancelButton as IPromptButton<unknown>)!.run({
+              result: (prompt.cancelButton as IPromptButton<unknown>).run({
                 checkboxChecked: false,
               }),
             });
           }
-        })() as IDialogService,
+        })(),
         new TestExtensionService(),
       );
 
@@ -509,7 +509,7 @@ suite("ExtHostMessageService", function () {
               }),
             });
           }
-        })() as IDialogService,
+        })(),
         new TestExtensionService(),
       );
 

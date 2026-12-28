@@ -24,8 +24,8 @@ function renderControl(
 ): void {
   const control = DOM.append(
     container,
-    DOM.$("button", { type: "button" }, label),
-  ) as HTMLButtonElement;
+    DOM.$<HTMLButtonElement>("button", { type: "button" }, label),
+  );
   control.classList.add(...classes, state);
   control.disabled = state === "disabled";
   control.style.padding = "4px 8px";

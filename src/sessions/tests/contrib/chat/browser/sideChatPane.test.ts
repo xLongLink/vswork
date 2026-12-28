@@ -142,7 +142,7 @@ class TestEditors extends Disposable {
 
   async closeEditors(editors: readonly IEditorIdentifier[]): Promise<void> {
     for (const { editor } of editors) {
-      this.close(editor as EditorInput);
+      this.close(editor);
     }
   }
 

@@ -497,8 +497,8 @@ export class EmbeddedConnectorDetail extends Disposable {
     const value = this.appendFactRow(parent, label);
     const link = DOM.append(
       value,
-      $("a.embedded-detail-fact-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.embedded-detail-fact-link"),
+    );
     const href = typeof uri === "string" ? uri : uri.toString(true);
     renderCustomizationDetailLink(
       link,

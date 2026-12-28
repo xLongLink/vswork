@@ -87,19 +87,11 @@ export function parseTimeToken(
 
   if (prefix === "before") {
     if (second !== undefined) {
-      return new Date(
-        year,
-        month!,
-        day!,
-        hour!,
-        minute!,
-        second,
-        999,
-      ).getTime();
+      return new Date(year, month!, day, hour, minute, second, 999).getTime();
     } else if (minute !== undefined) {
-      return new Date(year, month!, day!, hour!, minute, 59, 999).getTime();
+      return new Date(year, month!, day, hour, minute, 59, 999).getTime();
     } else if (hour !== undefined) {
-      return new Date(year, month!, day!, hour, 59, 59, 999).getTime();
+      return new Date(year, month!, day, hour, 59, 59, 999).getTime();
     } else if (day !== undefined) {
       return new Date(year, month!, day, 23, 59, 59, 999).getTime();
     } else if (month !== undefined) {

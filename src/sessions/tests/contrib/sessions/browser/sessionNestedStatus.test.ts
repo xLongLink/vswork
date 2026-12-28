@@ -1315,7 +1315,7 @@ suite("Nested session status", () => {
     const contextValue = (fixture: ReturnType<typeof createList>) =>
       fixture.context
         .getContext(
-          fixture.container.querySelector<HTMLElement>(".monaco-list")!,
+          fixture.container.querySelector<HTMLElement>(".monaco-list"),
         )
         .getValue<boolean>(SessionsListNestedStatusEnabledContext.key);
     const desktop = [
@@ -1371,7 +1371,7 @@ suite("Nested session status", () => {
     const snapshot = () => ({
       enabled: list.statusConfig?.enabled.get(),
       context: context
-        .getContext(container.querySelector<HTMLElement>(".monaco-list")!)
+        .getContext(container.querySelector<HTMLElement>(".monaco-list"))
         .getValue<boolean>(SessionsListNestedStatusEnabledContext.key),
       containerClass: !!container.querySelector(".nested-status-enabled"),
       trailingStatus: !!list

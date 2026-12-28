@@ -39,10 +39,8 @@ export function renderChatPetAchievementPreview(
   logService: ILogService,
 ): IDisposable {
   const store = new DisposableStore();
-  const bodyImage = DOM.$("img") as HTMLImageElement;
-  const accessoryImage = accessory
-    ? (DOM.$("img") as HTMLImageElement)
-    : undefined;
+  const bodyImage = DOM.$<HTMLImageElement>("img");
+  const accessoryImage = accessory ? DOM.$<HTMLImageElement>("img") : undefined;
   const accessorySource = accessory
     ? getChatPetAccessoryImageSource(accessory)
     : undefined;

@@ -144,7 +144,7 @@ async function packageApp(
   const src = readFiles(out + "/**", { base: "." })
     .pipe(
       rename(function (path) {
-        path.dirname = path.dirname!.replace(new RegExp("^" + out), "out");
+        path.dirname = path.dirname.replace(new RegExp("^" + out), "out");
       }),
     )
     .pipe(util.setExecutableBit(["**/*.sh"]));

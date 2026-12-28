@@ -46,7 +46,7 @@ suite("Animation frame window lifetime", () => {
     auxiliary.registration.dispose();
     auxiliary.iframe.remove();
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
 
     assert.strictEqual(
       resource.deref(),

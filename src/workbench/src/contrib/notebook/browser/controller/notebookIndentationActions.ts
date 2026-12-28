@@ -143,9 +143,9 @@ function changeNotebookIndentation(
   }));
 
   // store the initial values of the configuration
-  const initialConfig = configurationService.getValue(
+  const initialConfig = configurationService.getValue<Record<string, unknown>>(
     NotebookSetting.cellEditorOptionsCustomizations,
-  ) as Record<string, unknown>;
+  );
   const initialInsertSpaces = initialConfig["editor.insertSpaces"];
   // remove the initial values from the configuration
   delete initialConfig["editor.indentSize"];
@@ -246,9 +246,9 @@ function convertNotebookIndentation(
     )
       .then(() => {
         // store the initial values of the configuration
-        const initialConfig = configurationService.getValue(
-          NotebookSetting.cellEditorOptionsCustomizations,
-        ) as Record<string, unknown>;
+        const initialConfig = configurationService.getValue<
+          Record<string, unknown>
+        >(NotebookSetting.cellEditorOptionsCustomizations);
         const initialIndentSize = initialConfig["editor.indentSize"];
         const initialTabSize = initialConfig["editor.tabSize"];
         // remove the initial values from the configuration

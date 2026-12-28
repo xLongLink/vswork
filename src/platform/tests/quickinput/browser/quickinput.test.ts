@@ -2087,7 +2087,7 @@ suite("QuickInput item hover layout", () => {
     controller.toggleHover();
     record("toggled on");
 
-    picker.activeItems = [picker.items[1] as IQuickPickItem];
+    picker.activeItems = [picker.items[1]];
     record("replaced by next row");
 
     hoverService.hideHover(true);

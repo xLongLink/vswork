@@ -142,15 +142,14 @@ export function normalizeCAPIBilling(
   const priceCategory =
     typeof billing.priceCategory === "string"
       ? billing.priceCategory
-      : typeof (billing as Record<string, unknown>).price_category === "string"
-        ? ((billing as Record<string, unknown>).price_category as string)
+      : typeof billing.price_category === "string"
+        ? billing.price_category
         : undefined;
   const discountPercent =
     typeof billing.discountPercent === "number"
       ? billing.discountPercent
-      : typeof (billing as Record<string, unknown>).discount_percent ===
-          "number"
-        ? ((billing as Record<string, unknown>).discount_percent as number)
+      : typeof billing.discount_percent === "number"
+        ? billing.discount_percent
         : undefined;
 
   // Resolve token prices: prefer camelCase `tokenPrices`, fall back to snake_case `token_prices`.

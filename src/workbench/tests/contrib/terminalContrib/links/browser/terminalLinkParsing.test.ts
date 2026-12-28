@@ -802,7 +802,7 @@ suite("TerminalLinkParsing", () => {
           getLinkSuffix(testLink.link),
           testLink.suffix === undefined
             ? null
-            : ({
+            : {
                 row: testLink.hasRow ? testRow : undefined,
                 col: testLink.hasCol ? testCol : undefined,
                 rowEnd: testLink.hasRowEnd ? testRowEnd : undefined,
@@ -811,7 +811,7 @@ suite("TerminalLinkParsing", () => {
                   index: testLink.link.length - testLink.suffix.length,
                   text: testLink.suffix,
                 },
-              } as ReturnType<typeof getLinkSuffix>),
+              },
         );
       });
     }
@@ -833,7 +833,7 @@ suite("TerminalLinkParsing", () => {
                     index: testLink.link.length - testLink.suffix.length,
                     text: testLink.suffix,
                   },
-                } as ReturnType<typeof getLinkSuffix>,
+                },
               ],
         );
       });

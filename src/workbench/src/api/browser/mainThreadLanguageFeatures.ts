@@ -231,7 +231,7 @@ export class MainThreadLanguageFeatures
     data: ILocationLinkDto | ILocationLinkDto[],
   ): languages.LocationLink | languages.LocationLink[] {
     if (!data) {
-      return <languages.LocationLink>data;
+      return data;
     } else if (Array.isArray(data)) {
       data.forEach((l) => MainThreadLanguageFeatures._reviveLocationLinkDto(l));
       return <languages.LocationLink[]>data;
@@ -2662,7 +2662,7 @@ class ExtensionBackedInlineCompletionsProvider
       longDistanceHintDistance: lifetimeSummary.longDistanceHintDistance,
       isForAnotherDocument: lifetimeSummary.isForAnotherDocument,
       ...forwardToChannelIf(
-        isCopilotLikeExtension(this.providerId.extensionId!),
+        isCopilotLikeExtension(this.providerId.extensionId),
       ),
     };
 

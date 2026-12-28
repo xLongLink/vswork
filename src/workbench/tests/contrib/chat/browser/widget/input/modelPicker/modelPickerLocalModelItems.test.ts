@@ -1730,7 +1730,7 @@ suite("ModelPickerLocalModelItems", () => {
         new Set(),
       );
       const { service, calls, consents } = createLocalModelService(
-        new Map([[localConnection as IAgentConnection, localStatus]]),
+        new Map([[localConnection, localStatus]]),
         pendingStops,
       );
       const instantiationService = store.add(new TestInstantiationService());
@@ -2049,7 +2049,7 @@ suite("ModelPickerLocalModelItems", () => {
         ),
       );
       const { service, calls } = createLocalModelService(
-        new Map([[localConnection as IAgentConnection, status]]),
+        new Map([[localConnection, status]]),
       );
       const auto = createAgentHostModel("auto", "Auto");
       const active = createAgentHostModel(

@@ -26,8 +26,8 @@ suite("ChatEditorOverflowWidgetsHost", () => {
     store.add(toDisposable(() => mainContainer.remove()));
     // The other window of a chat, such as a chat window.
     const frame = mainWindow.document.body.appendChild(
-      $("iframe"),
-    ) as HTMLIFrameElement;
+      $<HTMLIFrameElement>("iframe"),
+    );
     store.add(toDisposable(() => frame.remove()));
     store.add(registerTestIframe(frame));
     const otherWindow = frame.contentWindow!;

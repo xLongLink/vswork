@@ -398,8 +398,8 @@ suite("Gridview", function () {
     ];
 
     gridview.addView(views[0] as IView, 200, [0]);
-    gridview.addView((views[1] as TestView[])[0] as IView, 200, [1]);
-    gridview.addView((views[1] as TestView[])[1] as IView, 200, [1, 1]);
+    gridview.addView((views[1] as TestView[])[0], 200, [1]);
+    gridview.addView((views[1] as TestView[])[1], 200, [1, 1]);
 
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), views);
   });
@@ -408,36 +408,36 @@ suite("Gridview", function () {
     const gridview = createGridView();
 
     const view1 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view1 as IView, 200, [0]);
+    gridview.addView(view1, 200, [0]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [view1]);
 
     const view2 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view2 as IView, 200, [1]);
+    gridview.addView(view2, 200, [1]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [view1, view2]);
 
     const view3 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view3 as IView, 200, [1, 0]);
+    gridview.addView(view3, 200, [1, 0]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [
       view1,
       [view3, view2],
     ]);
 
     const view4 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view4 as IView, 200, [1, 0, 0]);
+    gridview.addView(view4, 200, [1, 0, 0]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [
       view1,
       [[view4, view3], view2],
     ]);
 
     const view5 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view5 as IView, 200, [1, 0]);
+    gridview.addView(view5, 200, [1, 0]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [
       view1,
       [view5, [view4, view3], view2],
     ]);
 
     const view6 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view6 as IView, 200, [2]);
+    gridview.addView(view6, 200, [2]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [
       view1,
       [view5, [view4, view3], view2],
@@ -445,7 +445,7 @@ suite("Gridview", function () {
     ]);
 
     const view7 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view7 as IView, 200, [1, 1]);
+    gridview.addView(view7, 200, [1, 1]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [
       view1,
       [view5, view7, [view4, view3], view2],
@@ -453,7 +453,7 @@ suite("Gridview", function () {
     ]);
 
     const view8 = store.add(new TestView(20, 20, 20, 20));
-    gridview.addView(view8 as IView, 200, [1, 1, 0]);
+    gridview.addView(view8, 200, [1, 1, 0]);
     assert.deepStrictEqual(nodesToArrays(gridview.getView()), [
       view1,
       [view5, [view8, view7], [view4, view3], view2],

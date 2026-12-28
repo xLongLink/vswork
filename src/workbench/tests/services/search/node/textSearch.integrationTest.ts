@@ -19,7 +19,6 @@ import {
 import {
   deserializeSearchError,
   IFolderQuery,
-  ISearchRange,
   ISerializedFileMatch,
   ITextQuery,
   ITextSearchContext,
@@ -330,9 +329,7 @@ flakySuite("TextSearch-integration", function () {
 
       assert.deepStrictEqual(
         results
-          .map((result) =>
-            path.relative(root, result.path!).replace(/\\/g, "/"),
-          )
+          .map((result) => path.relative(root, result.path).replace(/\\/g, "/"))
           .sort(),
         ["a.txt", "build/keep.txt", "node_modules/@types/index.d.ts"],
       );
@@ -364,7 +361,7 @@ flakySuite("TextSearch-integration", function () {
 
       assert.deepStrictEqual(
         results.map((result) =>
-          path.relative(root, result.path!).replace(/\\/g, "/"),
+          path.relative(root, result.path).replace(/\\/g, "/"),
         ),
         ["folder/a.txt"],
       );
@@ -543,10 +540,7 @@ flakySuite("TextSearch-integration", function () {
       assert.strictEqual(results.length, 3);
       assert.strictEqual(results[0].results!.length, 1);
       const match = <ITextSearchMatch>results[0].results![0];
-      assert.strictEqual(
-        (<ISearchRange[]>match.rangeLocations.map((e) => e.source)).length,
-        5,
-      );
+      assert.strictEqual(match.rangeLocations.map((e) => e.source).length, 5);
     });
   });
 
@@ -600,7 +594,7 @@ flakySuite("TextSearch-integration", function () {
         const paths: string[] = [];
         const complete = await engine.search(
           new CancellationTokenSource().token,
-          (matches) => paths.push(...matches.map((match) => match.path!)),
+          (matches) => paths.push(...matches.map((match) => match.path)),
           () => {},
         );
 

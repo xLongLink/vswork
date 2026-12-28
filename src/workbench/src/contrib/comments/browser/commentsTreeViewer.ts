@@ -641,26 +641,25 @@ export class Filter implements ITreeFilter<
         comment.comment.userName,
       ) ||
       // Check all replies for value
-      (
-        comment.replies
-          .map((reply) => {
-            // Check user for value
-            return (
-              FilterOptions._messageFilter(
-                this.options.textFilter.text,
-                reply.comment.userName,
-              ) ||
-              // Check body of reply for value
-              FilterOptions._messageFilter(
-                this.options.textFilter.text,
-                typeof reply.comment.body === "string"
-                  ? reply.comment.body
-                  : reply.comment.body.value,
-              )
-            );
-          })
-          .filter((value) => !!value) as IMatch[][]
-      ).flat();
+      comment.replies
+        .map((reply) => {
+          // Check user for value
+          return (
+            FilterOptions._messageFilter(
+              this.options.textFilter.text,
+              reply.comment.userName,
+            ) ||
+            // Check body of reply for value
+            FilterOptions._messageFilter(
+              this.options.textFilter.text,
+              typeof reply.comment.body === "string"
+                ? reply.comment.body
+                : reply.comment.body.value,
+            )
+          );
+        })
+        .filter((value) => !!value)
+        .flat();
 
     // Matched and not negated
     if (textMatches.length && !this.options.textFilter.negate) {

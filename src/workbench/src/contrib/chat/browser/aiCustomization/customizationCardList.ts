@@ -34,8 +34,8 @@ export function createCustomizationCardPrimaryAction(
 ): HTMLButtonElement {
   const button = DOM.append(
     parent,
-    $("button.customization-card-primary-action"),
-  ) as HTMLButtonElement;
+    $<HTMLButtonElement>("button.customization-card-primary-action"),
+  );
   button.type = "button";
   button.setAttribute("aria-label", ariaLabel);
   button.classList.add(...classNames);

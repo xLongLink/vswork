@@ -511,7 +511,7 @@ async function prepareProfile(
     ? syncExtensions(
         path.join(sourceUserDataDir, "extensions"),
         extensionsDir,
-        options.extensions!,
+        options.extensions,
         previous.extensionFolders,
       )
     : fs.mkdir(extensionsDir, { recursive: true }).then(() => undefined);
@@ -525,7 +525,7 @@ async function prepareProfile(
   );
   if (copiesExtensions) {
     log(
-      `${reused ? "syncing" : "copying"} extensions ${options.extensions!.kind === "all" ? "(all)" : options.extensions!.ids.join(", ")} -> ${extensionsDir}`,
+      `${reused ? "syncing" : "copying"} extensions ${options.extensions.kind === "all" ? "(all)" : options.extensions.ids.join(", ")} -> ${extensionsDir}`,
     );
   }
   const [sharedData, profile, extensionFolders, hasSession] = await Promise.all(

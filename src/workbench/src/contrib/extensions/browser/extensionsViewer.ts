@@ -515,7 +515,7 @@ class ExtensionRenderer implements IListRenderer<
 
   public disposeTemplate(templateData: IExtensionTemplateData): void {
     templateData.extensionDisposables = dispose(
-      (<IExtensionTemplateData>templateData).extensionDisposables,
+      templateData.extensionDisposables,
     );
   }
 }

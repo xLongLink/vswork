@@ -343,7 +343,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
 
     const msgLength = rawmsg.byteLength;
     const buff = MessageBuffer.read(rawmsg, 0);
-    const messageType = <MessageType>buff.readUInt8();
+    const messageType = buff.readUInt8();
     const req = buff.readUInt32();
 
     switch (messageType) {
@@ -893,7 +893,7 @@ class MessageBuffer {
       string | VSBuffer | SerializableObjectWithBuffers<any> | undefined
     > = new Array(arrLen);
     for (let i = 0; i < arrLen; i++) {
-      const argType = <ArgType>this.readUInt8();
+      const argType = this.readUInt8();
       switch (argType) {
         case ArgType.String:
           arr[i] = this.readLongString();

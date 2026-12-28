@@ -11,7 +11,6 @@ import {
   streamToBuffer,
   bufferToStream,
   readableToBuffer,
-  VSBufferReadable,
 } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -360,10 +359,10 @@ suite("UntitledFileWorkingCopy", () => {
 
     const backup = (await workingCopy.backup(CancellationToken.None)).content;
     if (isReadableStream(backup)) {
-      const value = await streamToBuffer(backup as VSBufferReadableStream);
+      const value = await streamToBuffer(backup);
       assert.strictEqual(value.toString(), "Hello Initial");
     } else if (isReadable(backup)) {
-      const value = readableToBuffer(backup as VSBufferReadable);
+      const value = readableToBuffer(backup);
       assert.strictEqual(value.toString(), "Hello Initial");
     } else {
       assert.fail("Missing untitled backup");

@@ -108,8 +108,11 @@ export class MobileImageViewer extends Disposable {
     const header = DOM.append(this.overlay, $("div.mobile-overlay-header"));
     this.backButton = DOM.append(
       header,
-      $("button.mobile-overlay-back-btn", { type: "button", tabindex: 0 }),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.mobile-overlay-back-btn", {
+        type: "button",
+        tabindex: 0,
+      }),
+    );
     this.backButton.setAttribute(
       "aria-label",
       localize("mobileImageViewer.back", "Back"),
@@ -253,14 +256,14 @@ export class MobileImageViewer extends Disposable {
     element.setAttribute("aria-label", image.name);
 
     if (isVideoMimeType(image.mimeType)) {
-      const video = DOM.append(element, $("video")) as HTMLVideoElement;
+      const video = DOM.append(element, $<HTMLVideoElement>("video"));
       video.controls = true;
       video.tabIndex = 0;
       video.playsInline = true;
       video.preload = "metadata";
       return { image, caption, element, media: video, video, requested: false };
     }
-    const img = DOM.append(element, $("img")) as HTMLImageElement;
+    const img = DOM.append(element, $<HTMLImageElement>("img"));
     img.alt = image.name;
     img.draggable = false;
     return { image, caption, element, media: img, requested: false };

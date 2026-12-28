@@ -418,7 +418,7 @@ export class DebugExtensionsContribution
               request: "attach",
               port: extHostPort,
               ...defaultDebugConfig,
-            } as IConfig);
+            });
           },
         ),
       );

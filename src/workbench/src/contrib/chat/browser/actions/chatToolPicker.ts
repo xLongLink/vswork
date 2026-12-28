@@ -429,7 +429,7 @@ export async function showToolsPicker(
             ),
             action: handleAsync(() =>
               editorService.openEditor({
-                resource: collection!.presentation!.origin,
+                resource: collection.presentation!.origin,
               }),
             ),
           });

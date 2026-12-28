@@ -523,10 +523,7 @@ abstract class ModelsTableColumnRenderer<
     row.classList.toggle("models-status-row", isStatus);
     const isHidden =
       (isVendor && element.hidden) ||
-      (!isVendor &&
-        !isGroup &&
-        !isStatus &&
-        (element as ILanguageModelEntry).model?.hidden);
+      (!isVendor && !isGroup && !isStatus && element.model?.hidden);
     row.classList.toggle("models-row-hidden", !!isHidden);
     if (isVendor) {
       this.renderVendorElement(element, index, templateData);
@@ -869,7 +866,7 @@ class ModelNameColumnRenderer extends ModelsTableColumnRenderer<IModelNameColumn
 
     templateData.elementDisposables.add(
       this.hoverService.setupDelayedHoverAtMouse(
-        templateData.container!,
+        templateData.container,
         () => ({
           content: markdown,
           appearance: {

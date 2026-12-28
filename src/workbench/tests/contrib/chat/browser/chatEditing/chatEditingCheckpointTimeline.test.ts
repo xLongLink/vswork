@@ -743,7 +743,7 @@ suite("ChatEditingCheckpointTimeline", function () {
     } catch (error) {
       errorThrown = true;
       assert.ok(error instanceof Error);
-      assert.ok((error as Error).message.includes("not found"));
+      assert.ok(error.message.includes("not found"));
     }
     assert.ok(errorThrown, "Expected error to be thrown");
   });

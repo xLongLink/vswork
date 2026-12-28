@@ -300,7 +300,7 @@ class OpenImagesInCarouselFromExplorerAction extends Action2 {
     let startIndex = 0;
     if (startUri) {
       const idx = images.findIndex(
-        (img) => img.uri?.toString() === startUri!.toString(),
+        (img) => img.uri?.toString() === startUri.toString(),
       );
       if (idx >= 0) {
         startIndex = idx;

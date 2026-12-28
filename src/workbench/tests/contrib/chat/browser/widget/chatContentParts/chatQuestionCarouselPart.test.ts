@@ -2552,9 +2552,9 @@ suite("ChatQuestionCarouselPart", () => {
       createWidget(carousel);
 
       // Default option 'b' is re-sorted to appear first
-      const listItems = widget.domNode.querySelectorAll(
+      const listItems = widget.domNode.querySelectorAll<HTMLElement>(
         ".chat-question-list-item",
-      ) as NodeListOf<HTMLElement>;
+      );
       assert.strictEqual(
         listItems[0].classList.contains("selected"),
         true,
@@ -2580,9 +2580,9 @@ suite("ChatQuestionCarouselPart", () => {
       createWidget(carousel);
 
       // Default options 'a' and 'c' are re-sorted to appear first
-      const listItems = widget.domNode.querySelectorAll(
+      const listItems = widget.domNode.querySelectorAll<HTMLElement>(
         ".chat-question-list-item",
-      ) as NodeListOf<HTMLElement>;
+      );
       assert.strictEqual(
         listItems[0].classList.contains("checked"),
         true,
@@ -2615,9 +2615,9 @@ suite("ChatQuestionCarouselPart", () => {
       ]);
       createWidget(carousel);
 
-      const listItems = widget.domNode.querySelectorAll(
+      const listItems = widget.domNode.querySelectorAll<HTMLElement>(
         ".chat-question-list-item",
-      ) as NodeListOf<HTMLElement>;
+      );
       assert.strictEqual(listItems.length, 2, "Expected two options");
       listItems[1].click(); // Option A after default-first ordering
 
@@ -2645,9 +2645,9 @@ suite("ChatQuestionCarouselPart", () => {
       ]);
       createWidget(carousel);
 
-      const listItems = widget.domNode.querySelectorAll(
+      const listItems = widget.domNode.querySelectorAll<HTMLElement>(
         ".chat-question-list-item",
-      ) as NodeListOf<HTMLElement>;
+      );
       assert.strictEqual(listItems.length, 3, "Expected three options");
       listItems[1].click(); // Option A after default-first ordering
 
@@ -2694,9 +2694,9 @@ suite("ChatQuestionCarouselPart", () => {
       ]);
       createWidget(carousel);
 
-      const navArrows = widget.domNode.querySelectorAll(
+      const navArrows = widget.domNode.querySelectorAll<HTMLButtonElement>(
         ".chat-question-nav-arrow",
-      ) as NodeListOf<HTMLButtonElement>;
+      );
       const prevButton = navArrows[0];
       assert.ok(prevButton, "Previous button should exist");
       assert.ok(
@@ -2715,9 +2715,9 @@ suite("ChatQuestionCarouselPart", () => {
       // Navigate to last question
       widget.navigateToNextQuestion();
 
-      const navArrows = widget.domNode.querySelectorAll(
+      const navArrows = widget.domNode.querySelectorAll<HTMLButtonElement>(
         ".chat-question-nav-arrow",
-      ) as NodeListOf<HTMLButtonElement>;
+      );
       const nextButton = navArrows[1];
       assert.ok(nextButton, "Next button should exist");
       assert.ok(
@@ -3560,9 +3560,9 @@ suite("ChatQuestionCarouselPart", () => {
       );
 
       const firstWidget = createWidget(carousel);
-      const nextButton = firstWidget.domNode.querySelector(
+      const nextButton = firstWidget.domNode.querySelector<HTMLElement>(
         ".chat-question-nav-next",
-      ) as HTMLElement | null;
+      );
       assert.ok(nextButton, "next button should exist");
       nextButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
@@ -3600,9 +3600,9 @@ suite("ChatQuestionCarouselPart", () => {
       const firstWidget = createWidget(carousel);
       setAnswer("first draft answer", firstWidget.domNode);
 
-      const nextButton = firstWidget.domNode.querySelector(
+      const nextButton = firstWidget.domNode.querySelector<HTMLElement>(
         ".chat-question-nav-next",
-      ) as HTMLElement | null;
+      );
       assert.ok(nextButton, "next button should exist");
       nextButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
@@ -3627,9 +3627,9 @@ suite("ChatQuestionCarouselPart", () => {
         "should restore draft input for current question",
       );
 
-      const prevButton = recreatedWidget.domNode.querySelector(
+      const prevButton = recreatedWidget.domNode.querySelector<HTMLElement>(
         ".chat-question-nav-prev",
-      ) as HTMLElement | null;
+      );
       assert.ok(prevButton, "previous button should exist");
       prevButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
@@ -3938,9 +3938,9 @@ suite("ChatQuestionCarouselPart", () => {
       const question = widget.domNode.querySelector(
         ".chat-question-summary-question",
       );
-      const answerButton = widget.domNode.querySelector(
+      const answerButton = widget.domNode.querySelector<HTMLElement>(
         ".chat-question-answer-collapsible .monaco-button",
-      ) as HTMLElement | null;
+      );
       assert.ok(question && answerButton);
       assert.strictEqual(
         widget.domNode.querySelector(".chat-question-summary-option-list"),
@@ -4012,9 +4012,9 @@ suite("ChatQuestionCarouselPart", () => {
       carousel.answerPresentation = "conversation";
       createWidget(carousel.toJSON());
 
-      const answerButton = widget.domNode.querySelector(
+      const answerButton = widget.domNode.querySelector<HTMLElement>(
         ".chat-question-answer-collapsible .monaco-button",
-      ) as HTMLElement | null;
+      );
       assert.deepStrictEqual(
         {
           answer: answerButton?.textContent,
@@ -4078,9 +4078,9 @@ suite("ChatQuestionCarouselPart", () => {
       };
       createWidget(carousel);
 
-      const answerButton = widget.domNode.querySelector(
+      const answerButton = widget.domNode.querySelector<HTMLElement>(
         ".chat-question-answer-collapsible .monaco-button",
-      ) as HTMLElement | null;
+      );
       assert.ok(answerButton);
       answerButton.click();
       assert.deepStrictEqual(
@@ -4338,9 +4338,9 @@ suite("ChatQuestionCarouselPart", () => {
       ]);
       createWidget(carousel);
 
-      const validationMsg = widget.domNode.querySelector(
+      const validationMsg = widget.domNode.querySelector<HTMLElement>(
         ".chat-question-validation-message",
-      ) as HTMLElement | null;
+      );
       assert.ok(validationMsg, "Validation message element should exist");
       assert.strictEqual(
         validationMsg?.style.display,

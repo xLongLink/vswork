@@ -6,7 +6,6 @@
 import { deepStrictEqual } from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ITerminalProfile } from "@vswork/platform/terminal/common/terminal.js";
 import { ITerminalInstanceService } from "../../../../src/contrib/terminal/browser/terminal.js";
 import { TerminalInstanceService } from "../../../../src/contrib/terminal/browser/terminalInstanceService.js";
 import { workbenchInstantiationService } from "../../../browser/workbenchTestServices.js";
@@ -106,7 +105,7 @@ suite("Workbench - TerminalInstanceService", () => {
             color: "color",
             env: { test: "TEST" },
             icon,
-          } as ITerminalProfile,
+          },
           "/bar",
         ),
         {

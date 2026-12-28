@@ -11,7 +11,6 @@ import { generateUuid } from "@vswork/core/common/uuid.js";
 import { IStorageService } from "@vswork/platform/storage/common/storage.js";
 import {
   AiTool,
-  AiToolEvidenceTable,
   AiToolSessionTable,
   AiToolSignal,
   allAiTools,
@@ -261,7 +260,7 @@ function parsePeriod(
       countedDiffs: Array.isArray(value.countedDiffs)
         ? value.countedDiffs.filter(isDiffView)
         : [],
-      evidence: evidence as AiToolEvidenceTable,
+      evidence: evidence,
       sessions:
         value.sessions && typeof value.sessions === "object"
           ? value.sessions

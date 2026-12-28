@@ -942,7 +942,7 @@ suite("ChatListWidget", () => {
     await waitForStableLayout(widget);
     const row = widget.getTemplateDataForRequestId("scheduled:later");
     assert.ok(
-      row?.rowContainer.contains(editor.getDomNode()!) && editor.hasTextFocus(),
+      row?.rowContainer.contains(editor.getDomNode()) && editor.hasTextFocus(),
     );
     editor.setValue("Unsaved scheduled edit");
     composer.focus();
@@ -6018,7 +6018,7 @@ suite("ChatListWidget", () => {
       ?.textContent?.includes(text);
 
     editingValue = "";
-    viewModel.setEditing(viewModel.getItems().find(isRequestVM)!);
+    viewModel.setEditing(viewModel.getItems().find(isRequestVM));
     widget.rerender();
     await nextFrame();
     await nextFrame();

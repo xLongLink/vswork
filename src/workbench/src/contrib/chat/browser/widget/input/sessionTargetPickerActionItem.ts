@@ -707,7 +707,7 @@ export class SessionTypePickerActionItem extends ChatInputPickerActionViewItem {
         this.managedSettingsService,
         this.configurationService,
       ),
-    ) as AgentSessionTarget;
+    );
   }
 
   protected _isVisible(type: AgentSessionTarget): boolean {

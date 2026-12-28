@@ -14,7 +14,6 @@ import { URI } from "@vswork/core/common/uri.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   ChatDebugHookResult,
-  ChatDebugLogLevel,
   IChatDebugEvent,
   IChatDebugResolvedEventContent,
   IChatDebugService,
@@ -287,7 +286,7 @@ export class MainThreadChatDebug
           kind: "generic",
           name: dto.name,
           details: dto.details,
-          level: dto.level as ChatDebugLogLevel,
+          level: dto.level,
           category: dto.category,
         };
       case "subagentInvocation":

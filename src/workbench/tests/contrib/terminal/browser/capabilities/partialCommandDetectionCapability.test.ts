@@ -44,7 +44,7 @@ suite("PartialCommandDetectionCapability", () => {
         allowProposedApi: true,
         cols: 80,
         logger: TestXtermLogger,
-      }) as Terminal,
+      }),
     );
     onDidExecuteTextEmitter = store.add(new Emitter<void>());
     capability = store.add(

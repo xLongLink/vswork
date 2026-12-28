@@ -4762,9 +4762,7 @@ suite("Sessions - Actions", () => {
           quickChatRequests.push({ options, preserveNavigation });
           currentSession.set(quickChat, undefined);
           accessorValid = false;
-          return quickChat as NonNullable<
-            ReturnType<ISessionsService["openQuickChat"]>
-          >;
+          return quickChat;
         }
         override async openNewSession(): Promise<IOpenNewSessionResult> {
           openNewSessionCalls++;

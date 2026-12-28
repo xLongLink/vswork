@@ -155,11 +155,11 @@ function assertCommandDetectionState(
     fail("Command detection must be set");
   }
   deepStrictEqual(
-    commandDetection!.commands.map((e) => e.command),
+    commandDetection.commands.map((e) => e.command),
     commands,
   );
   strictEqual(
-    commandDetection!.promptInputModel.getCombinedString(),
+    commandDetection.promptInputModel.getCombinedString(),
     promptInput,
   );
 }

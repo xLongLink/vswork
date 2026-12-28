@@ -99,11 +99,9 @@ export function withCanvasIcon(
 
 /** The icon `state` shows, when its metadata carries a valid canvas icon. */
 export function readCanvasIcon(
-  state: CanvasState | undefined,
+  state: CanvasStateWithMeta | undefined,
 ): string | undefined {
-  const icons = (state as CanvasStateWithMeta | undefined)?._meta?.[
-    AgentCanvasIconsMetaKey
-  ];
+  const icons = state?._meta?.[AgentCanvasIconsMetaKey];
   if (!Array.isArray(icons)) {
     return undefined;
   }

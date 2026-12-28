@@ -134,8 +134,8 @@ export class EmbeddedMarketplaceDetail extends Disposable {
     this.titleEl = DOM.append(nameRow, $("h2.embedded-detail-name"));
     this.headerLinkEl = DOM.append(
       nameRow,
-      $("a.embedded-detail-header-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.embedded-detail-header-link"),
+    );
     this.titleActionsEl = DOM.append(
       header,
       $(".embedded-detail-title-actions"),
@@ -916,7 +916,7 @@ export class EmbeddedMarketplaceDetail extends Disposable {
       value.textContent = label;
       return value;
     }
-    const link = $("a.embedded-detail-fact-link") as HTMLAnchorElement;
+    const link = $<HTMLAnchorElement>("a.embedded-detail-fact-link");
     link.href = typeof resource === "string" ? resource : resource.toString();
     link.textContent = label;
     this.renderDisposables.add(

@@ -192,7 +192,7 @@ export abstract class DomWidget extends Disposable {
 
     return derived((reader) => {
       const Ctor = observable.read(reader);
-      return instantiationService.createInstance(Ctor, ...params) as T;
+      return instantiationService.createInstance(Ctor, ...params);
     });
   }
 

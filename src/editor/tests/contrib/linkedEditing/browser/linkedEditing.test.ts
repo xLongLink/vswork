@@ -201,13 +201,10 @@ suite("linked editing", () => {
         return new Promise<void>((resolve) => {
           setTimeout(() => {
             if (typeof expectedEndText === "string") {
-              assert.strictEqual(
-                editor.getModel()!.getValue(),
-                expectedEndText,
-              );
+              assert.strictEqual(editor.getModel().getValue(), expectedEndText);
             } else {
               assert.strictEqual(
-                editor.getModel()!.getValue(),
+                editor.getModel().getValue(),
                 expectedEndText.join("\n"),
               );
             }

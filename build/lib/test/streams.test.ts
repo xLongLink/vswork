@@ -57,9 +57,9 @@ suite("build streams", () => {
     let peak = 0;
     const output = mapStream(Readable.from(input), async (item: number) => {
       peak = Math.max(peak, ++inFlight);
-      await new Promise<void>((resolve) =>
-        setImmediate(item === 0 ? () => setImmediate(resolve) : resolve),
-      );
+      await new Promise<void>((resolve) => {
+        setImmediate(item === 0 ? () => setImmediate(resolve) : resolve);
+      });
       inFlight--;
       return item;
     });

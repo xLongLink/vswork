@@ -394,7 +394,7 @@ export class BrowserEditorInput extends EditorInput {
 
   override getName(): string {
     if (this.title) {
-      return truncate(this.title!, MAX_TITLE_LENGTH);
+      return truncate(this.title, MAX_TITLE_LENGTH);
     }
 
     const name = this._associatedResource

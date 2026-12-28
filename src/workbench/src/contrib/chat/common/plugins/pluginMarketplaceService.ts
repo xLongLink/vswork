@@ -937,9 +937,7 @@ export class PluginMarketplaceService
         typeof value === "string"
           ? parseMarketplaceReference(value)
           : value && typeof value === "object"
-            ? parseMarketplaceObjectEntry(
-                value as Parameters<typeof parseMarketplaceObjectEntry>[0],
-              )
+            ? parseMarketplaceObjectEntry(value)
             : undefined;
       if (!parsed) {
         this._logService.debug(
@@ -1788,16 +1786,12 @@ export class PluginMarketplaceService
 
       const manifestName =
         typeof manifest.name === "string" && manifest.name
-          ? (manifest.name as string)
+          ? manifest.name
           : reference.displayLabel;
       const manifestDescription =
-        typeof manifest.description === "string"
-          ? (manifest.description as string)
-          : "";
+        typeof manifest.description === "string" ? manifest.description : "";
       const manifestVersion =
-        typeof manifest.version === "string"
-          ? (manifest.version as string)
-          : "";
+        typeof manifest.version === "string" ? manifest.version : "";
 
       return {
         name: manifestName,

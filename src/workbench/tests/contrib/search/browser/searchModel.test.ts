@@ -347,7 +347,7 @@ suite("SearchModel", () => {
           },
           asyncResults: new Promise((resolve) => {
             queueMicrotask(() => {
-              resolve(<any>{
+              resolve({
                 results: [],
                 messages: [],
               });
@@ -385,7 +385,7 @@ suite("SearchModel", () => {
     results: INotebookFileMatchWithModel[],
     tokenSource: CancellationTokenSource | undefined,
   ): INotebookSearchService {
-    return <INotebookSearchService>{
+    return {
       _serviceBrand: undefined,
       notebookSearch(
         query: ITextQuery,

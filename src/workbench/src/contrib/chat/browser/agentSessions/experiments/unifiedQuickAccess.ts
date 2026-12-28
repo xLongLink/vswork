@@ -404,7 +404,7 @@ export class UnifiedQuickAccess extends Disposable {
     const container = $("div.unified-quick-access-send-container");
 
     // Create send button
-    const button = $("button.unified-send-button") as HTMLButtonElement;
+    const button = $<HTMLButtonElement>("button.unified-send-button");
     button.setAttribute("type", "button");
     this._sendButton = button;
 

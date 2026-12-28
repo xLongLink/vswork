@@ -594,9 +594,7 @@ async function categorizeResourceByResolution(resources: Resource[]): Promise<{
   unresolved: Resource[];
   deletionConflicts: Resource[];
 }> {
-  const selection = resources.filter(
-    (s) => s instanceof Resource,
-  ) as Resource[];
+  const selection = resources.filter((s) => s instanceof Resource);
   const merge = selection.filter(
     (s) => s.resourceGroupType === ResourceGroupType.Merge,
   );
@@ -653,7 +651,7 @@ async function createCheckoutItems(
   });
   const refProcessors = checkoutTypes
     .map((type) => getCheckoutRefProcessor(repository, type))
-    .filter((p) => !!p) as RefProcessor[];
+    .filter((p) => !!p);
 
   const buttons = await getRemoteRefItemButtons(repository);
   const itemsProcessor = new CheckoutItemsProcessor(
@@ -2139,9 +2137,7 @@ export class CommandCenter {
       resourceStates = [resource];
     }
 
-    const selection = resourceStates.filter(
-      (s) => s instanceof Resource,
-    ) as Resource[];
+    const selection = resourceStates.filter((s) => s instanceof Resource);
     const { resolved, unresolved, deletionConflicts } =
       await categorizeResourceByResolution(selection);
 
@@ -2316,7 +2312,7 @@ export class CommandCenter {
   async stageAllMerge(repository: Repository): Promise<void> {
     const resources = repository.mergeChanges.filter(
       (s) => s instanceof Resource,
-    ) as Resource[];
+    );
     const { merge, unresolved, deletionConflicts } =
       await categorizeResourceByResolution(resources);
 
@@ -2511,7 +2507,7 @@ export class CommandCenter {
           null,
         ),
       )
-      .filter((d) => !!d) as LineChange[];
+      .filter((d) => !!d);
 
     this.logger.trace(
       `[CommandCenter][stageSelectedChanges] selectedChanges: ${JSON.stringify(selectedChanges)}`,
@@ -2579,9 +2575,9 @@ export class CommandCenter {
       return;
     }
 
-    const result = (await commands.executeCommand(
+    const result = await commands.executeCommand<{ successful: boolean }>(
       "mergeEditor.acceptMerge",
-    )) as { successful: boolean };
+    );
     if (result.successful) {
       await repository.add([uri]);
       await commands.executeCommand("workbench.view.scm");
@@ -2895,7 +2891,7 @@ export class CommandCenter {
           null,
         ),
       )
-      .filter((c) => !!c) as LineChange[];
+      .filter((c) => !!c);
 
     if (!selectedDiffs.length) {
       window.showInformationMessage(
@@ -3687,7 +3683,7 @@ export class CommandCenter {
     const editors = window.visibleTextEditors.filter(
       (e) =>
         e.document.languageId === "git-commit" &&
-        e.document.uri.toString() === arg!.toString(),
+        e.document.uri.toString() === arg.toString(),
     );
 
     if (editors.length !== 1) {
@@ -7905,7 +7901,7 @@ export class CommandCenter {
     );
 
     const promises = groups.map(({ repository, resources }) =>
-      fn(repository as Repository, isSingleResource ? resources[0] : resources),
+      fn(repository, isSingleResource ? resources[0] : resources),
     );
 
     return Promise.all(promises);

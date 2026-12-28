@@ -65,7 +65,7 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
     let apiEditor: ExtHostTextEditor | undefined;
     for (const candidate of this._editors.getVisibleTextEditors(true)) {
       if (candidate.value === editor) {
-        apiEditor = <ExtHostTextEditor>candidate;
+        apiEditor = candidate;
         break;
       }
     }

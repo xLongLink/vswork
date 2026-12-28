@@ -2881,10 +2881,8 @@ suite("NewChatWidget", () => {
         seeded.push(session.get());
       },
     };
-    const setHostVisible = Reflect.get(
-      NewChatWidget.prototype,
-      "setHostVisible",
-    ) as (this: typeof harness, visible: boolean) => void;
+    const setHostVisible: (this: typeof harness, visible: boolean) => void =
+      Reflect.get(NewChatWidget.prototype, "setHostVisible");
     setHostVisible.call(harness, true);
     session.set(undefined, undefined);
     setHostVisible.call(harness, false);
@@ -5939,9 +5937,7 @@ suite("NewChatWidget", () => {
         },
       },
     };
-    const focusHarnessPicker = NewChatWidget.prototype.focusHarnessPicker as (
-      this: typeof harness,
-    ) => void;
+    const focusHarnessPicker = NewChatWidget.prototype.focusHarnessPicker;
     focusHarnessPicker.call(harness);
     assert.strictEqual(expandedWhenOpened, true);
   });
@@ -14746,7 +14742,7 @@ suite("NewChatWidget", () => {
 
         const folderDraft = (
           await createSessionNow.call(
-            composer as unknown as ICreateSessionNowHarness,
+            composer,
             folder,
             { providerId: "p", sessionTypeId: "t" },
             CancellationToken.None,
@@ -14755,7 +14751,7 @@ suite("NewChatWidget", () => {
         const folderModel = modelOf(folderDraft);
         const otherAgent = (
           await createSessionNow.call(
-            composer as unknown as ICreateSessionNowHarness,
+            composer,
             folder,
             { providerId: "p", sessionTypeId: "other" },
             CancellationToken.None,

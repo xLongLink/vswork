@@ -165,7 +165,7 @@ export function derivedWithStore<T>(
     owner = undefined;
   } else {
     owner = computeFnOrOwner;
-    computeFn = computeFnOrUndefined as any;
+    computeFn = computeFnOrUndefined;
   }
 
   // Intentionally re-assigned in case an inactive observable is re-used later
@@ -207,7 +207,7 @@ export function derivedDisposable<T extends IDisposable | undefined>(
     owner = undefined;
   } else {
     owner = computeFnOrOwner;
-    computeFn = computeFnOrUndefined as any;
+    computeFn = computeFnOrUndefined;
   }
 
   let store: DisposableStore | undefined = undefined;

@@ -188,7 +188,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
       !operations.some(
         (op) =>
           op.epoch > startOfRequest.epoch &&
-          op.epoch < previousCheckpoint!.epoch,
+          op.epoch < previousCheckpoint.epoch,
       )
     ) {
       return startOfRequest;

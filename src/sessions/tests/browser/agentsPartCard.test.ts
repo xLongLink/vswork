@@ -611,13 +611,7 @@ suite("Sessions - Agents Part Card", () => {
           partId === Parts.PANEL_PART,
       },
     };
-    const layout = MainEditorPart.prototype.layout as (
-      this: typeof part,
-      width: number,
-      height: number,
-      top: number,
-      left: number,
-    ) => void;
+    const layout = MainEditorPart.prototype.layout;
     const states = [
       { name: "pill multiple", connected: false, multiple: true },
       { name: "connected single", connected: true, multiple: false },
@@ -746,15 +740,8 @@ suite("Sessions - Agents Part Card", () => {
         auxiliaryContent.style.width = `${width}px`;
         auxiliaryContent.style.height = `${height}px`;
       });
-    const layoutEditor = MainEditorPart.prototype.layout as (
-      this: { layoutService: typeof layoutService },
-      width: number,
-      height: number,
-      top: number,
-      left: number,
-    ) => void;
-    const layoutAuxiliaryBar = AuxiliaryBarPart.prototype
-      .layout as typeof layoutEditor;
+    const layoutEditor = MainEditorPart.prototype.layout;
+    const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout;
     layoutEditor.call({ layoutService }, 200, 400, 0, 500);
     layoutAuxiliaryBar.call({ layoutService }, 100, 400, 0, 700);
 
@@ -814,13 +801,7 @@ suite("Sessions - Agents Part Card", () => {
         getPanelAlignment: () => "justify" as const,
       },
     };
-    const layoutPanel = PanelPart.prototype.layout as (
-      this: typeof part,
-      width: number,
-      height: number,
-      top: number,
-      left: number,
-    ) => void;
+    const layoutPanel = PanelPart.prototype.layout;
 
     const actual = [true, false, true].map((visible) => {
       sessionsVisible = visible;
@@ -958,13 +939,7 @@ suite("Sessions - Agents Part Card", () => {
               (partId === Parts.SESSIONS_PART && state.sessions),
           },
         };
-        const layout = MainEditorPart.prototype.layout as (
-          this: typeof part,
-          width: number,
-          height: number,
-          top: number,
-          left: number,
-        ) => void;
+        const layout = MainEditorPart.prototype.layout;
         layout.call(part, 796, 600, 36, 0);
 
         return {
@@ -1024,13 +999,7 @@ suite("Sessions - Agents Part Card", () => {
             isVisible: (partId: Parts) => partId === Parts.EDITOR_PART,
           },
         };
-        const layout = MainEditorPart.prototype.layout as (
-          this: typeof part,
-          width: number,
-          height: number,
-          top: number,
-          left: number,
-        ) => void;
+        const layout = MainEditorPart.prototype.layout;
         layout.call(part, grid.clientWidth, 600, 36, 0);
         return {
           gridWidth: grid.clientWidth,
@@ -1134,15 +1103,8 @@ suite("Sessions - Agents Part Card", () => {
           getPanelAlignment: () => "justify" as const,
         },
       };
-      const panelLayout = PanelPart.prototype.layout as (
-        this: typeof part,
-        width: number,
-        height: number,
-        top: number,
-        left: number,
-      ) => void;
-      const auxiliaryBarLayout = AuxiliaryBarPart.prototype
-        .layout as typeof panelLayout;
+      const panelLayout = PanelPart.prototype.layout;
+      const auxiliaryBarLayout = AuxiliaryBarPart.prototype.layout;
       panelLayout.call(part, 800, 600, 36, 0);
       const panelSize = baseLayout.lastCall.args;
       auxiliaryBarLayout.call(part, 800, 600, 36, 0);
@@ -1204,13 +1166,7 @@ suite("Sessions - Agents Part Card", () => {
         getPanelAlignment: () => alignment,
       },
     };
-    const layoutPanel = PanelPart.prototype.layout as (
-      this: typeof part,
-      width: number,
-      height: number,
-      top: number,
-      left: number,
-    ) => void;
+    const layoutPanel = PanelPart.prototype.layout;
     const states = [
       {
         name: "full span",
@@ -1475,15 +1431,8 @@ suite("Sessions - Agents Part Card", () => {
           contentToLayout.style.width = `${width}px`;
           contentToLayout.style.height = `${height}px`;
         });
-      const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout as (
-        this: typeof auxiliaryPart,
-        width: number,
-        height: number,
-        top: number,
-        left: number,
-      ) => void;
-      const layoutPanel = PanelPart.prototype
-        .layout as typeof layoutAuxiliaryBar;
+      const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout;
+      const layoutPanel = PanelPart.prototype.layout;
       layoutAuxiliaryBar.call(auxiliaryPart, 300, 400, 0, 500);
       contentToLayout = panelContent;
       layoutPanel.call(panelPart, 800, 200, 400, 0);
@@ -1586,13 +1535,13 @@ suite("Sessions - Agents Part Card", () => {
           layoutGrid(width, height),
         _layoutNode: layoutGrid,
       };
-      const layout = Reflect.get(partConstructor.prototype, "layout") as (
+      const layout: (
         this: typeof part,
         width: number,
         height: number,
         top: number,
         left: number,
-      ) => void;
+      ) => void = Reflect.get(partConstructor.prototype, "layout");
 
       layout.call(part, 800, 600, 36, 0);
       compact = true;

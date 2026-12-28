@@ -1190,7 +1190,7 @@ The change uses the current tool-approval policy. When approval is required, the
                     "automation.tool.configure.newSession",
                     "A new session",
                   ),
-              prompt!,
+              prompt,
             ),
           )
         : undefined;
@@ -3327,7 +3327,7 @@ function readDisableConditions(
   }
   if (!isAutomationDisableConditions(candidate)) {
     throw new AutomationToolInputError(
-      getAutomationDisableConditionsError(candidate)!,
+      getAutomationDisableConditionsError(candidate),
     );
   }
   for (const condition of candidate) {

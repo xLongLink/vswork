@@ -118,10 +118,7 @@ export class AiRelatedInformationService implements IAiRelatedInformationService
       }
       const result = results
         .filter((r) => r.status === "fulfilled")
-        .flatMap(
-          (r) =>
-            (r as PromiseFulfilledResult<RelatedInformationResult[]>).value,
-        );
+        .flatMap((r) => r.value);
       return result;
     } finally {
       stopwatch.stop();

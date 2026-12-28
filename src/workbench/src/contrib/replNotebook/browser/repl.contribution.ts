@@ -14,7 +14,6 @@ import { isFalsyOrWhitespace } from "@vswork/core/common/strings.js";
 import { assertType } from "@vswork/core/common/types.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { IBulkEditService } from "@vswork/editor/browser/services/bulkEditService.js";
-import { CodeEditorWidget } from "@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js";
 import { PLAINTEXT_LANGUAGE_ID } from "@vswork/editor/common/languages/modesRegistry.js";
 import { localize2 } from "@vswork/core/nls.js";
 import { AccessibleViewRegistry } from "@vswork/platform/accessibility/browser/accessibleViewRegistry.js";
@@ -554,12 +553,7 @@ registerAction2(
           }
         }
       } else {
-        editorControl = editorService.activeEditorPane?.getControl() as
-          | {
-              notebookEditor: NotebookEditorWidget | undefined;
-              codeEditor: CodeEditorWidget;
-            }
-          | undefined;
+        editorControl = editorService.activeEditorPane?.getControl();
       }
 
       if (isReplEditorControl(editorControl)) {

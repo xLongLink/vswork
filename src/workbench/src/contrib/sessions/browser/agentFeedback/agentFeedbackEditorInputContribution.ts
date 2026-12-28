@@ -355,13 +355,13 @@ export class AgentFeedbackEditorInputContribution
           return;
         }
         // Defer so focus has settled to the new target
-        getWindow(this._editor.getDomNode()!).setTimeout(() => {
+        getWindow(this._editor.getDomNode()).setTimeout(() => {
           if (this._store.isDisposed || !this._visible) {
             return;
           }
           if (
             this._isWidgetTarget(
-              getWindow(this._editor.getDomNode()!).document.activeElement,
+              getWindow(this._editor.getDomNode()).document.activeElement,
             )
           ) {
             return;

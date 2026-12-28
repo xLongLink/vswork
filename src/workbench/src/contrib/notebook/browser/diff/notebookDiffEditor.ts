@@ -915,7 +915,7 @@ export class NotebookTextDiffEditor
         this._model,
         this.notebookEditorWorkerService,
         this.configurationService,
-        this._eventDispatcher!,
+        this._eventDispatcher,
         this.notebookService,
         this.diffEditorCalcuator,
         this.fontInfo,
@@ -971,7 +971,7 @@ export class NotebookTextDiffEditor
             fontFamily: this._generateFontFamily(),
           },
           undefined,
-        ) as BackLayerWebView<IDiffCellInfo>,
+        ),
       ));
     this._modifiedResourceDisposableStore.add(
       toDisposable(() => webview.element.remove()),
@@ -1012,7 +1012,7 @@ export class NotebookTextDiffEditor
             fontFamily: this._generateFontFamily(),
           },
           undefined,
-        ) as BackLayerWebView<IDiffCellInfo>,
+        ),
       ));
     this._modifiedResourceDisposableStore.add(
       toDisposable(() => webview.element.remove()),

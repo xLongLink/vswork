@@ -639,7 +639,7 @@ export function generateChatBackgroundTheme(
   };
   const getTextColor = (
     text: (typeof surfaces)[number]["textColors"][number],
-  ) => (text.id ? getColor(text.id)! : text.color);
+  ) => (text.id ? getColor(text.id) : text.color);
   for (const surface of surfaces) {
     colors[surface.color] = getChatBackgroundTintedColor(
       surface.background,

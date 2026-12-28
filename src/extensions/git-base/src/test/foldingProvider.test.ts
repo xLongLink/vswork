@@ -19,7 +19,7 @@ suite("GitCommitFoldingProvider", () => {
     } as vscode.TextDocument;
   }
 
-  const mockContext: vscode.FoldingContext = {} as vscode.FoldingContext;
+  const mockContext: vscode.FoldingContext = {};
   const mockToken: vscode.CancellationToken = {
     isCancellationRequested: false,
   } as vscode.CancellationToken;

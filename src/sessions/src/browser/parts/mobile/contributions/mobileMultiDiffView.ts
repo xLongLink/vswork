@@ -211,8 +211,10 @@ export class MobileMultiDiffView extends Disposable {
 
     const backBtn = DOM.append(
       topBar,
-      $("button.mobile-overlay-back-btn", { type: "button" }),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.mobile-overlay-back-btn", {
+        type: "button",
+      }),
+    );
     backBtn.setAttribute("aria-label", localize("multiDiffView.back", "Back"));
     DOM.append(backBtn, $("span")).classList.add(
       ...ThemeIcon.asClassNameArray(Codicon.chevronLeft),

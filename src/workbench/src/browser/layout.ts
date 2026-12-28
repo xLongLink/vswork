@@ -4794,7 +4794,7 @@ export abstract class Layout
     if (!branch) {
       return (
         this.workbenchGrid.getViewSize(this.editorPartView).width +
-        this.workbenchGrid.getViewSize(this.chatPartView!).width
+        this.workbenchGrid.getViewSize(this.chatPartView).width
       );
     }
     const others = branch.children

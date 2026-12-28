@@ -41,7 +41,7 @@ suite("NativePluginGitCommandService", () => {
       revListCount: async () => 0,
       cancel: async () => {},
       ...overrides,
-    } as ILocalGitService;
+    };
   }
 
   function createAuthenticationService(

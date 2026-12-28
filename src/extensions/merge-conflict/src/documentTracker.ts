@@ -98,10 +98,10 @@ export default class DocumentMergeConflictTracker
     return cacheItem.delayTask.trigger(() => {
       const conflicts = this.getConflictsOrEmpty(
         document,
-        Array.from(cacheItem!.origins),
+        Array.from(cacheItem.origins),
       );
 
-      this.cache?.delete(key!);
+      this.cache?.delete(key);
 
       return conflicts;
     });

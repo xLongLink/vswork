@@ -163,7 +163,7 @@ export function setNodeStickiness(
   node: IntervalNode,
   stickiness: ActualTrackedRangeStickiness,
 ): void {
-  _setNodeStickiness(node, <number>stickiness);
+  _setNodeStickiness(node, stickiness);
 }
 
 export class IntervalNode {
@@ -249,7 +249,7 @@ export class IntervalNode {
         className === ClassName.EditorInfoDecoration,
     );
     setNodeIsInGlyphMargin(this, this.options.glyphMarginClassName !== null);
-    _setNodeStickiness(this, <number>this.options.stickiness);
+    _setNodeStickiness(this, this.options.stickiness);
     setCollapseOnReplaceEdit(this, this.options.collapseOnReplaceEdit);
     setNodeAffectsFont(this, this.options.affectsFont ?? false);
   }

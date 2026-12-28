@@ -975,7 +975,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
     if (delta.value.visibleEditors) {
       this._visibleNotebookEditors = delta.value.visibleEditors
         .map((id) => this._editors.get(id)!)
-        .filter((editor) => !!editor) as ExtHostNotebookEditor[];
+        .filter((editor) => !!editor);
       const visibleEditorsSet = new Set<string>();
       this._visibleNotebookEditors.forEach((editor) =>
         visibleEditorsSet.add(editor.id),

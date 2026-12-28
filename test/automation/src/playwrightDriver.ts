@@ -157,7 +157,7 @@ export class PlaywrightDriver {
    */
   getAllWindows(): playwright.Page[] {
     if ("windows" in this.application) {
-      return (this.application as playwright.ElectronApplication).windows();
+      return this.application.windows();
     }
     return this.context.pages();
   }
@@ -508,7 +508,7 @@ export class PlaywrightDriver {
    * Evaluate a JavaScript expression in the current window.
    */
   async evaluateExpression<T = unknown>(expression: string): Promise<T> {
-    return (await this.page.evaluate(expression)) as T;
+    return await this.page.evaluate(expression);
   }
 
   /**

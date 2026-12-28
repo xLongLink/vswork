@@ -33,10 +33,8 @@ class HistoryBuilder {
     label: string,
     parent: ExecutionRoot | ExecutionEvent,
   ): ExecutionEvent {
-    const isRoot = this.roots.includes(parent as ExecutionRoot);
-    const root = isRoot
-      ? (parent as ExecutionRoot)
-      : (parent as ExecutionEvent).root;
+    const isRoot = this.roots.includes(parent);
+    const root = isRoot ? parent : (parent as ExecutionEvent).root;
     const parentEvent = isRoot ? undefined : (parent as ExecutionEvent);
     const event: ExecutionEvent = { time, label, root, parent: parentEvent };
     this.events.push(event);

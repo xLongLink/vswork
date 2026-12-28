@@ -3823,19 +3823,19 @@ suite("ActionListWidget", () => {
       header,
       "header banner should render when headerText + headerDismiss are set",
     );
-    const dismissButton = header!.querySelector<HTMLElement>(
+    const dismissButton = header.querySelector<HTMLElement>(
       ".action-list-header-dismiss",
     );
     assert.ok(dismissButton, "dismiss button should render");
 
-    dismissButton!.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+    dismissButton.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
 
     assert.deepStrictEqual(
       {
         dismissed,
         layoutRequested,
         headerCleared: widget.headerContainer === undefined,
-        headerStillInDom: header!.isConnected,
+        headerStillInDom: header.isConnected,
       },
       {
         dismissed: true,
@@ -6298,7 +6298,7 @@ suite("ActionListWidget", () => {
       widget.headerContainer?.querySelector<HTMLAnchorElement>("a.monaco-link");
     assert.ok(link, 'a "Learn more" link should render in the header');
     assert.deepStrictEqual(
-      { text: link!.textContent, href: link!.getAttribute("href") },
+      { text: link.textContent, href: link.getAttribute("href") },
       { text: "Learn more", href: "https://aka.ms/test" },
     );
   });

@@ -29,9 +29,8 @@ suite("Debug - Link Detector", () => {
    * Instantiate a {@link LinkDetector} for use by the functions being tested.
    */
   setup(() => {
-    const instantiationService: TestInstantiationService = <
-      TestInstantiationService
-    >workbenchInstantiationService(undefined, disposables);
+    const instantiationService: TestInstantiationService =
+      workbenchInstantiationService(undefined, disposables);
     instantiationService.stub(ITunnelService, { canTunnel: () => false });
     linkDetector = instantiationService.createInstance(LinkDetector);
   });

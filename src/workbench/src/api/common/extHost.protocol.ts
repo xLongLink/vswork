@@ -4673,7 +4673,7 @@ export class IdObject {
   private static _n = 0;
   static mixin<T extends object>(object: T): T & IdObject {
     (<any>object)._id = IdObject._n++;
-    return <any>object;
+    return object;
   }
 }
 

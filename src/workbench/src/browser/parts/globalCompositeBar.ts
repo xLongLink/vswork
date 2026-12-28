@@ -623,7 +623,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
   override render(container: HTMLElement): void {
     super.render(container);
 
-    this.avatarImg = $("img.accounts-avatar") as HTMLImageElement;
+    this.avatarImg = $<HTMLImageElement>("img.accounts-avatar");
     this.avatarImg.alt = "";
     this.avatarImg.setAttribute("aria-hidden", "true");
     this.avatarImg.draggable = false;

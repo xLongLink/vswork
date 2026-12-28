@@ -4074,15 +4074,11 @@ suite("EditorService", () => {
       const found1 = service.findEditors(
         input.resource,
         undefined,
-        newEditor!.group!.id,
+        newEditor!.group.id,
       );
       assert.strictEqual(found1.length, 0);
 
-      const found2 = service.findEditors(
-        input,
-        undefined,
-        newEditor!.group!.id,
-      );
+      const found2 = service.findEditors(input, undefined, newEditor!.group.id);
       assert.strictEqual(found2, undefined);
     }
 

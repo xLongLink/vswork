@@ -956,8 +956,8 @@ export class VoiceModeOnboardingBanner
     const wave = dom.append(this.domNode, dom.$(".voice-mode-onboarding-wave"));
     const canvas = dom.append(
       wave,
-      dom.$("canvas.voice-mode-onboarding-canvas"),
-    ) as HTMLCanvasElement;
+      dom.$<HTMLCanvasElement>("canvas.voice-mode-onboarding-canvas"),
+    );
     canvas.setAttribute("aria-hidden", "true");
     this.animator = this._register(
       instantiationService.createInstance(

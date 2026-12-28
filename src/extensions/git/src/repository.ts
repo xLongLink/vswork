@@ -3146,7 +3146,7 @@ export class Repository implements Disposable {
           `[Repository][_copyWorktreeIncludeFiles] Failed to copy ${failedOperations.length} folder(s)/file(s) to worktree.`,
         );
         for (const error of failedOperations) {
-          this.logger.warn(`  - ${(error as PromiseRejectedResult).reason}`);
+          this.logger.warn(`  - ${error.reason}`);
         }
       }
     } catch (err) {

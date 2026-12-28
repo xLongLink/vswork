@@ -751,9 +751,7 @@ function fromStoredComposer(value: unknown): IStoredChatWindowComposer {
   return {
     resource: entry.resource,
     ...(target ? { target: target as INewSessionTarget } : {}),
-    ...(entry.hostFolder !== undefined
-      ? { hostFolder: entry.hostFolder as URI | null }
-      : {}),
+    ...(entry.hostFolder !== undefined ? { hostFolder: entry.hostFolder } : {}),
     ...(entry.groupId ? { groupId: entry.groupId } : {}),
     input: fromStoredChatDraft(entry.input),
     ...(attempt

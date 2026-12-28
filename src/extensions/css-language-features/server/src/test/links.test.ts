@@ -70,7 +70,7 @@ suite("Links", () => {
       document,
       stylesheet,
       context,
-    )!;
+    );
 
     assert.strictEqual(links.length, expected.length);
 

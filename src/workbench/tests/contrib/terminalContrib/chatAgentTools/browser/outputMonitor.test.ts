@@ -1688,7 +1688,7 @@ suite("OutputMonitor", () => {
           "pollingResult should be defined after dispose-induced finish",
         );
         assert.strictEqual(
-          monitor.pollingResult!.state,
+          monitor.pollingResult.state,
           OutputMonitorState.Cancelled,
         );
       });

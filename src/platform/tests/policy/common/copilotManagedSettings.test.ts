@@ -5,7 +5,6 @@
 
 import assert from "assert";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
-import { IPolicyData } from "@vswork/core/common/defaultAccount.js";
 import {
   ManagedSettingsData,
   ManagedSettingValue,
@@ -732,11 +731,11 @@ suite("Copilot managed settings projection", () => {
           managedSettings: {
             "permissions.disableBypassPermissionsMode": "disable",
           },
-        } as IPolicyData),
+        }),
         otherKey: value({
           managedSettings: { "other.key": "x" },
-        } as IPolicyData),
-        noBag: value({} as IPolicyData),
+        }),
+        noBag: value({}),
       },
       { set: "disable", otherKey: undefined, noBag: undefined },
     );
@@ -762,17 +761,17 @@ suite("Copilot managed settings projection", () => {
             [COPILOT_TOP_LEVEL_MODEL_KEY]: "opus",
             [COPILOT_MODEL_KEY]: "gemini",
           },
-        } as IPolicyData),
+        }),
         topLevelOnly: value({
           managedSettings: { [COPILOT_TOP_LEVEL_MODEL_KEY]: "opus" },
-        } as IPolicyData),
+        }),
         legacyOnly: value({
           managedSettings: { [COPILOT_MODEL_KEY]: "gemini" },
-        } as IPolicyData),
+        }),
         neither: value({
           managedSettings: { "other.key": "x" },
-        } as IPolicyData),
-        noBag: value({} as IPolicyData),
+        }),
+        noBag: value({}),
       },
       {
         bothPresent: "opus",
@@ -790,25 +789,25 @@ suite("Copilot managed settings projection", () => {
       {
         trimsTopLevel: value({
           managedSettings: { [COPILOT_TOP_LEVEL_MODEL_KEY]: "  opus  " },
-        } as IPolicyData),
+        }),
         trimsLegacy: value({
           managedSettings: { [COPILOT_MODEL_KEY]: "  gemini  " },
-        } as IPolicyData),
+        }),
         blankTopLevelFallsBack: value({
           managedSettings: {
             [COPILOT_TOP_LEVEL_MODEL_KEY]: "   ",
             [COPILOT_MODEL_KEY]: "gemini",
           },
-        } as IPolicyData),
+        }),
         bothBlank: value({
           managedSettings: {
             [COPILOT_TOP_LEVEL_MODEL_KEY]: "   ",
             [COPILOT_MODEL_KEY]: "  ",
           },
-        } as IPolicyData),
+        }),
         nonString: value({
           managedSettings: { [COPILOT_TOP_LEVEL_MODEL_KEY]: 42 },
-        } as IPolicyData),
+        }),
       },
       {
         trimsTopLevel: "opus",
@@ -830,13 +829,13 @@ suite("Copilot managed settings projection", () => {
       {
         topLevel: value({
           managedSettings: { [COPILOT_TOP_LEVEL_MODEL_KEY]: " Fusion " },
-        } as IPolicyData),
+        }),
         legacy: value({
           managedSettings: { [COPILOT_MODEL_KEY]: "fusion" },
-        } as IPolicyData),
+        }),
         otherModel: value({
           managedSettings: { [COPILOT_TOP_LEVEL_MODEL_KEY]: "fusion-preview" },
-        } as IPolicyData),
+        }),
       },
       { topLevel: "auto", legacy: "auto", otherModel: "fusion-preview" },
     );
@@ -851,7 +850,7 @@ suite("Copilot managed settings projection", () => {
             ? { [COPILOT_MODEL_DEFAULT_MODE_KEY]: mode }
             : {}),
         },
-      } as IPolicyData);
+      });
     assert.deepStrictEqual(
       {
         absent: value(),
@@ -874,7 +873,7 @@ suite("Copilot managed settings projection", () => {
     const value = (settings: Record<string, string | boolean>) =>
       managedDefaultConfigurationValue({
         managedSettings: settings,
-      } as IPolicyData);
+      });
     assert.deepStrictEqual(
       {
         unset: value({}),

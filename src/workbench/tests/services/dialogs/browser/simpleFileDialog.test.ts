@@ -101,8 +101,8 @@ suite("SimpleFileDialog", () => {
           { fileService: () => fileService },
           disposables,
         );
-        instantiationService.get(IConfigurationService).getValue = (() =>
-          setting) as IConfigurationService["getValue"];
+        instantiationService.get(IConfigurationService).getValue = () =>
+          setting;
         instantiationService.stub(
           IAccessibilityService,
           new (class extends TestAccessibilityService {

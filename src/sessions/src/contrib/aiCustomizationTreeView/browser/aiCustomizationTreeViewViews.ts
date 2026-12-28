@@ -649,10 +649,10 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<
       this.onItemCountChanged(this.totalItemCount);
     }
 
-    const workspaceItems = cached.files!.get(PromptsStorage.local) || [];
-    const userItems = cached.files!.get(PromptsStorage.user) || [];
-    const extensionItems = cached.files!.get(PromptsStorage.extension) || [];
-    const builtinItems = cached.files!.get(PromptsStorage.builtIn) || [];
+    const workspaceItems = cached.files.get(PromptsStorage.local) || [];
+    const userItems = cached.files.get(PromptsStorage.user) || [];
+    const extensionItems = cached.files.get(PromptsStorage.extension) || [];
+    const builtinItems = cached.files.get(PromptsStorage.builtIn) || [];
 
     if (workspaceItems.length > 0) {
       groups.push(

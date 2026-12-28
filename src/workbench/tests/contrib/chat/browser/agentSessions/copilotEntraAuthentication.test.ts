@@ -762,7 +762,7 @@ suite("Agent Host Microsoft credential acquisition", () => {
     );
     await lookupStarted.p;
     f.defaults.currentDefaultAccount = {
-      ...f.defaults.currentDefaultAccount!,
+      ...f.defaults.currentDefaultAccount,
       copilotService: "m365",
     };
     f.authentication.pending = undefined;

@@ -154,7 +154,7 @@ export class WorkbenchButtonBar extends ButtonBar {
         actionOrSubmenu.actions.length > 1
       ) {
         const [first, ...rest] = actionOrSubmenu.actions;
-        action = <MenuItemAction>first;
+        action = first;
 
         tooltip = action.tooltip || action.label;
         tooltip = this._keybindingService.appendKeybinding(tooltip, action.id);

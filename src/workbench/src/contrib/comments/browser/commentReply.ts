@@ -431,8 +431,8 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
       this.avatar.style.display = "";
       const img = dom.append(
         this.avatar,
-        dom.$("img.avatar"),
-      ) as HTMLImageElement;
+        dom.$<HTMLImageElement>("img.avatar"),
+      );
       img.src = FileAccess.uriToBrowserUri(
         URI.revive(this._commentThread.canReply.iconPath),
       ).toString(true);
@@ -801,13 +801,11 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
     commentEditor: ICodeEditor,
     commentForm: HTMLElement,
   ) {
-    this._reviewThreadReplyButton = <HTMLButtonElement>(
-      dom.append(
-        commentForm,
-        dom.$(
-          `button.review-thread-reply-button.${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME}`,
-        ),
-      )
+    this._reviewThreadReplyButton = dom.append(
+      commentForm,
+      dom.$<HTMLButtonElement>(
+        `button.review-thread-reply-button.${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME}`,
+      ),
     );
     this._register(
       this.hoverService.setupManagedHover(

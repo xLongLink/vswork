@@ -2374,7 +2374,7 @@ export class SettingsEditor2 extends EditorPane {
         const matchingGroupIndex = groups.findIndex(
           (g) =>
             g.extensionInfo &&
-            g.extensionInfo!.id.toLowerCase() === extensionId.toLowerCase() &&
+            g.extensionInfo.id.toLowerCase() === extensionId.toLowerCase() &&
             g.sections.length === 1 &&
             g.sections[0].settings.length === 1 &&
             g.sections[0].settings[0].displayExtensionId,

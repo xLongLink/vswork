@@ -46,7 +46,6 @@ import {
 import {
   IStoredWorkspace,
   IStoredWorkspaceFolder,
-  IWorkspaceFolderCreationData,
   rewriteWorkspaceFileForNewLocation,
 } from "../../../src/workspaces/common/workspaces.js";
 import { WorkspacesManagementMainService } from "../../../src/workspaces/electron-main/workspacesManagementMainService.js";
@@ -137,13 +136,10 @@ flakySuite("WorkspacesManagementMainService", () => {
 
   function createUntitledWorkspace(folders: string[], names?: string[]) {
     return service.createUntitledWorkspace(
-      folders.map(
-        (folder, index) =>
-          ({
-            uri: URI.file(folder),
-            name: names ? names[index] : undefined,
-          }) as IWorkspaceFolderCreationData,
-      ),
+      folders.map((folder, index) => ({
+        uri: URI.file(folder),
+        name: names ? names[index] : undefined,
+      })),
     );
   }
 

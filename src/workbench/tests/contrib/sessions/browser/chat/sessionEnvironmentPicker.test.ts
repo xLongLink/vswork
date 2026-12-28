@@ -549,7 +549,7 @@ suite("SessionEnvironmentPicker", () => {
             accessibilityProvider?.getAriaLabel?.(item)?.toString(),
           );
           hide = () => delegate.onHide();
-          accept = (index) => delegate.onSelect(items[index].item!);
+          accept = (index) => delegate.onSelect(items[index].item);
         },
       }),
     );
@@ -1107,7 +1107,7 @@ suite("SessionEnvironmentPicker", () => {
             (item) => item.label === "Unknown",
           )?.submenuActions;
           hide = () => delegate.onHide();
-          accept = (index) => delegate.onSelect(items[index].item!);
+          accept = (index) => delegate.onSelect(items[index].item);
         },
       }),
     );

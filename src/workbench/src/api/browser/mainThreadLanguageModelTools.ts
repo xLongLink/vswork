@@ -190,7 +190,7 @@ export class MainThreadLanguageModelTools
         definition.icon !== null &&
         isUriComponents(definition.icon)
       ) {
-        icon = { dark: URI.revive(definition.icon as UriComponents) };
+        icon = { dark: URI.revive(definition.icon) };
       } else {
         const iconObj = definition.icon as {
           light?: UriComponents;

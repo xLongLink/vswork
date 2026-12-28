@@ -26,8 +26,8 @@ export class CollapsedCellOutput extends CellContentPart {
 
     const placeholder = DOM.append(
       cellOutputCollapseContainer,
-      $("span.expandOutputPlaceholder"),
-    ) as HTMLElement;
+      $<HTMLElement>("span.expandOutputPlaceholder"),
+    );
     placeholder.textContent = localize(
       "cellOutputsCollapsedMsg",
       "Outputs are collapsed",

@@ -1542,8 +1542,8 @@ export class PluginListWidget extends Disposable {
     sectionTitleDescription.appendChild(document.createTextNode(" "));
     this.sectionLink = DOM.append(
       sectionTitleDescription,
-      $("a.section-title-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.section-title-link"),
+    );
     this.sectionLink.textContent = localize(
       "learnMorePlugins",
       "Learn more about agent plugins",
@@ -1961,8 +1961,8 @@ export class PluginListWidget extends Disposable {
           );
           const settingsLink = DOM.append(
             this.disabledMessage,
-            $("a.mcp-disabled-settings-link"),
-          ) as HTMLAnchorElement;
+            $<HTMLAnchorElement>("a.mcp-disabled-settings-link"),
+          );
           settingsLink.textContent = localize(
             "pluginsDisabledSettingLink",
             "Configure in settings.",

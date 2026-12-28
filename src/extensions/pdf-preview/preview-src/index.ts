@@ -608,7 +608,7 @@ function hideFind(): void {
 
 // Search only the text that an input method editor commits
 findInput.addEventListener("input", (event) => {
-  if (!(event as InputEvent).isComposing) {
+  if (!event.isComposing) {
     search();
   }
 });

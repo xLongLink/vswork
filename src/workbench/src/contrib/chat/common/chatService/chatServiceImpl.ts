@@ -3644,7 +3644,7 @@ export class ChatService extends Disposable implements IChatService {
             }
           }
 
-          const agent = (detectedAgent ?? agentPart?.agent ?? defaultAgent)!;
+          const agent = detectedAgent ?? agentPart?.agent ?? defaultAgent;
           const command = detectedCommand ?? agentSlashCommandPart?.command;
 
           await this.extensionService.activateByEvent(
@@ -4591,8 +4591,7 @@ export class ChatService extends Disposable implements IChatService {
   }
 
   removePendingRequest(sessionResource: URI, requestId: string): void {
-    const model = this._sessionModels.get(sessionResource) as
-      ChatModel | undefined;
+    const model = this._sessionModels.get(sessionResource);
     if (model) {
       model.removePendingRequest(requestId);
 
@@ -4710,8 +4709,7 @@ export class ChatService extends Disposable implements IChatService {
     sessionResource: URI,
     requests: readonly { requestId: string; kind: ChatRequestQueueKind }[],
   ): void {
-    const model = this._sessionModels.get(sessionResource) as
-      ChatModel | undefined;
+    const model = this._sessionModels.get(sessionResource);
     if (model) {
       model.setPendingRequests(requests);
     }
@@ -4721,8 +4719,7 @@ export class ChatService extends Disposable implements IChatService {
     sessionResource: URI,
     requests: readonly IRemotePendingRequest[],
   ): void {
-    const model = this._sessionModels.get(sessionResource) as
-      ChatModel | undefined;
+    const model = this._sessionModels.get(sessionResource);
     if (!model) {
       return;
     }
@@ -4869,8 +4866,7 @@ export class ChatService extends Disposable implements IChatService {
     sessionResource: URI,
     requestId: string,
   ): Promise<void> {
-    const model = this._sessionModels.get(sessionResource) as
-      ChatModel | undefined;
+    const model = this._sessionModels.get(sessionResource);
     if (!model || model.isInputBlocked.get()) {
       return;
     }
@@ -4962,8 +4958,7 @@ export class ChatService extends Disposable implements IChatService {
       );
     }
 
-    const model = this._sessionModels.get(transferredSessionResource) as
-      ChatModel | undefined;
+    const model = this._sessionModels.get(transferredSessionResource);
     if (!model) {
       throw new Error(
         `Failed to transfer session. Unknown session: ${transferredSessionResource}`,

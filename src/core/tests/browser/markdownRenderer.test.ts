@@ -73,7 +73,7 @@ suite("MarkdownRenderer", () => {
       const anchor = result.querySelector("a");
       assert.ok(anchor, "expected <a> to be preserved when scheme is allowed");
       assert.strictEqual(
-        anchor!.dataset.href,
+        anchor.dataset.href,
         "vscode-agent-host://my-host/path/to/foo.ts?_ah%3DeyJzY2hlbWUiOiJmaWxlIn0",
       );
     });
@@ -982,7 +982,7 @@ suite("MarkdownRenderer", () => {
     assert.ok(anchor);
     assert.ok(anchor.dataset.href);
 
-    const uri = URI.parse(anchor.dataset.href!);
+    const uri = URI.parse(anchor.dataset.href);
 
     const data = <{ script: string; documentUri: URI }>(
       parse(decodeURIComponent(uri.query))

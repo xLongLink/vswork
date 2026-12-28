@@ -111,12 +111,10 @@ export function createBlobWorker(
   if (!blobUrl.startsWith("blob:")) {
     throw new URIError("Not a blob-url: " + blobUrl);
   }
-  return new Worker(
-    ttPolicy
-      ? (ttPolicy.createScriptURL(blobUrl) as unknown as string)
-      : blobUrl,
-    { ...options, type: "module" },
-  );
+  return new Worker(ttPolicy ? ttPolicy.createScriptURL(blobUrl) : blobUrl, {
+    ...options,
+    type: "module",
+  });
 }
 
 function getWorkerBootstrapUrl(

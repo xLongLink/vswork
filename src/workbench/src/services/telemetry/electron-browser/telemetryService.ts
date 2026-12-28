@@ -183,7 +183,7 @@ export class TelemetryService extends Disposable implements ITelemetryService {
     E extends ClassifiedEvent<OmitMetadata<T>> = never,
     T extends IGDPRProperty = never,
   >(eventName: string, data?: StrictPropertyCheck<T, E>) {
-    this.publicLog(eventName, data as ITelemetryData);
+    this.publicLog(eventName, data);
   }
 
   publicLogError(errorEventName: string, data?: ITelemetryData) {
@@ -194,7 +194,7 @@ export class TelemetryService extends Disposable implements ITelemetryService {
     E extends ClassifiedEvent<OmitMetadata<T>> = never,
     T extends IGDPRProperty = never,
   >(eventName: string, data?: StrictPropertyCheck<T, E>) {
-    this.publicLogError(eventName, data as ITelemetryData);
+    this.publicLogError(eventName, data);
   }
 }
 

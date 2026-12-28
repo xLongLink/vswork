@@ -93,7 +93,7 @@ async function runCommandAsync<T>(
   handler: Function,
   ...args: unknown[]
 ): Promise<T> {
-  return (await handler(...args)) as unknown as T;
+  return await handler(...args);
 }
 
 function createMockMode(
@@ -107,7 +107,7 @@ function createMockMode(
     isBuiltin: overrides.isBuiltin ?? false,
     target: constObservable(Target.Undefined),
     ...overrides,
-  } as IChatMode;
+  };
 }
 
 suite("OpenModePickerAction keybinding", () => {

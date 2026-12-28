@@ -235,9 +235,9 @@ suite("PromptCodeActionProvider", () => {
       assert.strictEqual(actions.length, 1);
       assert.strictEqual(actions[0].title, `Update to 'singleReplacement'`);
       assert.ok(actions[0].textEdits);
-      assert.strictEqual(actions[0].textEdits!.length, 1);
+      assert.strictEqual(actions[0].textEdits.length, 1);
       assert.strictEqual(
-        actions[0].textEdits![0].textEdit.text,
+        actions[0].textEdits[0].textEdit.text,
         `'singleReplacement'`,
       );
     });
@@ -254,9 +254,9 @@ suite("PromptCodeActionProvider", () => {
       assert.strictEqual(actions.length, 1);
       assert.strictEqual(actions[0].title, `Expand to 2 tools`);
       assert.ok(actions[0].textEdits);
-      assert.strictEqual(actions[0].textEdits!.length, 1);
+      assert.strictEqual(actions[0].textEdits.length, 1);
       assert.strictEqual(
-        actions[0].textEdits![0].textEdit.text,
+        actions[0].textEdits[0].textEdit.text,
         `'newTool1','newTool2'`,
       );
     });
@@ -273,7 +273,7 @@ suite("PromptCodeActionProvider", () => {
       assert.strictEqual(actions.length, 1);
       assert.strictEqual(actions[0].title, `Update all tool names`);
       assert.ok(actions[0].textEdits);
-      assert.strictEqual(actions[0].textEdits!.length, 2); // Only deprecated tools are updated
+      assert.strictEqual(actions[0].textEdits.length, 2); // Only deprecated tools are updated
     });
 
     test("handles double quotes in tool names", async () => {
@@ -289,7 +289,7 @@ suite("PromptCodeActionProvider", () => {
       assert.strictEqual(actions[0].title, `Update to 'singleReplacement'`);
       assert.ok(actions[0].textEdits);
       assert.strictEqual(
-        actions[0].textEdits![0].textEdit.text,
+        actions[0].textEdits[0].textEdit.text,
         `"singleReplacement"`,
       );
     });
@@ -307,7 +307,7 @@ suite("PromptCodeActionProvider", () => {
       assert.strictEqual(actions[0].title, `Update to 'singleReplacement'`);
       assert.ok(actions[0].textEdits);
       assert.strictEqual(
-        actions[0].textEdits![0].textEdit.text,
+        actions[0].textEdits[0].textEdit.text,
         `singleReplacement`,
       ); // No quotes preserved
     });
@@ -469,8 +469,8 @@ suite("PromptCodeActionProvider", () => {
       assert.strictEqual(actions.length, 1);
       assert.strictEqual(actions[0].title, `Rename to 'agent'`);
       assert.ok(actions[0].textEdits);
-      assert.strictEqual(actions[0].textEdits!.length, 1);
-      assert.strictEqual(actions[0].textEdits![0].textEdit.text, "agent");
+      assert.strictEqual(actions[0].textEdits.length, 1);
+      assert.strictEqual(actions[0].textEdits[0].textEdit.text, "agent");
     });
 
     test("update deprecated tool names in prompt", async () => {
@@ -484,9 +484,9 @@ suite("PromptCodeActionProvider", () => {
       assert.strictEqual(actions.length, 1);
       assert.strictEqual(actions[0].title, `Update to 'singleReplacement'`);
       assert.ok(actions[0].textEdits);
-      assert.strictEqual(actions[0].textEdits!.length, 1);
+      assert.strictEqual(actions[0].textEdits.length, 1);
       assert.strictEqual(
-        actions[0].textEdits![0].textEdit.text,
+        actions[0].textEdits[0].textEdit.text,
         `'singleReplacement'`,
       );
     });
@@ -554,7 +554,7 @@ suite("PromptCodeActionProvider", () => {
     assert.strictEqual(actions[0].title, `Expand to 2 tools`);
     assert.ok(actions[0].textEdits);
     assert.strictEqual(
-      actions[0].textEdits![0].textEdit.text,
+      actions[0].textEdits[0].textEdit.text,
       `'newTool1', 'newTool2'`,
     );
   });

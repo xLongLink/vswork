@@ -433,7 +433,7 @@ export function removeUnreferencedInputs(
   }
   if (removed.length === inputs.length) {
     const property = findNodeAtLocation(
-      parseTree(content, [], { allowTrailingComma: true })!,
+      parseTree(content, [], { allowTrailingComma: true }),
       ["inputs"],
     )?.parent;
     return property ? removeNode(content, property) : content;
@@ -441,7 +441,7 @@ export function removeUnreferencedInputs(
   // Removing from the end keeps the indexes of the remaining declarations valid.
   for (const index of removed.sort((a, b) => b - a)) {
     const node = findNodeAtLocation(
-      parseTree(content, [], { allowTrailingComma: true })!,
+      parseTree(content, [], { allowTrailingComma: true }),
       ["inputs", index],
     );
     if (node) {

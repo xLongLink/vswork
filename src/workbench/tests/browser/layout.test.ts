@@ -504,7 +504,7 @@ suite("Workbench layout chat part", () => {
       const name = (node.data as { type: string }).type.split(".").pop();
       return node.visible === false ? `(${name})` : name;
     }
-    return (node.data as ISerializedNode[]).map(shape);
+    return node.data.map(shape);
   }
 
   /** `node` without the chat part, with its width back to the editor, as the layout without a chat part describes it. */
@@ -512,7 +512,7 @@ suite("Workbench layout chat part", () => {
     if (node.type === "leaf") {
       return node;
     }
-    const children = node.data as ISerializedNode[];
+    const children = node.data;
     const chat = children.find(
       (child) =>
         child.type === "leaf" &&
@@ -767,7 +767,7 @@ suite("Workbench layout chat part", () => {
         alignment: "center",
         chat: { visible: true, size: 400 },
       });
-      const width = (id: Parts) => grid.getViewSize(views.get(id)!).width;
+      const width = (id: Parts) => grid.getViewSize(views.get(id)).width;
       const widths = () => ({
         bar: layout.isVisible(Parts.SIDEBAR_PART)
           ? width(Parts.SIDEBAR_PART)
@@ -815,7 +815,7 @@ suite("Workbench layout chat part", () => {
         chat: { visible: true, size: 400 },
         anchor,
       });
-      const width = (id: Parts) => grid.getViewSize(views.get(id)!).width;
+      const width = (id: Parts) => grid.getViewSize(views.get(id)).width;
       const widths = () => ({
         bar: layout.isVisible(bar) ? width(bar) : 0,
         chat: width(Parts.CHAT_PART),
@@ -1135,7 +1135,7 @@ suite("Workbench layout chat part", () => {
           Parts.PANEL_PART,
         ].map((part) => [
           part,
-          layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0,
+          layout.isVisible(part) ? grid.getViewSize(views.get(part)).width : 0,
         ]),
       );
     }
@@ -1143,7 +1143,7 @@ suite("Workbench layout chat part", () => {
     test("hides and shows the editor area, and the chat part takes its width", () => {
       const { layout, grid, views } = createGridLayout(configuration);
       const chat = views.get(Parts.CHAT_PART)!;
-      const editorWidth = grid.getViewSize(views.get(Parts.EDITOR_PART)!).width;
+      const editorWidth = grid.getViewSize(views.get(Parts.EDITOR_PART)).width;
       const chatWidth = grid.getViewSize(chat).width;
       const steps: Record<string, unknown> = {};
       layout.setEditorHiddenByChat(true);
@@ -1557,7 +1557,7 @@ suite("Workbench layout chat part", () => {
         widths: { window: 1400, sideBar: 296, auxiliaryBar: 296 },
       });
       const width = (part: Parts) =>
-        layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0;
+        layout.isVisible(part) ? grid.getViewSize(views.get(part)).width : 0;
       const widths = () => ({
         auxiliaryBar: width(Parts.AUXILIARYBAR_PART),
         sideBar: width(Parts.SIDEBAR_PART),
@@ -1689,7 +1689,7 @@ suite("Workbench layout chat part", () => {
         anchor: ViewContainerLocation.AuxiliaryBar,
         widths: { window: 1200, auxiliaryBar: 296 },
       });
-      const width = (part: Parts) => grid.getViewSize(views.get(part)!).width;
+      const width = (part: Parts) => grid.getViewSize(views.get(part)).width;
       const auxiliaryBar = width(Parts.AUXILIARYBAR_PART);
       const chat = width(Parts.CHAT_PART);
       layout.setEditorHiddenByChat(true);
@@ -1758,7 +1758,7 @@ suite("Workbench layout chat part", () => {
       test(`the chat part filling the editor area is saved at its own width while a maximized secondary side bar hides it, auxiliaryBarHidden=${auxiliaryBarHidden}`, () => {
         const { layout, grid, views, save } = createGridLayout(configuration);
         layout.setPartHidden(auxiliaryBarHidden, Parts.AUXILIARYBAR_PART);
-        const chat = grid.getViewSize(views.get(Parts.CHAT_PART)!).width;
+        const chat = grid.getViewSize(views.get(Parts.CHAT_PART)).width;
         layout.setEditorHiddenByChat(true);
         layout.toggleMaximizedAuxiliaryBar();
         const saved = JSON.parse(save().stored!) as {
@@ -2167,7 +2167,7 @@ suite("Workbench layout chat part", () => {
         ? (node.data as { type: string }).type === Parts.CHAT_PART
           ? node.size
           : undefined
-        : (node.data as ISerializedNode[]).reduce<number | undefined>(
+        : node.data.reduce<number | undefined>(
             (width, child) => width ?? chatWidth(child),
             undefined,
           );
@@ -2389,7 +2389,7 @@ suite("Workbench layout chat part", () => {
     window: number,
   ) {
     const width = (part: Parts) =>
-      layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0;
+      layout.isVisible(part) ? grid.getViewSize(views.get(part)).width : 0;
     const chat = width(Parts.CHAT_PART);
     const editor = width(Parts.EDITOR_PART);
     const total =
@@ -2415,7 +2415,7 @@ suite("Workbench layout chat part", () => {
       widths: { window: 1200, auxiliaryBar: 590 },
     });
     const auxiliaryBarBefore = grid.getViewSize(
-      views.get(Parts.AUXILIARYBAR_PART)!,
+      views.get(Parts.AUXILIARYBAR_PART),
     ).width;
     layout.setPartHidden(false, Parts.CHAT_PART);
 
@@ -2423,10 +2423,10 @@ suite("Workbench layout chat part", () => {
       {
         ...widthsAcross(layout, grid, views, 1200),
         auxiliaryBarShrank:
-          grid.getViewSize(views.get(Parts.AUXILIARYBAR_PART)!).width <
+          grid.getViewSize(views.get(Parts.AUXILIARYBAR_PART)).width <
           auxiliaryBarBefore,
         chatAtItsSavedWidth:
-          grid.getViewSize(views.get(Parts.CHAT_PART)!).width === 400,
+          grid.getViewSize(views.get(Parts.CHAT_PART)).width === 400,
       },
       {
         fits: true,
@@ -2449,7 +2449,7 @@ suite("Workbench layout chat part", () => {
       widths: { window: 1200, auxiliaryBar: 590 },
     });
     layout.setPartHidden(true, Parts.EDITOR_PART);
-    const width = (part: Parts) => grid.getViewSize(views.get(part)!).width;
+    const width = (part: Parts) => grid.getViewSize(views.get(part)).width;
     const auxiliaryBarBefore = width(Parts.AUXILIARYBAR_PART);
     layout.setPartHidden(false, Parts.CHAT_PART);
 
@@ -2562,17 +2562,14 @@ suite("Workbench layout chat part", () => {
       anchor: ViewContainerLocation.AuxiliaryBar,
       widths: { window: 1200, sideBar: 600, auxiliaryBar: 170 },
     });
-    const sideBarBefore = grid.getViewSize(
-      views.get(Parts.SIDEBAR_PART)!,
-    ).width;
+    const sideBarBefore = grid.getViewSize(views.get(Parts.SIDEBAR_PART)).width;
     layout.setPartHidden(false, Parts.CHAT_PART);
 
     assert.deepStrictEqual(
       {
         ...widthsAcross(layout, grid, views, 1200),
         sideBarShrank:
-          grid.getViewSize(views.get(Parts.SIDEBAR_PART)!).width <
-          sideBarBefore,
+          grid.getViewSize(views.get(Parts.SIDEBAR_PART)).width < sideBarBefore,
       },
       {
         fits: true,
@@ -2862,7 +2859,7 @@ suite("Workbench layout chat part", () => {
         );
         const chat = () => ({
           visible: layout.isVisible(Parts.CHAT_PART),
-          width: currentGrid(layout).getViewSize(views.get(Parts.CHAT_PART)!)
+          width: currentGrid(layout).getViewSize(views.get(Parts.CHAT_PART))
             .width,
         });
         const state = layout.getPartsLayoutState();
@@ -2929,7 +2926,7 @@ suite("Workbench layout chat part", () => {
           ].map((part) => [
             part.split(".").pop(),
             currentGrid(layout).isViewVisible(views.get(part)!)
-              ? currentGrid(layout).getViewSize(views.get(part)!).width
+              ? currentGrid(layout).getViewSize(views.get(part)).width
               : "hidden",
           ]),
         );
@@ -2997,7 +2994,7 @@ suite("Workbench layout chat part", () => {
       assert.deepStrictEqual(
         {
           saved: JSON.parse(saved.stored!),
-          restored: currentGrid(layout).getViewSize(views.get(Parts.CHAT_PART)!)
+          restored: currentGrid(layout).getViewSize(views.get(Parts.CHAT_PART))
             .width,
         },
         {
@@ -3075,7 +3072,7 @@ suite("Workbench layout chat part", () => {
           Parts.AUXILIARYBAR_PART,
         ].map(
           (part) =>
-            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}x${currentGrid(layout).getViewSize(views.get(part)!).height}`,
+            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)).width}x${currentGrid(layout).getViewSize(views.get(part)).height}`,
         );
       const before: Record<string, string[]> = {};
       const restored: Record<string, string[]> = {};
@@ -3113,7 +3110,7 @@ suite("Workbench layout chat part", () => {
           .filter((part) => views.has(part))
           .map(
             (part) =>
-              `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`,
+              `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)).width}`,
           );
       const before: Record<string, string[]> = {};
       const restored: Record<string, string[]> = {};
@@ -3144,7 +3141,7 @@ suite("Workbench layout chat part", () => {
             ],
             [
               "auxiliaryBar.size",
-              grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART)!)
+              grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART))
                 .width,
             ],
           ]);
@@ -3171,7 +3168,7 @@ suite("Workbench layout chat part", () => {
           Parts.AUXILIARYBAR_PART,
         ].map(
           (part) =>
-            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`,
+            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)).width}`,
         );
       const before: Record<string, string[]> = {};
       const shownAgain: Record<string, string[]> = {};
@@ -3207,7 +3204,7 @@ suite("Workbench layout chat part", () => {
           Parts.AUXILIARYBAR_PART,
         ].map(
           (part) =>
-            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}x${currentGrid(layout).getViewSize(views.get(part)!).height}`,
+            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)).width}x${currentGrid(layout).getViewSize(views.get(part)).height}`,
         );
       const restore = (maximize: (layout: Layout) => void) => {
         const { layout, views } = createStateLayout(
@@ -3242,7 +3239,7 @@ suite("Workbench layout chat part", () => {
           Parts.AUXILIARYBAR_PART,
         ].map(
           (part) =>
-            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`,
+            `${part.split(".").pop()} ${currentGrid(layout).getViewSize(views.get(part)).width}`,
         );
       // A window where the parts beside the chat part leave the editor area little more than its minimum width
       const layoutConfiguration: ILayoutConfiguration = {
@@ -3268,7 +3265,7 @@ suite("Workbench layout chat part", () => {
         ],
         [
           "auxiliaryBar.size",
-          grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART)!).width,
+          grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART)).width,
         ],
       ]);
 

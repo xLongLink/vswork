@@ -225,8 +225,8 @@ export class PostUpdateWidgetContribution
     // Close button is a sibling of the banner so it isn't a focusable descendant of an aria-hidden region.
     const closeButton = dom.append(
       container,
-      dom.$("button.banner-close"),
-    ) as HTMLButtonElement;
+      dom.$<HTMLButtonElement>("button.banner-close"),
+    );
     closeButton.setAttribute(
       "aria-label",
       localize("postUpdate.close", "Close"),
@@ -331,8 +331,8 @@ export class PostUpdateWidgetContribution
       for (const { label, style, commandId, args } of buttons) {
         const button = dom.append(
           buttonBar,
-          dom.$("button"),
-        ) as HTMLButtonElement;
+          dom.$<HTMLButtonElement>("button"),
+        );
         button.textContent = label;
 
         if (style === "secondary") {

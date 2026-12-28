@@ -95,7 +95,7 @@ function createModel(
       isUserSelectable: true,
       capabilities: { toolCalling: true, agentMode: true },
       ...overrides,
-    } as ILanguageModelChatMetadata,
+    },
   };
 }
 
@@ -1858,7 +1858,7 @@ suite("ChatInputModelUtils", () => {
       // Default model continues to pass validation
       assert.strictEqual(
         shouldResetModelToDefault(
-          result1!,
+          result1,
           allModels,
           askContext,
           allModels,
@@ -2528,7 +2528,7 @@ suite("ChatInputModelUtils", () => {
             modelGroup: { id: vendor },
             byokModelIdentifier: manageModelsIdentifier,
             capabilities: { toolCalling: true, agentMode: true },
-          } as ILanguageModelChatMetadata,
+          },
         };
       }
 
@@ -2554,7 +2554,7 @@ suite("ChatInputModelUtils", () => {
             targetChatSessionType: sessionType,
             modelGroup: { id: "copilotcli" },
             capabilities: { toolCalling: true, agentMode: true },
-          } as ILanguageModelChatMetadata,
+          },
         };
       }
 

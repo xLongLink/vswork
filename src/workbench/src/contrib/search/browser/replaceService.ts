@@ -114,13 +114,11 @@ class ReplacePreviewModel extends Disposable {
 
   async resolve(replacePreviewUri: URI): Promise<ITextModel> {
     const fileResource = toFileResource(replacePreviewUri);
-    const fileMatch = <ISearchTreeFileMatch>(
-      this.searchWorkbenchService.searchModel.searchResult
-        .matches(false)
-        .filter(
-          (match) => match.resource.toString() === fileResource.toString(),
-        )[0]
-    );
+    const fileMatch = this.searchWorkbenchService.searchModel.searchResult
+      .matches(false)
+      .filter(
+        (match) => match.resource.toString() === fileResource.toString(),
+      )[0];
     const ref = this._register(
       await this.textModelResolverService.createModelReference(fileResource),
     );
@@ -340,7 +338,7 @@ export class ReplaceService implements IReplaceService {
             this.createEdit(match, match.replaceString, match.cell?.uri),
           );
         } else {
-          const match = <ISearchTreeMatch>arg;
+          const match = arg;
           edits.push(this.createEdit(match, match.replaceString, resource));
         }
       }
@@ -352,7 +350,7 @@ export class ReplaceService implements IReplaceService {
 
     if (arg instanceof Array) {
       arg.forEach((element) => {
-        const fileMatch = <ISearchTreeFileMatch>element;
+        const fileMatch = element;
         if (fileMatch.count() > 0) {
           edits.push(
             ...fileMatch

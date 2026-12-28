@@ -398,14 +398,14 @@ export function showMobilePickerSheet(
       iconEl.classList.add(...ThemeIcon.asClassNameArray(Codicon.search));
       searchInput = DOM.append(
         searchRow,
-        $("input.mobile-picker-sheet-search-input", {
+        $<HTMLInputElement>("input.mobile-picker-sheet-search-input", {
           type: "search",
           autocomplete: "off",
           autocorrect: "off",
           autocapitalize: "off",
           spellcheck: "false",
         }),
-      ) as HTMLInputElement;
+      );
       searchInput.placeholder = options.search.placeholder;
       searchInput.setAttribute(
         "aria-label",
@@ -436,8 +436,10 @@ export function showMobilePickerSheet(
       pinnedContainer.style.display = "";
       const btn = DOM.append(
         pinnedContainer,
-        $("button.mobile-picker-sheet-primary-action", { type: "button" }),
-      ) as HTMLButtonElement;
+        $<HTMLButtonElement>("button.mobile-picker-sheet-primary-action", {
+          type: "button",
+        }),
+      );
       btn.setAttribute("aria-label", action.label);
       if (action.icon) {
         const iconSlot = DOM.append(
@@ -802,7 +804,7 @@ export function showMobilePickerSheet(
           list.scrollTop = scrollTop;
         }
         if (focusFilter) {
-          searchInput!.focus();
+          searchInput.focus();
         }
       };
 
@@ -813,7 +815,7 @@ export function showMobilePickerSheet(
         if (debounceTimer !== undefined) {
           clearTimeout(debounceTimer);
         }
-        const value = searchInput!.value;
+        const value = searchInput.value;
         debounceTimer = setTimeout(() => {
           debounceTimer = undefined;
           renderResults(value)?.catch(onUnexpectedError);
@@ -828,7 +830,7 @@ export function showMobilePickerSheet(
       if (search.onDidChangeItems) {
         disposables.add(
           search.onDidChangeItems(() => {
-            void renderResults(searchInput!.value);
+            void renderResults(searchInput.value);
           }),
         );
       }
@@ -845,7 +847,7 @@ export function showMobilePickerSheet(
       };
       search.onDidCreateFilter?.((query, focusItemId) => {
         if (!resolved) {
-          searchInput!.value = query;
+          searchInput.value = query;
           void renderResults(query, focusItemId);
         }
       });
@@ -1103,8 +1105,10 @@ function buildMobileSheetShell(
     for (const action of options.headerActions) {
       const btn = DOM.append(
         titleRow,
-        $("button.mobile-picker-sheet-header-action", { type: "button" }),
-      ) as HTMLButtonElement;
+        $<HTMLButtonElement>("button.mobile-picker-sheet-header-action", {
+          type: "button",
+        }),
+      );
       btn.setAttribute("aria-label", action.label);
       headerFocusTargets.push(btn);
       disposables.add(
@@ -1186,8 +1190,10 @@ function buildMobileSheetShell(
   if (!options.hideDoneButton) {
     const doneBtn = (doneButton = DOM.append(
       titleRow,
-      $("button.mobile-picker-sheet-done", { type: "button" }),
-    ) as HTMLButtonElement);
+      $<HTMLButtonElement>("button.mobile-picker-sheet-done", {
+        type: "button",
+      }),
+    ));
     const closeLabel = localize(
       "mobilePickerSheet.doneAriaLabel",
       "Close {0}",
@@ -1430,8 +1436,8 @@ function renderRow(
 
   const row = DOM.append(
     list,
-    $("button.mobile-picker-sheet-item", { type: "button" }),
-  ) as HTMLButtonElement;
+    $<HTMLButtonElement>("button.mobile-picker-sheet-item", { type: "button" }),
+  );
   row.setAttribute("role", "listitem");
   row.setAttribute("aria-current", item.checked ? "true" : "false");
   if (item.checked) {

@@ -1921,9 +1921,7 @@ class FocusTracker extends Disposable implements IFocusTracker {
     };
 
     this._refreshStateHandler = () => {
-      const currentNodeHasFocus = FocusTracker.hasFocusWithin(
-        <HTMLElement>element,
-      );
+      const currentNodeHasFocus = FocusTracker.hasFocusWithin(element);
       if (currentNodeHasFocus !== hasFocus) {
         if (hasFocus) {
           onBlur();
@@ -3788,7 +3786,7 @@ function resolve<T>(
     }
     return;
   }
-  cb(value as any);
+  cb(value);
 }
 function getClassName(
   className: ValueOrList<string | undefined | false> | undefined,

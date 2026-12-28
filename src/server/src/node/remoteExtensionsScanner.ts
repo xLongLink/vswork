@@ -487,12 +487,10 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
     extensions.forEach((extension) => {
       if (extension.contributes) {
         if (extension.contributes.menus) {
-          _massageLocWhenUser(<LocWhenUser>extension.contributes.menus);
+          _massageLocWhenUser(extension.contributes.menus);
         }
         if (extension.contributes.keybindings) {
-          _massageWhenUserArr(
-            <WhenUser | WhenUser[]>extension.contributes.keybindings,
-          );
+          _massageWhenUserArr(extension.contributes.keybindings);
         }
         if (extension.contributes.views) {
           _massageLocWhenUser(<LocWhenUser>extension.contributes.views);

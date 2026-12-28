@@ -1366,9 +1366,8 @@ suite("ChatEditorInput", () => {
         const replacement = replacements[0].replacement;
         if (isResourceEditorInput(replacement)) {
           replacementResource = replacement.resource;
-          replacementSelectionReason = (
-            replacement.options as IChatEditorOptions | undefined
-          )?.sessionTypeSelectionReason;
+          const options: IChatEditorOptions | undefined = replacement.options;
+          replacementSelectionReason = options?.sessionTypeSelectionReason;
         }
       },
     });

@@ -693,7 +693,7 @@ const ENTRY_TYPE_CONFIGS: {
 export function getEntryTypeConfig(
   type: RemoteAgentHostEntryType,
 ): IRemoteAgentHostEntryTypeConfig {
-  return ENTRY_TYPE_CONFIGS[type] as IRemoteAgentHostEntryTypeConfig;
+  return ENTRY_TYPE_CONFIGS[type];
 }
 
 export function getEntryAddress(entry: IRemoteAgentHostEntry): string {

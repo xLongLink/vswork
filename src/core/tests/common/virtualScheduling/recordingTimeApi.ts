@@ -96,7 +96,7 @@ export function createRecordingRealTimeApi(
       : undefined,
     clearImmediate: realTimeApi.clearImmediate,
     requestAnimationFrame: realTimeApi.requestAnimationFrame
-      ? (((cb) => {
+      ? (cb) => {
           const stack = new Error();
           const trace = TraceContext.instance
             .currentTrace()
@@ -105,7 +105,7 @@ export function createRecordingRealTimeApi(
             record("requestAnimationFrame", stack, trace);
             runAsHandlerReal(trace, () => cb(t));
           });
-        }) as TimeApi["requestAnimationFrame"])
+        }
       : undefined,
     cancelAnimationFrame: realTimeApi.cancelAnimationFrame,
     Date: realTimeApi.Date,

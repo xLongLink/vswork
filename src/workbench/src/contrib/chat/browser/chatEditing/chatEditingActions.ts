@@ -1408,7 +1408,7 @@ registerAction2(
 
       const textModelService = accessor.get(ITextModelService);
       const languageFeaturesService = accessor.get(ILanguageFeaturesService);
-      const symbol = args[0] as Location;
+      const symbol = args[0];
 
       const modelReference = await textModelService.createModelReference(
         symbol.uri,

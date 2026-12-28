@@ -8,8 +8,6 @@ import { joinPath } from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
   fixRegexNewline,
-  IRgMatch,
-  IRgMessage,
   RipgrepParser,
   unicodeEscapesToPCRE2,
   fixNewline,
@@ -194,9 +192,9 @@ suite("RipgrepTextSearchEngine", () => {
       matchRanges: { start: number; end: number }[],
     ): string {
       return (
-        JSON.stringify(<IRgMessage>{
+        JSON.stringify({
           type: "match",
-          data: <IRgMatch>{
+          data: {
             path: {
               text: relativePath,
             },
@@ -488,7 +486,7 @@ suite("RipgrepTextSearchEngine", () => {
           ],
         ],
       ].forEach(([includes, expectedFromIncludes]) =>
-        testGetRgArgs(<string[]>includes, <string[]>expectedFromIncludes),
+        testGetRgArgs(includes, expectedFromIncludes),
       );
     });
 

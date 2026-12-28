@@ -1631,15 +1631,15 @@ function renderControls(
   dom.append(scenarioLabel, dom.$("span")).textContent = "Scenario";
   const scenario = dom.append(
     scenarioLabel,
-    dom.$("select"),
-  ) as HTMLSelectElement;
+    dom.$<HTMLSelectElement>("select"),
+  );
   for (const [value, label] of [
     ["mixed", "Mixed line counts"],
     ["tall", "Tall item"],
     ["pooling", "20-item template pool"],
     ["measurement", "Estimated line counts"],
   ] as const) {
-    const option = dom.append(scenario, dom.$("option")) as HTMLOptionElement;
+    const option = dom.append(scenario, dom.$<HTMLOptionElement>("option"));
     option.value = value;
     option.textContent = label;
   }
@@ -1749,8 +1749,10 @@ function renderControls(
     "Edit the complete fixture state. Copy this JSON to export a scenario, or paste JSON and apply it to import one.";
   const jsonEditor = dom.append(
     jsonPanel,
-    dom.$("textarea.multi-diff-scroll-fixture-json-editor"),
-  ) as HTMLTextAreaElement;
+    dom.$<HTMLTextAreaElement>(
+      "textarea.multi-diff-scroll-fixture-json-editor",
+    ),
+  );
   jsonEditor.setAttribute("aria-label", "Fixture state JSON");
   jsonEditor.spellcheck = false;
   const jsonError = dom.append(
@@ -1867,8 +1869,8 @@ function renderItemControls(
   );
   const resetCheckbox = dom.append(
     resetLabel,
-    dom.$("input"),
-  ) as HTMLInputElement;
+    dom.$<HTMLInputElement>("input"),
+  );
   resetCheckbox.type = "checkbox";
   dom.append(resetLabel, dom.$("span")).textContent =
     "Reset line count after unmount";
@@ -1897,13 +1899,10 @@ function renderItemControls(
   dom.append(phaseLabel, dom.$("span")).textContent = "Binding phase";
   const phaseSelect = dom.append(
     phaseLabel,
-    dom.$("select"),
-  ) as HTMLSelectElement;
+    dom.$<HTMLSelectElement>("select"),
+  );
   for (const phase of ["unbound", "binding", "projecting", "active"] as const) {
-    const option = dom.append(
-      phaseSelect,
-      dom.$("option"),
-    ) as HTMLOptionElement;
+    const option = dom.append(phaseSelect, dom.$<HTMLOptionElement>("option"));
     option.value = phase;
     option.textContent = phase;
   }
@@ -1924,8 +1923,8 @@ function renderItemControls(
   );
   const oscillationCheckbox = dom.append(
     oscillationLabel,
-    dom.$("input"),
-  ) as HTMLInputElement;
+    dom.$<HTMLInputElement>("input"),
+  );
   oscillationCheckbox.type = "checkbox";
   dom.append(oscillationLabel, dom.$("span")).textContent =
     "Oscillate geometry every second";
@@ -1979,8 +1978,8 @@ function renderItemControls(
   dom.append(orderingLabel, dom.$("span")).textContent = "Delivery ordering";
   const orderingSelect = dom.append(
     orderingLabel,
-    dom.$("select"),
-  ) as HTMLSelectElement;
+    dom.$<HTMLSelectElement>("select"),
+  );
   for (const [value, label] of [
     ["atomic", "Atomic"],
     ["lines-first", "Lines, then offset"],
@@ -1988,8 +1987,8 @@ function renderItemControls(
   ] as const) {
     const option = dom.append(
       orderingSelect,
-      dom.$("option"),
-    ) as HTMLOptionElement;
+      dom.$<HTMLOptionElement>("option"),
+    );
     option.value = value;
     option.textContent = label;
   }
@@ -2465,7 +2464,7 @@ function appendNumberField(
     dom.$("label.multi-diff-scroll-fixture-field"),
   );
   dom.append(field, dom.$("span")).textContent = label;
-  const input = dom.append(field, dom.$("input")) as HTMLInputElement;
+  const input = dom.append(field, dom.$<HTMLInputElement>("input"));
   input.type = "number";
   input.step = "1";
   store.add(

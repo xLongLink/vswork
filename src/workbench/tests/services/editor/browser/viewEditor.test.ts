@@ -897,9 +897,7 @@ suite("View Editors", () => {
     assert.deepStrictEqual(
       {
         main: parts.mainPart.groups.some((group) => group.contains(file)),
-        part: (part as IContentPart).groups.some((group) =>
-          group.contains(file),
-        ),
+        part: part.groups.some((group) => group.contains(file)),
       },
       { main: true, part: false },
     );
@@ -917,7 +915,7 @@ suite("View Editors", () => {
     const where = (input: TestFileEditorInput) =>
       parts.mainPart.groups.some((group) => group.contains(input))
         ? "main"
-        : (part as IContentPart).groups.some((group) => group.contains(input))
+        : part.groups.some((group) => group.contains(input))
           ? "part"
           : "none";
     const open = async (path: string, group?: typeof ACTIVE_GROUP) => {

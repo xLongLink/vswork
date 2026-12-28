@@ -238,16 +238,16 @@ function _stableStringify(value: unknown, seen: Set<object>): string {
   if (value === null || typeof value !== "object") {
     return JSON.stringify(value) ?? "null";
   }
-  if (seen.has(value as object)) {
+  if (seen.has(value)) {
     return '"[Circular]"';
   }
-  seen.add(value as object);
+  seen.add(value);
 
   let result: string;
   if (Array.isArray(value)) {
     result = "[" + value.map((v) => _stableStringify(v, seen)).join(",") + "]";
   } else {
-    const keys = Object.keys(value as object).sort();
+    const keys = Object.keys(value).sort();
     const parts: string[] = [];
     for (const k of keys) {
       const v = (value as Record<string, unknown>)[k];
@@ -260,7 +260,7 @@ function _stableStringify(value: unknown, seen: Set<object>): string {
   }
 
   // Track only ancestors so shared sibling references are serialized in full.
-  seen.delete(value as object);
+  seen.delete(value);
   return result;
 }
 

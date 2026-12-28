@@ -378,11 +378,11 @@ export function parseInstalledExtensions(
   const extensions = out
     .split("\n")
     .filter(Boolean)
-    .map((line) => {
+    .map<Fig.Suggestion>((line) => {
       const [id, version] = line.split("@");
       return {
         name: id,
-        type: "option" as Fig.SuggestionType,
+        type: "option",
         description: `Version: ${version}`,
       };
     });

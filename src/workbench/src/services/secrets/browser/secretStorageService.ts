@@ -87,7 +87,7 @@ export class BrowserSecretStorageService extends BaseSecretStorageService {
           "Secret storage provider does not support keys() method",
         );
       }
-      return this._secretStorageProvider!.keys();
+      return this._secretStorageProvider.keys();
     }
 
     return super.keys();

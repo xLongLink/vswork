@@ -302,11 +302,11 @@ suite("MainThreadLanguageModels", function () {
       capturedToken,
       "token should have been captured by sendChatRequest",
     );
-    assert.strictEqual(capturedToken!.isCancellationRequested, false);
+    assert.strictEqual(capturedToken.isCancellationRequested, false);
 
     mainThread.$cancelLanguageModelChatRequest(requestId);
 
-    assert.strictEqual(capturedToken!.isCancellationRequested, true);
+    assert.strictEqual(capturedToken.isCancellationRequested, true);
   });
 
   test("$cancelLanguageModelChatRequest is a no-op for unknown requestId", () => {

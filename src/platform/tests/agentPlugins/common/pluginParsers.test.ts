@@ -222,14 +222,14 @@ suite("pluginParsers", () => {
         cwd: "/workspace",
       });
       assert.ok(result);
-      assert.strictEqual(result!.type, McpServerType.LOCAL);
+      assert.strictEqual(result.type, McpServerType.LOCAL);
       assert.strictEqual((result as { command: string }).command, "node");
     });
 
     test("infers local type from command without explicit type", () => {
       const result = normalizeMcpServerConfiguration({ command: "python" });
       assert.ok(result);
-      assert.strictEqual(result!.type, McpServerType.LOCAL);
+      assert.strictEqual(result.type, McpServerType.LOCAL);
     });
 
     test("parses remote server with url", () => {
@@ -303,7 +303,7 @@ suite("pluginParsers", () => {
         url: "https://example.com",
       });
       assert.ok(result);
-      assert.strictEqual(result!.type, McpServerType.REMOTE);
+      assert.strictEqual(result.type, McpServerType.REMOTE);
     });
 
     test("rejects ws type", () => {

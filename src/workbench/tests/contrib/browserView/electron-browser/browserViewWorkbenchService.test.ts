@@ -293,9 +293,7 @@ suite("BrowserViewWorkbenchService", () => {
       }),
     );
     const id = (preferred: PreferredGroup | undefined) =>
-      typeof preferred === "object"
-        ? (preferred as IEditorGroup).id
-        : preferred;
+      typeof preferred === "object" ? preferred.id : preferred;
 
     assert.deepStrictEqual(
       {
@@ -368,9 +366,7 @@ suite("BrowserViewWorkbenchService", () => {
       ).service;
     };
     const id = (preferred: PreferredGroup | undefined) =>
-      typeof preferred === "object"
-        ? (preferred as IEditorGroup).id
-        : preferred;
+      typeof preferred === "object" ? preferred.id : preferred;
 
     assert.deepStrictEqual(
       {
@@ -448,9 +444,7 @@ suite("BrowserViewWorkbenchService", () => {
     );
 
     assert.strictEqual(
-      typeof preferred === "object"
-        ? (preferred as IEditorGroup).id
-        : preferred,
+      typeof preferred === "object" ? preferred.id : preferred,
       2,
     );
   });
@@ -497,10 +491,7 @@ suite("BrowserViewWorkbenchService", () => {
 
     assert.deepStrictEqual(
       {
-        preferred:
-          typeof preferred === "object"
-            ? (preferred as IEditorGroup).id
-            : preferred,
+        preferred: typeof preferred === "object" ? preferred.id : preferred,
         addedBeside,
       },
       { preferred: 3, addedBeside: [2] },

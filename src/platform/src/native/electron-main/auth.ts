@@ -323,7 +323,7 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
     }
 
     const previousDialog = this.currentDialog;
-    const currentDialog = (this.currentDialog = (async () => {
+    const runDialog = async (): Promise<Credentials | undefined> => {
       await previousDialog;
       const credentials = await this.showProxyCredentialsDialog(
         authInfo,
@@ -331,11 +331,13 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
         storedUsername,
         storedPassword,
       );
-      if (this.currentDialog === currentDialog!) {
+      if (this.currentDialog === currentDialog) {
         this.currentDialog = undefined;
       }
       return credentials;
-    })());
+    };
+    const currentDialog = runDialog();
+    this.currentDialog = currentDialog;
     return currentDialog;
   }
 

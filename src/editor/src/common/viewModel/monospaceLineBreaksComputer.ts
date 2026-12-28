@@ -140,7 +140,7 @@ class WrappingCharacterClassifier extends CharacterClassifier<CharacterClass> {
 
   public override get(charCode: number): CharacterClass {
     if (charCode >= 0 && charCode < 256) {
-      return <CharacterClass>this._asciiMap[charCode];
+      return this._asciiMap[charCode];
     } else {
       // Initialize CharacterClass.BREAK_IDEOGRAPHIC for these Unicode ranges:
       // 1. CJK Unified Ideographs (0x4E00 -- 0x9FFF)
@@ -154,7 +154,7 @@ class WrappingCharacterClassifier extends CharacterClassifier<CharacterClass> {
         return CharacterClass.BREAK_IDEOGRAPHIC;
       }
 
-      return <CharacterClass>(this._map.get(charCode) || this._defaultValue);
+      return this._map.get(charCode) || this._defaultValue;
     }
   }
 }

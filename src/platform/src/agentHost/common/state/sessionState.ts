@@ -781,7 +781,7 @@ export function getToolSubagentContent(result: {
       hasKey(c, { type: true }) &&
       c.type === ToolResultContentType.Subagent
     ) {
-      return c as ToolResultSubagentContent;
+      return c;
     }
   }
   return undefined;

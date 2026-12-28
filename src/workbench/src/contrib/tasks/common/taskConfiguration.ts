@@ -1469,7 +1469,7 @@ export namespace ProblemMatcherConverter {
     if (!Array.isArray(declares)) {
       return result;
     }
-    (<ProblemMatcherConfig.INamedProblemMatcher[]>declares).forEach((value) => {
+    declares.forEach((value) => {
       const namedProblemMatcher = new ProblemMatcherParser(
         context.problemReporter,
       ).parse(value);
@@ -1590,7 +1590,7 @@ export namespace ProblemMatcherConverter {
     context: IParseContext,
   ): TaskConfigurationValueWithErrors<ProblemMatcher> {
     if (Types.isString(value)) {
-      let variableName = <string>value;
+      let variableName = value;
       if (variableName.length > 1 && variableName[0] === "$") {
         variableName = variableName.substring(1);
         const global = ProblemMatcherRegistry.get(variableName);
@@ -1617,7 +1617,7 @@ export namespace ProblemMatcherConverter {
         ],
       };
     } else {
-      const json = <ProblemMatcherConfig.ProblemMatcher>value;
+      const json = value;
       return {
         value: new ProblemMatcherParser(context.problemReporter).parse(json),
       };

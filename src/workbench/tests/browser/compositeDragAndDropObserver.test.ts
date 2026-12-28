@@ -26,7 +26,7 @@ suite("CompositeDragAndDropObserver", () => {
     }
     const registration = registerAndDispose();
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     assert.strictEqual(
       registration.deref() === undefined,
       true,
@@ -50,7 +50,7 @@ suite("CompositeDragAndDropObserver", () => {
     }
     const registration = registerAndDispose();
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     assert.strictEqual(
       registration.deref() === undefined,
       true,

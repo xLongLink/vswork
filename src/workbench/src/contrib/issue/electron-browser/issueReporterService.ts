@@ -356,7 +356,7 @@ export class IssueReporter extends BaseIssueReporterService {
         $(
           "tr",
           undefined,
-          $("td", undefined, "GPU Status" as string),
+          $("td", undefined, "GPU Status"),
           $(
             "td",
             undefined,
@@ -368,25 +368,25 @@ export class IssueReporter extends BaseIssueReporterService {
         $(
           "tr",
           undefined,
-          $("td", undefined, "Load (avg)" as string),
+          $("td", undefined, "Load (avg)"),
           $("td", undefined, systemInfo.load || ""),
         ),
         $(
           "tr",
           undefined,
-          $("td", undefined, "Memory (System)" as string),
+          $("td", undefined, "Memory (System)"),
           $("td", undefined, systemInfo.memory),
         ),
         $(
           "tr",
           undefined,
-          $("td", undefined, "Process Argv" as string),
+          $("td", undefined, "Process Argv"),
           $("td", undefined, systemInfo.processArgs),
         ),
         $(
           "tr",
           undefined,
-          $("td", undefined, "Screen Reader" as string),
+          $("td", undefined, "Screen Reader"),
           $("td", undefined, systemInfo.screenReader),
         ),
         $(
@@ -449,7 +449,7 @@ export class IssueReporter extends BaseIssueReporterService {
             $(
               "tr",
               undefined,
-              $("td", undefined, "Memory (System)" as string),
+              $("td", undefined, "Memory (System)"),
               $("td", undefined, remote.machineInfo.memory),
             ),
             $(

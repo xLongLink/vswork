@@ -260,7 +260,7 @@ export class MarkersModel {
           processedMarkerKeys.add(markerKey);
 
           const markerId = this.id(
-            resourceMarkers!.id,
+            resourceMarkers.id,
             markerKey,
             0,
             rawMarker.resource.toString(),

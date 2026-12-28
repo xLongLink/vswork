@@ -156,7 +156,7 @@ export class RawObjectReplElement implements IExpression, INestingReplElement {
   getChildren(): Promise<IExpression[]> {
     let result: IExpression[] = [];
     if (Array.isArray(this.valueObj)) {
-      result = (<any[]>this.valueObj)
+      result = this.valueObj
         .slice(0, RawObjectReplElement.MAX_CHILDREN)
         .map(
           (v, index) =>

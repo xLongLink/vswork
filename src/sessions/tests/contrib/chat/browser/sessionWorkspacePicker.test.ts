@@ -9764,7 +9764,7 @@ suite("WorkspacePicker - Connection Status", () => {
       StorageScope.PROFILE,
     );
     assert.ok(raw, "Storage should have recent workspaces");
-    const stored = JSON.parse(raw!) as {
+    const stored = JSON.parse(raw) as {
       uri: { path: string };
       checked: boolean;
     }[];
@@ -19009,14 +19009,14 @@ suite("WorkspacePicker - a composer outside the main window", () => {
     NewChatWidget.prototype,
     "_syncWorkspacePickerFromActiveSession",
   ) as (this: object) => boolean;
-  const selectNoWorkspace = Reflect.get(
-    NewChatWidget.prototype,
-    "selectNoWorkspace",
-  ) as (
+  const selectNoWorkspace: (
     this: object,
     options?: ICreateNewSessionOptions,
     selection?: ISelectNoWorkspaceOptions,
-  ) => ISession | undefined;
+  ) => ISession | undefined = Reflect.get(
+    NewChatWidget.prototype,
+    "selectNoWorkspace",
+  );
 
   /** A composer, hosted or the main window's, whose picker is `picker`, showing `session`; its methods are the widget's. */
   function composer(

@@ -122,9 +122,7 @@ function fileMatchToSearchResultFormat(
         )
     : [];
 
-  return [textSerializations, ...cellSerializations].filter(
-    (x) => !!x,
-  ) as SearchResultSerialization[];
+  return [textSerializations, ...cellSerializations].filter((x) => !!x);
 }
 function matchesToSearchResultFormat(
   resource: URI,

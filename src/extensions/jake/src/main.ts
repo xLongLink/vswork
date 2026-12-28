@@ -79,12 +79,12 @@ async function findJakeCommand(rootPath: string): Promise<string> {
   const platform = process.platform;
   if (
     platform === "win32" &&
-    (await exists(path.join(rootPath!, "node_modules", ".bin", "jake.cmd")))
+    (await exists(path.join(rootPath, "node_modules", ".bin", "jake.cmd")))
   ) {
     jakeCommand = path.join(".", "node_modules", ".bin", "jake.cmd");
   } else if (
     (platform === "linux" || platform === "darwin") &&
-    (await exists(path.join(rootPath!, "node_modules", ".bin", "jake")))
+    (await exists(path.join(rootPath, "node_modules", ".bin", "jake")))
   ) {
     jakeCommand = path.join(".", "node_modules", ".bin", "jake");
   } else {

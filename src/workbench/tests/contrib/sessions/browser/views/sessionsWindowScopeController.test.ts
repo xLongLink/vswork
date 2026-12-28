@@ -60,7 +60,7 @@ suite("SessionsWindowScopeController", () => {
   function createScope({
     chatEnabled = true,
     hidden = false,
-    kind = "agents" as WindowKind,
+    kind = "agents",
     enabled = false,
     inboxEnabled = false,
     windowFolders = [] as URI[],

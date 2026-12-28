@@ -613,7 +613,7 @@ function validateProviderResult(result: TextSearchResult): boolean {
         return false;
       }
 
-      if ((<Range[]>result.preview.matches).length !== result.ranges.length) {
+      if (result.preview.matches.length !== result.ranges.length) {
         console.warn(
           `INVALID - A text search provider match's\`ranges\` and\`matches\` properties must have the same length.`,
         );

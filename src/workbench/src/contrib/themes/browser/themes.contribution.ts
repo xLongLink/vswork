@@ -372,7 +372,7 @@ class MarketplaceThemesPicker implements IDisposable {
 
           quickpick.items = items;
           if (newActiveItem) {
-            quickpick.activeItems = [newActiveItem as ThemeItem];
+            quickpick.activeItems = [newActiveItem];
           }
         }),
       );
@@ -524,7 +524,7 @@ class InstalledThemesPicker {
       selectThemeTimeout = mainWindow.setTimeout(
         () => {
           selectThemeTimeout = undefined;
-          const newTheme = (theme ?? currentTheme) as IWorkbenchTheme;
+          const newTheme = theme ?? currentTheme;
           this.setTheme(newTheme, applyTheme ? "auto" : "preview").then(
             undefined,
             (err) => {
@@ -1376,7 +1376,7 @@ registerAction2(
         selectThemeTimeout = mainWindow.setTimeout(
           () => {
             selectThemeTimeout = undefined;
-            const newTheme = (theme ?? currentTheme) as IWorkbenchTheme;
+            const newTheme = theme ?? currentTheme;
             themeService
               .setColorTheme(
                 newTheme as IWorkbenchColorTheme,

@@ -245,10 +245,10 @@ suite("ChatWidgetService", () => {
     instantiationService.stub(
       IViewsService,
       upcastPartial<IViewsService>({
-        openView: (async (id: string, focus?: boolean) => {
+        openView: async (id: string, focus?: boolean) => {
           calls.push(`openView ${id} focus=${focus}`);
           return null;
-        }) as IViewsService["openView"],
+        },
         getViewWithId: () => null,
       }),
     );

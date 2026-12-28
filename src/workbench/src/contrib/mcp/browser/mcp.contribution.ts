@@ -176,9 +176,10 @@ registerWorkbenchContribution2(
   WorkbenchPhase.Eventually,
 );
 
-const jsonRegistry = <jsonContributionRegistry.IJSONContributionRegistry>(
-  Registry.as(jsonContributionRegistry.Extensions.JSONContribution)
-);
+const jsonRegistry =
+  Registry.as<jsonContributionRegistry.IJSONContributionRegistry>(
+    jsonContributionRegistry.Extensions.JSONContribution,
+  );
 jsonRegistry.registerSchema(mcpSchemaId, mcpServerSchema);
 
 Registry.as<IEditorPaneRegistry>(

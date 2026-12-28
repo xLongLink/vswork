@@ -677,7 +677,7 @@ registerAction2(
       // TODO@rebornix, support multiple cells
       return {
         notebookEditor: activeEditorContext.notebookEditor,
-        cell: activeEditorContext.notebookEditor.cellAt(context.start)!,
+        cell: activeEditorContext.notebookEditor.cellAt(context.start),
         language,
       };
     }

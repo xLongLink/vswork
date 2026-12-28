@@ -203,10 +203,7 @@ export function adaptManagedSettings(
   response: IManagedSettingsResponse,
   onWarn?: (msg: string) => void,
 ): Partial<IPolicyData> {
-  const managedSettings = normalizeManagedSettings(
-    response as Record<string, unknown>,
-    onWarn,
-  );
+  const managedSettings = normalizeManagedSettings(response, onWarn);
   const unrepresentedGovernance =
     !hasRawManagedSettings(managedSettings) && hasRawManagedSettings(response);
   return {

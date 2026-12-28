@@ -40,7 +40,6 @@ import {
   CustomizationEnablementKind,
   CustomizationType,
   type CustomizationEnablement,
-  type URI as ProtocolURI,
 } from "@vswork/platform/agentHost/common/state/protocol/state.js";
 import {
   IAgentHostFileSystemService,
@@ -685,7 +684,7 @@ export class SyncedCustomizationBundler extends Disposable {
     this._originByDest = originByDest;
     this._lastNonce = nonce;
 
-    const rootUriString = this._rootUri.toString() as ProtocolURI;
+    const rootUriString = this._rootUri.toString();
     const meta = this._toMeta(mcpDefaultCwds);
     const result: IBundleResult = {
       ref: {

@@ -157,8 +157,9 @@ export class NotebookEdit implements vscode.NotebookEdit {
       return false;
     }
     return (
-      NotebookRange.isNotebookRange(<NotebookEdit>thing) &&
-      Array.isArray((<NotebookEdit>thing).newCells)
+      NotebookRange.isNotebookRange(thing) &&
+      "newCells" in thing &&
+      Array.isArray(thing.newCells)
     );
   }
 

@@ -88,7 +88,6 @@ import {
   IChatContentInlineReference,
   IChatMarkdownContent,
   IChatService,
-  IChatUndoStop,
 } from "../../../common/chatService/chatService.js";
 import {
   getAgentHostProviderForTelemetry,
@@ -286,12 +285,10 @@ export class ChatMarkdownContentPart
     super();
 
     const element = context.element;
-    const inUndoStop = (
-      findLast(
-        context.content,
-        (e) => e.kind === "undoStop",
-        context.contentIndex,
-      ) as IChatUndoStop | undefined
+    const inUndoStop = findLast(
+      context.content,
+      (e) => e.kind === "undoStop",
+      context.contentIndex,
     )?.id;
 
     // Need to track the index of the codeblock within the response so it can have a unique ID,

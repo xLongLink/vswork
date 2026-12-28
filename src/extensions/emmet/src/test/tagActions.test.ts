@@ -71,7 +71,7 @@ suite("Tests for Emmet actions on html tags", () => {
         new Selection(5, 35, 5, 35), // cursor inside closing tag
       ];
 
-      return updateTag("section")!.then(() => {
+      return updateTag("section").then(() => {
         assert.strictEqual(doc.getText(), expectedContents);
         return Promise.resolve();
       });
@@ -96,7 +96,7 @@ suite("Tests for Emmet actions on html tags", () => {
         new Selection(5, 3, 5, 39),
       ];
 
-      return updateTag("section")!.then(() => {
+      return updateTag("section").then(() => {
         assert.strictEqual(doc.getText(), expectedContents);
         return Promise.resolve();
       });
@@ -120,7 +120,7 @@ suite("Tests for Emmet actions on html tags", () => {
         new Selection(2, 4, 2, 4), // cursor inside ul tag
       ];
 
-      return updateTag("section")!.then(() => {
+      return updateTag("section").then(() => {
         assert.strictEqual(doc.getText(), expectedContents);
         return Promise.resolve();
       });

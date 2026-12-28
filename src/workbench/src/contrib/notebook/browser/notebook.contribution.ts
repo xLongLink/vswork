@@ -16,11 +16,7 @@ import { extname, isEqual } from "@vswork/core/common/resources.js";
 import { assertType } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { toFormattedString } from "@vswork/core/common/jsonFormatter.js";
-import {
-  ITextModel,
-  ITextBufferFactory,
-  ITextBuffer,
-} from "@vswork/editor/common/model.js";
+import { ITextModel, ITextBufferFactory } from "@vswork/editor/common/model.js";
 import { IModelService } from "@vswork/editor/common/services/model.js";
 import {
   ILanguageSelection,
@@ -550,7 +546,7 @@ class CellContentProvider implements ITextModelContentProvider {
         const bufferFactory: ITextBufferFactory = {
           create: (defaultEOL) => {
             return {
-              textBuffer: cell.textBuffer as ITextBuffer,
+              textBuffer: cell.textBuffer,
               disposable: Disposable.None,
             };
           },

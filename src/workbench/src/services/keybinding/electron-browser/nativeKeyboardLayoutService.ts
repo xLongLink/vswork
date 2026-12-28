@@ -8,8 +8,6 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IKeyboardLayoutInfo,
   IKeyboardMapping,
-  ILinuxKeyboardMapping,
-  IMacLinuxKeyboardMapping,
   IWindowsKeyboardMapping,
   macLinuxKeyboardMappingEquals,
   windowsKeyboardMappingEquals,
@@ -124,7 +122,7 @@ export class NativeKeyboardLayoutService
       return false;
     }
     const layout = findKeyboardLayoutOfKeyPress(
-      this._keyboardMapping as ILinuxKeyboardMapping,
+      this._keyboardMapping,
       this._keyboardLayouts,
       keyPress,
     );
@@ -155,8 +153,5 @@ function keyboardMappingEquals(
     );
   }
 
-  return macLinuxKeyboardMappingEquals(
-    <IMacLinuxKeyboardMapping | null>a,
-    <IMacLinuxKeyboardMapping | null>b,
-  );
+  return macLinuxKeyboardMappingEquals(a, b);
 }

@@ -241,7 +241,7 @@ suite("NotebookVariableDataSource", () => {
         hasNamedChildren: false,
         indexedChildrenCount: 0,
         action: () => dataSource.cancel(),
-      } as VariablesResult,
+      },
       {
         id: 7,
         name: "sixth",

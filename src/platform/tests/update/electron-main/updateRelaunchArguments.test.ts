@@ -15,7 +15,7 @@ suite("Win32UpdateService - relaunch arguments", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   function args(overrides: Partial<NativeParsedArgs>): NativeParsedArgs {
-    return { _: [], ...overrides } as NativeParsedArgs;
+    return { _: [], ...overrides };
   }
 
   function getArguments(

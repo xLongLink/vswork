@@ -8,7 +8,6 @@ import { localize } from "@vswork/core/nls.js";
 import { normalizeMcpServerConfiguration } from "@vswork/platform/agentPlugins/common/pluginParsers.js";
 import { fromCopilotMcpServerConfiguration } from "@vswork/platform/mcp/common/mcpCopilotConfiguration.js";
 import {
-  IMcpRemoteServerConfiguration,
   IMcpServerConfiguration,
   IMcpServerVariable,
 } from "@vswork/platform/mcp/common/mcpPlatformTypes.js";
@@ -133,8 +132,7 @@ export function normalizeMcpGeneratedConfiguration(
         ...normalized,
         ...(result.server.oauth
           ? {
-              oauth: result.server
-                .oauth as IMcpRemoteServerConfiguration["oauth"],
+              oauth: result.server.oauth,
             }
           : {}),
       };

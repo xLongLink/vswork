@@ -71,13 +71,13 @@ interface IReplacePromptHarness {
   };
 }
 
-const refreshPromptOptions = Reflect.get(
-  NewSessionPromptOptionsPresenter.prototype,
-  "refreshPromptOptions",
-) as (
+const refreshPromptOptions: (
   this: IPromptOptionsRefreshHarness,
   token?: CancellationToken,
-) => Promise<boolean>;
+) => Promise<boolean> = Reflect.get(
+  NewSessionPromptOptionsPresenter.prototype,
+  "refreshPromptOptions",
+);
 const replacePrompt = Reflect.get(
   NewSessionPromptOptionsPresenter.prototype,
   "_replacePrompt",

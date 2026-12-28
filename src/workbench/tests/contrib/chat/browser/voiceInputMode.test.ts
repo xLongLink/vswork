@@ -24,7 +24,6 @@ import {
   ContextKeyExpression,
   ContextKeyValue,
 } from "@vswork/platform/contextkey/common/contextkey.js";
-import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
 import { NullHoverService } from "@vswork/platform/tests/hover/browser/nullHoverService.js";
 import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
 import {
@@ -365,7 +364,7 @@ suite("VoiceInputModeActionViewItem", () => {
             );
           },
         }),
-        NullHoverService as IHoverService,
+        NullHoverService,
         upcastPartial<IMicCaptureService>({ analyserNode: undefined }),
         upcastPartial<ITtsPlaybackService>({ analyserNode: undefined }),
         chatSpeechToTextService,

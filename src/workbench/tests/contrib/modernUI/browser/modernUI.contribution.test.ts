@@ -639,7 +639,7 @@ suite("ModernUIContribution", () => {
       ),
       auxiliaryEdgeScrollbarHandled: edgePointerDown.defaultPrevented,
       paneHeaderSize: pane.minimumSize,
-      paneHeaderLineHeight: getWindow(pane.draggableElement!).getComputedStyle(
+      paneHeaderLineHeight: getWindow(pane.draggableElement).getComputedStyle(
         pane.draggableElement!,
       ).lineHeight,
       paneHeaderInlineLineHeight: pane.draggableElement!.style.lineHeight,
@@ -663,7 +663,7 @@ suite("ModernUIContribution", () => {
       auxiliaryCompact:
         auxiliaryContainer.classList.contains("modern-ui-compact"),
       paneHeaderSize: pane.minimumSize,
-      paneHeaderLineHeight: getWindow(pane.draggableElement!).getComputedStyle(
+      paneHeaderLineHeight: getWindow(pane.draggableElement).getComputedStyle(
         pane.draggableElement!,
       ).lineHeight,
       layoutCount: layoutService.layoutCount,
@@ -715,7 +715,7 @@ suite("ModernUIContribution", () => {
           ),
         paneHeaderSizeAfterToggle: pane.minimumSize,
         paneHeaderLineHeightAfterToggle: getWindow(
-          pane.draggableElement!,
+          pane.draggableElement,
         ).getComputedStyle(pane.draggableElement!).lineHeight,
         paneHeaderInlineLineHeightAfterToggle:
           pane.draggableElement!.style.lineHeight,

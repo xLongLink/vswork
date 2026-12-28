@@ -187,7 +187,7 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 
     switch (startingScroll?.type) {
       case "line":
-        if (!isNaN(startingScroll.line!)) {
+        if (!isNaN(startingScroll.line)) {
           this.#line = startingScroll.line;
         }
         break;

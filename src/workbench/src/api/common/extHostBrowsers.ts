@@ -54,7 +54,7 @@ class ExtHostBrowserTab {
       get icon(): vscode.IconPath {
         return that._favicon
           ? URI.parse(that._favicon)
-          : (new extHostTypes.ThemeIcon(Codicon.globe.id) as vscode.ThemeIcon);
+          : new extHostTypes.ThemeIcon(Codicon.globe.id);
       },
       startCDPSession(): Promise<vscode.BrowserCDPSession> {
         return that._startCDPSession();

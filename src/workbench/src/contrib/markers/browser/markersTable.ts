@@ -492,9 +492,8 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
       ) as WorkbenchTable<MarkerTableItem>,
     );
 
-    const list = this.table.domNode.querySelector(
-      ".monaco-list-rows",
-    )! as HTMLElement;
+    const list =
+      this.table.domNode.querySelector<HTMLElement>(".monaco-list-rows")!;
 
     // mouseover/mouseleave event handlers
     const onRowHover = Event.chain(

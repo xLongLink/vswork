@@ -471,7 +471,7 @@ export async function copyCellRange(
           index: range.end,
           count: 0,
           cells: cellRangesToIndexes([range]).map((index) =>
-            cloneNotebookCellTextModel(editor.cellAt(index)!.model),
+            cloneNotebookCellTextModel(editor.cellAt(index).model),
           ),
         },
       ],
@@ -494,7 +494,7 @@ export async function copyCellRange(
     const focus = editor.getFocus();
     const selections = editor.getSelections();
     const newCells = cellRangesToIndexes([range]).map((index) =>
-      cloneNotebookCellTextModel(editor.cellAt(index)!.model),
+      cloneNotebookCellTextModel(editor.cellAt(index).model),
     );
     const countDelta = newCells.length;
     const newFocus = context.ui
@@ -510,7 +510,7 @@ export async function copyCellRange(
           index: range.end,
           count: 0,
           cells: cellRangesToIndexes([range]).map((index) =>
-            cloneNotebookCellTextModel(editor.cellAt(index)!.model),
+            cloneNotebookCellTextModel(editor.cellAt(index).model),
           ),
         },
       ],

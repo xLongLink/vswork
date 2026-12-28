@@ -975,7 +975,7 @@ export function setupTerminalMenus(): void {
 export function getTerminalActionBarArgs(
   location: ITerminalLocationOptions,
   profiles: ITerminalProfile[],
-  defaultProfileName: string,
+  defaultProfileName: string | undefined,
   contributedProfiles: readonly IExtensionTerminalProfile[],
   terminalService: ITerminalService,
   dropdownMenu: IMenu,
@@ -1181,7 +1181,7 @@ function isAiProfileName(name: string): boolean {
 
 function addProfileActions(
   profile: ITerminalProfile,
-  defaultProfileName: string,
+  defaultProfileName: string | undefined,
   location: ITerminalLocationOptions,
   splitLocation: ITerminalLocationOptions,
   terminalService: ITerminalService,
@@ -1238,7 +1238,7 @@ function addProfileActions(
 
 function addContributedProfileActions(
   contributed: IExtensionTerminalProfile,
-  defaultProfileName: string,
+  defaultProfileName: string | undefined,
   location: ITerminalLocationOptions,
   splitLocation: ITerminalLocationOptions,
   terminalService: ITerminalService,

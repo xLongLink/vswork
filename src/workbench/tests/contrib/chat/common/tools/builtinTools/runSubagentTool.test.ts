@@ -245,7 +245,7 @@ suite("RunSubagentTool", () => {
       context: { sessionResource: sessionUri },
       modelId,
       userSelectedTools: userSelectedTools ?? { runSubagent: true },
-    } as IToolInvocation;
+    };
   }
 
   const countTokens = async () => 0;
@@ -1648,7 +1648,7 @@ suite("RunSubagentTool", () => {
         },
         subAgentInvocationId: callingRequest?.subAgentInvocationId,
         userSelectedTools: { runSubagent: true },
-      } as IToolInvocation;
+      };
     }
 
     function prepareInvocation(
@@ -2704,7 +2704,7 @@ suite("RunSubagentTool", () => {
         context: { sessionResource: URI.parse("test://session/credits") },
         userSelectedTools: { runSubagent: true },
         toolSpecificData: { kind: "subagent", description: "test" },
-      } as IToolInvocation;
+      };
     }
 
     const countTokens = async () => 0;

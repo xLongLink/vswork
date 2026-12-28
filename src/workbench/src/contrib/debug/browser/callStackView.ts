@@ -811,7 +811,7 @@ class SessionsRenderer implements ICompressibleTreeRenderer<
             stopActionViewItemDisposables.clear();
             const item = this.instantiationService.invokeFunction((accessor) =>
               createDisconnectMenuItemAction(
-                action as MenuItemAction,
+                action,
                 stopActionViewItemDisposables,
                 accessor,
                 {

@@ -197,9 +197,7 @@ suite("BrowserUrlBarWidget", () => {
         if (replacementActive) {
           return {} as unknown as IQuickInput;
         }
-        return picker.visible
-          ? (asPicker(picker) as unknown as IQuickInput)
-          : undefined;
+        return picker.visible ? asPicker(picker) : undefined;
       },
       createQuickPick: ((..._args: unknown[]) =>
         asPicker(picker)) as IQuickInputService["createQuickPick"],
@@ -703,7 +701,7 @@ suite("BrowserUrlBarWidget", () => {
         key: "Enter",
         bubbles: true,
         cancelable: true,
-      } as KeyboardEventInit),
+      }),
     );
     display.blur();
     // `model.url` (canonical) hasn't caught up to the typed URL yet, but

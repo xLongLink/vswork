@@ -1405,22 +1405,22 @@ suite("NotebookDiff", () => {
         assert.strictEqual(
           (
             diffViewModel.items[0] as unknown as SideBySideDiffElementViewModel
-          ).original!.textModel.equal(
+          ).original.textModel.equal(
             (
               diffViewModel
                 .items[0] as unknown as SideBySideDiffElementViewModel
-            ).modified!.textModel,
+            ).modified.textModel,
           ),
           true,
         );
         assert.strictEqual(
           (
             diffViewModel.items[1] as unknown as SideBySideDiffElementViewModel
-          ).original!.textModel.equal(
+          ).original.textModel.equal(
             (
               diffViewModel
                 .items[1] as unknown as SideBySideDiffElementViewModel
-            ).modified!.textModel,
+            ).modified.textModel,
           ),
           false,
         );

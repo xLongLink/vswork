@@ -1067,7 +1067,7 @@ suite("Editor transfer vetoes", () => {
       parts.createAuxiliaryEditorPart = async () => {
         const part = createPart(parts);
         created.push(part);
-        return part as unknown as IAuxiliaryEditorPart;
+        return part;
       };
 
       return { created: () => created };
@@ -1177,7 +1177,7 @@ suite("Editor transfer vetoes", () => {
         (ordinary as TestFileEditorInput).setMoveDisabled(VETO);
         const part = createPart(parts);
         created.push(part);
-        return part as unknown as IAuxiliaryEditorPart;
+        return part;
       };
       const partsBefore = parts.parts.length;
 

@@ -419,7 +419,7 @@ suite("adaptManagedSettings", () => {
         enabledPlugins: { "p@m": true },
         strictKnownMarketplaces: [],
         joshsFakeSetting: true,
-      } as IManagedSettingsResponse),
+      }),
       {
         managedSettings: {
           strictKnownMarketplaces: "[]",
@@ -482,7 +482,7 @@ suite("adaptManagedSettings", () => {
             ? V
             : never,
         },
-      } as IManagedSettingsResponse,
+      },
       (msg) => warnings.push(msg),
     );
     assert.deepStrictEqual(result, {
@@ -507,7 +507,7 @@ suite("adaptManagedSettings", () => {
             ? V
             : never,
         },
-      } as IManagedSettingsResponse,
+      },
       (msg) => warnings.push(msg),
     );
     assert.deepStrictEqual(
@@ -530,7 +530,7 @@ suite("adaptManagedSettings", () => {
         extraKnownMarketplaces: [
           "https://plugins.acme.com",
         ] as unknown as IManagedSettingsResponse["extraKnownMarketplaces"],
-      } as IManagedSettingsResponse),
+      }),
       {
         managedSettings: {},
         managedSettingsActive: true,

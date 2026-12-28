@@ -292,7 +292,7 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
           $(
             "tr",
             undefined,
-            $("td.tm-metadata-key", undefined, "token type" as string),
+            $("td.tm-metadata-key", undefined, "token type"),
             $(
               "td.tm-metadata-value",
               undefined,
@@ -302,7 +302,7 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
           $(
             "tr",
             undefined,
-            $("td.tm-metadata-key", undefined, "font style" as string),
+            $("td.tm-metadata-key", undefined, "font style"),
             $(
               "td.tm-metadata-value",
               undefined,

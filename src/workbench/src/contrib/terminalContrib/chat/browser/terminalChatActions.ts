@@ -723,7 +723,7 @@ CommandsRegistry.registerCommand(
         ?.catch(onUnexpectedError);
     } else {
       const scope = parseInt(scopeRaw);
-      const target = !isNaN(scope) ? (scope as ConfigurationTarget) : undefined;
+      const target = !isNaN(scope) ? scope : undefined;
       const options: IOpenSettingsOptions = {
         jsonEditor: true,
         revealSetting: {

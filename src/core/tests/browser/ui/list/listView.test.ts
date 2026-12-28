@@ -1655,7 +1655,7 @@ suite("ListView", function () {
     selectionRange.setStart(firstRow.firstChild!, 0);
     selectionRange.setEnd(
       lastSelectedRow.firstChild!,
-      lastSelectedRow.textContent!.length,
+      lastSelectedRow.textContent.length,
     );
     selection.removeAllRanges();
     selection.addRange(selectionRange);

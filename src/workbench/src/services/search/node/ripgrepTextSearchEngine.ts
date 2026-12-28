@@ -624,7 +624,7 @@ export class RipgrepParser extends EventEmitter {
       }),
     );
 
-    const searchRange = mapArrayOrNot(<Range[]>ranges, rangeToSearchRange);
+    const searchRange = mapArrayOrNot(ranges, rangeToSearchRange);
 
     const internalResult = new TextSearchMatch(
       fullText,

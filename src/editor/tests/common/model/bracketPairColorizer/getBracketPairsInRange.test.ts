@@ -724,7 +724,7 @@ class AnnotatedDocument {
   range(start: number, end: number): Range {
     return Range.fromPositions(
       this.positions.get(start)!,
-      this.positions.get(end)!,
+      this.positions.get(end),
     );
   }
 }

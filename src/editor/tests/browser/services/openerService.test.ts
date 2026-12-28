@@ -53,7 +53,7 @@ suite("OpenerService", function () {
     const openerService = new OpenerService(editorService, NullCommandService);
     await openerService.open(URI.parse("another:///somepath"));
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection,
+      (editorService.lastInput!.options as ITextEditorOptions).selection,
       undefined,
     );
   });
@@ -63,22 +63,22 @@ suite("OpenerService", function () {
 
     await openerService.open(URI.parse("file:///somepath#L23"));
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startLineNumber,
       23,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startColumn,
       1,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endLineNumber,
       undefined,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endColumn,
       undefined,
     );
@@ -86,34 +86,34 @@ suite("OpenerService", function () {
 
     await openerService.open(URI.parse("another:///somepath#L23"));
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startLineNumber,
       23,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startColumn,
       1,
     );
 
     await openerService.open(URI.parse("another:///somepath#L23,45"));
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startLineNumber,
       23,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startColumn,
       45,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endLineNumber,
       undefined,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endColumn,
       undefined,
     );
@@ -125,22 +125,22 @@ suite("OpenerService", function () {
 
     await openerService.open(URI.parse("file:///somepath#23"));
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startLineNumber,
       23,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startColumn,
       1,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endLineNumber,
       undefined,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endColumn,
       undefined,
     );
@@ -148,22 +148,22 @@ suite("OpenerService", function () {
 
     await openerService.open(URI.parse("file:///somepath#23,45"));
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startLineNumber,
       23,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .startColumn,
       45,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endLineNumber,
       undefined,
     );
     assert.strictEqual(
-      (editorService.lastInput!.options as ITextEditorOptions)!.selection!
+      (editorService.lastInput!.options as ITextEditorOptions).selection!
         .endColumn,
       undefined,
     );

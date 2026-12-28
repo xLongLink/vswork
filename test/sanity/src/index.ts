@@ -76,8 +76,8 @@ if (testResults) {
 const mocha = new Mocha(mochaOptions);
 mocha.addFile(fileURLToPath(new URL("./main.js", import.meta.url)));
 await mocha.loadFilesAsync();
-const JUnitReporter =
-  testResults && (await import("mocha-junit-reporter" as string)).default;
+const reporterModule: string = "mocha-junit-reporter";
+const JUnitReporter = testResults && (await import(reporterModule)).default;
 const runner = mocha.run((failures) => {
   if (options.verbose) {
     console.log(`Mocha test run finished: ${failures} failure(s)`);

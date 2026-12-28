@@ -2941,7 +2941,7 @@ suite("Sessions - Editor Contribution", () => {
       ),
     );
     const closable = () =>
-      !input!.hasCapability(EditorInputCapabilities.CannotClose);
+      !input.hasCapability(EditorInputCapabilities.CannotClose);
     const whileShown = closable();
     partVisible.value = false;
 

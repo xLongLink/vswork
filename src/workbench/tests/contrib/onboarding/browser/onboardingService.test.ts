@@ -265,7 +265,7 @@ suite("OnboardingScenarioService", () => {
     configValues: Record<string, unknown> = {},
     assignment?: IWorkbenchAssignmentService,
     storage = disposables.add(new InMemoryStorageService()),
-    telemetry: ITelemetryService = NullTelemetryService as unknown as ITelemetryService,
+    telemetry: ITelemetryService = NullTelemetryService,
   ): {
     service: OnboardingScenarioService;
     contextKeyService: IContextKeyService;
@@ -1100,12 +1100,7 @@ suite("OnboardingScenarioService", () => {
     });
 
     const telemetry = new CapturingTelemetryService();
-    const { service } = createService(
-      {},
-      undefined,
-      undefined,
-      telemetry as unknown as ITelemetryService,
-    );
+    const { service } = createService({}, undefined, undefined, telemetry);
     service.start();
     await timeout(0);
     await timeout(0);
@@ -1137,7 +1132,7 @@ suite("OnboardingScenarioService", () => {
         "onb.newSessionViewV2.id": "onb-new-btn-treat2",
       }),
       undefined,
-      telemetry as unknown as ITelemetryService,
+      telemetry,
     );
 
     service.start();

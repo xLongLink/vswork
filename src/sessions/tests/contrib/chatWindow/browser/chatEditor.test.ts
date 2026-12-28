@@ -160,9 +160,7 @@ suite("Session chat view editor", () => {
   }) {
     const chatView = new TestChatView();
     const sessionView: IInputOnlySessionView = {
-      primaryChatView: constObservable(
-        chatView,
-      ) as IInputOnlySessionView["primaryChatView"],
+      primaryChatView: constObservable(chatView),
       inputOnlyChatViewTop: constObservable(CHAT_VIEW_TOP),
     };
     const layoutMode = observableValue<ChatWindowLayoutMode>(

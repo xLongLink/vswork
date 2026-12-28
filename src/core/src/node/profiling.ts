@@ -162,7 +162,7 @@ export async function startProfiling(
       }
       const data = await Profiler.stop();
       await client.close();
-      return data as ProfileResult;
+      return data;
     },
   };
 }

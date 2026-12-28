@@ -259,7 +259,7 @@ export namespace IAgentSource {
     } else if (promptPath.storage === PromptsStorage.plugin) {
       return {
         storage: PromptsStorage.plugin,
-        pluginUri: promptPath.pluginUri!,
+        pluginUri: promptPath.pluginUri,
       };
     } else {
       return { storage: promptPath.storage };

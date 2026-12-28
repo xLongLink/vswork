@@ -140,11 +140,11 @@ export class DiskFileSystemProviderClient
     opts?: IFileAtomicReadOptions,
     token?: CancellationToken,
   ): Promise<Uint8Array> {
-    const { buffer } = (await this.channel.call(
+    const { buffer } = await this.channel.call<VSBuffer>(
       "readFile",
       [resource, opts],
       token,
-    )) as VSBuffer;
+    );
 
     return buffer;
   }

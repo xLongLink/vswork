@@ -340,7 +340,7 @@ suite("NLS plugin source maps", () => {
       // The mapped column should match the ORIGINAL source positions.
       // Allow drift from TS->JS transform (const->var, export removal, etc.)
       // but NOT the large NLS placeholder drift (~100+ chars) from before the fix.
-      const columnDrift = Math.abs(pos.column! - originalCol);
+      const columnDrift = Math.abs(pos.column - originalCol);
       assert.ok(
         columnDrift <= 20,
         `Column should be close to original. Expected ~${originalCol}, got ${pos.column} (drift: ${columnDrift}). ` +
@@ -494,7 +494,7 @@ suite("NLS plugin source maps", () => {
       assert.strictEqual(pos.line, 2, "Should map to line 2");
 
       const originalCol = findColumn(source, '"FINDME"');
-      const columnDrift = Math.abs(pos.column! - originalCol);
+      const columnDrift = Math.abs(pos.column - originalCol);
       assert.ok(
         columnDrift <= 20,
         `Column drift after NLS post-processing should be small. ` +

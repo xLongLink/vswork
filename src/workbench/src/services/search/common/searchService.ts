@@ -43,7 +43,6 @@ import {
   IFileQuery,
   IFileSearchStats,
   IFolderQuery,
-  IProgressMessage,
   isAIKeyword,
   ISearchComplete,
   ISearchEngineStats,
@@ -169,7 +168,7 @@ export class SearchService extends Disposable implements ISearchService {
         if (isFileMatch(progress) || isAIKeyword(progress)) {
           onProgress(progress);
         } else {
-          onProgress(<IProgressMessage>progress);
+          onProgress(progress);
         }
       }
 
@@ -230,7 +229,7 @@ export class SearchService extends Disposable implements ISearchService {
           }
         } else if (onProgress) {
           // Progress
-          onProgress(<IProgressMessage>progress);
+          onProgress(progress);
         }
 
         if (isProgressMessage(progress)) {

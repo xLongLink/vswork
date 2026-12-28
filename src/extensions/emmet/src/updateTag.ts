@@ -54,7 +54,7 @@ export async function updateTag(
 
   return editor.edit((editBuilder) => {
     rangesToUpdate.forEach((tagRange) => {
-      editBuilder.replace(tagRange.range, tagName!);
+      editBuilder.replace(tagRange.range, tagName);
     });
   });
 }

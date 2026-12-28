@@ -5302,7 +5302,7 @@ suite("SessionWorkspaceEditor", () => {
       instantiationService.stub(
         IHostService,
         upcastPartial<IHostService>({
-          openWindow: (async (
+          openWindow: async (
             toOpen?: IWindowOpenable[] | IOpenEmptyWindowOptions,
             options?: IOpenWindowOptions,
           ) => {
@@ -5317,7 +5317,7 @@ suite("SessionWorkspaceEditor", () => {
               ),
               forceNewWindow: options?.forceNewWindow,
             });
-          }) as IHostService["openWindow"],
+          },
         }),
       );
       await instantiationService.invokeFunction((accessor) =>

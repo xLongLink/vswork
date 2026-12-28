@@ -238,7 +238,7 @@ suite("ExtHostCommentThreads", () => {
     const comment = createAndDispose();
     await rpc.sync();
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     assert.strictEqual(
       comment.deref() === undefined,
       true,

@@ -296,7 +296,7 @@ suite("Chat configuration", () => {
         experiment: agentsWindowTitleBarIconsSetting.experiment,
         treatment: getConfigurationExperimentName(
           AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING,
-          agentsWindowTitleBarIconsSetting.experiment!,
+          agentsWindowTitleBarIconsSetting.experiment,
         ),
       },
       {

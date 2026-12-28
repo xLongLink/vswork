@@ -58,11 +58,11 @@ function installIframeClock(win: ITestWebviewWindow): IFakeClock {
     timers.set(id, { callback, fireAt: now + Math.max(0, delay ?? 0) });
     return id;
   }) as typeof win.setTimeout;
-  win.clearTimeout = ((id?: number): void => {
+  win.clearTimeout = (id?: number): void => {
     if (id !== undefined) {
       timers.delete(id);
     }
-  }) as typeof win.clearTimeout;
+  };
 
   return {
     tick(ms: number): void {

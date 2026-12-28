@@ -269,8 +269,8 @@ export class PromptLaunchersAICustomizationWelcomePage
       this.inputRow = inputRow;
       this.inputElement = DOM.append(
         inputRow,
-        $("input.welcome-prompts-input"),
-      ) as HTMLInputElement;
+        $<HTMLInputElement>("input.welcome-prompts-input"),
+      );
       this.inputElement.type = "text";
       this.inputElement.placeholder = localize(
         "workflowInputPlaceholder",
@@ -450,8 +450,10 @@ export class PromptLaunchersAICustomizationWelcomePage
 
       const card = DOM.append(
         exploreGrid,
-        $("button.welcome-prompts-card.welcome-prompts-navigation-card"),
-      ) as HTMLButtonElement;
+        $<HTMLButtonElement>(
+          "button.welcome-prompts-card.welcome-prompts-navigation-card",
+        ),
+      );
       card.type = "button";
       card.setAttribute(
         "aria-label",
@@ -527,8 +529,10 @@ export class PromptLaunchersAICustomizationWelcomePage
   ): void {
     const card = DOM.append(
       parent,
-      $("button.welcome-prompts-card.welcome-prompts-navigation-card"),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>(
+        "button.welcome-prompts-card.welcome-prompts-navigation-card",
+      ),
+    );
     card.type = "button";
     card.setAttribute(
       "aria-label",
@@ -604,8 +608,10 @@ export class PromptLaunchersAICustomizationWelcomePage
   ): void {
     const migrationCard = DOM.append(
       parent,
-      $("button.welcome-prompts-card.welcome-prompts-migration-card"),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>(
+        "button.welcome-prompts-card.welcome-prompts-migration-card",
+      ),
+    );
     migrationCard.type = "button";
     const totalCount = categories.reduce(
       (total, category) => total + category.count,

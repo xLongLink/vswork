@@ -93,7 +93,7 @@ export class NotebookKernelHistoryService
       : [];
     const all = mostRecentKernelIds
       .map((kernelId) => allKernels.find((kernel) => kernel.id === kernelId))
-      .filter((kernel) => !!kernel) as INotebookKernel[];
+      .filter((kernel) => !!kernel);
     this._notebookLoggingService.debug(
       "History",
       `mru: ${mostRecentKernelIds.length} kernels in history, ${all.length} registered already.`,

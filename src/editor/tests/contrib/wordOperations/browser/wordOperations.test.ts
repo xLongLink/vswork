@@ -219,8 +219,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordLeft(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -256,8 +256,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordLeft(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -270,8 +270,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 21),
       (ed) => cursorWordLeft(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -288,8 +288,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordLeft(ed, true),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
       {
         wordSegmenterLocales: "ja",
       },
@@ -305,8 +305,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordLeft(ed, true),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
       {
         wordSegmenterLocales: "",
       },
@@ -355,8 +355,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 15),
       (ed) => cursorWordLeft(ed, true),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -372,8 +372,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordStartLeft(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -387,8 +387,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordStartLeft(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -425,8 +425,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordEndLeft(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -445,8 +445,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => cursorWordRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(5, 2)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(5, 2)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -482,8 +482,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => cursorWordRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 50)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 50)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -496,8 +496,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => cursorWordRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 17)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 17)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -514,8 +514,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => cursorWordRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 14)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 14)),
       {
         wordSegmenterLocales: "ja",
       },
@@ -531,8 +531,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => cursorWordRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 14)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 14)),
       {
         wordSegmenterLocales: "",
       },
@@ -550,8 +550,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => moveWordEndRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 50)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 50)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -567,8 +567,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => moveWordStartRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 50)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 50)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -582,8 +582,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => moveWordStartRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 15)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 15)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -597,8 +597,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => moveWordStartRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(2, 12)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(2, 12)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -613,8 +613,8 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 1000),
       (ed) => cursorWordAccessibilityLeft(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 1)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 1)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -629,8 +629,8 @@ suite("WordOperations", () => {
       text,
       new Position(1, 1),
       (ed) => cursorWordAccessibilityRight(ed),
-      (ed) => ed.getPosition()!,
-      (ed) => ed.getPosition()!.equals(new Position(1, 50)),
+      (ed) => ed.getPosition(),
+      (ed) => ed.getPosition().equals(new Position(1, 50)),
     );
     const actual = serializePipePositions(text, actualStops);
     assert.deepStrictEqual(actual, EXPECTED);
@@ -647,7 +647,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setSelection(new Selection(3, 7, 3, 9));
         deleteWordLeft(editor);
         assert.strictEqual(model.getLineContent(3), "    Thd Line🐶");
@@ -667,7 +667,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(1, 1));
         deleteWordLeft(editor);
         assert.strictEqual(model.getLineContent(1), "    \tMy First Line\t ");
@@ -687,7 +687,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(3, 11));
         deleteWordLeft(editor);
         assert.strictEqual(model.getLineContent(3), "    Line🐶");
@@ -707,7 +707,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(2, 11));
         deleteWordLeft(editor);
         assert.strictEqual(model.getLineContent(2), "\tMy  Line");
@@ -727,7 +727,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(1, 12));
         deleteWordLeft(editor);
         assert.strictEqual(model.getLineContent(1), "    \tMy st Line\t ");
@@ -747,7 +747,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setSelection(new Selection(3, 7, 3, 9));
         deleteWordRight(editor);
         assert.strictEqual(model.getLineContent(3), "    Thd Line🐶");
@@ -767,7 +767,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(5, 3));
         deleteWordRight(editor);
         assert.strictEqual(model.getLineContent(5), "1");
@@ -787,7 +787,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(3, 1));
         deleteWordRight(editor);
         assert.strictEqual(model.getLineContent(3), "Third Line🐶");
@@ -807,7 +807,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(2, 5));
         deleteWordRight(editor);
         assert.strictEqual(model.getLineContent(2), "\tMy  Line");
@@ -827,7 +827,7 @@ suite("WordOperations", () => {
       ],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(1, 11));
         deleteWordRight(editor);
         assert.strictEqual(model.getLineContent(1), "    \tMy Fi Line\t ");
@@ -845,7 +845,7 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 10000),
       (ed) => deleteWordLeft(ed),
-      (ed) => ed.getPosition()!,
+      (ed) => ed.getPosition(),
       (ed) => ed.getValue().length === 0,
     );
     const actual = serializePipePositions(text, actualStops);
@@ -861,7 +861,7 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 10000),
       (ed) => deleteWordStartLeft(ed),
-      (ed) => ed.getPosition()!,
+      (ed) => ed.getPosition(),
       (ed) => ed.getValue().length === 0,
     );
     const actual = serializePipePositions(text, actualStops);
@@ -877,7 +877,7 @@ suite("WordOperations", () => {
       text,
       new Position(1000, 10000),
       (ed) => deleteWordEndLeft(ed),
-      (ed) => ed.getPosition()!,
+      (ed) => ed.getPosition(),
       (ed) => ed.getValue().length === 0,
     );
     const actual = serializePipePositions(text, actualStops);
@@ -886,21 +886,21 @@ suite("WordOperations", () => {
 
   test("deleteWordLeft - issue #24947", () => {
     withTestCodeEditor(["{", "}"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(2, 1));
       deleteWordLeft(editor);
       assert.strictEqual(model.getLineContent(1), "{}");
     });
 
     withTestCodeEditor(["{", "}"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(2, 1));
       deleteWordStartLeft(editor);
       assert.strictEqual(model.getLineContent(1), "{}");
     });
 
     withTestCodeEditor(["{", "}"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(2, 1));
       deleteWordEndLeft(editor);
       assert.strictEqual(model.getLineContent(1), "{}");
@@ -927,7 +927,7 @@ suite("WordOperations", () => {
       ["public void Add( int x,", "                 int y )"],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(1, 24));
         deleteWordRight(editor);
         assert.strictEqual(
@@ -944,7 +944,7 @@ suite("WordOperations", () => {
       ["public void Add( int x,", "                 int y )"],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(1, 24));
         deleteWordStartRight(editor);
         assert.strictEqual(
@@ -961,7 +961,7 @@ suite("WordOperations", () => {
       ["public void Add( int x,", "                 int y )"],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(1, 24));
         deleteWordEndRight(editor);
         assert.strictEqual(
@@ -1006,7 +1006,7 @@ suite("WordOperations", () => {
       ["A line with text.", "   And another one"],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(1, 18));
         deleteWordRight(editor);
         assert.strictEqual(
@@ -1023,7 +1023,7 @@ suite("WordOperations", () => {
       ["A line with text.", "   And another one"],
       {},
       (editor, _) => {
-        const model = editor.getModel()!;
+        const model = editor.getModel();
         editor.setPosition(new Position(2, 1));
         deleteWordLeft(editor);
         assert.strictEqual(
@@ -1061,7 +1061,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - empty line", () => {
     withTestCodeEditor(["Line1", "", "Line2"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(2, 1));
       deleteInsideWord(editor);
       assert.strictEqual(model.getValue(), "Line1\nLine2");
@@ -1070,7 +1070,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - in whitespace 1", () => {
     withTestCodeEditor(["Just  some text."], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 6));
       deleteInsideWord(editor);
       assert.strictEqual(model.getValue(), "Justsome text.");
@@ -1079,7 +1079,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - in whitespace 2", () => {
     withTestCodeEditor(["Just     some text."], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 6));
       deleteInsideWord(editor);
       assert.strictEqual(model.getValue(), "Justsome text.");
@@ -1088,7 +1088,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - in whitespace 3", () => {
     withTestCodeEditor(['Just     "some text.'], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 6));
       deleteInsideWord(editor);
       assert.strictEqual(model.getValue(), 'Just"some text.');
@@ -1109,7 +1109,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - in non-words", () => {
     withTestCodeEditor(["x=3+4+5+6"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 7));
       deleteInsideWord(editor);
       assert.strictEqual(model.getValue(), "x=3+45+6");
@@ -1130,7 +1130,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - in words 1", () => {
     withTestCodeEditor(["This is interesting"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 7));
       deleteInsideWord(editor);
       assert.strictEqual(model.getValue(), "This interesting");
@@ -1145,7 +1145,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - in words 2", () => {
     withTestCodeEditor(["This  is  interesting"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 7));
       deleteInsideWord(editor);
       assert.strictEqual(model.getValue(), "This  interesting");
@@ -1160,7 +1160,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - onlyWord: does not delete whitespace before last word", () => {
     withTestCodeEditor(["hello world"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 9));
       deleteInsideWord(editor, { onlyWord: true });
       assert.strictEqual(model.getValue(), "hello ");
@@ -1169,7 +1169,7 @@ suite("WordOperations", () => {
 
   test("deleteInsideWord - onlyWord: deletes just the word (leaves double spaces)", () => {
     withTestCodeEditor(["This is interesting"], {}, (editor, _) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       editor.setPosition(new Position(1, 7));
       deleteInsideWord(editor, { onlyWord: true });
       assert.strictEqual(model.getValue(), "This  interesting");

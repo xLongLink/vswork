@@ -728,8 +728,7 @@ suite("ChatAttachmentResolveService - resolveBrowserViewAttachContext", () => {
       getTitle: () => "Unresolved Title",
       resolve: async () => {
         resolved = true;
-        (editor as Partial<BrowserEditorInput>).model =
-          model as IBrowserViewModel;
+        editor.model = model as IBrowserViewModel;
         return model as IBrowserViewModel;
       },
     };

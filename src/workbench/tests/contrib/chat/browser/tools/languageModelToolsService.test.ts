@@ -5480,7 +5480,7 @@ suite("LanguageModelToolsService", () => {
       "internalToolSetRefName",
     );
     assert.ok(toolInSet);
-    assert.strictEqual(toolInSet!.id, "internalToolSet");
+    assert.strictEqual(toolInSet.id, "internalToolSet");
   });
 
   test("eligibleForAutoApproval setting can be configured via policy", async () => {
@@ -9037,11 +9037,7 @@ suite("LanguageModelToolsService", () => {
         ),
       );
       assert.strictEqual(result.content[0].kind, "text");
-      assert.ok(
-        (result.content[0] as IToolResultTextPart).value.includes(
-          "Tool execution denied",
-        ),
-      );
+      assert.ok(result.content[0].value.includes("Tool execution denied"));
 
       // Verify a cancelled invocation was created
       const invocation = await waitForPublishedInvocation(capture);
@@ -9132,10 +9128,7 @@ suite("LanguageModelToolsService", () => {
       );
 
       assert.strictEqual(result.content[0].kind, "text");
-      assert.strictEqual(
-        (result.content[0] as IToolResultTextPart).value,
-        "success",
-      );
+      assert.strictEqual(result.content[0].value, "success");
       assert.ok(!result.toolResultError);
     });
 
@@ -9162,10 +9155,7 @@ suite("LanguageModelToolsService", () => {
       );
 
       assert.strictEqual(result.content[0].kind, "text");
-      assert.strictEqual(
-        (result.content[0] as IToolResultTextPart).value,
-        "success",
-      );
+      assert.strictEqual(result.content[0].value, "success");
     });
 
     test("when hook denies, tool invoke is never called", async () => {
@@ -9314,10 +9304,7 @@ suite("LanguageModelToolsService", () => {
         "Tool should complete immediately when hook allows",
       );
       assert.strictEqual(result.content[0].kind, "text");
-      assert.strictEqual(
-        (result.content[0] as IToolResultTextPart).value,
-        "success",
-      );
+      assert.strictEqual(result.content[0].value, "success");
     });
 
     test("when hook returns updatedInput, tool is invoked with replaced parameters", async () => {

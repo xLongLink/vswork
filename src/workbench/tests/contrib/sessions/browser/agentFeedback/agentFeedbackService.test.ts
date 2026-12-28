@@ -828,7 +828,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
 
     // Visiting a created session leaves the scope dormant, so the comments
     // survive the round trip back to the same draft workspace.
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
     setActiveSession(draftInF);
     const afterCreatedSessionRoundTrip = service.getFeedback(
       AGENT_FEEDBACK_NEW_SESSION_RESOURCE,
@@ -888,7 +888,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   test("uses the created session feedback scope after leaving the new-session view", () => {
     setActiveSession(makeSession(sessionS1, SessionStatus.Untitled));
     const draftScope = service.getFeedbackSessionResource(fileA);
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
     const createdScope = service.getFeedbackSessionResource(fileA);
 
     assert.deepStrictEqual(
@@ -904,7 +904,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("explicit resource scope uses its supplied session and announces scope changes", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     let scopeChanges = 0;
     store.add(service.onDidChangeFeedbackScope(() => scopeChanges++));
 
@@ -932,7 +932,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test(`a terminal or the output shown as an editor is in no session's scope, even when visible: only files fall back to the active session`, () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     const terminal = URI.from({ scheme: Schemas.vscodeTerminal, path: "/1" });
     const output = URI.from({ scheme: Schemas.outputChannel, path: "/tasks" });
     setVisibleEditors([pane(terminal), pane(output)]);
@@ -951,7 +951,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("untracked file falls back to the active session", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     assert.strictEqual(
       service.getSessionForFile(fileA)?.resource.toString(),
       sessionS1.toString(),
@@ -959,7 +959,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("captures active session when file becomes visible", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
 
     assert.strictEqual(
@@ -969,11 +969,11 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("preserves captured session after active session switches without a visibility change", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
 
     // Switch active session without firing a visibility change
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
 
     assert.strictEqual(
       service.getSessionForFile(fileA)?.resource.toString(),
@@ -987,10 +987,10 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("most recent visibility wins when the same file is seen under a different session", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
 
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
     setVisibleEditors([pane(fileA)]);
 
     assert.strictEqual(
@@ -1000,10 +1000,10 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("distinct files captured under different active sessions retain their own mapping", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
 
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
     setVisibleEditors([pane(fileB)]);
 
     assert.strictEqual(
@@ -1017,7 +1017,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("multi-resource editor pane tracks every resource under the active session", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA, fileB)]);
 
     assert.strictEqual(
@@ -1031,7 +1031,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("resolves files of the active session without a management-service lookup", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
 
     managementLookups = 0;
@@ -1053,9 +1053,9 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("looks a non-active session up once until the sessions change", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
 
     managementLookups = 0;
     service.getSessionForFile(fileA);
@@ -1082,9 +1082,9 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   });
 
   test("remembers that a session is unknown to the management service", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
     sessions.delete(sessionS1.toString());
 
     managementLookups = 0;
@@ -1107,9 +1107,9 @@ suite("AgentFeedbackService - getSessionForFile", () => {
 
   test("looks a non-active session up again when providers are added or removed", () => {
     const provider = {} as ISessionsProvider;
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
-    setActiveSession(sessions.get(sessionS2.toString())!);
+    setActiveSession(sessions.get(sessionS2.toString()));
 
     // A registered provider is what makes a session resolvable, so a hit must
     // not outlive its removal...
@@ -1140,13 +1140,13 @@ suite("AgentFeedbackService - getSessionForFile", () => {
       sessionS1.toString(),
       makeSession(sessionS1, SessionStatus.Untitled),
     );
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
 
     assert.strictEqual(service.getSessionForFile(fileA), undefined);
   });
 
   test("returns undefined when the mapped session is unknown to the management service", () => {
-    setActiveSession(sessions.get(sessionS1.toString())!);
+    setActiveSession(sessions.get(sessionS1.toString()));
     setVisibleEditors([pane(fileA)]);
     sessions.delete(sessionS1.toString());
     setActiveSession(undefined);

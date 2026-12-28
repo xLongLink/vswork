@@ -796,47 +796,23 @@ suite("AgentSessionsDataSource", () => {
 
       // Today section (includes in-progress session)
       assert.ok(isAgentSessionSection(result[0]));
-      assert.strictEqual(
-        (result[0] as IAgentSessionSection).section,
-        AgentSessionSection.Today,
-      );
-      assert.strictEqual(
-        (result[0] as IAgentSessionSection).sessions.length,
-        2,
-      );
+      assert.strictEqual(result[0].section, AgentSessionSection.Today);
+      assert.strictEqual(result[0].sessions.length, 2);
 
       // Week section
       assert.ok(isAgentSessionSection(result[1]));
-      assert.strictEqual(
-        (result[1] as IAgentSessionSection).section,
-        AgentSessionSection.Week,
-      );
-      assert.strictEqual(
-        (result[1] as IAgentSessionSection).sessions[0].label,
-        "Session week",
-      );
+      assert.strictEqual(result[1].section, AgentSessionSection.Week);
+      assert.strictEqual(result[1].sessions[0].label, "Session week");
 
       // Older section
       assert.ok(isAgentSessionSection(result[2]));
-      assert.strictEqual(
-        (result[2] as IAgentSessionSection).section,
-        AgentSessionSection.Older,
-      );
-      assert.strictEqual(
-        (result[2] as IAgentSessionSection).sessions[0].label,
-        "Session old",
-      );
+      assert.strictEqual(result[2].section, AgentSessionSection.Older);
+      assert.strictEqual(result[2].sessions[0].label, "Session old");
 
       // Archived section
       assert.ok(isAgentSessionSection(result[3]));
-      assert.strictEqual(
-        (result[3] as IAgentSessionSection).section,
-        AgentSessionSection.Archived,
-      );
-      assert.strictEqual(
-        (result[3] as IAgentSessionSection).sessions[0].label,
-        "Session archived",
-      );
+      assert.strictEqual(result[3].section, AgentSessionSection.Archived);
+      assert.strictEqual(result[3].sessions[0].label, "Session archived");
     });
 
     test("empty sessions returns empty result", () => {

@@ -56,7 +56,7 @@ function widget(
     viewModel: undefined,
     lockedAgentId: undefined,
     ...overrides,
-  } as Pick<IChatWidget, "viewModel" | "lockedAgentId">;
+  };
 }
 
 function widgetWithSession(

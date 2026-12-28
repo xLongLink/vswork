@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import {
@@ -129,9 +128,7 @@ suite("Workspace file schema", () => {
         afterIcons: afterIcons - before,
         afterColors: afterColors - before,
         icon: properties.icon.enum?.includes("test-workspace-icon"),
-        color: (properties.color.anyOf![0] as IJSONSchema).enum?.includes(
-          "test.workspaceColor",
-        ),
+        color: properties.color.anyOf![0].enum?.includes("test.workspaceColor"),
       },
       { afterIcons: 1, afterColors: 2, icon: true, color: true },
     );

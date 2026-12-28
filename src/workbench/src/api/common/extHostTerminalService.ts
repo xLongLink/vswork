@@ -1961,7 +1961,7 @@ function asTerminalIcon(
 }
 
 function asTerminalColor(color?: vscode.ThemeColor): ThemeColor | undefined {
-  return ThemeColor.isThemeColor(color) ? (color as ThemeColor) : undefined;
+  return ThemeColor.isThemeColor(color) ? color : undefined;
 }
 
 function convertMutator(

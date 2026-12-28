@@ -128,9 +128,9 @@ export class CloneManager {
         opts,
         (progress, token) =>
           this.model.git.clone(
-            url!,
+            url,
             {
-              parentPath: parentPath!,
+              parentPath: parentPath,
               progress,
               recursive: options.recursive,
               ref: options.ref,

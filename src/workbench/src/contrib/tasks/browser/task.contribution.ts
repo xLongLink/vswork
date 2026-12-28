@@ -616,9 +616,10 @@ schema.oneOf = [
   ...(schemaVersion1.oneOf || []),
 ];
 
-const jsonRegistry = <jsonContributionRegistry.IJSONContributionRegistry>(
-  Registry.as(jsonContributionRegistry.Extensions.JSONContribution)
-);
+const jsonRegistry =
+  Registry.as<jsonContributionRegistry.IJSONContributionRegistry>(
+    jsonContributionRegistry.Extensions.JSONContribution,
+  );
 jsonRegistry.registerSchema(tasksSchemaId, schema);
 
 export class TaskRegistryContribution

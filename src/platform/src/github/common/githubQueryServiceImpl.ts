@@ -743,8 +743,8 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
     }
     const entry = new EntityEntry<TRef, TValue>(this._entryId++, kind, ref);
     entry.keys.add(key);
-    this._entriesByKey.set(key, entry as EntityEntry<EntityRef, EntityValue>);
-    this._entries.add(entry as EntityEntry<EntityRef, EntityValue>);
+    this._entriesByKey.set(key, entry);
+    this._entries.add(entry);
     this._logService.debug(
       `[GitHubQueryService] Created ${kind} resource ${formatEntityRef(ref)} (entry ${entry.id})`,
     );
@@ -917,10 +917,7 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
     entry.ref = { ...entry.ref, owner, repo };
     const alias = entityKey("repository", entry.ref);
     if (!this._entriesByKey.has(alias)) {
-      this._entriesByKey.set(
-        alias,
-        entry as EntityEntry<EntityRef, EntityValue>,
-      );
+      this._entriesByKey.set(alias, entry);
       entry.keys.add(alias);
       this._logService.debug(
         `[GitHubQueryService] Canonicalized repository ${formatEntityRef(entry.ref)} (entry ${entry.id}, aliases: ${entry.keys.size})`,

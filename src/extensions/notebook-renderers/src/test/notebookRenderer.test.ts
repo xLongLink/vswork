@@ -505,13 +505,13 @@ suite("Notebook builtin output renderer", () => {
       `Content was not added to output element:\n ${outputElement.innerHTML}`,
     );
     assert.ok(
-      inserted.textContent!.indexOf(
+      inserted.textContent.indexOf(
         "Expected type `str`, but received type `<class 'int'>`",
       ) > -1,
       `Content was not added to output element:\n ${outputElement.textContent}`,
     );
     assert.ok(
-      inserted.textContent!.indexOf("<a href") === -1,
+      inserted.textContent.indexOf("<a href") === -1,
       "HTML links should be rendered",
     );
   });

@@ -1498,8 +1498,8 @@ export class AICustomizationListWidget extends Disposable {
     this.sectionTitleDescription.appendChild(document.createTextNode(" "));
     this.sectionLink = DOM.append(
       this.sectionTitleDescription,
-      $("a.section-title-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.section-title-link"),
+    );
     this._register(
       DOM.addDisposableListener(this.sectionLink, "click", (e) => {
         e.preventDefault();

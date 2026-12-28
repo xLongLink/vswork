@@ -125,7 +125,7 @@ suite("New skill file", () => {
     assert.deepStrictEqual(
       {
         content: model.getValue(),
-        selectedText: model.getValueInRange(editor.getSelection()!),
+        selectedText: model.getValueInRange(editor.getSelection()),
       },
       {
         content: expectedContent,

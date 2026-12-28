@@ -5,10 +5,7 @@
 
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import {
-  IObservable,
-  observableValue,
-} from "@vswork/core/common/observable.js";
+import { observableValue } from "@vswork/core/common/observable.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
 import { InMemoryStorageService } from "@vswork/platform/storage/common/storage.js";
@@ -89,11 +86,8 @@ function createMockEntitlementService(opts?: {
     clientByokEnabled: false,
     hasByokModels: false,
     onDidChangeSentiment: Event.None,
-    sentiment: {} as IChatSentiment,
-    sentimentObs: observableValue(
-      {},
-      {} as IChatSentiment,
-    ) as IObservable<IChatSentiment>,
+    sentiment: {},
+    sentimentObs: observableValue({}, {} as IChatSentiment),
     onDidChangeAnonymous: Event.None,
     anonymous: false,
     anonymousObs: observableValue({}, false),
@@ -366,10 +360,7 @@ suite("ChatQuotaNotificationContribution", () => {
     opts?: { entitlement?: ChatEntitlement },
   ) {
     const svc: { entitlement: ChatEntitlement; quotas: IMockQuotas } =
-      entitlementMock.service as IChatEntitlementService & {
-        entitlement: ChatEntitlement;
-        quotas: IMockQuotas;
-      };
+      entitlementMock.service;
     if (opts?.entitlement !== undefined) {
       svc.entitlement = opts.entitlement;
     }
@@ -501,7 +492,7 @@ suite("ChatQuotaNotificationContribution", () => {
       );
       const notification = first.notificationMock.getNotification();
       assert.ok(notification);
-      first.notificationMock.dismiss(notification!.id);
+      first.notificationMock.dismiss(notification.id);
       first.contribution.dispose();
 
       // Reload: new contribution with the same (persisted) storage and still-exhausted quota.

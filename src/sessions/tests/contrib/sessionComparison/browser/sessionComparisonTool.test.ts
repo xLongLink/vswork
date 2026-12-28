@@ -541,7 +541,7 @@ suite("SessionComparisonTool", () => {
         await invoke(
           tool,
           { comparisonId: comparison.id },
-          judge.sessionResource!,
+          judge.sessionResource,
         ),
       ),
     );

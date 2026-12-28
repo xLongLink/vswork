@@ -2279,7 +2279,7 @@ suite("Editor Controller", () => {
 
   test(`issue #23539: Setting model EOL isn't undoable`, () => {
     withTestCodeEditor(["Hello", "world"], {}, (editor, viewModel) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
 
       assertCursor(viewModel, new Position(1, 1));
       model.setEOL(EndOfLineSequence.LF);
@@ -2457,7 +2457,7 @@ suite("Editor Controller", () => {
   test(`bug #16740: [editor] Cut line doesn't quite cut the last line`, () => {
     // Part 1 => there is text on the last line
     withTestCodeEditor(["asdasd", "qwerty"], {}, (editor, viewModel) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
 
       moveTo(editor, viewModel, 2, 1, false);
       assertCursor(viewModel, new Selection(2, 1, 2, 1));
@@ -2469,7 +2469,7 @@ suite("Editor Controller", () => {
 
     // Part 2 => there is no text on the last line
     withTestCodeEditor(["asdasd", ""], {}, (editor, viewModel) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
 
       moveTo(editor, viewModel, 2, 1, false);
       assertCursor(viewModel, new Selection(2, 1, 2, 1));
@@ -2486,7 +2486,7 @@ suite("Editor Controller", () => {
 
   test("issue #128602: When cutting multiple lines (ctrl x), the last line will not be erased", () => {
     withTestCodeEditor(["a1", "a2", "a3"], {}, (editor, viewModel) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
 
       viewModel.setSelections("test", [
         new Selection(1, 1, 1, 1),
@@ -3081,7 +3081,7 @@ suite("Editor Controller", () => {
 
   test("issue #9675: Undo/Redo adds a stop in between CHN Characters", () => {
     withTestCodeEditor([], {}, (editor, viewModel) => {
-      const model = editor.getModel()!;
+      const model = editor.getModel();
       assertCursor(viewModel, new Position(1, 1));
 
       // Typing sennsei in Japanese - Hiragana

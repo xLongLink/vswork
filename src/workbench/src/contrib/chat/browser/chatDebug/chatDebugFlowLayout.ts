@@ -342,14 +342,7 @@ export function layoutFlowGraph(
     height = Math.max(height, n.y + n.height + CANVAS_PADDING);
   }
 
-  centerLayout(
-    result as FlowLayout & {
-      nodes: LayoutNode[];
-      edges: LayoutEdge[];
-      subgraphs: SubgraphRect[];
-    },
-    width / 2,
-  );
+  centerLayout(result, width / 2);
 
   return {
     nodes: result.nodes,
@@ -696,11 +689,11 @@ function centerLayout(
 
   for (let i = 0; i < layout.nodes.length; i++) {
     const n = layout.nodes[i];
-    (layout.nodes as LayoutNode[])[i] = { ...n, x: n.x + dx };
+    layout.nodes[i] = { ...n, x: n.x + dx };
   }
   for (let i = 0; i < layout.edges.length; i++) {
     const e = layout.edges[i];
-    (layout.edges as LayoutEdge[])[i] = {
+    layout.edges[i] = {
       fromId: e.fromId,
       toId: e.toId,
       fromX: e.fromX + dx,
@@ -711,7 +704,7 @@ function centerLayout(
   }
   for (let i = 0; i < layout.subgraphs.length; i++) {
     const s = layout.subgraphs[i];
-    (layout.subgraphs as SubgraphRect[])[i] = { ...s, x: s.x + dx };
+    layout.subgraphs[i] = { ...s, x: s.x + dx };
   }
 }
 
@@ -921,10 +914,7 @@ function renderSubgraphs(
     headerText.textContent = `${chevron} ${sg.label}`;
     headerGroup.appendChild(headerText);
     g.appendChild(headerGroup);
-    focusableElements.set(
-      `sg:${sg.nodeId}`,
-      headerGroup as unknown as SVGElement,
-    );
+    focusableElements.set(`sg:${sg.nodeId}`, headerGroup);
 
     // Collapsed badge
     if (isCollapsed && sg.collapsedChildCount !== undefined) {
@@ -1031,7 +1021,7 @@ function renderNodes(
       ? `${node.label}, ${node.sublabel}`
       : node.label;
     g.setAttribute("aria-label", ariaLabel);
-    focusableElements.set(node.id, g as unknown as SVGElement);
+    focusableElements.set(node.id, g);
 
     if (node.tooltip) {
       const title = document.createElementNS(SVG_NS, "title");

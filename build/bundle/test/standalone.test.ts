@@ -117,9 +117,9 @@ test("localized workers map placeholders back to the original TypeScript from ne
     line: before.length,
     column: before.at(-1)!.length,
   });
-  assert.strictEqual(path.resolve(out, "nested", position.source!), entry);
+  assert.strictEqual(path.resolve(out, "nested", position.source), entry);
   assert.strictEqual(position.line, 2);
-  assert.strictEqual(map.sourceContentFor(position.source!), source);
+  assert.strictEqual(map.sourceContentFor(position.source), source);
 });
 
 suite("standalone preloads", () => {

@@ -967,7 +967,7 @@ suite("ExtHostSearch", () => {
               uri: fileMatch.resource,
             });
           } else {
-            actualTextSearchResults.push(<vscode.TextSearchContext>{
+            actualTextSearchResults.push({
               text: lineResult.text,
               lineNumber: lineResult.lineNumber,
               uri: fileMatch.resource,

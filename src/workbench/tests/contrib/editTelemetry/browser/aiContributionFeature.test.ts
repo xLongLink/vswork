@@ -99,7 +99,7 @@ suite("AiContributionFeature", () => {
       undefined!,
       uris,
       level,
-    ) as unknown as boolean;
+    ) as boolean;
   }
 
   function clearAiContributions(uris: URI[]): void {

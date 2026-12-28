@@ -459,9 +459,9 @@ export class PortsAttributes extends Disposable {
       });
     }
 
-    const defaults = this.configurationService.getValue(
-      PortsAttributes.DEFAULTS,
-    ) as Partial<Attributes> | undefined;
+    const defaults = this.configurationService.getValue<
+      Partial<Attributes> | undefined
+    >(PortsAttributes.DEFAULTS);
     if (defaults) {
       this.defaultPortAttributes = {
         elevateIfNeeded: defaults.elevateIfNeeded,

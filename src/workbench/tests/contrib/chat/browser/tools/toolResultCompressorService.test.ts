@@ -18,7 +18,6 @@ import { LanguageModelPartAudience } from "../../../../../src/contrib/chat/commo
 import {
   IToolResult,
   IToolResultDataPart,
-  IToolResultTextPart,
 } from "../../../../../src/contrib/chat/common/tools/languageModelToolsService.js";
 import {
   IToolResultFilter,
@@ -132,7 +131,7 @@ suite("ToolResultCompressorService", () => {
     ok(log.warnings[0].includes("thrower"));
     // The other filter still rewrites every text part. Each emitted part starts
     // with the compression banner and ends with the filter's replacement text.
-    for (const part of out!.content) {
+    for (const part of out.content) {
       strictEqual(part.kind, "text");
       const value = (part as { value: string }).value;
       ok(/^\[Output compressed by test\.replaceWithFoo /.test(value));
@@ -155,9 +154,9 @@ suite("ToolResultCompressorService", () => {
     };
     const out = svc.maybeCompress(TOOL, {}, result);
     ok(out);
-    strictEqual(out!.content[0], dataPart);
-    strictEqual(out!.content[1].kind, "text");
-    const value = (out!.content[1] as IToolResultTextPart).value;
+    strictEqual(out.content[0], dataPart);
+    strictEqual(out.content[1].kind, "text");
+    const value = out.content[1].value;
     ok(/^\[Output compressed by test\.replaceWithFoo /.test(value));
     ok(value.endsWith("\nfoo"));
   });
@@ -174,8 +173,8 @@ suite("ToolResultCompressorService", () => {
     };
     const out = svc.maybeCompress(TOOL, {}, result);
     ok(out);
-    strictEqual(out!.content[0].kind, "text");
-    const part = out!.content[0] as IToolResultTextPart;
+    strictEqual(out.content[0].kind, "text");
+    const part = out.content[0];
     ok(/^\[Output compressed by test\.replaceWithFoo /.test(part.value));
     ok(part.value.endsWith("\nfoo"));
     strictEqual(part.audience, audience);

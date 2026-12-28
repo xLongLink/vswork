@@ -36,7 +36,7 @@ function main(argv: string[]): void {
   }
 
   const output = process.env["VSCODE_GIT_ASKPASS_PIPE"];
-  const askpassType = process.env["VSCODE_GIT_ASKPASS_TYPE"] as "https" | "ssh";
+  const askpassType = process.env["VSCODE_GIT_ASKPASS_TYPE"];
 
   const ipcClient = new IPCClient("askpass");
   ipcClient

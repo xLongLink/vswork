@@ -92,5 +92,5 @@ export function debounce(delay: number): Function {
       clearTimeout(this[timerKey]);
       this[timerKey] = setTimeout(() => fn.apply(this, args), delay);
     };
-  }) as MethodDecorator;
+  });
 }

@@ -1094,7 +1094,7 @@ suite("VoiceToolDispatchService - respondToSession", () => {
       })();
     const chatService = new (class extends mock<IChatService>() {
       override getSession() {
-        return model as IChatModel;
+        return model;
       }
       override notifyQuestionCarouselAnswer() {}
     })();

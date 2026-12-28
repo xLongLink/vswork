@@ -14,7 +14,6 @@ import {
   setModelConfigValues,
 } from "../../../../../../../src/contrib/chat/browser/widget/input/modelPicker/modelPickerModelConfig.js";
 import {
-  ILanguageModelChatMetadata,
   ILanguageModelChatMetadataAndIdentifier,
   ILanguageModelConfigurationSchema,
 } from "../../../../../../../src/contrib/chat/common/languageModels.js";
@@ -60,7 +59,7 @@ function createModel(options?: {
           },
         },
       },
-    } as ILanguageModelChatMetadata,
+    },
   };
 }
 
@@ -98,7 +97,7 @@ function createTierModel(): ILanguageModelChatMetadataAndIdentifier {
           },
         },
       },
-    } as ILanguageModelChatMetadata,
+    },
   };
 }
 

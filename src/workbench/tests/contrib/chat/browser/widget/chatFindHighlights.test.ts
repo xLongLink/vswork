@@ -31,8 +31,7 @@ function fakeHighlightWindow(): IChatFindHighlightWindow & {
   return {
     highlights,
     priorities,
-    Highlight:
-      FakeHighlight as unknown as IChatFindHighlightWindow["Highlight"],
+    Highlight: FakeHighlight,
     CSS: {
       highlights: {
         set: (name: string, h: unknown) => {

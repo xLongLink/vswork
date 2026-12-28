@@ -123,7 +123,7 @@ export class TerminalChatController
       const chatWidget = this._register(
         this._instantiationService.createInstance(
           TerminalChatWidget,
-          this._ctx.instance.domElement!,
+          this._ctx.instance.domElement,
           this._ctx.instance,
           xterm,
         ),

@@ -80,7 +80,7 @@ function extractURI(context: ItemContext): URI {
   if (URI.isUri(context.uri)) {
     return context.uri;
   }
-  return URI.parse(context.uri as string);
+  return URI.parse(context.uri);
 }
 
 //#endregion

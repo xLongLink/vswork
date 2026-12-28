@@ -343,7 +343,7 @@ export class QueryBuilder {
               includeFolderName,
             ),
           )
-    ).filter((query) => !!query) as IFolderQuery[];
+    ).filter((query) => !!query);
 
     const queryProps: ICommonQueryProps<uri> = {
       _reason: options._reason,

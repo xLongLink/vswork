@@ -154,7 +154,7 @@ function toExtension(extension: IFixtureExtension): IExtension {
     publisher: "fixture",
     version: "1.0.0",
     engines: { vscode: "*" },
-    contributes: extension.contributes as IExtensionManifest["contributes"],
+    contributes: extension.contributes,
   };
   return new (class extends mock<IExtension>() {
     override readonly identifier = { id: `fixture.${extension.name}` };
@@ -257,7 +257,7 @@ function toMarketplaceExtension(
     publisher: "fixture",
     version: "1.0.0",
     engines: { vscode: "*" },
-    contributes: extension.contributes as IExtensionManifest["contributes"],
+    contributes: extension.contributes,
   };
   return new (class extends mock<IExtension>() {
     override readonly identifier = { id: `fixture.${extension.name}` };

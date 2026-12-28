@@ -3903,7 +3903,7 @@ export class ChatResponsePullRequestPart {
     public readonly linkTag: string,
   ) {
     if (isUriComponents(uriOrCommand)) {
-      this.uri = uriOrCommand as vscode.Uri;
+      this.uri = uriOrCommand;
       this.command = {
         title: "Open Pull Request",
         command: "vscode.open",

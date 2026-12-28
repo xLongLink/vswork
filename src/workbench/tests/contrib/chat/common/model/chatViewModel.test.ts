@@ -35,7 +35,6 @@ import {
 } from "../../../../../src/contrib/chat/common/participants/chatAgents.js";
 import {
   ChatRequestQueueKind,
-  IChatSendRequestOptions,
   IChatService,
 } from "../../../../../src/contrib/chat/common/chatService/chatService.js";
 import { IChatEditingService } from "../../../../../src/contrib/chat/common/editing/chatEditingService.js";
@@ -523,7 +522,7 @@ suite("ChatViewModel", () => {
       const pending = model.addPendingRequest(
         queuedRequest,
         ChatRequestQueueKind.Queued,
-        {} as IChatSendRequestOptions,
+        {},
       );
       const dividerKinds = () =>
         viewModel
@@ -564,7 +563,7 @@ suite("ChatViewModel", () => {
       model.addPendingRequest(
         add(model, "queued"),
         ChatRequestQueueKind.Queued,
-        {} as IChatSendRequestOptions,
+        {},
       );
       const request = {
         id: "later",

@@ -75,7 +75,7 @@ export class StructuredLogger<
   public static cast<
     T extends IRecordableLogEntry,
   >(): typeof StructuredLogger<T> {
-    return this as typeof StructuredLogger<T>;
+    return this;
   }
 
   public readonly isEnabled;

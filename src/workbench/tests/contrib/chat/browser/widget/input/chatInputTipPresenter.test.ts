@@ -25,7 +25,6 @@ import {
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { ContextKeyService } from "@vswork/platform/contextkey/browser/contextKeyService.js";
 import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
-import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import { workbenchInstantiationService } from "../../../../../browser/workbenchTestServices.js";
 import { CommandService } from "../../../../../../src/services/commands/common/commandService.js";
 import { IsSessionsWindowContext } from "../../../../../../src/common/contextkeys.js";
@@ -67,7 +66,7 @@ suite("ChatInputTipPresenter", () => {
     const instantiationService = workbenchInstantiationService(
       undefined,
       store,
-    ) as TestInstantiationService;
+    );
     if (options?.contextKeyService) {
       instantiationService.stub(IContextKeyService, options.contextKeyService);
     }

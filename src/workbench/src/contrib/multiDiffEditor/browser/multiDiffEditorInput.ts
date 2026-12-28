@@ -712,8 +712,8 @@ class FastEventDispatcher<T, TKey> {
 
       return {
         dispose: () => {
-          bucket!.delete(listener);
-          if (bucket!.size === 0) {
+          bucket.delete(listener);
+          if (bucket.size === 0) {
             this._buckets.delete(key);
           }
           this._count--;

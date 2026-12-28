@@ -632,7 +632,7 @@ export class AutomationTriggerEditor extends Disposable {
       };
       checkbox.checked = false;
       checkbox.disable();
-      checkbox.domNode.setAttribute("aria-description", reason.textContent!);
+      checkbox.domNode.setAttribute("aria-description", reason.textContent);
     } else {
       checkbox.enable();
       checkbox.domNode.removeAttribute("aria-description");

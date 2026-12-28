@@ -664,9 +664,8 @@ export class IssueReporterOverlay {
     // Mount inside .monaco-workbench so VS Code's color theme CSS vars
     // (--vscode-debugToolBar-background, etc.) cascade and the bar matches the
     // active theme. body is outside that scope and the vars wouldn't resolve.
-    const workbench = targetWindow.document.querySelector(
-      ".monaco-workbench",
-    ) as HTMLElement | null;
+    const workbench =
+      targetWindow.document.querySelector<HTMLElement>(".monaco-workbench");
     const mountTarget = workbench ?? targetWindow.document.body;
 
     this.floatingBar = $("div.issue-reporter-floating-bar");
@@ -2028,7 +2027,7 @@ export class IssueReporterOverlay {
       this.selectedIssueType === IssueType.PerformanceIssue;
     this.descriptionGuidance.hidden = !showGuide;
     if (showGuide) {
-      const link = $("a.wizard-description-guidance-link") as HTMLAnchorElement;
+      const link = $<HTMLAnchorElement>("a.wizard-description-guidance-link");
       link.href = perfWikiUrl;
       link.textContent = localize(
         "perfWikiLink",
@@ -2649,9 +2648,7 @@ export class IssueReporterOverlay {
     if (state) {
       card.classList.add(`upload-${state}`);
     }
-    const overlay = card.querySelector(
-      ".review-progress-overlay",
-    ) as HTMLElement | null;
+    const overlay = card.querySelector<HTMLElement>(".review-progress-overlay");
     if (!overlay) {
       return;
     }
@@ -3277,8 +3274,8 @@ export class IssueReporterOverlay {
     if (thumbnailDataUrl) {
       const thumbImg = append(
         preview,
-        $("img.wizard-screenshot-img"),
-      ) as HTMLImageElement;
+        $<HTMLImageElement>("img.wizard-screenshot-img"),
+      );
       thumbImg.setAttribute("src", thumbnailDataUrl);
       thumbImg.alt = "";
       thumbImg.setAttribute("draggable", "false");
@@ -3950,9 +3947,8 @@ ${rows.map((row) => row.map((value) => this.escapeMarkdownTableCell(value ?? "")
     // Mount inside .monaco-workbench so theme CSS vars cascade. Fall back to
     // document.body when no workbench root is present (shouldn't happen in
     // practice but keeps the bar visible regardless).
-    const workbench = targetWindow.document.querySelector(
-      ".monaco-workbench",
-    ) as HTMLElement | null;
+    const workbench =
+      targetWindow.document.querySelector<HTMLElement>(".monaco-workbench");
     const mountTarget = workbench ?? targetWindow.document.body;
     if (this.floatingBar.parentElement !== mountTarget) {
       this.floatingBar.remove();

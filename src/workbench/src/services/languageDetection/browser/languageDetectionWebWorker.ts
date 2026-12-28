@@ -156,7 +156,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
     }
     const uri: string = await this._host.$getRegexpModelUri();
     try {
-      this._regexpModel = (await importAMDNodeModule(uri, "")) as RegexpModel;
+      this._regexpModel = await importAMDNodeModule<RegexpModel>(uri, "");
       return this._regexpModel;
     } catch (e) {
       this._regexpLoadFailed = true;
@@ -196,10 +196,9 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
     }
 
     const uri: string = await this._host.$getIndexJsUri();
-    const { ModelOperations } = (await importAMDNodeModule(
-      uri,
-      "",
-    )) as typeof import("@vscode/vscode-languagedetection");
+    const { ModelOperations } = await importAMDNodeModule<
+      typeof import("@vscode/vscode-languagedetection")
+    >(uri, "");
     this._modelOperations = new ModelOperations({
       modelJsonLoaderFunc: async () => {
         const response = await fetch(await this._host.$getModelJsonUri());

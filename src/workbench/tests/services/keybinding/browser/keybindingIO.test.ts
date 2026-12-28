@@ -311,7 +311,7 @@ suite("keybindingIO", () => {
     const userKeybinding = <Object>JSON.parse(strJSON)[0];
     const keybindingItem = KeybindingIO.readUserKeybindingItem(userKeybinding);
     assert.strictEqual(
-      (keybindingItem.commandArgs as unknown as { text: string }).text,
+      (keybindingItem.commandArgs as { text: string }).text,
       "theText",
     );
   });

@@ -659,7 +659,7 @@ export function observeEditorBoundingClientRect(
   editor: ICodeEditor,
   store: DisposableStore,
 ): IObservable<DOMRectReadOnly> {
-  const dom = editor.getContainerDomNode()!;
+  const dom = editor.getContainerDomNode();
   const initialDomRect = observableValue(
     "domRect",
     dom.getBoundingClientRect(),

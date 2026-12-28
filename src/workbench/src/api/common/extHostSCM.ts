@@ -1116,7 +1116,7 @@ class ExtHostSourceControl implements vscode.SourceControl {
 
     const internal = (statusBarCommands || []).map((c) =>
       this._commands.converter.toInternal(c, this._statusBarDisposables),
-    ) as ICommandDto[];
+    );
 
     this.#proxy
       .$updateSourceControl(this.handle, { statusBarCommands: internal })

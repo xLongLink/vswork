@@ -566,7 +566,7 @@ export class FindModel extends Disposable {
             cellMatch.contentMatches,
             (match) =>
               Range.compareRangesUsingStarts(
-                (match as FindMatch).range,
+                match.range,
                 currMatchRangeInEditor,
               ) >= 0,
           );

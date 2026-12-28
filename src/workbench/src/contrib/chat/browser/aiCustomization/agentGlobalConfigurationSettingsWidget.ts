@@ -177,8 +177,10 @@ export class AHPAgentSettingsWidget extends Disposable {
       row.classList.add("agent-global-configuration-settings-text-row");
       const input = DOM.append(
         row,
-        DOM.$("textarea.agent-global-configuration-settings-text"),
-      ) as HTMLTextAreaElement;
+        DOM.$<HTMLTextAreaElement>(
+          "textarea.agent-global-configuration-settings-text",
+        ),
+      );
       input.ariaLabel = schema.title;
       input.value = typeof value === "string" ? value : "";
       this.focusTarget ??= () => input.focus();

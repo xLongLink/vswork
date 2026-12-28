@@ -1185,7 +1185,7 @@ suite("AgentSessionsActions", () => {
       instantiationService.stub(
         IViewsService,
         upcastPartial<IViewsService>({
-          getActiveViewWithId: (<T>() =>
+          getActiveViewWithId: <T>() =>
             upcastPartial<ChatViewPane>({
               // With a stale stacked width, the Chat view is laid out side by side now
               getSessionsViewerOrientation: () =>
@@ -1199,7 +1199,7 @@ suite("AgentSessionsActions", () => {
                     ? undefined
                     : { width: bodyWidth, height: 800 },
               updateConfiguredSessionsViewerOrientation: () => {},
-            }) as T) as IViewsService["getActiveViewWithId"],
+            }) as T,
         }),
       );
       instantiationService.stub(

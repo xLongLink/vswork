@@ -754,7 +754,7 @@ export function createTestHarness(
         return harness.activeEditorInput ?? null;
       }
       override contains(editor: EditorInput) {
-        return harness.activeGroupEditors.includes(editor as EditorInput);
+        return harness.activeGroupEditors.includes(editor);
       }
       override findEditors(resource: URI) {
         return harness.activeGroupEditors.filter((editor) =>

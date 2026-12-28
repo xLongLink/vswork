@@ -146,7 +146,7 @@ suite("vscode API - languages", () => {
       2,
       links.map((l) => !l.target).join(", "),
     );
-    const [link1, link2] = links!.sort((l1, l2) =>
+    const [link1, link2] = links.sort((l1, l2) =>
       l1.range.start.compareTo(l2.range.start),
     );
 
@@ -254,7 +254,7 @@ suite("vscode API - languages", () => {
     r1.dispose();
     assert.ok(ran, "Provider has not been invoked");
     assert.ok(
-      result!.items.some((i) => i.label === "foo"),
+      result.items.some((i) => i.label === "foo"),
       'Results do not include "foo"',
     );
   });

@@ -1697,7 +1697,7 @@ class DiscoveryResultRenderer implements IListRenderer<
       marketplaceState &&
       hasInstallationTarget(marketplaceState)
     ) {
-      const state = marketplaceState!;
+      const state = marketplaceState;
       renderRecordedCustomizationActions(
         templateData.actions,
         element.catalogResource,
@@ -4757,8 +4757,8 @@ export class AICustomizationDiscoveryPage
     if (type || action) {
       const showAll = DOM.append(
         header,
-        $("button.customization-discovery-show-all"),
-      ) as HTMLButtonElement;
+        $<HTMLButtonElement>("button.customization-discovery-show-all"),
+      );
       showAll.type = "button";
       showAll.textContent =
         action?.label ?? localize("customizationDiscovery.viewAll", "View All");

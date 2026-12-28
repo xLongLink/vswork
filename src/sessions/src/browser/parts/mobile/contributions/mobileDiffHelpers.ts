@@ -440,7 +440,7 @@ export function computeUnifiedDiff(
     const last = groups[groups.length - 1];
     const lastSub = last?.subs[last.subs.length - 1];
     if (lastSub && sub.origStart - lastSub.origEnd <= CONTEXT_LINES * 2) {
-      last!.subs.push(sub);
+      last.subs.push(sub);
     } else {
       groups.push({ subs: [sub] });
     }

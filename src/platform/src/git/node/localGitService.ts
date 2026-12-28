@@ -62,7 +62,7 @@ export class LocalGitService implements ILocalGitService {
             return;
           }
           if (err) {
-            const gitError = err as cp.ExecFileException & { stderr?: string };
+            const gitError = err;
             gitError.stderr ??= stderr;
             const header = options?.authentication?.authorizationHeader;
             if (header) {

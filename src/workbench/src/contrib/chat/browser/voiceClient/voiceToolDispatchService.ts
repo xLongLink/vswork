@@ -724,7 +724,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
       }
       return this._answerCarousel(
         request.id,
-        part as IChatQuestionCarousel,
+        part,
         response,
         responseType === "skip",
       );
@@ -750,7 +750,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
       // so none of those copies can submit the same approval a second time.
       markPendingIdResolved(pendingId);
       const confirmed = IChatToolInvocation.confirmWith(
-        part as IChatToolInvocation,
+        part,
         approve
           ? { type: ToolConfirmKind.UserAction }
           : { type: ToolConfirmKind.Denied, source: "user" },

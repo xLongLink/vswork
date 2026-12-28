@@ -32,7 +32,7 @@ class InMemoryMemento implements Memento {
     if (this.store.has(key)) {
       return this.store.get(key);
     }
-    return defaultValue as T | undefined;
+    return defaultValue;
   }
 
   update(key: string, value: any): Thenable<void> {

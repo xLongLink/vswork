@@ -675,7 +675,7 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
           isDirectory,
         );
         currentItem.addChild(child);
-        phantomElements.push(child as PhantomExplorerItem);
+        phantomElements.push(child);
       }
 
       currentItem = child;

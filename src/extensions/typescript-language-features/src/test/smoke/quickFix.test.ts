@@ -149,8 +149,8 @@ suite.skip("TypeScript Quick Fix", () => {
     );
 
     assert.strictEqual(fixes?.length, 2);
-    assert.strictEqual(fixes![0].title, `Implement interface 'IFoo'`);
-    assert.strictEqual(fixes![1].title, `Remove unused declaration for: 'Foo'`);
+    assert.strictEqual(fixes[0].title, `Implement interface 'IFoo'`);
+    assert.strictEqual(fixes[1].title, `Remove unused declaration for: 'Foo'`);
   });
 
   test("Should prioritize implement abstract class over remove unused #101486", async () => {
@@ -170,9 +170,9 @@ suite.skip("TypeScript Quick Fix", () => {
     );
 
     assert.strictEqual(fixes?.length, 2);
-    assert.strictEqual(fixes![0].title, `Implement inherited abstract class`);
+    assert.strictEqual(fixes[0].title, `Implement inherited abstract class`);
     assert.strictEqual(
-      fixes![1].title,
+      fixes[1].title,
       `Remove unused declaration for: 'ConcreteFoo'`,
     );
   });
@@ -198,9 +198,9 @@ suite.skip("TypeScript Quick Fix", () => {
     );
 
     assert.strictEqual(fixes?.length, 3);
-    assert.strictEqual(fixes![0].title, `Import 'foo' from module "./bar"`);
-    assert.strictEqual(fixes![1].title, `Import 'foo' from module "./foo"`);
-    assert.strictEqual(fixes![2].title, `Add all missing imports`);
+    assert.strictEqual(fixes[0].title, `Import 'foo' from module "./bar"`);
+    assert.strictEqual(fixes[1].title, `Import 'foo' from module "./foo"`);
+    assert.strictEqual(fixes[2].title, `Add all missing imports`);
   });
 });
 

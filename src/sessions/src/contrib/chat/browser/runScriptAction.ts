@@ -564,7 +564,7 @@ export class RunScriptContribution
       return undefined;
     }
 
-    const pickedItem = picked as ITaskPickItem;
+    const pickedItem = picked;
     if (pickedItem.task) {
       return this._showCustomCommandInput(
         session,
@@ -1286,7 +1286,7 @@ MenuRegistry.appendMenuItem(AgentsWindowMenus.TitleBarCenterRight, {
   group: "navigation",
   order: 6,
   when: ContextKeyExpr.and(
-    ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!,
+    ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext),
     SessionsWelcomeVisibleContext.toNegated(),
     SessionWorkspaceIsVirtualContext.toNegated(),
   ),
@@ -1313,7 +1313,7 @@ class RunScriptNotAvailableAction extends Action2 {
             ContextKeyExpr.or(
               IsAuxiliaryWindowContext.toNegated(),
               LayoutModeContext,
-            )!,
+            ),
             SessionsWelcomeVisibleContext.toNegated(),
             SessionWorkspaceIsVirtualContext,
           ),

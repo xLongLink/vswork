@@ -10745,7 +10745,7 @@ export class ChatListItemRenderer
         }
         // Use resolveId for comparison instead of object identity to handle re-rendering during scrolling
         if (other.kind === "questionCarousel") {
-          const otherCarousel = other as IChatQuestionCarousel;
+          const otherCarousel = other;
           // Compare by resolveId if available, otherwise fall back to object identity
           if (carousel.resolveId && otherCarousel.resolveId) {
             return carousel.resolveId === otherCarousel.resolveId;

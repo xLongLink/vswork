@@ -299,14 +299,14 @@ suite("aiCustomizationManagementEditor", () => {
       showEmbeddedConnectorDetail: (candidate: ICopilotConnector) =>
         opened.push(candidate),
     };
-    const showCopilotConnectorDetail = Reflect.get(
-      AICustomizationManagementEditor.prototype,
-      "showCopilotConnectorDetail",
-    ) as (
+    const showCopilotConnectorDetail: (
       this: typeof harness,
       connectorName: string,
       connectorDisplayName?: string,
-    ) => Promise<CopilotConnectorDetailOpenResult>;
+    ) => Promise<CopilotConnectorDetailOpenResult> = Reflect.get(
+      AICustomizationManagementEditor.prototype,
+      "showCopilotConnectorDetail",
+    );
 
     const result = await showCopilotConnectorDetail.call(
       harness,
@@ -439,15 +439,15 @@ suite("aiCustomizationManagementEditor", () => {
           warn: (message: string) => messages.push(message),
         },
       };
-      const show = Reflect.get(
-        AICustomizationManagementEditor.prototype,
-        "showMcpMarketplaceDetail",
-      ) as (
+      const show: (
         this: typeof harness,
         name: string,
         registryUrl?: string,
         preserveFocus?: boolean,
-      ) => Promise<void>;
+      ) => Promise<void> = Reflect.get(
+        AICustomizationManagementEditor.prototype,
+        "showMcpMarketplaceDetail",
+      );
       return {
         harness,
         opened,
@@ -742,11 +742,8 @@ suite("aiCustomizationManagementEditor", () => {
         showSkillBundle: (id: string) => calls.push(`bundle:${id}`),
       },
     };
-    const showMcpServerSkills = AICustomizationManagementEditor.prototype
-      .showMcpServerSkills as (
-      this: typeof editor,
-      bundleId: string,
-    ) => Promise<void>;
+    const showMcpServerSkills =
+      AICustomizationManagementEditor.prototype.showMcpServerSkills;
     const opening = showMcpServerSkills.call(editor, "opaque/server");
     const beforeLoaded = [...calls];
     await sectionLoad.complete();
@@ -810,13 +807,13 @@ suite("aiCustomizationManagementEditor", () => {
         },
       },
     };
-    const revealInstalledCustomization = Reflect.get(
-      AICustomizationManagementEditor.prototype,
-      "revealInstalledCustomization",
-    ) as (
+    const revealInstalledCustomization: (
       this: typeof editor,
       target: IInstalledCustomizationTarget,
-    ) => Promise<void>;
+    ) => Promise<void> = Reflect.get(
+      AICustomizationManagementEditor.prototype,
+      "revealInstalledCustomization",
+    );
 
     const skillNavigation = revealInstalledCustomization.call(editor, {
       section: AICustomizationManagementSection.Skills,
@@ -895,10 +892,13 @@ suite("aiCustomizationManagementEditor", () => {
             },
           },
         };
-        const revealCustomizationByUri = Reflect.get(
+        const revealCustomizationByUri: (
+          this: typeof editor,
+          uri: URI,
+        ) => Promise<void> = Reflect.get(
           AICustomizationManagementEditor.prototype,
           "revealCustomizationByUri",
-        ) as (this: typeof editor, uri: URI) => Promise<void>;
+        );
 
         await revealCustomizationByUri.call(editor, uri);
 
@@ -4037,9 +4037,9 @@ suite("aiCustomizationManagementEditor", () => {
       Target.VSCode,
     );
 
-    const helpButton = container.querySelector(
+    const helpButton = container.querySelector<HTMLButtonElement>(
       "button.editor-preview-row-help",
-    ) as HTMLButtonElement | null;
+    );
     assert.ok(helpButton);
 
     helpButton.click();
@@ -4108,7 +4108,7 @@ suite("aiCustomizationManagementEditor", () => {
             storage: PromptsStorage.local,
             type: PromptsType.prompt,
             source: PromptFileSource.GitHubWorkspace,
-          } as MigratableConfiguration,
+          },
         ],
       ],
       [
@@ -4119,7 +4119,7 @@ suite("aiCustomizationManagementEditor", () => {
             storage: PromptsStorage.user,
             type: PromptsType.agent,
             source: PromptFileSource.UserData,
-          } as MigratableConfiguration,
+          },
         ],
       ],
       [
@@ -4130,7 +4130,7 @@ suite("aiCustomizationManagementEditor", () => {
             storage: PromptsStorage.local,
             type: PromptsType.skill,
             source: PromptFileSource.ConfigWorkspace,
-          } as MigratableConfiguration,
+          },
         ],
       ],
     ]);
@@ -5006,7 +5006,7 @@ suite("aiCustomizationManagementEditor", () => {
               storage: PromptsStorage.user,
               type: PromptsType.instructions,
               source: PromptFileSource.UserData,
-            } as MigratableConfiguration,
+            },
           ],
         ],
       ]);
@@ -6686,7 +6686,7 @@ suite("aiCustomizationManagementEditor", () => {
     assert.deepStrictEqual(
       {
         file: opened.map((args) => [
-          (args[0] as URI).path,
+          args[0].path,
           args[1],
           args[2],
           args[3],

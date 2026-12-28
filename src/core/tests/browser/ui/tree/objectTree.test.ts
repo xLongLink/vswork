@@ -43,7 +43,7 @@ function getRowsTextContent(container: HTMLElement): string[] {
       parseInt(b.getAttribute("data-index")!),
   );
   return rows.map(
-    (row) => row.querySelector(".monaco-tl-contents")!.textContent!,
+    (row) => row.querySelector(".monaco-tl-contents")!.textContent,
   );
 }
 

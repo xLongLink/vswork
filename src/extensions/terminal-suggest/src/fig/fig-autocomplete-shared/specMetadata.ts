@@ -54,7 +54,7 @@ function convertLoadSpec<ArgT, OptionT, SubcommandT>(
           result,
         ): Fig.SpecLocation[] | Subcommand<ArgT, OptionT, SubcommandT> => {
           if (Array.isArray(result)) {
-            return result as Fig.SpecLocation[];
+            return result;
           }
           if (Object.hasOwn(result, "type")) {
             return [result as Fig.SpecLocation];

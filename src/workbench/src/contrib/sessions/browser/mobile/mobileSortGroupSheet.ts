@@ -87,8 +87,10 @@ export async function showMobileSortGroupSheet(
 
         const row = DOM.append(
           list,
-          $("button.mobile-sort-group-sheet-item", { type: "button" }),
-        ) as HTMLButtonElement;
+          $<HTMLButtonElement>("button.mobile-sort-group-sheet-item", {
+            type: "button",
+          }),
+        );
         row.setAttribute("role", "option");
         row.setAttribute("aria-selected", String(item.checked));
         if (item.checked) {

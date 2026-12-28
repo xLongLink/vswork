@@ -322,7 +322,7 @@ suite("vscode API - quick input", function () {
       (err?: any) => done(err),
     );
 
-    const baseUri = workspace!.workspaceFolders![0].uri;
+    const baseUri = workspace.workspaceFolders![0].uri;
     quickPick.items = [
       {
         label: "a1",
@@ -367,7 +367,7 @@ suite("vscode API - quick input", function () {
       (err?: any) => done(err),
     );
 
-    const baseUri = workspace!.workspaceFolders![0].uri;
+    const baseUri = workspace.workspaceFolders![0].uri;
     quickPick.items = [
       {
         label: "a1",

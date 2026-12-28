@@ -22,7 +22,6 @@ import {
   MenuRegistry,
 } from "@vswork/platform/actions/common/actions.js";
 import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
@@ -654,7 +653,7 @@ suite("Workbench - Testing Chat Integration", () => {
         }),
       }),
       upcastPartial<IChatEntitlementService>({ sentiment: { hidden: false } }),
-      configService as IConfigurationService,
+      configService,
     );
 
     const model = upcastPartial<ITextModel>({ uri: fileUri });

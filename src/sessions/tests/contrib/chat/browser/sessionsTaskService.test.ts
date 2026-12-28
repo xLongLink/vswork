@@ -965,7 +965,7 @@ suite("SessionsTasksService", () => {
     assert.strictEqual(edit.uri.toString(), worktreeTasksUri.toString());
     const tasksValue = edit.values.find((v) => v.path[0] === "tasks");
     assert.ok(tasksValue);
-    const tasks = tasksValue!.value as ITaskEntry[];
+    const tasks = tasksValue.value as ITaskEntry[];
     assert.strictEqual(tasks.length, 2);
     assert.strictEqual(tasks[1].label, "npm run dev");
     assert.strictEqual(tasks[1].inAgents, true);
@@ -990,7 +990,7 @@ suite("SessionsTasksService", () => {
     assert.strictEqual(jsonEdits[0].uri.toString(), repoTasksUri.toString());
     const tasksValue = jsonEdits[0].values.find((v) => v.path[0] === "tasks");
     assert.ok(tasksValue);
-    const tasks = tasksValue!.value as ITaskEntry[];
+    const tasks = tasksValue.value as ITaskEntry[];
     assert.strictEqual(tasks.length, 2);
     assert.strictEqual(tasks[1].label, "npm run dev");
     assert.strictEqual(tasks[1].inAgents, true);
@@ -1012,7 +1012,7 @@ suite("SessionsTasksService", () => {
     assert.strictEqual(jsonEdits.length, 1);
     const tasksValue = jsonEdits[0].values.find((v) => v.path[0] === "tasks");
     assert.ok(tasksValue);
-    const tasks = tasksValue!.value as ITaskEntry[];
+    const tasks = tasksValue.value as ITaskEntry[];
     assert.deepStrictEqual(tasks[0].runOptions, { runOn: "worktreeCreated" });
   });
 
@@ -1031,7 +1031,7 @@ suite("SessionsTasksService", () => {
     assert.strictEqual(jsonEdits.length, 1);
     const tasksValue = jsonEdits[0].values.find((v) => v.path[0] === "tasks");
     assert.ok(tasksValue);
-    const tasks = tasksValue!.value as ITaskEntry[];
+    const tasks = tasksValue.value as ITaskEntry[];
     assert.strictEqual(tasks[0].label, "Start Dev Server");
     assert.strictEqual(tasks[0].command, "npm run dev");
   });

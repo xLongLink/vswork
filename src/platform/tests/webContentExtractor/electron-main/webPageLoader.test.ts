@@ -1729,12 +1729,12 @@ suite("WebPageLoader", () => {
 
       assert.ok(response, `Expected response for ${contentType}`);
       assert.deepStrictEqual(
-        response!.responseHeaders!["Content-Disposition"],
+        response.responseHeaders!["Content-Disposition"],
         ["inline"],
         `Expected inline for ${contentType}`,
       );
       assert.strictEqual(
-        response!.cancel,
+        response.cancel,
         false,
         `Should not cancel for ${contentType}`,
       );
@@ -1773,7 +1773,7 @@ suite("WebPageLoader", () => {
 
       assert.ok(response, `Expected response for ${contentType}`);
       assert.strictEqual(
-        response!.cancel,
+        response.cancel,
         true,
         `Expected cancel for ${contentType}`,
       );
@@ -1803,7 +1803,7 @@ suite("WebPageLoader", () => {
     );
 
     assert.ok(response);
-    assert.strictEqual(response!.cancel, true);
+    assert.strictEqual(response.cancel, true);
   });
 
   test("onHeadersReceived allows normal responses without Content-Disposition attachment", () => {
@@ -1833,7 +1833,7 @@ suite("WebPageLoader", () => {
     );
 
     assert.ok(response);
-    assert.strictEqual(response!.responseHeaders, undefined);
+    assert.strictEqual(response.responseHeaders, undefined);
   });
 
   test("will-download handler cancels download and returns error", async () => {
@@ -1850,7 +1850,7 @@ suite("WebPageLoader", () => {
       .getCalls()
       .find((call) => call.args[0] === "will-download");
     assert.ok(willDownloadCall);
-    const willDownloadHandler = willDownloadCall!.args[1];
+    const willDownloadHandler = willDownloadCall.args[1];
 
     const loadPromise = loader.load();
 
@@ -1903,7 +1903,7 @@ suite("WebPageLoader", () => {
     );
 
     assert.ok(response);
-    assert.strictEqual(response!.cancel, false);
+    assert.strictEqual(response.cancel, false);
   });
 
   test("markdown content-type extraction uses raw body", () =>

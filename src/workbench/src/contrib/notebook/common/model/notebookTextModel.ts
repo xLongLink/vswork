@@ -1588,11 +1588,8 @@ export class NotebookTextModel
           return true;
         }
       } else if (
-        a[key as keyof NotebookDocumentMetadata] !==
-          b[key as keyof NotebookDocumentMetadata] &&
-        !this.transientOptions.transientDocumentMetadata[
-          key as keyof NotebookDocumentMetadata
-        ]
+        a[key] !== b[key] &&
+        !this.transientOptions.transientDocumentMetadata[key]
       ) {
         return true;
       }

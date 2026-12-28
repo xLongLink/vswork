@@ -465,7 +465,7 @@ export class NotebookCellList
 
         const currentRanges = this._hiddenRangeIds
           .map((id) => this._viewModel!.getTrackedRange(id))
-          .filter((range) => range !== null) as ICellRange[];
+          .filter((range) => range !== null);
         const newVisibleViewCells: CellViewModel[] = getVisibleCells(
           this._viewModel!.viewCells as CellViewModel[],
           currentRanges,
@@ -515,12 +515,12 @@ export class NotebookCellList
         const viewSelections = cellRangesToIndexes(model.getSelections())
           .map((index) => model.cellAt(index))
           .filter((cell) => !!cell)
-          .map((cell) => this._getViewIndexUpperBound(cell!));
+          .map((cell) => this._getViewIndexUpperBound(cell));
         this.setSelection(viewSelections, undefined, true);
         const primary = cellRangesToIndexes([model.getFocus()])
           .map((index) => model.cellAt(index))
           .filter((cell) => !!cell)
-          .map((cell) => this._getViewIndexUpperBound(cell!));
+          .map((cell) => this._getViewIndexUpperBound(cell));
 
         if (primary.length) {
           this.setFocus(primary, undefined, true);
@@ -583,7 +583,7 @@ export class NotebookCellList
     // delete old tracking ranges
     const oldRanges = this._hiddenRangeIds
       .map((id) => this._viewModel!.getTrackedRange(id))
-      .filter((range) => range !== null) as ICellRange[];
+      .filter((range) => range !== null);
     if (newRanges.length === oldRanges.length) {
       let hasDifference = false;
       for (let i = 0; i < newRanges.length; i++) {
@@ -622,7 +622,7 @@ export class NotebookCellList
           TrackedRangeStickiness.GrowsOnlyWhenTypingAfter,
         ),
       )
-      .filter((id) => id !== null) as string[];
+      .filter((id) => id !== null);
 
     this._hiddenRangeIds = hiddenAreaIds;
 

@@ -34,12 +34,7 @@ export function fetchSelectItem(direction: string): void {
     if (isStyleSheet(editor.document.languageId)) {
       updatedSelection =
         direction === "next"
-          ? nextItemStylesheet(
-              document,
-              selectionStart,
-              selectionEnd,
-              <CssNode>rootNode,
-            )
+          ? nextItemStylesheet(document, selectionStart, selectionEnd, rootNode)
           : prevItemStylesheet(
               document,
               selectionStart,

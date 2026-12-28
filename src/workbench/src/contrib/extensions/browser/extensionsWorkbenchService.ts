@@ -4636,7 +4636,7 @@ export class ExtensionsWorkbenchService
       if (!servers || servers.length) {
         if (!installable) {
           if (!gallery) {
-            const id = isString(arg) ? arg : (<IExtension>arg).identifier.id;
+            const id = isString(arg) ? arg : arg.identifier.id;
             const manifest =
               await this.extensionGalleryManifestService.getExtensionGalleryManifest();
             const reportIssueUri = manifest

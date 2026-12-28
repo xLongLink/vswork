@@ -564,7 +564,7 @@ class RequestRouter {
               requestStates[serverIndex] = RequestState.Resolved;
               const erroredRequest = requestStates.find(
                 (state) => state.type === RequestState.Type.Errored,
-              ) as RequestState.Errored | undefined;
+              );
               if (erroredRequest) {
                 // We've gone out of sync
                 this.delegate.onFatalError(command, erroredRequest.err);

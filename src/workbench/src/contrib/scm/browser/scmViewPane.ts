@@ -1502,7 +1502,7 @@ export class SCMTreeSorter implements ITreeSorter<TreeElement> {
 
     const oneName = ResourceTree.isResourceNode(one)
       ? one.name
-      : basename((one as ISCMResource).sourceUri);
+      : basename(one.sourceUri);
     const otherName = ResourceTree.isResourceNode(other)
       ? other.name
       : basename((other as ISCMResource).sourceUri);
@@ -3304,10 +3304,10 @@ export class SCMViewPane extends ViewPane {
   private getSelectedRepositories(): ISCMRepository[] {
     const focusedRepositories = this.tree
       .getFocus()
-      .filter((r) => !!r && isSCMRepository(r))! as ISCMRepository[];
+      .filter((r) => !!r && isSCMRepository(r));
     const selectedRepositories = this.tree
       .getSelection()
-      .filter((r) => !!r && isSCMRepository(r))! as ISCMRepository[];
+      .filter((r) => !!r && isSCMRepository(r));
 
     return Array.from(
       new Set<ISCMRepository>([

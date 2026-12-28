@@ -845,9 +845,9 @@ async function webviewPreloads(ctx: PreloadContext) {
       if (cellOutputContainer.contains(window.document.activeElement)) {
         return;
       }
-      let focusableElement = cellOutputContainer.querySelector(
+      let focusableElement = cellOutputContainer.querySelector<HTMLElement>(
         '[tabindex="0"], [href], button, input, option, select, textarea',
-      ) as HTMLElement | null;
+      );
       if (!focusableElement) {
         focusableElement = cellOutputContainer;
         focusableElement.tabIndex = -1;
@@ -2342,9 +2342,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           vscode.setState({ ...vscode.getState(), [id]: newState }),
         getState: <T>() => {
           const state = vscode.getState();
-          return typeof state === "object" && state
-            ? (state[id] as T)
-            : undefined;
+          return typeof state === "object" && state ? state[id] : undefined;
         },
         getRenderer: async (id: string) => {
           const renderer = renderers.getRenderer(id);

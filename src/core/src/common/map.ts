@@ -224,15 +224,15 @@ export class ResourceSet implements Set<URI> {
   }
 
   entries(): SetIterator<[URI, URI]> {
-    return this._map.entries() as unknown as SetIterator<[URI, URI]>;
+    return this._map.entries();
   }
 
   keys(): SetIterator<URI> {
-    return this._map.keys() as unknown as SetIterator<URI>;
+    return this._map.keys();
   }
 
   values(): SetIterator<URI> {
-    return this._map.keys() as unknown as SetIterator<URI>;
+    return this._map.keys();
   }
 
   [Symbol.iterator](): SetIterator<URI> {

@@ -210,7 +210,7 @@ suite("VirtualizedItemManager", () => {
       captureDisposedBinding(template),
     );
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
 
     assert.deepStrictEqual(
       {

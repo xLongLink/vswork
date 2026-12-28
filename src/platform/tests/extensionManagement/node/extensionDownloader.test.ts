@@ -243,6 +243,6 @@ suite("ExtensionDownloader Tests", () => {
       ),
       uuid: generateUuid(),
     };
-    return <IGalleryExtension>galleryExtension;
+    return galleryExtension;
   }
 });

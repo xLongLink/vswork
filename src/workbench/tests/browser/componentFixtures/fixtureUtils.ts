@@ -2182,7 +2182,7 @@ export function defineThemedFixtureGroup(
         labels: resolveLabels(options.labels),
         path: options.path,
       },
-      fixtures as ThemedFixtureGroupFixtures,
+      fixtures,
     );
   }
   return defineFixtureGroup(optionsOrFixtures as ThemedFixtureGroupFixtures);

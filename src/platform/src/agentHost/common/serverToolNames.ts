@@ -59,15 +59,9 @@ export function isRenameChatTool(toolName: string): boolean {
  */
 export const LEGACY_ARTIFACT_SERVER_TOOL_NAMES: ReadonlyMap<string, string> =
   new Map([
-    ["add_artifact", ArtifactServerToolName.AddArtifactOrReference as string],
-    [
-      "remove_artifact",
-      ArtifactServerToolName.RemoveArtifactOrReference as string,
-    ],
-    [
-      "list_artifacts",
-      ArtifactServerToolName.ListArtifactsAndReferences as string,
-    ],
+    ["add_artifact", ArtifactServerToolName.AddArtifactOrReference],
+    ["remove_artifact", ArtifactServerToolName.RemoveArtifactOrReference],
+    ["list_artifacts", ArtifactServerToolName.ListArtifactsAndReferences],
   ]);
 
 /** Names of the tools that read and operate the integrations of recorded artifacts. */

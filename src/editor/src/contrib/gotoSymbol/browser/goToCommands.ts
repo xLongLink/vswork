@@ -145,7 +145,7 @@ export abstract class SymbolNavigationAction extends EditorAction2 {
         }
       }
     }
-    return <typeof opts>result;
+    return result;
   }
 
   readonly configuration: SymbolNavigationActionConfig;

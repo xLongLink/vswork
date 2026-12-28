@@ -270,10 +270,8 @@ class RemoteAgentConnection
   end: () => Promise<void> = () => Promise.resolve();
 
   getChannel<T extends IChannel>(channelName: string): T {
-    return <T>(
-      getDelayedChannel(
-        this._getOrCreateConnection().then((c) => c.getChannel(channelName)),
-      )
+    return getDelayedChannel(
+      this._getOrCreateConnection().then((c) => c.getChannel(channelName)),
     );
   }
 

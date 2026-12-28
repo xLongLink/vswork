@@ -22,7 +22,7 @@ function testCommand(
   expectedSelections: Selection[],
 ): void {
   withTestCodeEditor(lines, {}, (editor, viewModel) => {
-    const model = editor.getModel()!;
+    const model = editor.getModel();
 
     viewModel.setSelections("tests", selections);
 

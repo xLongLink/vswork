@@ -332,9 +332,9 @@ export function registerNewChatActions() {
         // `startNewLocalSession` cancels that in-flight default resolution so
         // the local request is honored without waiting for the agent host.
         if (!context?.chatWidget) {
-          const view = (await accessor
+          const view = await accessor
             .get(IViewsService)
-            .openView(ChatViewId, true)) as ChatViewPane | null;
+            .openView<ChatViewPane>(ChatViewId, true);
           await view?.startNewLocalSession();
           view?.focusInput();
           return;

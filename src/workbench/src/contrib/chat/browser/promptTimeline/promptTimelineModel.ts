@@ -662,7 +662,7 @@ export class PromptTimelineModel extends Disposable {
     }
 
     let activeTick = ticks.find((t) =>
-      t.allRequestIds.includes(activeRequestId!),
+      t.allRequestIds.includes(activeRequestId),
     );
     if (!activeTick) {
       // The active prompt's bucket may have been sampled away; fall back to the

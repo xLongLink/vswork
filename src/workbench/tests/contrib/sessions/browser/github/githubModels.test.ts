@@ -1042,7 +1042,7 @@ suite("GitHubPullRequestCIModel", () => {
     mockFetcher = new MockCIFetcher();
     storageService = store.add(new TestStorageService());
     collection = new TestCIReferenceCollection(
-      mockFetcher as unknown as GitHubPRCIFetcher,
+      mockFetcher,
       logService,
       storageService,
     );

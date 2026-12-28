@@ -291,8 +291,8 @@ suite("CustomizationHarnessService", () => {
           CancellationToken.None,
         );
       assert.strictEqual(items?.length, 1);
-      assert.strictEqual(items![0].name, "Test Skill");
-      assert.strictEqual(items![0].type, "skill");
+      assert.strictEqual(items[0].name, "Test Skill");
+      assert.strictEqual(items[0].type, "skill");
     });
 
     test("external harness with same id as static harness replaces it", () => {

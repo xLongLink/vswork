@@ -289,7 +289,7 @@ suite("DecorationAddon", () => {
       );
     });
     test("should dispose decoration resources when the decoration is disposed", () => {
-      const marker = xterm.registerMarker(2)!;
+      const marker = xterm.registerMarker(2);
       const decoration = decorationAddon.registerCommandDecoration({
         command: "cd src",
         marker,

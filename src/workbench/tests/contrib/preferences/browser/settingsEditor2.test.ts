@@ -462,7 +462,7 @@ suite("SettingsEditor2", () => {
       editor["tocTreeModel"] = tocModel;
       tocModel.settingsTreeRoot = settingsModel.root;
       editor["searchResultModel"] = editor["createFilterModel"]();
-      const searchModel = editor["searchResultModel"]!;
+      const searchModel = editor["searchResultModel"];
       tocModel.currentSearchModel = searchModel;
       editor["renderResultCountMessages"](false);
       editor["refreshTree"]();

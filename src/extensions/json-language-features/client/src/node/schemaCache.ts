@@ -27,7 +27,7 @@ export class JSONSchemaCache {
     private readonly schemaCacheLocation: string,
     private readonly globalState: Memento,
   ) {
-    const infos = globalState.get<CacheInfo>(MEMENTO_KEY, {}) as CacheInfo;
+    const infos = globalState.get<CacheInfo>(MEMENTO_KEY, {});
     const validated: CacheInfo = {};
     for (const schemaUri in infos) {
       const { etag, fileName, updateTime } = infos[schemaUri];

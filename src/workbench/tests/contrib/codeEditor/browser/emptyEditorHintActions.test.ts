@@ -516,7 +516,7 @@ suite("EmptyTextEditorHint", () => {
           getUntitledDocumentId: (resource) => resource?.path,
         }),
       );
-      const model1 = editor.getModel()!;
+      const model1 = editor.getModel();
       const model2 = store.add(
         createTextModel(
           "",

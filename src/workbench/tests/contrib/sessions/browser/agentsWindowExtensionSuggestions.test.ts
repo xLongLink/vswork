@@ -12,7 +12,6 @@ import { TestConfigurationService } from "@vswork/platform/tests/configuration/c
 import { ILocalExtension } from "@vswork/platform/extensionManagement/common/extensionManagement.js";
 import {
   EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
-  IExtensionContributions,
   IExtensionManifest,
 } from "@vswork/platform/extensions/common/extensions.js";
 import {
@@ -47,7 +46,7 @@ function anExtension(name: string, options: ITestExtensionOptions): IExtension {
     publisher: "pub",
     version: "1.0.0",
     engines: { vscode: "*" },
-    contributes: options.contributes as IExtensionContributions,
+    contributes: options.contributes,
     capabilities:
       options.declaredAgentsWindowSupport === undefined
         ? undefined

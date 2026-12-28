@@ -24,7 +24,7 @@ export async function createExperimentationService(
     isPreRelease ? TargetPopulation.Insiders : TargetPopulation.Public,
     experimentationTelemetry,
     context.globalState,
-  ) as unknown as IExperimentationService;
+  );
   await service.initializePromise;
   await service.initialFetch;
   return service;

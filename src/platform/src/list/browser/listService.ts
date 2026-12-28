@@ -1675,7 +1675,8 @@ function workbenchTreeDataPreamble<
   disposable: IDisposable;
 } {
   const configurationService = accessor.get(IConfigurationService);
-  const contextViewService = accessor.get(IContextViewService);
+  const contextViewService: IContextViewProvider =
+    accessor.get(IContextViewService);
   const contextKeyService = accessor.get(IContextKeyService);
   const instantiationService = accessor.get(IInstantiationService);
 
@@ -1757,7 +1758,7 @@ function workbenchTreeDataPreamble<
         configurationService.getValue<"singleClick" | "doubleClick">(
           treeExpandMode,
         ) === "doubleClick",
-      contextViewProvider: contextViewService as IContextViewProvider,
+      contextViewProvider: contextViewService,
       findWidgetStyles: defaultFindWidgetStyles,
       enableStickyScroll:
         options.enableStickyScroll ??

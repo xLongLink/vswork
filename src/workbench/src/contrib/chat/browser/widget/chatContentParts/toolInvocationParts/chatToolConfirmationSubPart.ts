@@ -208,7 +208,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
       return "";
     }
     const { message, disclaimer } = state.confirmationMessages!;
-    const toolInvocation = this.toolInvocation as IChatToolInvocation;
+    const toolInvocation = this.toolInvocation;
     const inputData =
       toolInvocation.toolSpecificData?.kind === "input" &&
       toolInvocation.toolSpecificData.rawInput &&

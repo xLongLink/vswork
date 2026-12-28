@@ -347,7 +347,7 @@ export class AIFolderMatchWorkspaceRootImpl
     keepReadonly = false,
   ): void {
     const removed = [];
-    for (const match of fileMatches as ISearchTreeFileMatch[]) {
+    for (const match of fileMatches) {
       if (this._fileMatches.get(match.id())) {
         if (keepReadonly && match.hasReadonlyMatches()) {
           continue;

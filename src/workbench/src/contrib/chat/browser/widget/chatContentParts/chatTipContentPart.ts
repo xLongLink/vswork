@@ -204,7 +204,7 @@ export class ChatTipContentPart extends Disposable {
     });
     renderStore.add(markdownContent);
     if (tip.icon) {
-      const icon = $("img.chat-tip-icon") as HTMLImageElement;
+      const icon = $<HTMLImageElement>("img.chat-tip-icon");
       icon.src = FileAccess.uriToBrowserUri(tip.icon).toString(true);
       icon.alt = "";
       icon.setAttribute("aria-hidden", "true");

@@ -745,7 +745,7 @@ class CodeMain {
       logService.trace("Sending env to running instance...");
       await otherInstanceLaunchMainService.start(
         environmentMainService.args,
-        process.env as IProcessEnvironment,
+        process.env,
       );
 
       // Cleanup

@@ -278,17 +278,11 @@ suite("StoredFileWorkingCopy (with custom save)", function () {
     assert.ok(lastSaveEvent!.stat);
     assert.ok(isStoredFileWorkingCopySaveEvent(lastSaveEvent!));
     assert.strictEqual(workingCopy.model?.pushedStackElement, true);
-    assert.strictEqual(
-      (workingCopy.model as TestStoredFileWorkingCopyModelWithCustomSave)
-        .saveCounter,
-      1,
-    );
+    assert.strictEqual(workingCopy.model.saveCounter, 1);
 
     // error
     workingCopy.model?.updateContents("hello save error");
-    (
-      workingCopy.model as TestStoredFileWorkingCopyModelWithCustomSave
-    ).throwOnSave = true;
+    workingCopy.model.throwOnSave = true;
     await workingCopy.save();
 
     assert.strictEqual(saveErrorCounter, 1);
@@ -339,11 +333,7 @@ suite("StoredFileWorkingCopy (with custom save)", function () {
     assert.ok(lastSaveEvent!.stat);
     assert.ok(isStoredFileWorkingCopySaveEvent(lastSaveEvent!));
     assert.strictEqual(workingCopy.model?.pushedStackElement, true);
-    assert.strictEqual(
-      (workingCopy.model as TestStoredFileWorkingCopyModelWithCustomSave)
-        .saveCounter,
-      1,
-    );
+    assert.strictEqual(workingCopy.model.saveCounter, 1);
   });
 
   ensureNoDisposablesAreLeakedInTestSuite();

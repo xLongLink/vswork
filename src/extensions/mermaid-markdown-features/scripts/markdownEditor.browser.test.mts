@@ -100,11 +100,10 @@ it("renders diagrams at their natural size in the VS Code theme, and follows edi
       document.querySelector("style[data-theme]")!.textContent =
         `html:root { ${css} }`;
     }, themes.dark);
-    await frame.waitForFunction(
-      () =>
-        getComputedStyle(document.querySelector(".node rect")!).fill ===
-        "rgb(32, 32, 32)",
-    );
+    await frame.waitForFunction(() => {
+      const rect = document.querySelector(".node rect");
+      return rect && getComputedStyle(rect).fill === "rgb(32, 32, 32)";
+    });
     assert.equal(
       await frame.evaluate(() =>
         document.body.classList.contains("vscode-dark"),
@@ -393,9 +392,13 @@ it("renders diagrams at their natural size in the VS Code theme, and follows edi
         const path = document.querySelector<SVGPathElement>(
           `.edgePaths path[id$="-${id}"]`,
         )!;
+        const matrix = path.getScreenCTM();
+        if (!matrix) {
+          throw new Error(`Missing screen transform for ${id}`);
+        }
         return path
           .getPointAtLength(atEnd ? path.getTotalLength() : 0)
-          .matrixTransform(path.getScreenCTM()!);
+          .matrixTransform(matrix);
       };
       return {
         incomingEndsOutside: endpoint("L_A_S_0", true).x <= box.left + 0.5,

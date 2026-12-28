@@ -1153,7 +1153,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
     if (pathsEqual) {
       let hasMatch = false;
       for (let i = 0; i < this.filePickBox.items.length; i++) {
-        const item = <FileQuickPickItem>this.filePickBox.items[i];
+        const item = this.filePickBox.items[i];
         if (this.setAutoComplete(value, inputBasename, item)) {
           hasMatch = true;
           break;

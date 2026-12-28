@@ -509,7 +509,7 @@ suite("Files - TextFileEditorModel", () => {
     disposables.add(
       accessor.workingCopyService.onDidRegister((e) => {
         if (isEqual(e.resource, model.resource)) {
-          void deferredPromise.complete(model as TextFileEditorModel);
+          void deferredPromise.complete(model);
         }
       }),
     );

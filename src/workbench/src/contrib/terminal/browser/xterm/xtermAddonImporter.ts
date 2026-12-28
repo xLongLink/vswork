@@ -121,6 +121,6 @@ export class XtermAddonImporter {
       }
       importedAddons.set(name, addon);
     }
-    return addon as IXtermAddonNameToCtor[T];
+    return addon;
   }
 }

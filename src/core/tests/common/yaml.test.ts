@@ -39,7 +39,7 @@ function assertScalar(
 ): void {
   assert.ok(node, "Expected a node but got undefined");
   assert.strictEqual(node.type, "scalar");
-  const scalar = node as YamlScalarNode;
+  const scalar = node;
   assert.strictEqual(scalar.value, expected.value);
   if (expected.format !== undefined) {
     assert.strictEqual(scalar.format, expected.format);
@@ -59,7 +59,7 @@ function assertMap(
 ): YamlMapNode {
   assert.ok(node, "Expected a node but got undefined");
   assert.strictEqual(node.type, "map", `Expected map but got ${node.type}`);
-  const map = node as YamlMapNode;
+  const map = node;
   assert.strictEqual(
     map.properties.length,
     expectedKeyCount,
@@ -79,7 +79,7 @@ function assertSequence(
     "sequence",
     `Expected sequence but got ${node.type}`,
   );
-  const seq = node as YamlSequenceNode;
+  const seq = node;
   assert.strictEqual(
     seq.items.length,
     expectedItemCount,

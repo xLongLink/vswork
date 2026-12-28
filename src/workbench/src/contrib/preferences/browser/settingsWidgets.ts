@@ -1763,7 +1763,7 @@ export class ObjectSettingCheckboxWidget extends AbstractListSettingWidget<IBool
       ? `${item.keyDescription} (${item.key.data})`
       : item.key.data;
     const { element, widget: checkbox } = this.renderEditWidget(
-      (changedItem.value as IObjectBoolData).data,
+      changedItem.value.data,
       checkboxDescription,
       onValueChange,
     );

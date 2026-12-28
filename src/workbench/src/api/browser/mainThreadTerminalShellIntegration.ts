@@ -101,9 +101,7 @@ export class MainThreadTerminalShellIntegration
     this._store.add(
       envChangeEvent.event((e) => {
         if (e.data.value && typeof e.data.value === "object") {
-          const envValue = e.data.value as {
-            [key: string]: string | undefined;
-          };
+          const envValue = e.data.value;
 
           // Extract keys and values
           const keysArr = Object.keys(envValue);

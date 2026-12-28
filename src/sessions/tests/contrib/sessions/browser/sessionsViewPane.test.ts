@@ -300,10 +300,7 @@ suite("Sessions - SessionsViewPane", () => {
       _globalToolbarContainer: { style: { display: "" } },
       _setVisible: () => {},
     };
-    const setSession = SessionViewFloatingToolbar.prototype.setSession as (
-      this: typeof host,
-      session: ISession | undefined,
-    ) => void;
+    const setSession = SessionViewFloatingToolbar.prototype.setSession;
     const contexts: Array<string | undefined> = [];
     for (const resource of [
       URI.parse("agent-host-copilot:/draft"),
@@ -881,10 +878,7 @@ suite("Sessions - SessionsViewPane", () => {
       },
       updateHeaderLayout: () => {},
     });
-    const setGrouping = SessionsView.prototype.setGrouping as (
-      this: ReturnType<typeof createHost>,
-      grouping: SessionsGrouping,
-    ) => void;
+    const setGrouping = SessionsView.prototype.setGrouping;
     const saved = () =>
       storageService.get("sessionsViewPane.grouping", StorageScope.PROFILE);
 
@@ -2230,10 +2224,7 @@ suite("Sessions - SessionsViewPane", () => {
         updateHeaderLayout: () => {},
       };
       const initial = host.grouping;
-      const setGrouping = SessionsView.prototype.setGrouping as (
-        this: typeof host,
-        grouping: SessionsGrouping,
-      ) => void;
+      const setGrouping = SessionsView.prototype.setGrouping;
       setGrouping.call(host, initial);
       await configurationService.setUserConfiguration(
         SESSIONS_LIST_INBOX_ENABLED_SETTING,
@@ -2488,9 +2479,7 @@ suite("Sessions - SessionsViewPane", () => {
       SessionsView.prototype,
       "layoutSidebarSplitView",
     ) as (this: typeof host) => void;
-    const focusCustomizations = SessionsView.prototype.focusCustomizations as (
-      this: typeof host,
-    ) => void;
+    const focusCustomizations = SessionsView.prototype.focusCustomizations;
     const snapshot = () => ({
       panes: splitView.length,
       sessionsHeight: splitView.getViewSize(0),

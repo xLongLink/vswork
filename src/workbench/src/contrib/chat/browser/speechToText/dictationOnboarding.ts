@@ -867,7 +867,7 @@ export class DictationOnboardingBanner
                 index === "0" ? "openSettings" : "openInstructions",
               );
               this.commandService
-                .executeCommand(commandId as string, ...args)
+                .executeCommand(commandId, ...args)
                 .catch((error) =>
                   this.logService.error(
                     `[chat-stt] failed to open dictation customization: ${error}`,

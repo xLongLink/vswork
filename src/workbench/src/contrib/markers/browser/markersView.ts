@@ -42,7 +42,6 @@ import { ResourceMap } from "@vswork/core/common/map.js";
 import { deepClone } from "@vswork/core/common/objects.js";
 import { hasKey, isDefined } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import { localize } from "@vswork/core/nls.js";
 import { MenuId } from "@vswork/platform/actions/common/actions.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -516,7 +515,7 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
           if (editor && preserveFocus) {
             this.rangeHighlightDecorations.highlightRange(
               { resource, range: selection },
-              <ICodeEditor>editor.getControl(),
+              editor.getControl(),
             );
           } else {
             this.rangeHighlightDecorations.removeHighlightRange();
@@ -1498,7 +1497,7 @@ class MarkersTree
     const selectedElement = this.getSelection();
     if (selectedElement && selectedElement.length > 0) {
       if (selectedElement[0] instanceof Marker) {
-        if (resource.has((<Marker>selectedElement[0]).marker.resource)) {
+        if (resource.has(selectedElement[0].marker.resource)) {
           return true;
         }
       }

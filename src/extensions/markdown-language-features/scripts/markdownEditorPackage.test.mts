@@ -113,7 +113,7 @@ test("Markdown editor package selection without dependency links", async (t) => 
           assert.equal((await lstat(directory)).isSymbolicLink(), false);
           assert.equal(
             fileURLToPath(selected.commandsUrl),
-            join(selected.directory!, "lib", "actions.js"),
+            join(selected.directory, "lib", "actions.js"),
           );
           const entry = join(root, "entry.js");
           const bundle = (contents: string) =>
@@ -121,7 +121,7 @@ test("Markdown editor package selection without dependency links", async (t) => 
               entrypoints: [entry],
               files: { [entry]: contents },
               target: "browser",
-              plugins: [markdownEditorOverridePlugin(selected.directory!)],
+              plugins: [markdownEditorOverridePlugin(selected.directory)],
             });
           const build = await bundle(
             `export { source } from '@vscode/markdown-editor'; import '@vscode/markdown-editor/theme.css';`,

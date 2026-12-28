@@ -207,7 +207,7 @@ suite("ColorDetector", () => {
         ]);
 
         const visibleColorDecorations = editor
-          .getModel()!
+          .getModel()
           .getAllDecorations()
           .filter(
             (decoration) =>

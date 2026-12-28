@@ -363,7 +363,7 @@ export class RemoteTunnelWorkbenchContribution
         }
         const { hostName, timeStamp } = message as UsedOnHostMessage;
         if (
-          !isString(hostName)! ||
+          !isString(hostName) ||
           !isNumber(timeStamp) ||
           new Date().getTime() > timeStamp + REMOTE_TUNNEL_EXTENSION_TIMEOUT
         ) {

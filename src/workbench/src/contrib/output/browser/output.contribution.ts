@@ -916,12 +916,9 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
                   ),
                 );
               }
-              entry = <IQuickPickItem | undefined>await quickInputService.pick(
-                entries,
-                {
-                  placeHolder: nls.localize("selectlogFile", "Select Log File"),
-                },
-              );
+              entry = await quickInputService.pick(entries, {
+                placeHolder: nls.localize("selectlogFile", "Select Log File"),
+              });
             }
             if (entry?.id) {
               const channel = outputService.getChannel(entry.id);

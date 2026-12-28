@@ -15,7 +15,6 @@ import {
   IChatQuestion,
   IChatQuestionAnswers,
   IChatQuestionAnswerValue,
-  IChatMultiSelectAnswer,
   IChatService,
   IChatSingleSelectAnswer,
   IChatToolInvocation,
@@ -676,8 +675,7 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
         typeof answer === "object" &&
         hasKey(answer, { selectedValues: true })
       ) {
-        const { selectedValues, freeformValue } =
-          answer as IChatMultiSelectAnswer;
+        const { selectedValues, freeformValue } = answer;
         result.answers[question.header] = {
           selected: selectedValues,
           freeText: freeformValue ?? null,

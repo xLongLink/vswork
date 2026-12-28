@@ -283,8 +283,8 @@ export class SessionInputBannerWidget extends Disposable {
     if (banner.dismiss && banner.dismissTooltip) {
       const dismiss = dom.append(
         this.domNode,
-        dom.$("button.session-input-banner-dismiss"),
-      ) as HTMLButtonElement;
+        dom.$<HTMLButtonElement>("button.session-input-banner-dismiss"),
+      );
       this._dismissButton = dismiss;
       dismiss.type = "button";
       dismiss.setAttribute("aria-label", banner.dismissTooltip);

@@ -81,7 +81,7 @@ suite("SnippetController", () => {
     );
 
     withTestCodeEditor(lines, { serviceCollection }, (editor) => {
-      editor.getModel()!.updateOptions({
+      editor.getModel().updateOptions({
         insertSpaces: false,
       });
       const snippetController = editor.registerAndInstantiateContribution(
@@ -106,53 +106,53 @@ suite("SnippetController", () => {
 
       snippetController.insert(template);
       assert.strictEqual(
-        editor.getModel()!.getLineContent(4),
+        editor.getModel().getLineContent(4),
         "\tfor (var index; index < array.length; index++) {",
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(5),
+        editor.getModel().getLineContent(5),
         "\t\tvar element = array[index];",
       );
-      assert.strictEqual(editor.getModel()!.getLineContent(6), "\t\t");
-      assert.strictEqual(editor.getModel()!.getLineContent(7), "\t}");
+      assert.strictEqual(editor.getModel().getLineContent(6), "\t\t");
+      assert.strictEqual(editor.getModel().getLineContent(7), "\t}");
 
       editor.trigger("test", "type", { text: "i" });
       assert.strictEqual(
-        editor.getModel()!.getLineContent(4),
+        editor.getModel().getLineContent(4),
         "\tfor (var i; i < array.length; i++) {",
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(5),
+        editor.getModel().getLineContent(5),
         "\t\tvar element = array[i];",
       );
-      assert.strictEqual(editor.getModel()!.getLineContent(6), "\t\t");
-      assert.strictEqual(editor.getModel()!.getLineContent(7), "\t}");
+      assert.strictEqual(editor.getModel().getLineContent(6), "\t\t");
+      assert.strictEqual(editor.getModel().getLineContent(7), "\t}");
 
       snippetController.next();
       editor.trigger("test", "type", { text: "arr" });
       assert.strictEqual(
-        editor.getModel()!.getLineContent(4),
+        editor.getModel().getLineContent(4),
         "\tfor (var i; i < arr.length; i++) {",
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(5),
+        editor.getModel().getLineContent(5),
         "\t\tvar element = arr[i];",
       );
-      assert.strictEqual(editor.getModel()!.getLineContent(6), "\t\t");
-      assert.strictEqual(editor.getModel()!.getLineContent(7), "\t}");
+      assert.strictEqual(editor.getModel().getLineContent(6), "\t\t");
+      assert.strictEqual(editor.getModel().getLineContent(7), "\t}");
 
       snippetController.prev();
       editor.trigger("test", "type", { text: "j" });
       assert.strictEqual(
-        editor.getModel()!.getLineContent(4),
+        editor.getModel().getLineContent(4),
         "\tfor (var j; j < arr.length; j++) {",
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(5),
+        editor.getModel().getLineContent(5),
         "\t\tvar element = arr[j];",
       );
-      assert.strictEqual(editor.getModel()!.getLineContent(6), "\t\t");
-      assert.strictEqual(editor.getModel()!.getLineContent(7), "\t}");
+      assert.strictEqual(editor.getModel().getLineContent(6), "\t\t");
+      assert.strictEqual(editor.getModel().getLineContent(7), "\t}");
 
       snippetController.next();
       snippetController.next();
@@ -166,15 +166,15 @@ suite("SnippetController", () => {
 
       snippetController.insert(template);
       assert.strictEqual(
-        editor.getModel()!.getLineContent(4),
+        editor.getModel().getLineContent(4),
         "\tfor (var index; index < array.length; index++) {",
       );
       assert.strictEqual(
-        editor.getModel()!.getLineContent(5),
+        editor.getModel().getLineContent(5),
         "\t\tvar element = array[index];",
       );
-      assert.strictEqual(editor.getModel()!.getLineContent(6), "\t\t");
-      assert.strictEqual(editor.getModel()!.getLineContent(7), "\t}");
+      assert.strictEqual(editor.getModel().getLineContent(6), "\t\t");
+      assert.strictEqual(editor.getModel().getLineContent(7), "\t}");
 
       snippetController.cancel();
       assert.deepStrictEqual(editor.getPosition(), new Position(4, 16));
@@ -254,7 +254,7 @@ suite("SnippetController", () => {
       editor.setPosition({ lineNumber: 4, column: 2 });
       snippetController.insert(codeSnippet);
 
-      editor.getModel()!.setValue("goodbye");
+      editor.getModel().setValue("goodbye");
 
       assert.strictEqual(snippetController.isInSnippetMode(), false);
     });
@@ -265,7 +265,7 @@ suite("SnippetController", () => {
       editor.setPosition({ lineNumber: 4, column: 2 });
       snippetController.insert(codeSnippet);
 
-      Promise.resolve(editor.getModel()!.undo()).catch(onUnexpectedError);
+      Promise.resolve(editor.getModel().undo()).catch(onUnexpectedError);
 
       assert.strictEqual(snippetController.isInSnippetMode(), false);
     });
@@ -314,8 +314,8 @@ suite("SnippetController", () => {
       codeSnippet = "foo$0";
       snippetController.insert(codeSnippet);
 
-      assert.strictEqual(editor.getSelections()!.length, 2);
-      const [first, second] = editor.getSelections()!;
+      assert.strictEqual(editor.getSelections().length, 2);
+      const [first, second] = editor.getSelections();
       assert.ok(
         first.equalsRange({
           startLineNumber: 1,
@@ -345,8 +345,8 @@ suite("SnippetController", () => {
       codeSnippet = "foo$0bar";
       snippetController.insert(codeSnippet);
 
-      assert.strictEqual(editor.getSelections()!.length, 2);
-      const [first, second] = editor.getSelections()!;
+      assert.strictEqual(editor.getSelections().length, 2);
+      const [first, second] = editor.getSelections();
       assert.ok(
         first.equalsRange({
           startLineNumber: 1,
@@ -376,8 +376,8 @@ suite("SnippetController", () => {
       codeSnippet = "foo$0bar";
       snippetController.insert(codeSnippet);
 
-      assert.strictEqual(editor.getSelections()!.length, 2);
-      const [first, second] = editor.getSelections()!;
+      assert.strictEqual(editor.getSelections().length, 2);
+      const [first, second] = editor.getSelections();
       assert.ok(
         first.equalsRange({
           startLineNumber: 1,
@@ -407,8 +407,8 @@ suite("SnippetController", () => {
       codeSnippet = "foo\n$0\nbar";
       snippetController.insert(codeSnippet);
 
-      assert.strictEqual(editor.getSelections()!.length, 2);
-      const [first, second] = editor.getSelections()!;
+      assert.strictEqual(editor.getSelections().length, 2);
+      const [first, second] = editor.getSelections();
       assert.ok(
         first.equalsRange({
           startLineNumber: 2,
@@ -438,8 +438,8 @@ suite("SnippetController", () => {
       codeSnippet = "foo\n$0\nbar";
       snippetController.insert(codeSnippet);
 
-      assert.strictEqual(editor.getSelections()!.length, 2);
-      const [first, second] = editor.getSelections()!;
+      assert.strictEqual(editor.getSelections().length, 2);
+      const [first, second] = editor.getSelections();
       assert.ok(
         first.equalsRange({
           startLineNumber: 2,
@@ -466,9 +466,9 @@ suite("SnippetController", () => {
       codeSnippet = "xo$0r";
       snippetController.insert(codeSnippet, { overwriteBefore: 1 });
 
-      assert.strictEqual(editor.getSelections()!.length, 1);
+      assert.strictEqual(editor.getSelections().length, 1);
       assert.ok(
-        editor.getSelection()!.equalsRange({
+        editor.getSelection().equalsRange({
           startLineNumber: 2,
           startColumn: 8,
           endColumn: 8,
@@ -486,9 +486,9 @@ suite("SnippetController", () => {
         codeSnippet = "{{% url_**$1** %}}";
         controller.insert(codeSnippet, { overwriteBefore: 2 });
 
-        assert.strictEqual(editor.getSelections()!.length, 1);
+        assert.strictEqual(editor.getSelections().length, 1);
         assert.ok(
-          editor.getSelection()!.equalsRange({
+          editor.getSelection().equalsRange({
             startLineNumber: 1,
             startColumn: 27,
             endLineNumber: 1,
@@ -496,7 +496,7 @@ suite("SnippetController", () => {
           }),
         );
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "example example {{% url_**** %}}",
         );
       },
@@ -511,18 +511,18 @@ suite("SnippetController", () => {
 
         controller.insert(codeSnippet, { overwriteBefore: 2 });
 
-        assert.strictEqual(editor.getSelections()!.length, 1);
+        assert.strictEqual(editor.getSelections().length, 1);
         assert.ok(
-          editor.getSelection()!.equalsRange({
+          editor.getSelection().equalsRange({
             startLineNumber: 2,
             startColumn: 2,
             endLineNumber: 2,
             endColumn: 2,
           }),
-          editor.getSelection()!.toString(),
+          editor.getSelection().toString(),
         );
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "afterEach((done) => {\n\ttest\n});",
         );
       },
@@ -537,18 +537,18 @@ suite("SnippetController", () => {
 
         controller.insert(codeSnippet, { overwriteBefore: 2 });
 
-        assert.strictEqual(editor.getSelections()!.length, 1);
+        assert.strictEqual(editor.getSelections().length, 1);
         assert.ok(
-          editor.getSelection()!.equalsRange({
+          editor.getSelection().equalsRange({
             startLineNumber: 2,
             startColumn: 1,
             endLineNumber: 2,
             endColumn: 1,
           }),
-          editor.getSelection()!.toString(),
+          editor.getSelection().toString(),
         );
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "afterEach((done) => {\n\ttest\n});",
         );
       },
@@ -563,16 +563,16 @@ suite("SnippetController", () => {
 
         controller.insert(codeSnippet, { overwriteBefore: 8 });
 
-        assert.strictEqual(editor.getModel()!.getValue(), "after");
-        assert.strictEqual(editor.getSelections()!.length, 1);
+        assert.strictEqual(editor.getModel().getValue(), "after");
+        assert.strictEqual(editor.getSelections().length, 1);
         assert.ok(
-          editor.getSelection()!.equalsRange({
+          editor.getSelection().equalsRange({
             startLineNumber: 1,
             startColumn: 4,
             endLineNumber: 1,
             endColumn: 4,
           }),
-          editor.getSelection()!.toString(),
+          editor.getSelection().toString(),
         );
       },
       ["afterone"],
@@ -591,8 +591,8 @@ suite("SnippetController", () => {
 
         controller.insert(codeSnippet, { overwriteBefore: 2 });
 
-        assert.strictEqual(editor.getSelections()!.length, 2);
-        const [first, second] = editor.getSelections()!;
+        assert.strictEqual(editor.getSelections().length, 2);
+        const [first, second] = editor.getSelections();
 
         assert.ok(
           first.equalsRange({
@@ -626,8 +626,8 @@ suite("SnippetController", () => {
 
         controller.insert(codeSnippet, { overwriteBefore: 2 });
 
-        assert.strictEqual(editor.getSelections()!.length, 1);
-        const [first] = editor.getSelections()!;
+        assert.strictEqual(editor.getSelections().length, 1);
+        const [first] = editor.getSelections();
 
         assert.ok(
           first.equalsRange({
@@ -653,7 +653,7 @@ suite("SnippetController", () => {
         controller.insert(codeSnippet, { overwriteBefore: 2 });
 
         assert.ok(
-          editor.getSelection()!.equalsRange({
+          editor.getSelection().equalsRange({
             startLineNumber: 1,
             startColumn: 10,
             endLineNumber: 1,
@@ -675,7 +675,7 @@ suite("SnippetController", () => {
 
         codeSnippet = "_foo";
         controller.insert(codeSnippet, { overwriteBefore: 1 });
-        assert.strictEqual(editor.getModel()!.getValue(), "this._foo\nabc_foo");
+        assert.strictEqual(editor.getModel().getValue(), "this._foo\nabc_foo");
       },
       ["this._", "abc"],
     );
@@ -689,7 +689,7 @@ suite("SnippetController", () => {
 
         codeSnippet = "XX";
         controller.insert(codeSnippet, { overwriteBefore: 1 });
-        assert.strictEqual(editor.getModel()!.getValue(), "this.XX\nabcXX");
+        assert.strictEqual(editor.getModel().getValue(), "this.XX\nabcXX");
       },
       ["this._", "abc"],
     );
@@ -705,7 +705,7 @@ suite("SnippetController", () => {
         codeSnippet = "_foo";
         controller.insert(codeSnippet, { overwriteBefore: 1 });
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "this._foo\nabc_foo\ndef_foo",
         );
       },
@@ -723,7 +723,7 @@ suite("SnippetController", () => {
         codeSnippet = "._foo";
         controller.insert(codeSnippet, { overwriteBefore: 2 });
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "this._foo\nabc._foo\ndef._foo",
         );
       },
@@ -741,7 +741,7 @@ suite("SnippetController", () => {
         codeSnippet = "._foo";
         controller.insert(codeSnippet, { overwriteBefore: 2 });
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "this._foo\nabc._foo\ndef._foo",
         );
       },
@@ -759,7 +759,7 @@ suite("SnippetController", () => {
         codeSnippet = "._foo";
         controller.insert(codeSnippet, { overwriteBefore: 2 });
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "this._._foo\na._foo\ndef._._foo",
         );
       },
@@ -778,7 +778,7 @@ suite("SnippetController", () => {
         codeSnippet = "document";
         controller.insert(codeSnippet, { overwriteBefore: 3 });
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "{document}\n{document && true}",
         );
       },
@@ -794,7 +794,7 @@ suite("SnippetController", () => {
         codeSnippet = "for (var ${1:i}=0; ${1:i}<len; ${1:i}++) { $0 }";
         controller.insert(codeSnippet);
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "for (var i=0; i<len; i++) {  }for (var i=0; i<len; i++) {  }",
         );
       },
@@ -808,7 +808,7 @@ suite("SnippetController", () => {
         codeSnippet = "for (let ${1:i}=0; ${1:i}<len; ${1:i}++) { $0 }";
         controller.insert(codeSnippet);
         assert.strictEqual(
-          editor.getModel()!.getValue(),
+          editor.getModel().getValue(),
           "for (let i=0; i<len; i++) {  }for (var i=0; i<len; i++) {  }",
         );
       },

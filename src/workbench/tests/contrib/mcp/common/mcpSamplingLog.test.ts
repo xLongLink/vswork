@@ -59,10 +59,7 @@ suite("MCP - Sampling Log", () => {
     // storage.testEmitWillSaveState(WillSaveStateReason.NONE);
     await storage.flush();
     assert.deepStrictEqual(
-      storage.getObject(
-        "mcp.sampling.logs",
-        StorageScope.APPLICATION,
-      ) as unknown,
+      storage.getObject("mcp.sampling.logs", StorageScope.APPLICATION),
       [
         [
           "testServer",

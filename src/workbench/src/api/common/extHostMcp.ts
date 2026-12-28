@@ -622,9 +622,7 @@ export class McpHTTPHandle extends Disposable {
     message: string,
     sessionId: string | undefined,
   ) {
-    const asBytes = new TextEncoder().encode(
-      message,
-    ) as Uint8Array<ArrayBuffer>;
+    const asBytes = new TextEncoder().encode(message);
     const transportHeaders = {
       "Content-Type": "application/json",
       Accept: "text/event-stream, application/json",
@@ -933,9 +931,7 @@ export class McpHTTPHandle extends Disposable {
    * is otherwise received in {@link _attachSSE}'s loop.
    */
   private async _sendLegacySSE(url: string, message: string) {
-    const asBytes = new TextEncoder().encode(
-      message,
-    ) as Uint8Array<ArrayBuffer>;
+    const asBytes = new TextEncoder().encode(message);
     const transportHeaders = { "Content-Type": "application/json" };
     const headers: Record<string, string> = {
       ...Object.fromEntries(this._launch.headers),
@@ -1514,7 +1510,7 @@ export async function createAuthMetadata(
       resourceMetadataChallenge,
       {
         sameOriginHeaders,
-        fetch: (url, init) => fetch(url, init as MinimalRequestInit),
+        fetch: (url, init) => fetch(url, init),
       },
     );
     for (const err of errors) {
@@ -1569,7 +1565,7 @@ export async function createAuthMetadata(
     const { metadata, discoveryUrl, errors } =
       await fetchAuthorizationServerMetadata(serverMetadataUrl, {
         additionalHeaders,
-        fetch: (url, init) => fetch(url, init as MinimalRequestInit),
+        fetch: (url, init) => fetch(url, init),
       });
     for (const err of errors) {
       log(

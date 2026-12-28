@@ -264,7 +264,7 @@ function aGalleryExtension(
     ),
     uuid: uuid.generateUuid(),
   };
-  return <IGalleryExtension>galleryExtension;
+  return galleryExtension;
 }
 
 suite("ExtensionRecommendationsService Test", () => {

@@ -35,8 +35,7 @@ suite("ManageTodoListTool Schema", () => {
     const schema = toolData.inputSchema;
     const todolistItems = schema?.properties?.todoList?.items as
       IJSONSchema | undefined;
-    const properties = todolistItems?.properties as
-      Record<string, IJSONSchema> | undefined;
+    const properties = todolistItems?.properties;
     const required = todolistItems?.required;
 
     assert.ok(properties, "Schema properties should be defined");

@@ -404,8 +404,8 @@ export class ImageCarouselEditor
       captionSeparator: elements.captionSeparator,
       counter: elements.counter,
       ariaStatus: elements.ariaStatus,
-      prevBtn: elements.prevBtn as HTMLButtonElement,
-      nextBtn: elements.nextBtn as HTMLButtonElement,
+      prevBtn: elements.prevBtn,
+      nextBtn: elements.nextBtn,
       sectionsContainer: elements.sectionsContainer,
     };
 

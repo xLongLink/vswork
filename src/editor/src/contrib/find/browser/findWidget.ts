@@ -1179,7 +1179,7 @@ export class FindWidget
         .filter((element) => !!element);
 
       if (selections.length) {
-        this._state.change({ searchScope: selections as Range[] }, true);
+        this._state.change({ searchScope: selections }, true);
       }
     }
   }
@@ -1522,7 +1522,7 @@ export class FindWidget
               .filter((element): element is Selection => !!element);
 
             if (selections.length) {
-              this._state.change({ searchScope: selections as Range[] }, true);
+              this._state.change({ searchScope: selections }, true);
             }
           }
         } else {

@@ -346,7 +346,7 @@ export class InlineEditsLongDistanceHint
             editorTrueContentRight,
             continousLineRange.top - editorScrollTop,
           ),
-          placementContext.availableSpaceSizes as Size2D[],
+          placementContext.availableSpaceSizes,
           "right",
         );
         debugView(

@@ -11,7 +11,7 @@ import { toggleComment as toggleCommentImpl } from "../toggleComment";
 function toggleComment(): Thenable<boolean> {
   const result = toggleCommentImpl();
   assert.ok(result);
-  return result!;
+  return result;
 }
 
 suite("Tests for Toggle Comment action from Emmet (HTML)", () => {

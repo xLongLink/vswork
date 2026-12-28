@@ -832,7 +832,7 @@ suite("MultiEditorTabsControl", () => {
       ["ltr", "rtl"].map((direction) => ({ activeIndex, direction })),
     )) {
       group.closest<HTMLElement>(".monaco-workbench")!.dir = direction;
-      model.setActive(model.getEditorByIndex(activeIndex)!);
+      model.setActive(model.getEditorByIndex(activeIndex));
       control.setActive(true);
       control.openEditor(model.activeEditor!);
       for (const width of [500, 300, 500]) {
@@ -4974,7 +4974,7 @@ suite("MultiEditorTabsControl", () => {
       const edge = activeTab.querySelector<HTMLElement>(".tab-connected-edge")!;
       results.push({
         clampedBeforeLayout,
-        activeIndex: model.indexOf(model.activeEditor!),
+        activeIndex: model.indexOf(model.activeEditor),
         scrolledToEnd: tabs.scrollLeft === tabs.scrollWidth - tabs.clientWidth,
         fillLeft:
           fill.getBoundingClientRect().left -

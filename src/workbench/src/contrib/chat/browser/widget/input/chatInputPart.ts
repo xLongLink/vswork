@@ -5213,7 +5213,7 @@ export class ChatInputPart
       const normalizedOptionId = currentOptionValue.trim();
       return optionGroup.items.find((m) => m.id === normalizedOptionId);
     } else {
-      return currentOptionValue as IChatSessionProviderOptionItem;
+      return currentOptionValue;
     }
   }
 

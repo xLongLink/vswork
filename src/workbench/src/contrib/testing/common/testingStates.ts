@@ -37,7 +37,7 @@ export const isStateWithResult = (s: TestResultState) =>
 export const stateNodes: { [K in TestResultState]: TreeStateNode } = mapValues(
   statePriority,
   (priority, stateStr): TreeStateNode => {
-    const state = Number(stateStr) as TestResultState;
+    const state = Number(stateStr);
     return { statusNode: true, state, priority };
   },
 );
@@ -69,7 +69,7 @@ export const maxPriority = (...states: TestResultState[]) => {
 };
 
 export const statesInOrder = Object.keys(statePriority)
-  .map((s) => Number(s) as TestResultState)
+  .map<TestResultState>((s) => Number(s))
   .sort(cmpPriority);
 
 /**

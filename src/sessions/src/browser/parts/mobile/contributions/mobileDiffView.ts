@@ -160,8 +160,10 @@ export class MobileDiffView extends Disposable {
 
     const backBtn = DOM.append(
       header,
-      $("button.mobile-overlay-back-btn", { type: "button" }),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.mobile-overlay-back-btn", {
+        type: "button",
+      }),
+    );
     backBtn.setAttribute("aria-label", localize("diffView.back", "Back"));
     DOM.append(backBtn, $("span")).classList.add(
       ...ThemeIcon.asClassNameArray(Codicon.chevronLeft),
@@ -188,8 +190,10 @@ export class MobileDiffView extends Disposable {
     const nav = DOM.append(header, $("div.mobile-diff-nav"));
     this.prevBtn = DOM.append(
       nav,
-      $("button.mobile-diff-nav-btn.prev", { type: "button" }),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.mobile-diff-nav-btn.prev", {
+        type: "button",
+      }),
+    );
     this.prevBtn.setAttribute(
       "aria-label",
       localize("diffView.prevFile", "Previous file"),
@@ -200,8 +204,10 @@ export class MobileDiffView extends Disposable {
     this.positionEl = DOM.append(nav, $("span.mobile-diff-nav-position"));
     this.nextBtn = DOM.append(
       nav,
-      $("button.mobile-diff-nav-btn.next", { type: "button" }),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.mobile-diff-nav-btn.next", {
+        type: "button",
+      }),
+    );
     this.nextBtn.setAttribute(
       "aria-label",
       localize("diffView.nextFile", "Next file"),

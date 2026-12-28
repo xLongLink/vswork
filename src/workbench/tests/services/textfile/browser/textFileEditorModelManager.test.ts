@@ -596,7 +596,7 @@ suite("Files - TextFileEditorModelManager", () => {
       createTextBufferFactory("make dirty"),
     );
 
-    const canDisposePromise = manager.canDispose(model as TextFileEditorModel);
+    const canDisposePromise = manager.canDispose(model);
     assert.ok(canDisposePromise instanceof Promise);
 
     let canDispose = false;
@@ -611,7 +611,7 @@ suite("Files - TextFileEditorModelManager", () => {
 
     assert.strictEqual(canDispose, true);
 
-    const canDispose2 = manager.canDispose(model as TextFileEditorModel);
+    const canDispose2 = manager.canDispose(model);
     assert.strictEqual(canDispose2, true);
   });
 

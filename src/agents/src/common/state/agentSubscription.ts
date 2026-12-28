@@ -427,11 +427,7 @@ export class SessionStateSubscription extends BaseAgentSubscription<SessionState
     // Apply on top of current optimistic
     const base = this._optimisticState ?? this.verifiedValue;
     if (base) {
-      this._optimisticState = sessionReducer(
-        base,
-        action as IProtocolSessionAction,
-        this._log,
-      );
+      this._optimisticState = sessionReducer(base, action, this._log);
       this._onDidChange.fire(this._optimisticState);
     }
     return clientSeq;
@@ -508,11 +504,7 @@ export class SessionStateSubscription extends BaseAgentSubscription<SessionState
 
     let state = confirmed;
     for (const pending of this._pendingActions) {
-      state = sessionReducer(
-        state,
-        pending.action as IProtocolSessionAction,
-        this._log,
-      );
+      state = sessionReducer(state, pending.action, this._log);
     }
     this._optimisticState = state;
     this._onDidChange.fire(state);
@@ -616,11 +608,7 @@ export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
     this._pendingActions.push({ clientSeq, action, previousTurnId });
     const base = this._optimisticState ?? this.verifiedValue;
     if (base) {
-      this._optimisticState = chatReducer(
-        base,
-        action as IProtocolChatAction,
-        this._log,
-      );
+      this._optimisticState = chatReducer(base, action, this._log);
       this._onDidChange.fire(this._optimisticState);
     }
     return clientSeq;
@@ -778,11 +766,7 @@ export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
     }
     let state = confirmed;
     for (const pending of this._pendingActions) {
-      state = chatReducer(
-        state,
-        pending.action as IProtocolChatAction,
-        this._log,
-      );
+      state = chatReducer(state, pending.action, this._log);
     }
     this._optimisticState = state;
     this._onDidChange.fire(state);

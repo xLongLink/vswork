@@ -187,14 +187,14 @@ export class MobileQuickInputService extends QuickInputService {
         }
         const input = dom.append(
           body,
-          $("input.mobile-quick-input-field", {
+          $<HTMLInputElement>("input.mobile-quick-input-field", {
             type: options.password ? "password" : "text",
             autocomplete: "off",
             autocapitalize: "off",
             autocorrect: "off",
             spellcheck: "false",
           }),
-        ) as HTMLInputElement;
+        );
         input.placeholder = options.placeHolder ?? "";
         input.value = options.value ?? "";
         if (options.valueSelection) {
@@ -209,8 +209,10 @@ export class MobileQuickInputService extends QuickInputService {
         );
         const submit = dom.append(
           body,
-          $("button.mobile-quick-input-submit", { type: "button" }),
-        ) as HTMLButtonElement;
+          $<HTMLButtonElement>("button.mobile-quick-input-submit", {
+            type: "button",
+          }),
+        );
         submit.textContent = localize("mobileQuickInput.ok", "OK");
 
         let validationGeneration = 0;

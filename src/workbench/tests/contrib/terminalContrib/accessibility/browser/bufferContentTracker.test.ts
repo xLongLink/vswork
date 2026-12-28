@@ -98,7 +98,7 @@ suite("Buffer Content Tracker", () => {
       isSoundEnabled(signal: unknown) {
         return false;
       },
-    } as any);
+    });
 
     instantiationService.stub(ILayoutService, new TestLayoutService());
     capabilities = store.add(new TerminalCapabilityStore());

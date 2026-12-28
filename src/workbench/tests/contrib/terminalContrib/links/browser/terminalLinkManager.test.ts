@@ -6,7 +6,6 @@
 import { deepStrictEqual, strictEqual } from "assert";
 import { equals } from "@vswork/core/common/arrays.js";
 import { isLinux } from "@vswork/core/common/platform.js";
-import { IEditorOptions } from "@vswork/editor/common/config/editorOptions.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { ContextMenuService } from "@vswork/platform/contextview/browser/contextMenuService.js";
@@ -116,7 +115,7 @@ suite("TerminalLinkManager", () => {
       editor: {
         fastScrollSensitivity: 2,
         mouseWheelScrollSensitivity: 1,
-      } as Partial<IEditorOptions>,
+      },
       terminal: {
         integrated: defaultTerminalConfig,
       },
@@ -282,7 +281,7 @@ suite("TerminalLinkManager", () => {
     const xtermWithCore = xterm as unknown as XtermWithCore;
     const origRenderService = xtermWithCore._core?._renderService;
     if (!xtermWithCore._core) {
-      (xtermWithCore as XtermWithCore)._core = {} as IXtermCore;
+      xtermWithCore._core = {} as IXtermCore;
     }
     xtermWithCore._core._renderService = {
       dimensions: { css: { cell: { width: 8, height: 16 } } },

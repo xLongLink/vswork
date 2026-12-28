@@ -652,7 +652,7 @@ export class ChatDebugFlowChartView extends Disposable {
     }
     const first = this.renderResult.focusableElements.values().next();
     if (!first.done) {
-      (first.value as SVGElement).focus();
+      first.value.focus();
     }
   }
 
@@ -662,7 +662,7 @@ export class ChatDebugFlowChartView extends Disposable {
     }
     const entries = [...this.renderResult.focusableElements.values()];
     if (entries.length > 0) {
-      (entries[entries.length - 1] as SVGElement).focus();
+      entries[entries.length - 1].focus();
     }
   }
 
@@ -684,7 +684,7 @@ export class ChatDebugFlowChartView extends Disposable {
     }
     const el = this.renderResult.focusableElements.get(keys[nextIdx]);
     if (el) {
-      (el as SVGElement).focus();
+      el.focus();
       return true;
     }
     return false;
@@ -706,7 +706,7 @@ export class ChatDebugFlowChartView extends Disposable {
     for (const id of neighbors) {
       const el = this.renderResult.focusableElements.get(id);
       if (el) {
-        (el as SVGElement).focus();
+        el.focus();
         return true;
       }
     }
@@ -744,7 +744,7 @@ export class ChatDebugFlowChartView extends Disposable {
       const el = this.renderResult.focusableElements.get(bestId);
       if (el) {
         this.focusedElementId = bestId;
-        (el as SVGElement).focus();
+        el.focus();
       }
     }
   }

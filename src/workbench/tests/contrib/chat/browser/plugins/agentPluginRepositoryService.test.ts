@@ -63,7 +63,7 @@ suite("AgentPluginRepositoryService", () => {
       fetchRepository: async () => {},
       revListCount: async () => 0,
       ...overrides,
-    } as IPluginGitService;
+    };
   }
 
   function createPlugin(

@@ -51,7 +51,7 @@ export class OpenInVSCodeAction extends Action2 {
         ContextKeyExpr.or(
           IsAuxiliaryWindowContext.toNegated(),
           LayoutModeContext,
-        )!,
+        ),
         SessionsWelcomeVisibleContext.toNegated(),
       ),
       menu: [
@@ -63,7 +63,7 @@ export class OpenInVSCodeAction extends Action2 {
             ContextKeyExpr.or(
               IsAuxiliaryWindowContext.toNegated(),
               LayoutModeContext,
-            )!,
+            ),
             SessionsWelcomeVisibleContext.toNegated(),
             IsPhoneLayoutContext.negate(),
           ),

@@ -1809,7 +1809,7 @@ export class NotebookEditorWidget
         );
       }
 
-      this._cellContextKeyManager.updateForElement(focused as CellViewModel);
+      this._cellContextKeyManager.updateForElement(focused);
     }
   }
 
@@ -3691,7 +3691,7 @@ export class NotebookEditorWidget
             )!,
             this._notebookViewModel!.viewCells.findIndex(
               (cell) => cell.id === match.cellId,
-            )!,
+            ),
             [],
             [match],
           );

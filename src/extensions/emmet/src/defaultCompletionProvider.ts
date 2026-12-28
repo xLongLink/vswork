@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from "vscode";
-import { Node, Stylesheet } from "EmmetFlatNode";
+import { Node } from "EmmetFlatNode";
 import {
   isValidLocationForEmmetAbbreviation,
   getSyntaxFromArgs,
@@ -220,7 +220,7 @@ export class DefaultCompletionItemProvider
       rootNode =
         usePartialParsing && document.lineCount > 1000
           ? parsePartialStylesheet(document, position)
-          : <Stylesheet>getRootNode(document, true);
+          : getRootNode(document, true);
       if (!rootNode) {
         return;
       }
@@ -309,7 +309,7 @@ export class DefaultCompletionItemProvider
         return undefined;
       }
 
-      const config = getEmmetConfiguration(syntax!);
+      const config = getEmmetConfiguration(syntax);
       const result = helper.doComplete(
         toLSTextDocument(document),
         position,

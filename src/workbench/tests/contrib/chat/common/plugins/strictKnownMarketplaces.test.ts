@@ -18,7 +18,7 @@ suite("strictKnownMarketplaces", () => {
   function ref(value: string) {
     const parsed = parseMarketplaceReference(value);
     assert.ok(parsed, `expected '${value}' to parse`);
-    return parsed!;
+    return parsed;
   }
 
   test("getStrictKnownMarketplaces coerces non-arrays to undefined", () => {

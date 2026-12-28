@@ -165,8 +165,8 @@ export class UpdateTooltip extends Disposable {
 
     this.releaseNotesButton = dom.append(
       this.buttonBar,
-      dom.$("button.release-notes-button"),
-    ) as HTMLButtonElement;
+      dom.$<HTMLButtonElement>("button.release-notes-button"),
+    );
     this.releaseNotesButton.textContent = localize(
       "updateTooltip.viewReleaseNotes",
       "Release Notes",
@@ -184,8 +184,8 @@ export class UpdateTooltip extends Disposable {
 
     this.actionButton = dom.append(
       this.buttonBar,
-      dom.$("button.action-button"),
-    ) as HTMLButtonElement;
+      dom.$<HTMLButtonElement>("button.action-button"),
+    );
     this._register(
       dom.addDisposableListener(this.actionButton, "click", () => {
         const commandId = this.actionButton.dataset.commandId;

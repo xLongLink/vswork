@@ -853,7 +853,7 @@ export class SettingsTreeModel implements IDisposable {
 
     const newRoot = this.createSettingsTreeGroupElement(newTocRoot);
     if (newRoot.children[0] instanceof SettingsTreeGroupElement) {
-      (<SettingsTreeGroupElement>newRoot.children[0]).isFirstGroup = true;
+      newRoot.children[0].isFirstGroup = true;
     }
 
     if (this._root) {

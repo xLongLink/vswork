@@ -20,7 +20,6 @@ import {
   Range,
   CompletionList,
   DocumentContext,
-  Diagnostic,
 } from "./languageModes.js";
 import { HTMLDocumentRegions, CSS_STYLE_RULE } from "./embeddedSupport.js";
 
@@ -48,7 +47,7 @@ export function getCSSMode(
         embedded,
         cssStylesheets.get(embedded),
         settings && settings.css,
-      ) as Diagnostic[];
+      );
     },
     async doComplete(
       document: TextDocument,

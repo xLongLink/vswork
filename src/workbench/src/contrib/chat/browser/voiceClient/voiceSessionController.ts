@@ -1327,10 +1327,9 @@ export class VoiceSessionController
                   if (lastReq.response) {
                     for (const part of lastReq.response.response.value) {
                       if (part.kind === "toolInvocation") {
-                        IChatToolInvocation.confirmWith(
-                          part as IChatToolInvocation,
-                          { type: ToolConfirmKind.UserAction },
-                        );
+                        IChatToolInvocation.confirmWith(part, {
+                          type: ToolConfirmKind.UserAction,
+                        });
                       }
                     }
                   }
@@ -1339,10 +1338,10 @@ export class VoiceSessionController
                   if (lastReq.response) {
                     for (const part of lastReq.response.response.value) {
                       if (part.kind === "toolInvocation") {
-                        IChatToolInvocation.confirmWith(
-                          part as IChatToolInvocation,
-                          { type: ToolConfirmKind.Denied, source: "user" },
-                        );
+                        IChatToolInvocation.confirmWith(part, {
+                          type: ToolConfirmKind.Denied,
+                          source: "user",
+                        });
                       }
                     }
                   }
@@ -1359,9 +1358,7 @@ export class VoiceSessionController
             ) {
               for (const part of lastReq.response.response.value) {
                 if (part.kind === "toolInvocation") {
-                  const toolState = (part as IChatToolInvocation).state.read(
-                    reader,
-                  );
+                  const toolState = part.state.read(reader);
                   if (
                     toolState.type ===
                     IChatToolInvocation.StateKind.WaitingForConfirmation
@@ -1397,16 +1394,15 @@ export class VoiceSessionController
                       sessionResource: resource,
                       description: desc || "Needs your input",
                       approve: () => {
-                        IChatToolInvocation.confirmWith(
-                          part as IChatToolInvocation,
-                          { type: ToolConfirmKind.UserAction },
-                        );
+                        IChatToolInvocation.confirmWith(part, {
+                          type: ToolConfirmKind.UserAction,
+                        });
                       },
                       deny: () => {
-                        IChatToolInvocation.confirmWith(
-                          part as IChatToolInvocation,
-                          { type: ToolConfirmKind.Denied, source: "user" },
-                        );
+                        IChatToolInvocation.confirmWith(part, {
+                          type: ToolConfirmKind.Denied,
+                          source: "user",
+                        });
                       },
                     });
                     break;
@@ -2038,7 +2034,7 @@ export class VoiceSessionController
                     if (part.kind === "toolInvocation") {
                       if (
                         IChatToolInvocation.confirmWith(
-                          part as IChatToolInvocation,
+                          part,
                           voiceAutoApprovalReason,
                         )
                       ) {
@@ -2963,8 +2959,7 @@ export class VoiceSessionController
           "focus_session",
         ];
         if (e.name === "send_to_chat") {
-          const rawText =
-            typeof e.args?.text === "string" ? (e.args.text as string) : "";
+          const rawText = typeof e.args?.text === "string" ? e.args.text : "";
           // Defensively strip a trailing stop phrase (e.g. "send it") that
           // the backend should have removed but sometimes leaves in.
           const text = this._stripStopPhrase(rawText);
@@ -10077,7 +10072,7 @@ export class VoiceSessionController
       request_id: requestId,
     });
     if (type === "questionnaire" && part.kind === "questionCarousel") {
-      const carousel = part as IChatQuestionCarousel;
+      const carousel = part;
       if (carousel.answeredExternally || carousel.questions.length === 0) {
         return undefined;
       }

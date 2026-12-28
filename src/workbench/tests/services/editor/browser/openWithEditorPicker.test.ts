@@ -184,7 +184,7 @@ suite("OpenWithEditorPicker", () => {
     instantiationService.stub(
       IQuickInputService,
       upcastPartial<IQuickInputService>({
-        createQuickPick: (() =>
+        createQuickPick: () =>
           new TestQuickPick((quickPick) => {
             shown.push({
               placeholder: quickPick.placeholder,
@@ -199,7 +199,7 @@ suite("OpenWithEditorPicker", () => {
               throw new Error("Unexpected quick pick.");
             }
             response(quickPick);
-          })) as IQuickInputService["createQuickPick"],
+          }),
       }),
     );
 

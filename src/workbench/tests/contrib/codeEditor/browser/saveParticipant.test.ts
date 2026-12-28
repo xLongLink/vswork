@@ -164,20 +164,20 @@ suite("Save Participants", function () {
     let lineContent = "";
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
-    assert.strictEqual(snapshotToString(model.createSnapshot()!), lineContent);
+    assert.strictEqual(snapshotToString(model.createSnapshot()), lineContent);
 
     // No new line if last line already empty
     lineContent = `Hello New Line${model.textEditorModel.getEOL()}`;
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
-    assert.strictEqual(snapshotToString(model.createSnapshot()!), lineContent);
+    assert.strictEqual(snapshotToString(model.createSnapshot()), lineContent);
 
     // New empty line added (single line)
     lineContent = "Hello New Line";
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${lineContent}${model.textEditorModel.getEOL()}`,
     );
 
@@ -186,7 +186,7 @@ suite("Save Participants", function () {
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${lineContent}${model.textEditorModel.getEOL()}`,
     );
   });
@@ -219,20 +219,20 @@ suite("Save Participants", function () {
     let lineContent = `${textContent}`;
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
-    assert.strictEqual(snapshotToString(model.createSnapshot()!), lineContent);
+    assert.strictEqual(snapshotToString(model.createSnapshot()), lineContent);
 
     // No new line removal if last line is single new line
     lineContent = `${textContent}${eol}`;
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
-    assert.strictEqual(snapshotToString(model.createSnapshot()!), lineContent);
+    assert.strictEqual(snapshotToString(model.createSnapshot()), lineContent);
 
     // Remove new line (single line with two new lines)
     lineContent = `${textContent}${eol}${eol}`;
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}${eol}`,
     );
 
@@ -241,7 +241,7 @@ suite("Save Participants", function () {
     model.textEditorModel.setValue(lineContent);
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}${eol}${textContent}${eol}`,
     );
   });
@@ -288,7 +288,7 @@ suite("Save Participants", function () {
     // undo
     await model.textEditorModel.undo();
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}`,
     );
 
@@ -296,7 +296,7 @@ suite("Save Participants", function () {
     await participant.participate(model, { reason: SaveReason.EXPLICIT });
     await model.textEditorModel.redo();
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}.`,
     );
   });
@@ -334,19 +334,19 @@ suite("Save Participants", function () {
 
     // confirm trimming
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}${eol}`,
     );
 
     // undo should go back to previous content immediately
     await model.textEditorModel.undo();
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}${eol}${eol}`,
     );
     await model.textEditorModel.redo();
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}${eol}`,
     );
   });
@@ -383,7 +383,7 @@ suite("Save Participants", function () {
 
     // confirm trimming
     assert.strictEqual(
-      snapshotToString(model.createSnapshot()!),
+      snapshotToString(model.createSnapshot()),
       `${textContent}`,
     );
   });
@@ -476,7 +476,7 @@ suite("Save Participants", function () {
       for (const participant of participants) {
         await participant.participate(model, { reason });
       }
-      return snapshotToString(model.createSnapshot()!).split(eol);
+      return snapshotToString(model.createSnapshot()).split(eol);
     };
     model.textEditorModel.setValue(["Hello ", "World  ", "", "", ""].join(eol));
     return save;

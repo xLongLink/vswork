@@ -12,7 +12,7 @@ suite("vscode API - workspace-fs", () => {
   let root: vscode.Uri;
 
   suiteSetup(function () {
-    root = vscode.workspace.workspaceFolders![0]!.uri;
+    root = vscode.workspace.workspaceFolders![0].uri;
   });
 
   teardown(assertNoRpc);

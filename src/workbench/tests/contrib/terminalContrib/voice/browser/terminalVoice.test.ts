@@ -13,7 +13,6 @@ import { IConfigurationService } from "@vswork/platform/configuration/common/con
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
 import { MockContextKeyService } from "@vswork/platform/tests/keybinding/common/mockKeybindingService.js";
@@ -182,9 +181,7 @@ suite("TerminalVoiceSession", () => {
     const transcribed = new DeferredPromise<string | undefined>();
     stubBuiltinEngine(transcriptEmitter, stateEmitter, () => transcribed.p);
 
-    const session = TerminalVoiceSession.getInstance(
-      instantiationService as unknown as IInstantiationService,
-    );
+    const session = TerminalVoiceSession.getInstance(instantiationService);
     await session.start();
     transcriptEmitter.fire({ text: "echo hello", finalizedText: "echo hello" });
 
@@ -220,9 +217,7 @@ suite("TerminalVoiceSession", () => {
       })(),
     );
 
-    const session = TerminalVoiceSession.getInstance(
-      instantiationService as unknown as IInstantiationService,
-    );
+    const session = TerminalVoiceSession.getInstance(instantiationService);
     await session.start();
 
     assert.strictEqual(providerStarts, 1);

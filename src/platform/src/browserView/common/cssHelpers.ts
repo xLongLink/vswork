@@ -614,7 +614,7 @@ function collapseListShorthand(
     return;
   }
 
-  const lists = values.map((v) => splitCSSList(v as string));
+  const lists = values.map((v) => splitCSSList(v));
   const itemCount = lists[0].length;
   if (!lists.every((l) => l.length === itemCount)) {
     return;

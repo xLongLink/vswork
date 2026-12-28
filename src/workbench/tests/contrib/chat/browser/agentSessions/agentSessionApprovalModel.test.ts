@@ -99,7 +99,7 @@ function makeWaitingState(
     type: IChatToolInvocation.StateKind.WaitingForConfirmation,
     parameters: {},
     confirm: confirm ?? (() => {}),
-  } as IChatToolInvocation.State;
+  };
 }
 
 function makePostApprovalState(
@@ -112,7 +112,7 @@ function makePostApprovalState(
     resultDetails: undefined,
     confirm: confirm ?? (() => {}),
     contentForModel: [],
-  } as IChatToolInvocation.State;
+  };
 }
 
 function makeExecutingState(): IChatToolInvocation.State {
@@ -124,7 +124,7 @@ function makeExecutingState(): IChatToolInvocation.State {
       message: undefined,
       progress: undefined,
     }),
-  } as IChatToolInvocation.State;
+  };
 }
 
 class TestChatModel extends MockChatModel {
@@ -201,9 +201,7 @@ suite("AgentSessionApprovalModel", () => {
   setup(() => {
     chatService = new MockChatService();
     langservice = new MockLanguageService();
-    chatModelsObs = chatService.chatModels as ISettableObservable<
-      Iterable<IChatModel>
-    >;
+    chatModelsObs = chatService.chatModels;
   });
 
   teardown(() => {
@@ -1204,7 +1202,7 @@ suite("AgentSessionApprovalModel", () => {
       chatModelsObs.set([accepted], undefined);
     }
     await timeout(0);
-    await globalThis.gc!({ type: "major", execution: "async" });
+    await globalThis.gc({ type: "major", execution: "async" });
     assert.deepStrictEqual(
       {
         retainedDrafts: refs.filter((ref) => ref.deref() !== undefined).length,
@@ -1231,10 +1229,7 @@ suite("AgentSessionApprovalModel", () => {
         commandLine: { original: "the-cmd" },
       }),
     });
-    mockModelWithResponse(chatModel, [
-      markdownPart as unknown as IChatProgressResponseContent,
-      waitingPart,
-    ]);
+    mockModelWithResponse(chatModel, [markdownPart, waitingPart]);
     chatModel.requestNeedsInput.set({ title: "Test" }, undefined);
 
     assert.strictEqual(getApproval(approvalModel, chatModel)?.label, "the-cmd");

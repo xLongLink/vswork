@@ -2146,15 +2146,17 @@ export class ChatPetWidget extends Disposable {
     );
     const respawnEffectCanvas = dom.append(
       this._overlay,
-      dom.$("canvas.chat-pet-canvas.chat-pet-respawn-effect.hidden"),
-    ) as HTMLCanvasElement;
+      dom.$<HTMLCanvasElement>(
+        "canvas.chat-pet-canvas.chat-pet-respawn-effect.hidden",
+      ),
+    );
     respawnEffectCanvas.width = CHAT_PET_SOURCE_SIZE;
     respawnEffectCanvas.height = CHAT_PET_SOURCE_SIZE;
     respawnEffectCanvas.setAttribute("aria-hidden", "true");
     const respawnEffectImage = dom.append(
       this._overlay,
-      dom.$("img.chat-pet-spritesheet"),
-    ) as HTMLImageElement;
+      dom.$<HTMLImageElement>("img.chat-pet-spritesheet"),
+    );
     respawnEffectImage.alt = "";
     respawnEffectImage.setAttribute("aria-hidden", "true");
     this._respawnEffect = {
@@ -2187,22 +2189,22 @@ export class ChatPetWidget extends Disposable {
       );
       const canvas = dom.append(
         container,
-        dom.$("canvas.chat-pet-canvas"),
-      ) as HTMLCanvasElement;
+        dom.$<HTMLCanvasElement>("canvas.chat-pet-canvas"),
+      );
       canvas.width = CHAT_PET_SOURCE_SIZE;
       canvas.height = CHAT_PET_SOURCE_SIZE;
       canvas.setAttribute("aria-hidden", "true");
       const image = dom.append(
         container,
-        dom.$("img.chat-pet-spritesheet"),
-      ) as HTMLImageElement;
+        dom.$<HTMLImageElement>("img.chat-pet-spritesheet"),
+      );
       image.alt = "";
       image.setAttribute("aria-hidden", "true");
       const accessoryImages = [0, 1].map(() => {
         const accessoryImage = dom.append(
           container,
-          dom.$("img.chat-pet-spritesheet"),
-        ) as HTMLImageElement;
+          dom.$<HTMLImageElement>("img.chat-pet-spritesheet"),
+        );
         accessoryImage.alt = "";
         accessoryImage.setAttribute("aria-hidden", "true");
         return accessoryImage;
@@ -2255,8 +2257,8 @@ export class ChatPetWidget extends Disposable {
     );
     this._propeller = dom.append(
       this._propellerContainer,
-      dom.$("canvas.chat-pet-propeller-canvas"),
-    ) as HTMLCanvasElement;
+      dom.$<HTMLCanvasElement>("canvas.chat-pet-propeller-canvas"),
+    );
     this._propeller.width = CHAT_PET_SOURCE_SIZE;
     this._propeller.height = CHAT_PET_SOURCE_SIZE;
     this._blinkController = this._register(
@@ -2276,8 +2278,8 @@ export class ChatPetWidget extends Disposable {
     );
     this._eyeAccessory = dom.append(
       this._eyeAccessoryContainer,
-      dom.$("canvas.chat-pet-eye-accessory-canvas"),
-    ) as HTMLCanvasElement;
+      dom.$<HTMLCanvasElement>("canvas.chat-pet-eye-accessory-canvas"),
+    );
     this._eyeAccessory.width = CHAT_PET_SOURCE_SIZE;
     this._eyeAccessory.height = CHAT_PET_SOURCE_SIZE;
     this._eyeAccessory.setAttribute("aria-hidden", "true");
@@ -2287,15 +2289,15 @@ export class ChatPetWidget extends Disposable {
     );
     const speechBubbleCanvas = dom.append(
       speechBubbleContainer,
-      dom.$("canvas.chat-pet-canvas.chat-pet-speech-canvas"),
-    ) as HTMLCanvasElement;
+      dom.$<HTMLCanvasElement>("canvas.chat-pet-canvas.chat-pet-speech-canvas"),
+    );
     speechBubbleCanvas.width = CHAT_PET_SOURCE_SIZE;
     speechBubbleCanvas.height = CHAT_PET_SOURCE_SIZE;
     speechBubbleCanvas.setAttribute("aria-hidden", "true");
     const speechBubbleImage = dom.append(
       speechBubbleContainer,
-      dom.$("img.chat-pet-spritesheet"),
-    ) as HTMLImageElement;
+      dom.$<HTMLImageElement>("img.chat-pet-spritesheet"),
+    );
     speechBubbleImage.alt = "";
     speechBubbleImage.setAttribute("aria-hidden", "true");
     this._speechBubble = {

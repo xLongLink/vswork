@@ -666,7 +666,7 @@ suite("AllowedExtensionsService", () => {
       ),
       uuid: generateUuid(),
     };
-    return <IGalleryExtension>galleryExtension;
+    return galleryExtension;
   }
 
   function aLocalExtension(

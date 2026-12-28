@@ -53,9 +53,8 @@ suite("Debug - ANSI Handling", () => {
     model = createMockDebugModel(disposables);
     session = createTestSession(model);
 
-    const instantiationService: TestInstantiationService = <
-      TestInstantiationService
-    >workbenchInstantiationService(undefined, disposables);
+    const instantiationService: TestInstantiationService =
+      workbenchInstantiationService(undefined, disposables);
     linkDetector = instantiationService.createInstance(LinkDetector);
     registerColors();
   });
@@ -615,7 +614,7 @@ suite("Debug - ANSI Handling", () => {
         assertInlineColor(
           child,
           "foreground",
-          calcANSI8bitColor(i) as RGBA,
+          calcANSI8bitColor(i),
           `Incorrect or no color styling found after foreground 8-bit color code 38;5;${i}`,
         );
       });
@@ -629,7 +628,7 @@ suite("Debug - ANSI Handling", () => {
         assertInlineColor(
           child,
           "background",
-          calcANSI8bitColor(i) as RGBA,
+          calcANSI8bitColor(i),
           `Incorrect or no color styling found after background 8-bit color code 48;5;${i}`,
         );
       });
@@ -643,7 +642,7 @@ suite("Debug - ANSI Handling", () => {
         assertInlineColor(
           child,
           "underline",
-          calcANSI8bitColor(i) as RGBA,
+          calcANSI8bitColor(i),
           `Incorrect or no color styling found after underline 8-bit color code 58;5;${i}`,
         );
       });
@@ -662,7 +661,7 @@ suite("Debug - ANSI Handling", () => {
     assertSingleSequenceElement("\x1b[48;5;100;42;77;99;4;24m", (child) => {
       assert(child.classList.contains("code-background-colored"));
       assert.strictEqual(1, child.classList.length);
-      assertInlineColor(child, "background", calcANSI8bitColor(100) as RGBA);
+      assertInlineColor(child, "background", calcANSI8bitColor(100));
     });
   });
 

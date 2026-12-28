@@ -531,10 +531,10 @@ export class ViewsService extends Disposable implements IViewsService {
       this.viewDescriptorService.getViewContainerLocation(viewContainer);
     const compositeDescriptor = this.getComposite(viewContainer.id, location!);
     if (compositeDescriptor) {
-      const paneComposite = (await this.openComposite(
+      const paneComposite = await this.openComposite(
         compositeDescriptor.id,
         location!,
-      )) as IPaneComposite | undefined;
+      );
       if (paneComposite?.openView) {
         return paneComposite.openView<T>(id, focus) || null;
       } else if (focus) {
@@ -1033,7 +1033,7 @@ export class ViewsService extends Disposable implements IViewsService {
           const defaultContainer =
             viewDescriptorService.getDefaultContainerById(viewDescriptor.id)!;
           const containerModel =
-            viewDescriptorService.getViewContainerModel(defaultContainer)!;
+            viewDescriptorService.getViewContainerModel(defaultContainer);
 
           // The default container is hidden so we should try to reset its location first
           if (

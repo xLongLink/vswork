@@ -40,7 +40,7 @@ suite("vscode API - env", () => {
       assert.ok(knownUiAndWorkspaceExtension);
       assert.strictEqual(
         ExtensionKind.UI,
-        knownUiAndWorkspaceExtension!.extensionKind,
+        knownUiAndWorkspaceExtension.extensionKind,
       );
     } else if (typeof remoteName === "string") {
       // running in remote, so we only expect workspace extensions
@@ -52,7 +52,7 @@ suite("vscode API - env", () => {
       }
       assert.strictEqual(
         ExtensionKind.Workspace,
-        knownWorkspaceExtension!.extensionKind,
+        knownWorkspaceExtension.extensionKind,
       );
     } else {
       assert.fail();

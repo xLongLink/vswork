@@ -276,18 +276,20 @@ suite("Sessions - Workbench", () => {
   // Real Workbench methods invoked against a prototype-chained fake harness so
   // the protected layout hooks dispatch to the base (grid) or DesktopWorkbench
   // (docked) override, exactly as at runtime.
-  const setEditorHidden = Reflect.get(
-    Workbench.prototype,
-    "setEditorHidden",
-  ) as (this: ITestWorkbench, hidden: boolean, explicit?: boolean) => void;
-  const setAuxiliaryBarHidden = Reflect.get(
-    Workbench.prototype,
-    "setAuxiliaryBarHidden",
-  ) as (this: ITestWorkbench, hidden: boolean) => void;
-  const setAuxiliaryBarHiddenForResize = Reflect.get(
+  const setEditorHidden: (
+    this: ITestWorkbench,
+    hidden: boolean,
+    explicit?: boolean,
+  ) => void = Reflect.get(Workbench.prototype, "setEditorHidden");
+  const setAuxiliaryBarHidden: (this: ITestWorkbench, hidden: boolean) => void =
+    Reflect.get(Workbench.prototype, "setAuxiliaryBarHidden");
+  const setAuxiliaryBarHiddenForResize: (
+    this: ITestWorkbench,
+    hidden: boolean,
+  ) => void = Reflect.get(
     Workbench.prototype,
     "setAuxiliaryBarHiddenForResize",
-  ) as (this: ITestWorkbench, hidden: boolean) => void;
+  );
   const setSideBarHidden = Reflect.get(
     Workbench.prototype,
     "setSideBarHidden",
@@ -296,10 +298,10 @@ suite("Sessions - Workbench", () => {
     Workbench.prototype,
     "handleDidCloseEditor",
   ) as (this: ITestWorkbench) => void;
-  const setEditorMaximized = Reflect.get(
-    Workbench.prototype,
-    "setEditorMaximized",
-  ) as (this: IMaximizeTestHarness, maximized: boolean) => void;
+  const setEditorMaximized: (
+    this: IMaximizeTestHarness,
+    maximized: boolean,
+  ) => void = Reflect.get(Workbench.prototype, "setEditorMaximized");
   const onEditorNodeResized = Reflect.get(
     DesktopWorkbench.prototype,
     "_onEditorNodeResized",
@@ -373,10 +375,7 @@ suite("Sessions - Workbench", () => {
       get(key: string, scope: StorageScope): string | undefined;
     },
   ) => PanelAlignment;
-  const setPanelAlignment = Workbench.prototype.setPanelAlignment as (
-    this: IPanelAlignmentTestHarness,
-    alignment: PanelAlignment,
-  ) => void;
+  const setPanelAlignment = Workbench.prototype.setPanelAlignment;
   const registerEditorPaneVisibilityClass = Reflect.get(
     Workbench.prototype,
     "_registerEditorPaneVisibilityClass",
@@ -401,34 +400,23 @@ suite("Sessions - Workbench", () => {
     sessionsPartView: ISerializableView;
     editorPartView: ISerializableView;
   }) => void;
-  const toggleMaximizedPanel = Workbench.prototype.toggleMaximizedPanel as (
-    this: IPanelMaximizationTestHarness,
-  ) => void;
+  const toggleMaximizedPanel = Workbench.prototype.toggleMaximizedPanel;
   const savePartSizes = Reflect.get(Workbench.prototype, "_savePartSizes") as (
     this: ISavePartSizesTestHarness,
   ) => void;
-  const isEditorPaneVisible = Workbench.prototype.isEditorPaneVisible as (
-    this: ITestWorkbench,
-  ) => boolean;
-  const isDesktopEditorPaneVisible = DesktopWorkbench.prototype
-    .isEditorPaneVisible as (this: ITestWorkbench) => boolean;
-  const toggleSecondarySideBarDesktop = DesktopWorkbench.prototype
-    .toggleSecondarySideBar as (this: ITestWorkbench) => void;
-  const isSecondarySideBarVisibleDesktop = DesktopWorkbench.prototype
-    .isSecondarySideBarVisible as (this: ITestWorkbench) => boolean;
-  const toggleSidePane = DesktopWorkbench.prototype.toggleSidePane as (
-    this: ITestWorkbench,
-  ) => boolean;
-  const hideSidePane = Workbench.prototype.hideSidePane as (
-    this: ITestWorkbench,
-  ) => void;
-  const captureSidePaneComposition = Workbench.prototype
-    .captureSidePaneComposition as (this: ITestWorkbench) => ISidePaneState;
-  const restoreSidePaneComposition = Workbench.prototype
-    .restoreSidePaneComposition as (
-    this: ITestWorkbench,
-    composition: ISidePaneState,
-  ) => void;
+  const isEditorPaneVisible = Workbench.prototype.isEditorPaneVisible;
+  const isDesktopEditorPaneVisible =
+    DesktopWorkbench.prototype.isEditorPaneVisible;
+  const toggleSecondarySideBarDesktop =
+    DesktopWorkbench.prototype.toggleSecondarySideBar;
+  const isSecondarySideBarVisibleDesktop =
+    DesktopWorkbench.prototype.isSecondarySideBarVisible;
+  const toggleSidePane = DesktopWorkbench.prototype.toggleSidePane;
+  const hideSidePane = Workbench.prototype.hideSidePane;
+  const captureSidePaneComposition =
+    Workbench.prototype.captureSidePaneComposition;
+  const restoreSidePaneComposition =
+    Workbench.prototype.restoreSidePaneComposition;
   const applyCustomViewGridVisibility = Reflect.get(
     Workbench.prototype,
     "_applyCustomViewGridVisibility",
@@ -453,9 +441,7 @@ suite("Sessions - Workbench", () => {
     this: ITestWorkbench,
     part: Parts,
   ) => boolean;
-  const toggleSecondarySideBar = Workbench.prototype.toggleSecondarySideBar as (
-    this: ITestWorkbench,
-  ) => void;
+  const toggleSecondarySideBar = Workbench.prototype.toggleSecondarySideBar;
   const restoreSessionsPartOnActivation = Reflect.get(
     Workbench.prototype,
     "_restoreSessionsPartOnActivation",
@@ -2193,9 +2179,7 @@ suite("Sessions - Workbench", () => {
       Workbench.prototype,
       "updateLayoutDensity",
     ) as (this: typeof host, configuration: IConfigurationService) => void;
-    const isCompact = Workbench.prototype.isModernUICompact as (
-      this: typeof host,
-    ) => boolean;
+    const isCompact = Workbench.prototype.isModernUICompact;
 
     updateDensity.call(host, configuration);
     const startup = { compact: isCompact.call(host), layouts: layouts.length };
@@ -2642,13 +2626,10 @@ suite("Sessions - Workbench", () => {
       const topology = getPartTopology(
         createDesktopGridDescriptor.call(host, 1800, 1000).root,
       );
-      const setPosition = Reflect.get(
-        Workbench.prototype,
-        "setDetailsPosition",
-      ) as (
+      const setPosition: (
         this: ITestWorkbench,
         position: "left" | "right" | "top" | "bottom",
-      ) => void;
+      ) => void = Reflect.get(Workbench.prototype, "setDetailsPosition");
       for (const position of ["top", "bottom", "left", "right"] as const) {
         setPosition.call(host, position);
         assert.deepStrictEqual(
@@ -2746,21 +2727,16 @@ suite("Sessions - Workbench", () => {
           },
         },
       );
-      const getSize = Reflect.get(Workbench.prototype, "getSize") as (
-        this: typeof host,
-        part: Parts,
-      ) => IViewSize;
-      const setSize = Reflect.get(Workbench.prototype, "setSize") as (
-        this: typeof host,
-        part: Parts,
-        size: IViewSize,
-      ) => void;
-      const resize = Reflect.get(Workbench.prototype, "resizePart") as (
+      const getSize: (this: typeof host, part: Parts) => IViewSize =
+        Reflect.get(Workbench.prototype, "getSize");
+      const setSize: (this: typeof host, part: Parts, size: IViewSize) => void =
+        Reflect.get(Workbench.prototype, "setSize");
+      const resize: (
         this: typeof host,
         part: Parts,
         width: number,
         height: number,
-      ) => void;
+      ) => void = Reflect.get(Workbench.prototype, "resizePart");
       const initial = getSize.call(host, Parts.AUXILIARYBAR_PART);
       resize.call(host, Parts.AUXILIARYBAR_PART, 60, 60);
       const increased = getSize.call(host, Parts.AUXILIARYBAR_PART);
@@ -2805,10 +2781,8 @@ suite("Sessions - Workbench", () => {
         events.push({ enabled, state: host.isAuxiliaryBarFloating() }),
       ),
     );
-    const setFloating = Reflect.get(
-      Workbench.prototype,
-      "setAuxiliaryBarFloating",
-    ) as (this: typeof host, enabled: boolean) => void;
+    const setFloating: (this: typeof host, enabled: boolean) => void =
+      Reflect.get(Workbench.prototype, "setAuxiliaryBarFloating");
     for (const enabled of [false, true, true, false]) {
       setFloating.call(host, enabled);
     }
@@ -2872,7 +2846,7 @@ suite("Sessions - Workbench", () => {
             }),
             {
               _detailsPosition: position,
-              _panelAlignment: "justify" as PanelAlignment,
+              _panelAlignment: "justify" as const,
               _savedPartSizes: { editor: savedWidth },
               layoutPolicy: {
                 getPartSizes: () => ({
@@ -3258,7 +3232,7 @@ suite("Sessions - Workbench", () => {
     };
     Object.setPrototypeOf(host, DesktopWorkbench.prototype);
 
-    savePartSizes.call(host as unknown as ISavePartSizesTestHarness);
+    savePartSizes.call(host);
 
     const sizes = JSON.parse(stored["workbench.sessions.partSizes"]);
     assert.deepStrictEqual(
@@ -3397,7 +3371,7 @@ suite("Sessions - Workbench", () => {
     };
     Object.setPrototypeOf(host, DesktopWorkbench.prototype);
 
-    savePartSizes.call(host as unknown as ISavePartSizesTestHarness);
+    savePartSizes.call(host);
 
     const sizes = JSON.parse(stored["workbench.sessions.partSizes"]);
     assert.strictEqual(sizes.editor, 520);
@@ -3447,7 +3421,7 @@ suite("Sessions - Workbench", () => {
     };
     Object.setPrototypeOf(host, Workbench.prototype);
 
-    savePartSizes.call(host as unknown as ISavePartSizesTestHarness);
+    savePartSizes.call(host);
 
     const sizes = JSON.parse(stored["workbench.sessions.partSizes"]);
     assert.strictEqual(sizes.editor, 850);
@@ -3490,11 +3464,8 @@ suite("Sessions - Workbench", () => {
       editorWidth: 220,
       partVisibility: { editor: false, auxiliaryBar: true },
     });
-    const setDockedAuxiliaryBarWidth = DesktopWorkbench.prototype
-      .setDockedAuxiliaryBarWidth as (
-      this: ITestWorkbench,
-      width: number,
-    ) => void;
+    const setDockedAuxiliaryBarWidth =
+      DesktopWorkbench.prototype.setDockedAuxiliaryBarWidth;
 
     setDockedAuxiliaryBarWidth.call(host, 220);
 
@@ -3551,16 +3522,16 @@ suite("Sessions - Workbench", () => {
         _editorPartContainer: { clientWidth: 900, clientHeight: 800 },
       },
     );
-    const getSize = Reflect.get(Workbench.prototype, "getSize") as (
-      this: typeof host,
-      part: Parts,
-    ) => IViewSize;
-    const resize = Reflect.get(Workbench.prototype, "resizePart") as (
+    const getSize: (this: typeof host, part: Parts) => IViewSize = Reflect.get(
+      Workbench.prototype,
+      "getSize",
+    );
+    const resize: (
       this: typeof host,
       part: Parts,
       width: number,
       height: number,
-    ) => void;
+    ) => void = Reflect.get(Workbench.prototype, "resizePart");
     resize.call(host, Parts.AUXILIARYBAR_PART, 60, 60);
     const resized = getSize.call(host, Parts.AUXILIARYBAR_PART);
     const persisted = persistedEditorWidth.call(host, 900);
@@ -5085,7 +5056,7 @@ suite("Sessions - Workbench", () => {
       }),
       {
         _detailsPosition: options.detailsPosition,
-        _panelAlignment: "justify" as PanelAlignment,
+        _panelAlignment: "justify" as const,
         _savedPartSizes: options.savedPartSizes ?? {
           editor: options.savedEditorWidth,
         },
@@ -7153,7 +7124,7 @@ suite("Sessions - Workbench", () => {
       let moving = false;
       const alignmentHost = {
         agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
-        _panelAlignment: "justify" as PanelAlignment,
+        _panelAlignment: "justify" as const,
         partVisibility: {
           editor: true,
           auxiliaryBar: false,
@@ -7760,9 +7731,9 @@ suite("Sessions - Workbench", () => {
       Object.setPrototypeOf(alignmentHost, Workbench.prototype);
 
       const getDimensions = () => ({
-        sessionsWidth: grid.getViewSize(views.get(Parts.SESSIONS_PART)!).width,
-        sidePaneWidth: grid.getViewSize(views.get(Parts.EDITOR_PART)!).width,
-        panelHeight: grid.getViewSize(views.get(Parts.PANEL_PART)!).height,
+        sessionsWidth: grid.getViewSize(views.get(Parts.SESSIONS_PART)).width,
+        sidePaneWidth: grid.getViewSize(views.get(Parts.EDITOR_PART)).width,
+        panelHeight: grid.getViewSize(views.get(Parts.PANEL_PART)).height,
         sidebarVisible: grid.isViewVisible(views.get(Parts.SIDEBAR_PART)!),
         customViewVisible: grid.isViewVisible(
           views.get(Parts.CUSTOM_VIEW_GRID_PART)!,
@@ -7915,9 +7886,9 @@ suite("Sessions - Workbench", () => {
     Object.setPrototypeOf(host, Workbench.prototype);
     const snapshot = () => ({
       topology: getPartTopology(grid.serialize().root),
-      panel: grid.getViewSize(views.get(Parts.PANEL_PART)!),
-      customView: grid.getViewSize(views.get(Parts.CUSTOM_VIEW_GRID_PART)!),
-      sidebar: grid.getViewSize(views.get(Parts.SIDEBAR_PART)!),
+      panel: grid.getViewSize(views.get(Parts.PANEL_PART)),
+      customView: grid.getViewSize(views.get(Parts.CUSTOM_VIEW_GRID_PART)),
+      sidebar: grid.getViewSize(views.get(Parts.SIDEBAR_PART)),
     });
     const initial = snapshot();
     setPanelAlignment.call(host, "center");
@@ -8227,8 +8198,8 @@ suite("Sessions - Workbench", () => {
       },
     });
     const heights = () => ({
-      sessions: grid.getViewSize(views.get(Parts.SESSIONS_PART)!).height,
-      panel: grid.getViewSize(views.get(Parts.PANEL_PART)!).height,
+      sessions: grid.getViewSize(views.get(Parts.SESSIONS_PART)).height,
+      panel: grid.getViewSize(views.get(Parts.PANEL_PART)).height,
     });
 
     const initial = heights();

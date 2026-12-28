@@ -1107,9 +1107,7 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
       throw new Error("No extension gallery service configured.");
     }
 
-    const options = CancellationToken.isCancellationToken(arg1)
-      ? {}
-      : (arg1 as IExtensionQueryOptions);
+    const options = CancellationToken.isCancellationToken(arg1) ? {} : arg1;
     const token = CancellationToken.isCancellationToken(arg1)
       ? arg1
       : (arg2 as CancellationToken);

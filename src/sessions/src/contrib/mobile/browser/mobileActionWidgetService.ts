@@ -169,7 +169,7 @@ export class MobileActionWidgetService
     );
     const shown: IShownWidget = {
       user,
-      delegate: delegate as IActionListDelegate<unknown>,
+      delegate: delegate,
       dismiss: store.add(new CancellationTokenSource()),
       hidden: false,
       updateItems: (nextItems, focusItemId, options) => {

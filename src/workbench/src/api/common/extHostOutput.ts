@@ -253,7 +253,7 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
       const logOutputChannel = this.createExtHostLogOutputChannel(
         name,
         logLevel ?? this.logService.getLevel(),
-        <Promise<ExtHostOutputChannel>>extHostOutputChannelPromise,
+        extHostOutputChannelPromise,
         channelDisposables,
       );
       this.logOutputChannels.set(logFile, logOutputChannel);
@@ -261,7 +261,7 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
     }
     return this.createExtHostOutputChannel(
       name,
-      <Promise<ExtHostOutputChannel>>extHostOutputChannelPromise,
+      extHostOutputChannelPromise,
       channelDisposables,
     );
   }

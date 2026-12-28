@@ -92,7 +92,7 @@ export class ChatToolProgressSubPart extends BaseChatToolInvocationSubPart {
           ? this.computeShouldAnnounce(key)
           : false;
       const part = this.renderProgressContent(
-        completionContent!,
+        completionContent,
         shouldAnnounce,
       );
       this._register(part);

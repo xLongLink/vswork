@@ -125,7 +125,7 @@ suite("RetryChatAction", () => {
 
     // Mock chat model
     const mockChatModel: Partial<IChatModel> = {
-      getRequests: () => [mockRequest as IChatRequestModel],
+      getRequests: () => [mockRequest],
     };
 
     // Create MockChatWidgetService with widget lookup override
@@ -220,7 +220,7 @@ suite("RetryChatAction", () => {
 
     // Mock chat model
     const mockChatModel: Partial<IChatModel> = {
-      getRequests: () => [mockRequest as IChatRequestModel],
+      getRequests: () => [mockRequest],
     };
 
     // Create MockChatWidgetService with widget lookup override

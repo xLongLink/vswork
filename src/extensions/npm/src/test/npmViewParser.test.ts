@@ -22,24 +22,24 @@ suite("npmViewParser", () => {
     const info = parseNpmViewOutput(JSON.stringify(npmViewOutput));
     assert.ok(info);
     assert.strictEqual(
-      info!.description,
+      info.description,
       "React is a JavaScript library for building user interfaces.",
     );
-    assert.strictEqual(info!.version, "19.1.0");
-    assert.strictEqual(info!.time, "2025-05-20T20:58:48.397Z");
-    assert.strictEqual(info!.homepage, "https://react.dev/");
+    assert.strictEqual(info.version, "19.1.0");
+    assert.strictEqual(info.time, "2025-05-20T20:58:48.397Z");
+    assert.strictEqual(info.homepage, "https://react.dev/");
   });
 
   test("parses array output (npm 12+)", () => {
     const info = parseNpmViewOutput(JSON.stringify([npmViewOutput]));
     assert.ok(info);
     assert.strictEqual(
-      info!.description,
+      info.description,
       "React is a JavaScript library for building user interfaces.",
     );
-    assert.strictEqual(info!.version, "19.1.0");
-    assert.strictEqual(info!.time, "2025-05-20T20:58:48.397Z");
-    assert.strictEqual(info!.homepage, "https://react.dev/");
+    assert.strictEqual(info.version, "19.1.0");
+    assert.strictEqual(info.time, "2025-05-20T20:58:48.397Z");
+    assert.strictEqual(info.homepage, "https://react.dev/");
   });
 
   test("prefers dist-tags.latest over version", () => {
@@ -54,9 +54,9 @@ suite("npmViewParser", () => {
       }),
     );
     assert.ok(info);
-    assert.strictEqual(info!.version, "19.1.0");
-    assert.strictEqual(info!.time, "2025-05-20T20:58:48.397Z");
-    assert.notStrictEqual(info!.time, "2026-07-25T21:39:01.123Z");
+    assert.strictEqual(info.version, "19.1.0");
+    assert.strictEqual(info.time, "2025-05-20T20:58:48.397Z");
+    assert.notStrictEqual(info.time, "2026-07-25T21:39:01.123Z");
   });
 
   test("uses the first element when the array contains multiple packages", () => {
@@ -64,7 +64,7 @@ suite("npmViewParser", () => {
     const second = { ...npmViewOutput, description: "second package" };
     const info = parseNpmViewOutput(JSON.stringify([first, second]));
     assert.ok(info);
-    assert.strictEqual(info!.description, "first package");
+    assert.strictEqual(info.description, "first package");
   });
 
   test("falls back to the version field when dist-tags.latest is missing", () => {
@@ -77,10 +77,10 @@ suite("npmViewParser", () => {
       ]),
     );
     assert.ok(info);
-    assert.strictEqual(info!.version, "0.0.0-experimental-98e8ed76");
-    assert.strictEqual(info!.time, "2026-07-25T21:39:01.123Z");
-    assert.strictEqual(info!.description, "");
-    assert.strictEqual(info!.homepage, undefined);
+    assert.strictEqual(info.version, "0.0.0-experimental-98e8ed76");
+    assert.strictEqual(info.time, "2026-07-25T21:39:01.123Z");
+    assert.strictEqual(info.description, "");
+    assert.strictEqual(info.homepage, undefined);
   });
 
   test("returns undefined version and time when neither field is present", () => {
@@ -91,8 +91,8 @@ suite("npmViewParser", () => {
       }),
     );
     assert.ok(info);
-    assert.strictEqual(info!.version, undefined);
-    assert.strictEqual(info!.time, undefined);
+    assert.strictEqual(info.version, undefined);
+    assert.strictEqual(info.time, undefined);
   });
 
   test("returns empty description when description is missing", () => {
@@ -100,8 +100,8 @@ suite("npmViewParser", () => {
       JSON.stringify({ "dist-tags.latest": "19.1.0" }),
     );
     assert.ok(info);
-    assert.strictEqual(info!.description, "");
-    assert.strictEqual(info!.version, "19.1.0");
+    assert.strictEqual(info.description, "");
+    assert.strictEqual(info.version, "19.1.0");
   });
 
   test("returns undefined time when the resolved version has no matching time entry", () => {
@@ -112,8 +112,8 @@ suite("npmViewParser", () => {
       }),
     );
     assert.ok(info);
-    assert.strictEqual(info!.version, "19.1.0");
-    assert.strictEqual(info!.time, undefined);
+    assert.strictEqual(info.version, "19.1.0");
+    assert.strictEqual(info.time, undefined);
   });
 
   test("returns undefined for invalid JSON", () => {

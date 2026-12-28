@@ -804,7 +804,7 @@ suite("HistoryService", function () {
 
     // Remove (via group)
     assert.strictEqual(stack.canGoBack(), true);
-    stack.remove(pane!.group!.id);
+    stack.remove(pane!.group.id);
     assert.strictEqual(stack.canGoBack(), false);
     stack.clear();
 

@@ -954,7 +954,7 @@ suite("ChatMarkdownRenderer", () => {
       codeEl,
       `Expected a <code> element in: ${result.element.outerHTML}`,
     );
-    assert.strictEqual(codeEl!.textContent, "xyz");
+    assert.strictEqual(codeEl.textContent, "xyz");
     assert.ok(
       !result.element.textContent?.includes("`"),
       `Rendered text should not contain a bare backtick, got: ${result.element.textContent}`,

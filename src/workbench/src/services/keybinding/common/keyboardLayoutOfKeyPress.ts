@@ -47,9 +47,7 @@ export function findKeyboardLayoutOfKeyPress(
     return undefined;
   }
   const candidates = layouts.filter((layout) => {
-    const key = (layout.keyboardMapping as ILinuxKeyboardMapping)[
-      keyPress.code
-    ];
+    const key = layout.keyboardMapping[keyPress.code];
     return (
       key && (key.value === keyPress.key || key.withShift === keyPress.key)
     );
@@ -59,8 +57,8 @@ export function findKeyboardLayoutOfKeyPress(
     candidates.some(
       (candidate) =>
         !macLinuxKeyboardMappingEquals(
-          candidate.keyboardMapping as ILinuxKeyboardMapping,
-          candidates[0].keyboardMapping as ILinuxKeyboardMapping,
+          candidate.keyboardMapping,
+          candidates[0].keyboardMapping,
         ),
     )
   ) {

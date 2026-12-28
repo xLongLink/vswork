@@ -6885,7 +6885,7 @@ function aGalleryExtension(
     uuid: generateUuid(),
   };
   galleryExtension.hasReleaseVersion = true;
-  return <IGalleryExtension>galleryExtension;
+  return galleryExtension;
 }
 
 function aPage<T>(...objects: T[]): IPager<T> {

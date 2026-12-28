@@ -1028,7 +1028,7 @@ class TerminalTabsDragAndDrop
       sourceInstances = [];
       for (const e of draggedElement) {
         if (isTerminalInstance(e)) {
-          sourceInstances.push(e as ITerminalInstance);
+          sourceInstances.push(e);
         }
       }
     }

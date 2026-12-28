@@ -46,7 +46,7 @@ suite("vscode API - window", () => {
     await window.showTextDocument(doc);
     const active = window.activeTextEditor;
     assert.ok(active);
-    assert.ok(pathEquals(active!.document.uri.fsPath, doc.uri.fsPath));
+    assert.ok(pathEquals(active.document.uri.fsPath, doc.uri.fsPath));
   });
 
   test("editor, opened via resource", () => {
@@ -54,7 +54,7 @@ suite("vscode API - window", () => {
     return window.showTextDocument(uri).then((_editor) => {
       const active = window.activeTextEditor;
       assert.ok(active);
-      assert.ok(pathEquals(active!.document.uri.fsPath, uri.fsPath));
+      assert.ok(pathEquals(active.document.uri.fsPath, uri.fsPath));
     });
   });
 
@@ -294,16 +294,16 @@ suite("vscode API - window", () => {
     await window.showTextDocument(docB, ViewColumn.Two);
 
     assert.ok(window.activeTextEditor);
-    assert.ok(window.activeTextEditor!.document === docB);
-    assert.strictEqual(window.activeTextEditor!.viewColumn, ViewColumn.Two);
+    assert.ok(window.activeTextEditor.document === docB);
+    assert.strictEqual(window.activeTextEditor.viewColumn, ViewColumn.Two);
 
     const editor = await window.showTextDocument(docC);
     assert.ok(
       window.activeTextEditor === editor,
-      `wanted fileName:${editor.document.fileName}/viewColumn:${editor.viewColumn} but got fileName:${window.activeTextEditor!.document.fileName}/viewColumn:${window.activeTextEditor!.viewColumn}. a:${docA.fileName}, b:${docB.fileName}, c:${docC.fileName}`,
+      `wanted fileName:${editor.document.fileName}/viewColumn:${editor.viewColumn} but got fileName:${window.activeTextEditor.document.fileName}/viewColumn:${window.activeTextEditor.viewColumn}. a:${docA.fileName}, b:${docB.fileName}, c:${docC.fileName}`,
     );
-    assert.ok(window.activeTextEditor!.document === docC);
-    assert.strictEqual(window.activeTextEditor!.viewColumn, ViewColumn.Two);
+    assert.ok(window.activeTextEditor.document === docC);
+    assert.strictEqual(window.activeTextEditor.viewColumn, ViewColumn.Two);
   });
 
   test("showTextDocument ViewColumn.BESIDE", async () => {
@@ -317,13 +317,13 @@ suite("vscode API - window", () => {
     await window.showTextDocument(docB, ViewColumn.Beside);
 
     assert.ok(window.activeTextEditor);
-    assert.ok(window.activeTextEditor!.document === docB);
-    assert.strictEqual(window.activeTextEditor!.viewColumn, ViewColumn.Two);
+    assert.ok(window.activeTextEditor.document === docB);
+    assert.strictEqual(window.activeTextEditor.viewColumn, ViewColumn.Two);
 
     await window.showTextDocument(docC, ViewColumn.Beside);
 
-    assert.ok(window.activeTextEditor!.document === docC);
-    assert.strictEqual(window.activeTextEditor!.viewColumn, ViewColumn.Three);
+    assert.ok(window.activeTextEditor.document === docC);
+    assert.strictEqual(window.activeTextEditor.viewColumn, ViewColumn.Three);
   });
 
   test("showTextDocument ViewColumn is always defined (even when opening > ViewColumn.Nine)", async () => {
@@ -353,8 +353,8 @@ suite("vscode API - window", () => {
     await window.showTextDocument(doc10, ViewColumn.Beside);
 
     assert.ok(window.activeTextEditor);
-    assert.ok(window.activeTextEditor!.document === doc10);
-    assert.strictEqual(window.activeTextEditor!.viewColumn, 10);
+    assert.ok(window.activeTextEditor.document === doc10);
+    assert.strictEqual(window.activeTextEditor.viewColumn, 10);
   });
 
   test("issue #27408 - showTextDocument & vscode.diff always default to ViewColumn.One", async () => {
@@ -368,13 +368,13 @@ suite("vscode API - window", () => {
     await window.showTextDocument(docB, ViewColumn.Two);
 
     assert.ok(window.activeTextEditor);
-    assert.ok(window.activeTextEditor!.document === docB);
-    assert.strictEqual(window.activeTextEditor!.viewColumn, ViewColumn.Two);
+    assert.ok(window.activeTextEditor.document === docB);
+    assert.strictEqual(window.activeTextEditor.viewColumn, ViewColumn.Two);
 
     await window.showTextDocument(docC, ViewColumn.Active);
 
-    assert.ok(window.activeTextEditor!.document === docC);
-    assert.strictEqual(window.activeTextEditor!.viewColumn, ViewColumn.Two);
+    assert.ok(window.activeTextEditor.document === docC);
+    assert.strictEqual(window.activeTextEditor.viewColumn, ViewColumn.Two);
   });
 
   test("issue #5362 - Incorrect TextEditor passed by onDidChangeTextEditorSelection", (done) => {

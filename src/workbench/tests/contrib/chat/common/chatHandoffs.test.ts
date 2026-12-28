@@ -29,7 +29,7 @@ function createMockMode(
     isBuiltin: overrides.isBuiltin ?? false,
     target: constObservable(Target.Undefined),
     ...overrides,
-  } as IChatMode;
+  };
 }
 
 suite("getHandoffId", () => {

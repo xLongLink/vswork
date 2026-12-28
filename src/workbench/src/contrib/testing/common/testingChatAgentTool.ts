@@ -23,7 +23,7 @@ import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { basename, isAbsolute } from "@vswork/core/common/path.js";
-import { Mutable, hasKey } from "@vswork/core/common/types.js";
+import { hasKey } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -459,7 +459,7 @@ export class RunTestTool implements IToolImpl {
     ];
 
     return {
-      content: content as Mutable<IToolResult["content"]>,
+      content: content,
       toolResultMessage: getTestProgressText(
         collectTestStateCounts(false, [result]),
       ),

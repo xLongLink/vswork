@@ -22,11 +22,7 @@ import {
   IAgentPluginEnablementService,
 } from "./agentPluginService.js";
 import {
-  IGitHubPluginSource,
-  IGitUrlPluginSource,
   IMarketplacePlugin,
-  INpmPluginSource,
-  IPipPluginSource,
   PluginSourceKind,
 } from "./pluginMarketplaceService.js";
 import { type IMarketplaceReference } from "./marketplaceReference.js";
@@ -440,19 +436,19 @@ function getMarketplaceCanonicalIdentity(
     case PluginSourceKind.Archive:
       return `marketplace:${plugin.marketplaceReference.canonicalId}|${normalizedName}`;
     case PluginSourceKind.GitHub: {
-      const github = source as IGitHubPluginSource;
+      const github = source;
       return `github:${github.repo.toLowerCase()}|${normalizedName}`;
     }
     case PluginSourceKind.GitUrl: {
-      const git = source as IGitUrlPluginSource;
+      const git = source;
       return `git:${git.url.toLowerCase()}|${normalizedName}`;
     }
     case PluginSourceKind.Npm: {
-      const npm = source as INpmPluginSource;
+      const npm = source;
       return `npm:${npm.package.toLowerCase()}|${normalizedName}`;
     }
     case PluginSourceKind.Pip: {
-      const pip = source as IPipPluginSource;
+      const pip = source;
       return `pip:${pip.package.toLowerCase()}|${normalizedName}`;
     }
   }

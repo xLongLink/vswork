@@ -89,8 +89,7 @@ export function extractExtensionPointNamesFromFile(
     if (!current) {
       return;
     }
-    const fn = current as
-      ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction;
+    const fn = current;
 
     // Find which parameter position matches paramName
     const paramIndex = fn.parameters.findIndex(

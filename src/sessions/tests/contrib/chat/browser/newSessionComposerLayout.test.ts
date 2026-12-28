@@ -321,11 +321,8 @@ suite("New session composer layout", () => {
         _updateBottomContainerVisibility: () => visibilityUpdates++,
       },
     );
-    const placeRepositoryControls = SharedChatInputComposer.prototype
-      .placeRepositoryControls as (
-      this: typeof harness,
-      container?: HTMLElement,
-    ) => void;
+    const placeRepositoryControls =
+      SharedChatInputComposer.prototype.placeRepositoryControls;
 
     placeRepositoryControls.call(harness, pickerRow);
     const experimentalOrder = Array.from(
@@ -383,11 +380,8 @@ suite("New session composer layout", () => {
         _updateBottomContainerVisibility: () => {},
       },
     );
-    const placeRepositoryControls = SharedChatInputComposer.prototype
-      .placeRepositoryControls as (
-      this: typeof harness,
-      container?: HTMLElement,
-    ) => void;
+    const placeRepositoryControls =
+      SharedChatInputComposer.prototype.placeRepositoryControls;
     const navigateRepositoryControls = (
       SharedChatInputComposer.prototype as unknown as {
         _navigateRepositionedRepositoryControls(

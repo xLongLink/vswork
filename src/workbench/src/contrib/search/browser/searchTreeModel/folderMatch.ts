@@ -397,7 +397,7 @@ export class FolderMatchImpl
     keepReadonly = false,
   ): void {
     const removed = [];
-    for (const match of fileMatches as ISearchTreeFileMatch[]) {
+    for (const match of fileMatches) {
       if (this._fileMatches.get(match.resource)) {
         if (keepReadonly && match.hasReadonlyMatches()) {
           continue;

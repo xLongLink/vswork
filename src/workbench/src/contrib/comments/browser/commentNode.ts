@@ -472,8 +472,8 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
     if (userIconPath) {
       const img = dom.append(
         this._avatar,
-        dom.$("img.avatar"),
-      ) as HTMLImageElement;
+        dom.$<HTMLImageElement>("img.avatar"),
+      );
       this._avatarErrorListener.value = dom.addDisposableListener(
         img,
         dom.EventType.ERROR,
@@ -737,7 +737,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
       this._reactionActions.add(
         new DropdownMenuActionViewItem(
           toggleReactionAction,
-          (<ToggleReactionsAction>toggleReactionAction).menuActions,
+          toggleReactionAction.menuActions,
           this.contextMenuService,
           {
             actionViewItemProvider: (action, options) => {

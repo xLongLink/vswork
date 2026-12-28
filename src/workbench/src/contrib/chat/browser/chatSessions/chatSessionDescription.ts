@@ -42,7 +42,7 @@ export function getInProgressSessionDescription(
     if (part.kind === "confirmation" && typeof part.message === "string") {
       description = part.message;
     } else if (part.kind === "toolInvocation") {
-      const toolInvocation = part as IChatToolInvocation;
+      const toolInvocation = part;
       // Skip hidden tool invocations — they are not shown in the chat
       // view, so they shouldn't surface a description in the sidebar
       // either (e.g. a no-op `manage_todo_list` write).

@@ -23,8 +23,9 @@ export class TextEdit {
       return false;
     }
     return (
-      Range.isRange(<TextEdit>thing) &&
-      typeof (<TextEdit>thing).newText === "string"
+      Range.isRange(thing) &&
+      "newText" in thing &&
+      typeof thing.newText === "string"
     );
   }
 

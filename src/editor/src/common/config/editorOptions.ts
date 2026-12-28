@@ -5090,7 +5090,7 @@ class EditorQuickSuggestions extends BaseEditorOption<
         "offWhenInlineCompletions",
       ];
       const validated = stringSet<QuickSuggestionsValue>(
-        input as QuickSuggestionsValue,
+        input,
         this.defaultValue.other,
         allowedValues,
       );
@@ -8017,7 +8017,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.acceptSuggestionOnEnter,
       "acceptSuggestionOnEnter",
-      "on" as "on" | "smart" | "off",
+      "on",
       ["on", "smart", "off"] as const,
       {
         markdownEnumDescriptions: [
@@ -8128,8 +8128,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.autoClosingBrackets,
       "autoClosingBrackets",
-      "languageDefined" as
-        "always" | "languageDefined" | "beforeWhitespace" | "never",
+      "languageDefined",
       ["always", "languageDefined", "beforeWhitespace", "never"] as const,
       {
         enumDescriptions: [
@@ -8155,8 +8154,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.autoClosingComments,
       "autoClosingComments",
-      "languageDefined" as
-        "always" | "languageDefined" | "beforeWhitespace" | "never",
+      "languageDefined",
       ["always", "languageDefined", "beforeWhitespace", "never"] as const,
       {
         enumDescriptions: [
@@ -8182,7 +8180,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.autoClosingDelete,
       "autoClosingDelete",
-      "auto" as "always" | "auto" | "never",
+      "auto",
       ["always", "auto", "never"] as const,
       {
         enumDescriptions: [
@@ -8204,7 +8202,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.autoClosingOvertype,
       "autoClosingOvertype",
-      "auto" as "always" | "auto" | "never",
+      "auto",
       ["always", "auto", "never"] as const,
       {
         enumDescriptions: [
@@ -8226,8 +8224,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.autoClosingQuotes,
       "autoClosingQuotes",
-      "languageDefined" as
-        "always" | "languageDefined" | "beforeWhitespace" | "never",
+      "languageDefined",
       ["always", "languageDefined", "beforeWhitespace", "never"] as const,
       {
         enumDescriptions: [
@@ -8324,7 +8321,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.autoSurround,
       "autoSurround",
-      "languageDefined" as "languageDefined" | "quotes" | "brackets" | "never",
+      "languageDefined",
       ["languageDefined", "quotes", "brackets", "never"] as const,
       {
         enumDescriptions: [
@@ -8421,7 +8418,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.colorDecoratorsActivatedOn,
       "colorDecoratorsActivatedOn",
-      "clickAndHover" as "clickAndHover" | "hover" | "click",
+      "clickAndHover",
       ["clickAndHover", "hover", "click"] as const,
       {
         enumDescriptions: [
@@ -8510,7 +8507,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.cursorSmoothCaretAnimation,
       "cursorSmoothCaretAnimation",
-      "off" as "off" | "explicit" | "on",
+      "off",
       ["off", "explicit", "on"] as const,
       {
         enumDescriptions: [
@@ -8599,7 +8596,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.cursorSurroundingLinesStyle,
       "cursorSurroundingLinesStyle",
-      "default" as "default" | "all",
+      "default",
       ["default", "all"] as const,
       {
         enumDescriptions: [
@@ -8717,7 +8714,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.experimentalWhitespaceRendering,
       "experimentalWhitespaceRendering",
-      "svg" as "svg" | "font" | "off",
+      "svg",
       ["svg", "font", "off"] as const,
       {
         enumDescriptions: [
@@ -8782,7 +8779,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.foldingStrategy,
       "foldingStrategy",
-      "auto" as "auto" | "indentation",
+      "auto",
       ["auto", "indentation"] as const,
       {
         enumDescriptions: [
@@ -8896,7 +8893,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.fullwidthCharacterWidth,
       "fullwidthCharacterWidth",
-      "font" as "font" | "twoCells",
+      "font",
       ["font", "twoCells"] as const,
       {
         enumDescriptions: [
@@ -9008,7 +9005,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.matchBrackets,
       "matchBrackets",
-      "always" as "never" | "near" | "always",
+      "always",
       ["always", "near", "never"] as const,
       {
         description: nls.localize(
@@ -9020,12 +9017,11 @@ export const EditorOptions = {
   ),
   minimap: register(new EditorMinimap()),
   mouseStyle: register(
-    new EditorStringEnumOption(
-      EditorOption.mouseStyle,
-      "mouseStyle",
-      "text" as "text" | "default" | "copy",
-      ["text", "default", "copy"] as const,
-    ),
+    new EditorStringEnumOption(EditorOption.mouseStyle, "mouseStyle", "text", [
+      "text",
+      "default",
+      "copy",
+    ] as const),
   ),
   mouseWheelScrollSensitivity: register(
     new EditorFloatOption(
@@ -9108,7 +9104,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.mouseMiddleClickAction,
       "mouseMiddleClickAction",
-      "default" as MouseMiddleClickAction,
+      "default",
       ["default", "openLink", "ctrlLeftClick"] as MouseMiddleClickAction[],
       {
         description: nls.localize(
@@ -9122,7 +9118,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.multiCursorPaste,
       "multiCursorPaste",
-      "spread" as "spread" | "full",
+      "spread",
       ["spread", "full"] as const,
       {
         markdownEnumDescriptions: [
@@ -9161,7 +9157,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.occurrencesHighlight,
       "occurrencesHighlight",
-      "singleFile" as "off" | "singleFile" | "multiFile",
+      "singleFile",
       ["off", "singleFile", "multiFile"] as const,
       {
         markdownEnumDescriptions: [
@@ -9256,7 +9252,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.peekWidgetDefaultFocus,
       "peekWidgetDefaultFocus",
-      "tree" as "tree" | "editor",
+      "tree",
       ["tree", "editor"] as const,
       {
         enumDescriptions: [
@@ -9357,7 +9353,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.renderLineHighlight,
       "renderLineHighlight",
-      "line" as "none" | "gutter" | "line" | "all",
+      "line",
       ["none", "gutter", "line", "all"] as const,
       {
         enumDescriptions: [
@@ -9393,7 +9389,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.renderValidationDecorations,
       "renderValidationDecorations",
-      "editable" as "editable" | "on" | "off",
+      "editable",
       ["editable", "on", "off"] as const,
     ),
   ),
@@ -9401,7 +9397,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.renderWhitespace,
       "renderWhitespace",
-      "selection" as "selection" | "none" | "boundary" | "trailing" | "all",
+      "selection",
       ["none", "boundary", "selection", "trailing", "all"] as const,
       {
         enumDescriptions: [
@@ -9564,7 +9560,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.selectedTextMatchMode,
       "selectedTextMatchMode",
-      "findOptions" as "findOptions" | "caseSensitive" | "caseInsensitive",
+      "findOptions",
       ["findOptions", "caseSensitive", "caseInsensitive"] as const,
       {
         enumDescriptions: [
@@ -9599,7 +9595,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.showFoldingControls,
       "showFoldingControls",
-      "mouseover" as "always" | "never" | "mouseover",
+      "mouseover",
       ["always", "never", "mouseover"] as const,
       {
         enumDescriptions: [
@@ -9649,7 +9645,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.snippetSuggestions,
       "snippetSuggestions",
-      "inline" as "top" | "bottom" | "inline" | "none",
+      "inline",
       ["top", "bottom", "inline", "none"] as const,
       {
         enumDescriptions: [
@@ -9766,7 +9762,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.suggestSelection,
       "suggestSelection",
-      "first" as "first" | "recentlyUsed" | "recentlyUsedByPrefix",
+      "first",
       ["first", "recentlyUsed", "recentlyUsedByPrefix"] as const,
       {
         markdownEnumDescriptions: [
@@ -9794,7 +9790,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.tabCompletion,
       "tabCompletion",
-      "off" as "on" | "off" | "onlySnippets",
+      "off",
       ["on", "off", "onlySnippets"] as const,
       {
         enumDescriptions: [
@@ -9839,7 +9835,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.unusualLineTerminators,
       "unusualLineTerminators",
-      "prompt" as "auto" | "off" | "prompt",
+      "prompt",
       ["auto", "off", "prompt"] as const,
       {
         enumDescriptions: [
@@ -9878,7 +9874,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.wordBreak,
       "wordBreak",
-      "normal" as "normal" | "keepAll",
+      "normal",
       ["normal", "keepAll"] as const,
       {
         markdownEnumDescriptions: [
@@ -9913,7 +9909,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.wordWrap,
       "wordWrap",
-      "off" as "off" | "on" | "wordWrapColumn" | "bounded",
+      "off",
       ["off", "on", "wordWrapColumn", "bounded"] as const,
       {
         markdownEnumDescriptions: [
@@ -10009,7 +10005,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.wordWrapOverride1,
       "wordWrapOverride1",
-      "inherit" as "off" | "on" | "inherit",
+      "inherit",
       ["off", "on", "inherit"] as const,
     ),
   ),
@@ -10017,7 +10013,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.wordWrapOverride2,
       "wordWrapOverride2",
-      "inherit" as "off" | "on" | "inherit",
+      "inherit",
       ["off", "on", "inherit"] as const,
     ),
   ),
@@ -10042,7 +10038,7 @@ export const EditorOptions = {
     new EditorStringEnumOption(
       EditorOption.defaultColorDecorators,
       "defaultColorDecorators",
-      "auto" as "auto" | "always" | "never",
+      "auto",
       ["auto", "always", "never"] as const,
       {
         enumDescriptions: [

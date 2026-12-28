@@ -23,7 +23,6 @@ import { hasKey } from "@vswork/core/common/types.js";
 import { IChatWidgetService } from "../../../../chat/browser/chat.js";
 import {
   IChatService,
-  IChatMultiSelectAnswer,
   IChatQuestionAnswerValue,
   IChatQuestionCarousel,
   IChatSingleSelectAnswer,
@@ -336,7 +335,7 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
       for (let j = parts.length - 1; j >= 0; j--) {
         const part = parts[j];
         if (part.kind === "questionCarousel") {
-          const candidate = part as IChatQuestionCarousel;
+          const candidate = part;
           if (!candidate.terminalId || candidate.questions.length === 0) {
             continue;
           }
@@ -410,7 +409,7 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
     }
     // answer is now IChatSingleSelectAnswer | IChatMultiSelectAnswer
     if (hasKey(answer, { selectedValues: true })) {
-      const multi = answer as IChatMultiSelectAnswer;
+      const multi = answer;
       if (multi.selectedValues.some((v) => v.trim() === commandText)) {
         return true;
       }

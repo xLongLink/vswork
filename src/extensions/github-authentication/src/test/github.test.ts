@@ -2645,7 +2645,7 @@ suite("GitHub Microsoft link probe", () => {
     try {
       result = await provider.getSessions([], {
         _workbenchEntraExchangeProbe: value,
-      } as vscode.AuthenticationProviderSessionOptions);
+      });
     } catch (e) {
       result = (e as Error).message;
     }

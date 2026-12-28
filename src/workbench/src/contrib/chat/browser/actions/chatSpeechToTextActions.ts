@@ -463,7 +463,7 @@ class SelectSpeechToTextMicrophoneAction extends Action2 {
     });
 
     if (picked) {
-      const selection = picked as DevicePickItem;
+      const selection = picked;
       if (selection.deviceId) {
         storageService.store(
           AgentsVoiceStorageKeys.MicrophoneDevice,

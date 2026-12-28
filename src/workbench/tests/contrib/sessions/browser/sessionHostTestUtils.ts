@@ -383,7 +383,7 @@ export function stubSessionHostsFromSessionsService(
     (sessionsService?.gridShown?.read(reader) ?? [])
       .filter((session) => !!session)
       .map((session) => {
-        let host = panes.get(session!);
+        let host = panes.get(session);
         if (!host) {
           host = hostOf(
             SessionHostKind.Pane,
@@ -391,7 +391,7 @@ export function stubSessionHostsFromSessionsService(
             mainWindow.vscodeWindowId,
             mainHost,
           );
-          panes.set(session!, host);
+          panes.set(session, host);
         }
         return host;
       });
@@ -506,7 +506,7 @@ function isMissingOrDerived(
   } catch {
     return true;
   }
-  return !service || derivedStubs.has(service as object);
+  return !service || derivedStubs.has(service);
 }
 
 /**

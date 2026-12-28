@@ -111,9 +111,8 @@ suite("Notebook Outline", function () {
             Event.None;
         })();
 
-      const testOutlineEntryFactory = instantiationService.createInstance(
-        NotebookOutlineEntryFactory,
-      ) as NotebookOutlineEntryFactory;
+      const testOutlineEntryFactory: NotebookOutlineEntryFactory =
+        instantiationService.createInstance(NotebookOutlineEntryFactory);
       testOutlineEntryFactory.cacheSymbols = async () => {
         symbolsCached = true;
       };

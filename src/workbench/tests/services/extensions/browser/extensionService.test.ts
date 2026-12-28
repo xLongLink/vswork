@@ -1071,9 +1071,8 @@ suite("ExtensionService", () => {
   });
 
   test("In a remote window, extension locks are drained before the joiners that stop the extension hosts last", async () => {
-    const remoteAgentService = <TestRemoteAgentService>(
-      instantiationService.get(IRemoteAgentService)
-    );
+    const remoteAgentService: TestRemoteAgentService =
+      instantiationService.get(IRemoteAgentService);
     remoteAgentService.getConnection = () =>
       new (class extends mock<IRemoteAgentConnection>() {
         override dispose() {}

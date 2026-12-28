@@ -13,11 +13,7 @@ import { format } from "@vswork/core/common/strings.js";
 import { Position } from "@vswork/editor/common/core/position.js";
 import { Range } from "@vswork/editor/common/core/range.js";
 import { StandardTokenType } from "@vswork/editor/common/encodedTokenAttributes.js";
-import {
-  InlineValueContext,
-  InlineValueText,
-  InlineValueVariableLookup,
-} from "@vswork/editor/common/languages.js";
+import { InlineValueContext } from "@vswork/editor/common/languages.js";
 import {
   IModelDeltaDecoration,
   ITextModel,
@@ -238,10 +234,10 @@ export class NotebookInlineVariablesController
               let text: string | undefined = undefined;
               switch (iv.type) {
                 case "text":
-                  text = (iv as InlineValueText).text;
+                  text = iv.text;
                   break;
                 case "variable": {
-                  const name = (iv as InlineValueVariableLookup).variableName;
+                  const name = iv.variableName;
                   if (!name) {
                     continue; // skip to next var, no valid name to lookup with
                   }

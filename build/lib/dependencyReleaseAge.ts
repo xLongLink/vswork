@@ -713,7 +713,7 @@ export function parseReleaseAgePolicy(
       bun && minimumReleaseAge !== undefined
         ? minimumReleaseAge / 60
         : minimumReleaseAge,
-    exclude: (minimumReleaseAgeExclude ?? []) as string[],
+    exclude: minimumReleaseAgeExclude ?? [],
     file,
   };
 }

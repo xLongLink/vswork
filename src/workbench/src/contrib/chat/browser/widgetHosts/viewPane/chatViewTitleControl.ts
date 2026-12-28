@@ -118,7 +118,7 @@ export class ChatViewTitleControl extends Disposable {
             this._onDidChangeHeight.fire();
           }
         },
-        getWindow(this.titleContainer!),
+        getWindow(this.titleContainer),
         { resizeObserverCtor },
       ),
     );

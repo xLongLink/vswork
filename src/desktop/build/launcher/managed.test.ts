@@ -84,7 +84,7 @@ test(
       );
       let stdout = "";
       let stderr = "";
-      child.stderr!.on("data", (chunk) => {
+      child.stderr.on("data", (chunk) => {
         stderr += chunk;
       });
       const exited = once(child, "exit").then(
@@ -97,7 +97,7 @@ test(
         );
         timer.unref();
         child.once("error", reject);
-        child.stdout!.on("data", (chunk) => {
+        child.stdout.on("data", (chunk) => {
           stdout += chunk;
           if (stdout.includes("\n")) {
             clearTimeout(timer);
@@ -140,10 +140,10 @@ test(
       });
       let stdout = "";
       let stderr = "";
-      child.stdout!.on("data", (chunk) => {
+      child.stdout.on("data", (chunk) => {
         stdout += chunk;
       });
-      child.stderr!.on("data", (chunk) => {
+      child.stderr.on("data", (chunk) => {
         stderr += chunk;
       });
       const [code] = await once(child, "exit");
@@ -322,8 +322,8 @@ test(
             env,
             stdio: ["ignore", "pipe", "pipe"],
           });
-          child.stdout!.resume();
-          child.stderr!.resume();
+          child.stdout.resume();
+          child.stderr.resume();
           const [code] = await once(child, "exit");
           assert.equal(code, 2);
           assert.equal(

@@ -88,8 +88,8 @@ suite("Multicursor", () => {
         multicursorText: ["1", "2"],
       });
 
-      assert.strictEqual(editor.getModel()!.getLineContent(1), "1abc");
-      assert.strictEqual(editor.getModel()!.getLineContent(2), "2def");
+      assert.strictEqual(editor.getModel().getLineContent(1), "1abc");
+      assert.strictEqual(editor.getModel().getLineContent(2), "2def");
     });
   });
 
@@ -138,7 +138,7 @@ suite("Multicursor selection", () => {
         editor.setSelection(new Selection(2, 9, 2, 16));
 
         selectHighlightsAction.run(null!, editor);
-        assert.deepStrictEqual(editor.getSelections()!.map(fromRange), [
+        assert.deepStrictEqual(editor.getSelections().map(fromRange), [
           [2, 9, 2, 16],
           [1, 9, 1, 16],
           [3, 9, 3, 16],
@@ -146,10 +146,7 @@ suite("Multicursor selection", () => {
 
         editor.trigger("test", "removeSecondaryCursors", null);
 
-        assert.deepStrictEqual(
-          fromRange(editor.getSelection()!),
-          [2, 9, 2, 16],
-        );
+        assert.deepStrictEqual(fromRange(editor.getSelection()), [2, 9, 2, 16]);
 
         multiCursorSelectController.dispose();
         findController.dispose();
@@ -182,7 +179,7 @@ suite("Multicursor selection", () => {
           );
 
         selectHighlightsAction.run(null!, editor);
-        assert.deepStrictEqual(editor.getSelections()!.map(fromRange), [
+        assert.deepStrictEqual(editor.getSelections().map(fromRange), [
           [1, 1, 1, 10],
           [2, 1, 2, 11],
           [3, 1, 3, 12],
@@ -219,14 +216,14 @@ suite("Multicursor selection", () => {
         editor.setSelection(new Selection(2, 1, 3, 4));
 
         addSelectionToNextFindMatch.run(null!, editor);
-        assert.deepStrictEqual(editor.getSelections()!.map(fromRange), [
+        assert.deepStrictEqual(editor.getSelections().map(fromRange), [
           [2, 1, 3, 4],
           [8, 1, 9, 4],
         ]);
 
         editor.trigger("test", "removeSecondaryCursors", null);
 
-        assert.deepStrictEqual(fromRange(editor.getSelection()!), [2, 1, 3, 4]);
+        assert.deepStrictEqual(fromRange(editor.getSelection()), [2, 1, 3, 4]);
 
         multiCursorSelectController.dispose();
         findController.dispose();
@@ -254,7 +251,7 @@ suite("Multicursor selection", () => {
         editor.setSelection(new Selection(1, 1, 1, 4));
 
         addSelectionToNextFindMatch.run(null!, editor);
-        assert.deepStrictEqual(editor.getSelections()!.map(fromRange), [
+        assert.deepStrictEqual(editor.getSelections().map(fromRange), [
           [1, 1, 1, 4],
           [1, 4, 1, 7],
         ]);
@@ -262,7 +259,7 @@ suite("Multicursor selection", () => {
         addSelectionToNextFindMatch.run(null!, editor);
         addSelectionToNextFindMatch.run(null!, editor);
         addSelectionToNextFindMatch.run(null!, editor);
-        assert.deepStrictEqual(editor.getSelections()!.map(fromRange), [
+        assert.deepStrictEqual(editor.getSelections().map(fromRange), [
           [1, 1, 1, 4],
           [1, 4, 1, 7],
           [2, 1, 2, 4],
@@ -271,7 +268,7 @@ suite("Multicursor selection", () => {
         ]);
 
         editor.trigger("test", Handler.Type, { text: "z" });
-        assert.deepStrictEqual(editor.getSelections()!.map(fromRange), [
+        assert.deepStrictEqual(editor.getSelections().map(fromRange), [
           [1, 2, 1, 2],
           [1, 3, 1, 3],
           [2, 2, 2, 2],
@@ -291,7 +288,7 @@ suite("Multicursor selection", () => {
       ["", "qwe", "rty", "", "qwe", "", "rty", "qwe", "rty"],
       { serviceCollection: serviceCollection },
       (editor) => {
-        editor.getModel()!.setEOL(EndOfLineSequence.CRLF);
+        editor.getModel().setEOL(EndOfLineSequence.CRLF);
 
         const findController = editor.registerAndInstantiateContribution(
           CommonFindController.ID,
@@ -308,14 +305,14 @@ suite("Multicursor selection", () => {
         editor.setSelection(new Selection(2, 1, 3, 4));
 
         addSelectionToNextFindMatch.run(null!, editor);
-        assert.deepStrictEqual(editor.getSelections()!.map(fromRange), [
+        assert.deepStrictEqual(editor.getSelections().map(fromRange), [
           [2, 1, 3, 4],
           [8, 1, 9, 4],
         ]);
 
         editor.trigger("test", "removeSecondaryCursors", null);
 
-        assert.deepStrictEqual(fromRange(editor.getSelection()!), [2, 1, 3, 4]);
+        assert.deepStrictEqual(fromRange(editor.getSelection()), [2, 1, 3, 4]);
 
         multiCursorSelectController.dispose();
         findController.dispose();

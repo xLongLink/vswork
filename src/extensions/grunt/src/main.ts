@@ -84,12 +84,12 @@ async function findGruntCommand(rootPath: string): Promise<string> {
   const platform = process.platform;
   if (
     platform === "win32" &&
-    (await exists(path.join(rootPath!, "node_modules", ".bin", "grunt.cmd")))
+    (await exists(path.join(rootPath, "node_modules", ".bin", "grunt.cmd")))
   ) {
     command = path.join(".", "node_modules", ".bin", "grunt.cmd");
   } else if (
     (platform === "linux" || platform === "darwin") &&
-    (await exists(path.join(rootPath!, "node_modules", ".bin", "grunt")))
+    (await exists(path.join(rootPath, "node_modules", ".bin", "grunt")))
   ) {
     command = path.join(".", "node_modules", ".bin", "grunt");
   } else {

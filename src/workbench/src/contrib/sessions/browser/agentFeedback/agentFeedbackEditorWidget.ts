@@ -969,9 +969,9 @@ export class AgentFeedbackEditorWidget
     textContainer.classList.add("editing");
     this._updateTextPreviews();
 
-    const textarea = $(
+    const textarea = $<HTMLTextAreaElement>(
       "textarea.agent-feedback-widget-edit-textarea",
-    ) as HTMLTextAreaElement;
+    );
     textarea.value = restoredText ?? comment.text;
     textarea.setAttribute(
       "aria-label",
@@ -1049,9 +1049,9 @@ export class AgentFeedbackEditorWidget
     this._eventStore.add(replyStore);
 
     const replyContainer = $("div.agent-feedback-widget-add-reply");
-    const textarea = $(
+    const textarea = $<HTMLTextAreaElement>(
       "textarea.agent-feedback-widget-edit-textarea",
-    ) as HTMLTextAreaElement;
+    );
     textarea.placeholder = nls.localize(
       "addReplyPlaceholder",
       "Add a comment\u2026",

@@ -2699,7 +2699,7 @@ class BreakpointsAccessibilityProvider implements IListAccessibilityProvider<Bre
     const { message } = getBreakpointMessageAndIcon(
       this.debugService.state,
       this.debugService.getModel().areBreakpointsActivated(),
-      element as IBreakpoint | IDataBreakpoint | IFunctionBreakpoint,
+      element,
       this.labelService,
       this.debugService.getModel(),
     );

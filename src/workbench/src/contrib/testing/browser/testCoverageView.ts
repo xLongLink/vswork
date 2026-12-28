@@ -821,11 +821,7 @@ class FileCoverageRenderer implements ICompressibleTreeRenderer<
     _index: number,
     templateData: FileTemplateData,
   ): void {
-    this.doRender(
-      node.element as TestCoverageFileNode,
-      templateData,
-      node.filterData,
-    );
+    this.doRender(node.element, templateData, node.filterData);
   }
 
   /** @inheritdoc */

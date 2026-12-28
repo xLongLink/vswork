@@ -192,10 +192,7 @@ suite("ChatDebugServiceImpl", () => {
       assert.strictEqual(events.length, 2);
       assert.strictEqual(events[0].kind, "toolCall");
       assert.strictEqual(events[1].kind, "modelTurn");
-      assert.strictEqual(
-        (events[1] as IChatDebugModelTurnEvent).copilotUsageNanoAiu,
-        5_000_000_000,
-      );
+      assert.strictEqual(events[1].copilotUsageNanoAiu, 5_000_000_000);
     });
   });
 
@@ -210,15 +207,9 @@ suite("ChatDebugServiceImpl", () => {
       const event = firedEvents[0];
       assert.strictEqual(event.kind, "generic");
       assert.strictEqual(event.sessionResource.toString(), session1.toString());
-      assert.strictEqual((event as IChatDebugGenericEvent).name, "Some name");
-      assert.strictEqual(
-        (event as IChatDebugGenericEvent).details,
-        "Some details",
-      );
-      assert.strictEqual(
-        (event as IChatDebugGenericEvent).level,
-        ChatDebugLogLevel.Info,
-      );
+      assert.strictEqual(event.name, "Some name");
+      assert.strictEqual(event.details, "Some details");
+      assert.strictEqual(event.level, ChatDebugLogLevel.Info);
     });
 
     test("should accept custom level and options", () => {
@@ -470,11 +461,7 @@ suite("ChatDebugServiceImpl", () => {
 
       const events = service.getEvents(extSession);
       assert.ok(
-        events.some(
-          (e) =>
-            e.kind === "generic" &&
-            (e as IChatDebugGenericEvent).name === "from-provider",
-        ),
+        events.some((e) => e.kind === "generic" && e.name === "from-provider"),
       );
 
       reg.dispose();

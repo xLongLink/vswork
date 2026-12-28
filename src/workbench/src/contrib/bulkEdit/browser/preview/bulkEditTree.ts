@@ -212,7 +212,7 @@ export class TextEditElement implements ICheckable {
     if (value) {
       for (const edit of this.parent.edit.originalEdits.values()) {
         if (edit instanceof ResourceFileEdit) {
-          (<BulkFileOperations>model).checked.updateChecked(edit, value);
+          model.checked.updateChecked(edit, value);
         }
       }
     }

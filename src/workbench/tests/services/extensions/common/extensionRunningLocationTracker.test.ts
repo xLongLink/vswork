@@ -111,8 +111,8 @@ suite("ExtensionRunningLocationTracker - extensionAffinity", () => {
     assert.ok(locA, "Extension A should have a running location");
     assert.ok(locB, "Extension B should have a running location");
     assert.strictEqual(
-      locA!.affinity,
-      locB!.affinity,
+      locA.affinity,
+      locB.affinity,
       "Extensions with extensionAffinity should have the same affinity",
     );
   });
@@ -142,13 +142,13 @@ suite("ExtensionRunningLocationTracker - extensionAffinity", () => {
       "All extensions should have running locations",
     );
     assert.strictEqual(
-      locA!.affinity,
-      locB!.affinity,
+      locA.affinity,
+      locB.affinity,
       "A and B should have the same affinity",
     );
     assert.strictEqual(
-      locB!.affinity,
-      locC!.affinity,
+      locB.affinity,
+      locC.affinity,
       "B and C should have the same affinity",
     );
   });
@@ -198,13 +198,13 @@ suite("ExtensionRunningLocationTracker - extensionAffinity", () => {
     );
     // B depends on A, C has extensionAffinity to A - all should be in the same group
     assert.strictEqual(
-      locA!.affinity,
-      locB!.affinity,
+      locA.affinity,
+      locB.affinity,
       "A and B (dependency) should have the same affinity",
     );
     assert.strictEqual(
-      locA!.affinity,
-      locC!.affinity,
+      locA.affinity,
+      locC.affinity,
       "A and C (extensionAffinity) should have the same affinity",
     );
   });
@@ -253,8 +253,8 @@ suite("ExtensionRunningLocationTracker - extensionAffinity", () => {
 
     assert.ok(locA && locB, "Both extensions should have running locations");
     assert.strictEqual(
-      locA!.affinity,
-      locB!.affinity,
+      locA.affinity,
+      locB.affinity,
       "One-way extensionAffinity should be sufficient to group extensions",
     );
   });

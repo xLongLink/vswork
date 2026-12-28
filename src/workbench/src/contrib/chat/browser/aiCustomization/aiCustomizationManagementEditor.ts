@@ -1781,8 +1781,8 @@ export class AICustomizationManagementEditor extends EditorPane {
 
     const button = (this.migrationShortcutButton = DOM.append(
       container,
-      $("button.sidebar-migration-button"),
-    ) as HTMLButtonElement);
+      $<HTMLButtonElement>("button.sidebar-migration-button"),
+    ));
     button.type = "button";
     button.setAttribute(
       "aria-label",
@@ -1933,7 +1933,7 @@ export class AICustomizationManagementEditor extends EditorPane {
     ariaLabel = localize("backToOverview", "Back to overview"),
     tooltip = localize("backToOverviewTooltip", "Back to overview"),
   ): HTMLButtonElement {
-    const button = $("button.section-back-arrow-button") as HTMLButtonElement;
+    const button = $<HTMLButtonElement>("button.section-back-arrow-button");
     button.type = "button";
     button.setAttribute("aria-label", ariaLabel);
     this.editorDisposables.add(
@@ -2204,8 +2204,8 @@ export class AICustomizationManagementEditor extends EditorPane {
       );
       const modelsLink = DOM.append(
         this.modelsFooterElement,
-        $("a.section-footer-link"),
-      ) as HTMLAnchorElement;
+        $<HTMLAnchorElement>("a.section-footer-link"),
+      );
       modelsLink.textContent = localize(
         "learnMoreModels",
         "Learn more about language models",
@@ -7677,8 +7677,8 @@ export class AICustomizationManagementEditor extends EditorPane {
     );
     this.editorItemPathElement = DOM.append(
       itemInfo,
-      $("a.editor-item-path"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.editor-item-path"),
+    );
     this.editorDisposables.add(
       DOM.addDisposableListener(
         this.editorItemPathElement,
@@ -7800,8 +7800,8 @@ export class AICustomizationManagementEditor extends EditorPane {
     );
     this.editorHookMigrationNoticeLink = DOM.append(
       hookNoticeDetails,
-      $("a.mcp-detail-migration-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.mcp-detail-migration-link"),
+    );
     this.editorHookMigrationNoticeLink.href = "#";
     this.editorHookMigrationNoticeLink.textContent = localize(
       "hookReviewMigrations",
@@ -9080,8 +9080,8 @@ export class AICustomizationManagementEditor extends EditorPane {
 
     const helpButton = DOM.append(
       header,
-      $("button.editor-preview-row-help"),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.editor-preview-row-help"),
+    );
     helpButton.type = "button";
     helpButton.setAttribute(
       "aria-label",
@@ -9292,8 +9292,8 @@ export class AICustomizationManagementEditor extends EditorPane {
     );
     const backButton = DOM.append(
       this.embeddedMarketplaceDetail.leadingSlot,
-      $("button.editor-back-button"),
-    ) as HTMLButtonElement;
+      $<HTMLButtonElement>("button.editor-back-button"),
+    );
     this.marketplaceDetailBackButton = backButton;
     backButton.type = "button";
     backButton.setAttribute(

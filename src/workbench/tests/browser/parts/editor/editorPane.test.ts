@@ -179,7 +179,7 @@ suite("EditorPane", () => {
       Object.create(null),
       CancellationToken.None,
     );
-    assert.strictEqual(<any>input, editor.input);
+    assert.strictEqual(input, editor.input);
     editor.setVisible(true);
     assert(editor.isVisible());
     editor.dispose();

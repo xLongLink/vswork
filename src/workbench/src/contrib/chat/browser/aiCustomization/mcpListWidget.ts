@@ -3756,8 +3756,8 @@ export class McpListWidget extends Disposable {
     sectionTitleDescription.appendChild(document.createTextNode(" "));
     this.sectionLink = DOM.append(
       sectionTitleDescription,
-      $("a.section-title-link"),
-    ) as HTMLAnchorElement;
+      $<HTMLAnchorElement>("a.section-title-link"),
+    );
     this.sectionLink.textContent = localize(
       "learnMoreMcp",
       "Learn more about MCP servers",
@@ -4353,8 +4353,8 @@ export class McpListWidget extends Disposable {
           );
           const settingsLink = DOM.append(
             this.disabledMessage,
-            $("a.mcp-disabled-settings-link"),
-          ) as HTMLAnchorElement;
+            $<HTMLAnchorElement>("a.mcp-disabled-settings-link"),
+          );
           settingsLink.textContent = localize(
             "mcpAccessDisabledSettingLink",
             "Configure in settings.",

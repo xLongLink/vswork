@@ -74,7 +74,7 @@ suite("AI Tool Usage - ScmCollector", () => {
     const commandService = upcastPartial<ICommandService>({
       executeCommand: async <R>(id: string, ...args: unknown[]) => {
         if (id !== "_git.getAuthorEmail") {
-          return undefined as R;
+          return undefined;
         }
         authorEmailArgs.push(...args);
         return gitAuthorEmail as R;

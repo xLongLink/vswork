@@ -748,7 +748,7 @@ suite("TabbedModelPicker", () => {
       popup.querySelectorAll(
         '.chat-model-picker-model[aria-checked="true"] .title',
       ),
-      (title) => title.textContent!,
+      (title) => title.textContent,
     );
   }
 

@@ -118,15 +118,9 @@ suite("Lifecycle", () => {
     assert.ok(disposedValues.has(1));
     assert.ok(disposedValues.has(4));
     assert.ok(thrownError instanceof AggregateError);
-    assert.strictEqual((thrownError as AggregateError).errors.length, 2);
-    assert.strictEqual(
-      (thrownError as AggregateError).errors[0].message,
-      "I am error 1",
-    );
-    assert.strictEqual(
-      (thrownError as AggregateError).errors[1].message,
-      "I am error 2",
-    );
+    assert.strictEqual(thrownError.errors.length, 2);
+    assert.strictEqual(thrownError.errors[0].message, "I am error 1");
+    assert.strictEqual(thrownError.errors[1].message, "I am error 2");
   });
 
   test("Action bar has broken accessibility #100273", function () {
@@ -315,15 +309,9 @@ suite("DisposableStore", () => {
     assert.ok(disposedValues.has(1));
     assert.ok(disposedValues.has(4));
     assert.ok(thrownError instanceof AggregateError);
-    assert.strictEqual((thrownError as AggregateError).errors.length, 2);
-    assert.strictEqual(
-      (thrownError as AggregateError).errors[0].message,
-      "I am error 1",
-    );
-    assert.strictEqual(
-      (thrownError as AggregateError).errors[1].message,
-      "I am error 2",
-    );
+    assert.strictEqual(thrownError.errors.length, 2);
+    assert.strictEqual(thrownError.errors[0].message, "I am error 1");
+    assert.strictEqual(thrownError.errors[1].message, "I am error 2");
   });
 
   test("delete should evict and dispose of the disposables", () => {

@@ -457,7 +457,7 @@ suite("Workbench - MCP - Registry", () => {
       affectedKeys: new Set([mcpAccessConfig]),
       change: { keys: [mcpAccessConfig], overrides: [] },
       source: ConfigurationTarget.USER,
-    } as IConfigurationChangeEvent);
+    });
     assert.strictEqual(registry.collections.get().length, 0);
 
     void configurationService.setUserConfiguration(
@@ -469,7 +469,7 @@ suite("Workbench - MCP - Registry", () => {
       affectedKeys: new Set([mcpAccessConfig]),
       change: { keys: [mcpAccessConfig], overrides: [] },
       source: ConfigurationTarget.USER,
-    } as IConfigurationChangeEvent);
+    });
   });
 
   test("registerDelegate adds delegate to registry", () => {
@@ -1915,7 +1915,7 @@ suite("Workbench - MCP - Registry", () => {
         undefined,
         "Trust dialog should not have been called",
       );
-      connection!.dispose();
+      connection.dispose();
     });
 
     for (const { name, trustedAtNonce } of [
@@ -2041,7 +2041,7 @@ suite("Workbench - MCP - Registry", () => {
         undefined,
         "Trust dialog should not have been called",
       );
-      connection!.dispose();
+      connection.dispose();
     });
 
     test("nonce-based trust prompts when nonce changes", async () => {
@@ -2066,7 +2066,7 @@ suite("Workbench - MCP - Registry", () => {
         "nonce-b",
         "Nonce should be updated",
       );
-      connection!.dispose();
+      connection.dispose();
     });
 
     test("nonce-based trust denies connection when user rejects", async () => {
@@ -2127,7 +2127,7 @@ suite("Workbench - MCP - Registry", () => {
         undefined,
         "Trust dialog should not have been called",
       );
-      connection!.dispose();
+      connection.dispose();
     });
 
     test('promptType "never" skips prompt and fails silently', async () => {
@@ -2212,7 +2212,7 @@ suite("Workbench - MCP - Registry", () => {
         "nonce-b",
         "Nonce should be updated",
       );
-      connection!.dispose();
+      connection.dispose();
     });
 
     test("concurrent resolveConnection calls with same interaction are grouped", async () => {
@@ -2271,8 +2271,8 @@ suite("Workbench - MCP - Registry", () => {
         "Second nonce should be updated",
       );
 
-      connection1!.dispose();
-      connection2!.dispose();
+      connection1.dispose();
+      connection2.dispose();
     });
 
     test("user cancelling trust dialog returns undefined for all pending connections", async () => {
@@ -2390,7 +2390,7 @@ suite("Workbench - MCP - Registry", () => {
         "Second nonce should be marked as not trusted",
       );
 
-      connection1!.dispose();
+      connection1.dispose();
     });
   });
 });

@@ -423,9 +423,7 @@ export class AutoIndentOnPasteCommand implements ICommand {
 
     for (const edit of edits) {
       if (edit.range && typeof edit.text === "string") {
-        this._edits.push(
-          edit as { range: IRange; text: string; eol?: EndOfLineSequence },
-        );
+        this._edits.push(edit);
       }
     }
   }

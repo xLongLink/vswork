@@ -140,11 +140,11 @@ suite("git smoke test", function () {
     await commands.executeCommand("git.openChange", appjs);
 
     assert(window.activeTextEditor);
-    assert.strictEqual(window.activeTextEditor!.document.uri.path, appjs.path);
+    assert.strictEqual(window.activeTextEditor.document.uri.path, appjs.path);
 
     assert(window.tabGroups.activeTabGroup.activeTab);
     assert(
-      window.tabGroups.activeTabGroup.activeTab!.input instanceof
+      window.tabGroups.activeTabGroup.activeTab.input instanceof
         TabInputTextDiff,
     );
   });

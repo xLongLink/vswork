@@ -1056,7 +1056,7 @@ suite("ExtensionEnablementService Test", () => {
     );
     const target = installed[0];
     const dep = installed[1];
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
     await testObject.setEnablement(
       [dep, target],
       EnablementState.DisabledGlobally,
@@ -1082,7 +1082,7 @@ suite("ExtensionEnablementService Test", () => {
       ],
     );
     const target = installed[0];
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
     await testObject.setEnablement([target], EnablementState.DisabledWorkspace);
     await testObject.setEnablement([target], EnablementState.EnabledWorkspace);
     assert.ok(testObject.isEnabled(target));
@@ -1125,7 +1125,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     await testObject.setEnablement(
       [remoteWorkspaceExtension],
@@ -2281,7 +2281,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     await testObject.setEnablement(
       [installed[0]],
@@ -2319,7 +2319,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     await testObject.setEnablement(
       [installed[0]],
@@ -2352,7 +2352,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.strictEqual(
       testObject.getEnablementState(installed[0]),
@@ -2384,7 +2384,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.ok(!testObject.canChangeEnablement(installed[1]));
   });
@@ -2414,7 +2414,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.strictEqual(
       testObject.getEnablementState(installed[0]),
@@ -2459,7 +2459,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.strictEqual(
       testObject.getEnablementState(localUIExtension),
@@ -2500,7 +2500,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.deepEqual(testObject.canChangeEnablement(installed[1]), false);
   });
@@ -2515,7 +2515,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     await testObject.setEnablement(
       [installed[0]],
@@ -2535,7 +2535,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     await testObject.setEnablement(
       [installed[0]],
@@ -2569,7 +2569,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     await testObject.setEnablement(
       [installed[0]],
@@ -2590,7 +2590,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.strictEqual(
       testObject.getEnablementState(target),
@@ -2617,7 +2617,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.strictEqual(
       testObject.getEnablementState(target),
@@ -2644,7 +2644,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
     await testObject.setEnablement(
       [depdencyOnAnotherServer],
       EnablementState.DisabledGlobally,
@@ -2675,7 +2675,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
     await testObject.setEnablement(
       [depdencyOnAnotherServer],
       EnablementState.DisabledGlobally,
@@ -2706,7 +2706,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
     await testObject.setEnablement(
       [depdencyOnAnotherServer],
       EnablementState.DisabledGlobally,
@@ -2737,7 +2737,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
     await testObject.setEnablement(
       [depdencyOnAnotherServer],
       EnablementState.DisabledGlobally,
@@ -2767,7 +2767,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.strictEqual(
       testObject.getEnablementState(target),
@@ -2785,7 +2785,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
 
     assert.strictEqual(
       testObject.getEnablementState(extension),
@@ -3210,7 +3210,7 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    await (<TestExtensionEnablementService>testObject).waitUntilInitialized();
+    await testObject.waitUntilInitialized();
     const target = aLocalExtension2("malicious.extensionA");
     assert.strictEqual(
       testObject.getEnablementState(target),
@@ -4470,14 +4470,14 @@ function aContributes(
   for (const point of points) {
     result[point] = [];
   }
-  return result as IExtensionContributions;
+  return result;
 }
 
 /** Contributions with content, for rules that ignore empty contribution points. */
 function someContributions(
   contributions: Record<string, unknown>,
 ): IExtensionContributions {
-  return contributions as IExtensionContributions;
+  return contributions;
 }
 
 function aLocalExtension2(

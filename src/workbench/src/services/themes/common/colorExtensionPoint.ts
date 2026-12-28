@@ -133,7 +133,7 @@ export class ColorExtensionPoint {
   constructor() {
     configurationExtPoint.setHandler((extensions, delta) => {
       for (const extension of delta.added) {
-        const extensionValue = <IColorExtensionPoint[]>extension.value;
+        const extensionValue = extension.value;
         const collector = extension.collector;
 
         if (!extensionValue || !Array.isArray(extensionValue)) {
@@ -262,7 +262,7 @@ export class ColorExtensionPoint {
         }
       }
       for (const extension of delta.removed) {
-        const extensionValue = <IColorExtensionPoint[]>extension.value;
+        const extensionValue = extension.value;
         for (const colorContribution of extensionValue) {
           colorRegistry.deregisterColor(colorContribution.id);
         }

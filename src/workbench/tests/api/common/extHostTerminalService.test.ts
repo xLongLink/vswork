@@ -8,7 +8,6 @@ import type * as vscode from "vscode";
 import { Emitter } from "@vswork/core/common/event.js";
 import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IShellLaunchConfigDto } from "@vswork/platform/terminal/common/terminal.js";
 import {
   MainContext,
   MainThreadTerminalServiceShape,
@@ -53,12 +52,7 @@ suite("ExtHostTerminalService", () => {
     );
 
     const terminalId = 42;
-    service.$acceptTerminalOpened(
-      terminalId,
-      undefined,
-      "test",
-      {} as IShellLaunchConfigDto,
-    );
+    service.$acceptTerminalOpened(terminalId, undefined, "test", {});
     // $acceptTerminalClosed splices the terminal out of `_terminals` but doesn't dispose it,
     // so register it with the test store to keep the leak detector quiet.
     const terminal = service.getTerminalById(terminalId)!;
@@ -145,12 +139,7 @@ suite("ExtHostTerminalService", () => {
     );
 
     const terminalId = 42;
-    service.$acceptTerminalOpened(
-      terminalId,
-      undefined,
-      "test",
-      {} as IShellLaunchConfigDto,
-    );
+    service.$acceptTerminalOpened(terminalId, undefined, "test", {});
     const terminal = service.getTerminalById(terminalId)!;
     store.add(terminal);
 
@@ -189,12 +178,7 @@ suite("ExtHostTerminalService", () => {
     assert.strictEqual(processExitCalls, 0);
 
     const synchronousTerminalId = 43;
-    service.$acceptTerminalOpened(
-      synchronousTerminalId,
-      undefined,
-      "test",
-      {} as IShellLaunchConfigDto,
-    );
+    service.$acceptTerminalOpened(synchronousTerminalId, undefined, "test", {});
     store.add(service.getTerminalById(synchronousTerminalId)!);
     closeOnOpen = true;
     service.attachPtyToTerminal(synchronousTerminalId, pty);

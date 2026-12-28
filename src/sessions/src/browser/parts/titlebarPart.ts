@@ -831,11 +831,9 @@ export class TitlebarPart extends Part implements ITitlebarPart {
   }
 
   focus(): void {
-    (
-      this.element.querySelector(
-        '[tabindex]:not([tabindex="-1"])',
-      ) as HTMLElement | null
-    )?.focus();
+    this.element
+      .querySelector<HTMLElement>('[tabindex]:not([tabindex="-1"])')
+      ?.focus();
   }
 
   toJSON(): object {

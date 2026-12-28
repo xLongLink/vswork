@@ -196,9 +196,7 @@ export class RawDebugSession implements IDisposable {
           this._onDidBreakpoint.fire(<DebugProtocol.BreakpointEvent>event);
           break;
         case "terminated":
-          this._onDidTerminateDebugee.fire(
-            <DebugProtocol.TerminatedEvent>event,
-          );
+          this._onDidTerminateDebugee.fire(event);
           break;
         case "exited":
           this._onDidExitDebugee.fire(<DebugProtocol.ExitedEvent>event);

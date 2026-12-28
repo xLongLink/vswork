@@ -1137,19 +1137,19 @@ export interface CodeActionProviderMetadata {
  */
 export function createMonacoLanguagesAPI(): typeof monaco.languages {
   return {
-    register: <any>register,
-    getLanguages: <any>getLanguages,
-    onLanguage: <any>onLanguage,
-    onLanguageEncountered: <any>onLanguageEncountered,
-    getEncodedLanguageId: <any>getEncodedLanguageId,
-    score: <any>score,
+    register: register,
+    getLanguages: getLanguages,
+    onLanguage: onLanguage,
+    onLanguageEncountered: onLanguageEncountered,
+    getEncodedLanguageId: getEncodedLanguageId,
+    score: score,
 
     // provider methods
-    setLanguageConfiguration: <any>setLanguageConfiguration,
+    setLanguageConfiguration: setLanguageConfiguration,
     setColorMap: setColorMap,
-    registerTokensProviderFactory: <any>registerTokensProviderFactory,
-    setTokensProvider: <any>setTokensProvider,
-    setMonarchTokensProvider: <any>setMonarchTokensProvider,
+    registerTokensProviderFactory: registerTokensProviderFactory,
+    setTokensProvider: setTokensProvider,
+    setMonarchTokensProvider: setMonarchTokensProvider,
     registerReferenceProvider: <any>registerReferenceProvider,
     registerRenameProvider: <any>registerRenameProvider,
     registerNewSymbolNameProvider: <any>registerNewSymbolNameProvider,
@@ -1211,6 +1211,6 @@ export function createMonacoLanguagesAPI(): typeof monaco.languages {
     // classes
     FoldingRangeKind: languages.FoldingRangeKind,
     SelectedSuggestionInfo: <any>languages.SelectedSuggestionInfo,
-    EditDeltaInfo: <any>EditDeltaInfo,
+    EditDeltaInfo: EditDeltaInfo,
   };
 }
