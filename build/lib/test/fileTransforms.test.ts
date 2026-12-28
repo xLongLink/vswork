@@ -71,6 +71,13 @@ suite('package files', () => {
 		assert.deepStrictEqual(files.map(file => file.relative), ['.config']);
 	});
 
+	test('requires each hidden segment to be explicit when filtering without dotfiles', async () => {
+		const paths = ['src/a.ts', '.github/a.ts', 'src/.github/a.ts', 'src/.cache/.github/a.ts', 'src/.github/.cache/a.ts', 'src/.github/.env'];
+		assert.deepStrictEqual(await filterPaths(paths, [
+			'**/*.ts', '**/.github/**', '!**/.github/*.ts', 'src/.github/a.ts', '**/.github/.env',
+		]), ['src/a.ts', 'src/.github/a.ts', 'src/.github/.env']);
+	});
+
 	test('applies the patterns in order', async () => {
 		const paths = ['a.ts', 'a.md', 'docs/keep.md', 'docs/drop.md', '.github/x.yml'];
 		assert.deepStrictEqual({

@@ -6,7 +6,7 @@
 import assert from 'assert';
 import path from 'path';
 import { stat, readdir, realpath } from 'fs/promises';
-import { createPackageMatcher } from '../lib/packageGlobs.ts';
+import { createGlobFilter } from '../lib/changedFiles.ts';
 
 const MACHO_PREFIX = 'Mach-O ';
 const MACHO_64_MAGIC_LE = 0xfeedfacf;
@@ -21,7 +21,7 @@ const MACHO_X86_64_CPU_TYPE = new Set([
 ]);
 
 // Files to skip during architecture validation
-const isFileSkipped = createPackageMatcher([
+const isFileSkipped = createGlobFilter([
 	// MSAL runtime files are only present in ARM64 builds
 	'**/extensions/microsoft-authentication/dist/libmsalruntime.dylib',
 	'**/extensions/microsoft-authentication/dist/msal-node-runtime.node',
@@ -31,7 +31,7 @@ const isFileSkipped = createPackageMatcher([
 	// OS proxy resolver: universal app has separate x64 and arm64 packages
 	'**/node_modules/@vscode/os-proxy-resolver-darwin-*/**',
 	'**/node_modules.asar.unpacked/@vscode/os-proxy-resolver-darwin-*/**',
-]);
+], false);
 
 async function validArchitecture(file: string, arch: string): Promise<boolean> {
 	const entrySize = 20;
