@@ -198,23 +198,17 @@ jobs:
           status=0
           for job in "${jobs[@]}"; do wait "$job" || status=$?; done
           exit "$status"
-      - name: Check migrated lint rules and report remaining findings
+      - name: Check Bun lint errors and summarize warnings
         if: matrix.suite == 'quality'
         run: |
           report="$RUNNER_TEMP/lint.txt"
-          status=0
-          bun lint --no-script --format unix --max-warnings 0 ${BASE_SHA:+--changed="$BASE_SHA"} > "$report" || status=$?
-          summary=$(tail -n 1 "$report")
-          if [[ "$status" == 1 && "$summary" =~ ^[0-9]+\ problems?$ ]]; then
-            if grep -m 10 -E '\[Error/(no-async-promise-executor|no-cond-assign|no-constant-condition|no-dupe-else-if|no-duplicate-imports|no-extra-boolean-cast|no-object-constructor|no-self-assign|no-self-compare|no-sequences|no-useless-catch|no-useless-rename|no-useless-return|one-var|prefer-const)\]$' "$report"; then
-              echo "::error::Resolve the lint regressions listed above."
-              exit 1
-            fi
-            echo "::warning::Bun lint: $summary. Advisory during migration; showing the first 10."
+          if ! bun lint --no-script --format unix --report-unused-disable-directives-severity=error ${BASE_SHA:+--changed="$BASE_SHA"} > "$report"; then
+            grep -m 10 -F '[Error' "$report" || tail -n 10 "$report"
+            exit 1
+          fi
+          if [[ -s "$report" ]]; then
+            echo "::warning::Bun lint: $(tail -n 1 "$report"). Showing the first 10 lines."
             head -n 10 "$report"
-          else
-            tail -n 10 "$report"
-            exit "$status"
           fi
       - uses: ./.github/actions/prepare-runtime
         if: env.RUNTIME == 'true'
