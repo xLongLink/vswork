@@ -18,6 +18,10 @@ import { mock } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { IModelService } from "@vswork/editor/common/services/model.js";
 import {
+  IOutlineModelService,
+  OutlineModelService,
+} from "@vswork/editor/contrib/documentSymbols/browser/outlineModel.js";
+import {
   AccessibleContentProvider,
   AccessibleViewType,
 } from "@vswork/platform/accessibility/browser/accessibleView.js";
@@ -136,6 +140,10 @@ suite("ChatPetJumpGameAccessibleView", () => {
       store,
     );
     instantiationService.stub(IContextViewService, contextViewService);
+    instantiationService.stub(
+      IOutlineModelService,
+      store.add(instantiationService.createInstance(OutlineModelService)),
+    );
     instantiationService.stub(
       IUserInteractionService,
       new MockUserInteractionService(),
