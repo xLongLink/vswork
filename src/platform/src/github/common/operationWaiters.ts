@@ -14,6 +14,7 @@ import { IRequestScheduler } from "./scheduler.js";
 /** One caller waiting for an operation, with its own cancellation and deadline. */
 interface IOperationWaiter<T> {
   readonly cancellationToken: CancellationToken;
+  cleanup(): void;
   resolve(value: T): void;
   reject(error: unknown): void;
   blockedUntil(time: number): void;
@@ -52,12 +53,14 @@ export class OperationWaiters<T> {
 
   resolve(value: T): void {
     for (const waiter of this._waiters) {
+      waiter.cleanup();
       waiter.resolve(value);
     }
   }
 
   reject(error: unknown): void {
     for (const waiter of this._waiters) {
+      waiter.cleanup();
       waiter.reject(error);
     }
   }
@@ -87,18 +90,15 @@ export class OperationWaiters<T> {
       };
       const waiter: IOperationWaiter<T> = {
         cancellationToken,
+        cleanup,
         resolve: (response) => {
-          cleanup();
           if (deadline <= scheduler.now()) {
             reject(timeoutError());
           } else {
             resolve(response);
           }
         },
-        reject: (error) => {
-          cleanup();
-          reject(error);
-        },
+        reject,
         blockedUntil: (time) => {
           cooldown?.onBlockedUntil?.(time);
           if (cooldown && time > scheduler.now() && time >= deadline) {

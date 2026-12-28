@@ -58,8 +58,8 @@ export async function nodeFetch(
       },
       (response) => {
         const chunks: Buffer[] = [];
-        response.on("data", (chunk) =>
-          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)),
+        response.on("data", (chunk: Buffer | string) =>
+          chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk),
         );
         response.on("aborted", () =>
           finish(() => reject(new Error("Loopback response was aborted"))),

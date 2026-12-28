@@ -36,12 +36,13 @@ export class AnonymousClient
         gist.get(gistId, cancellationToken, options),
     };
     const core = new CoreClient(provider, {
-      request: async () => {
-        throw new GitHubRequestError(
-          "GitHub GraphQL requests require an authenticated client",
-          "authentication",
-        );
-      },
+      request: () =>
+        Promise.reject(
+          new GitHubRequestError(
+            "GitHub GraphQL requests require an authenticated client",
+            "authentication",
+          ),
+        ),
     });
     const search = new SearchClient(core);
     this.search = {

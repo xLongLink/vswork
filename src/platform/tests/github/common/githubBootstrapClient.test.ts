@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "./fetchRequest.js";
 import assert from "assert";
 import {
   asPromise,
@@ -51,7 +52,7 @@ suite("GitHub bootstrap clients", () => {
     const service = create((input, init) =>
       asPromise(() => {
         requests.push({
-          path: new URL(String(input)).pathname,
+          path: new URL(requestUrl(input)).pathname,
           token: new Headers(init?.headers).get("Authorization"),
           credentials: init?.credentials,
         });
@@ -147,7 +148,7 @@ suite("GitHub bootstrap clients", () => {
         const blockedUntil: number[] = [];
         const service = create((input) =>
           asPromise(() => {
-            const path = new URL(String(input)).pathname;
+            const path = new URL(requestUrl(input)).pathname;
             requests.push(path);
             return path === "/denied"
               ? Response.json(
@@ -237,7 +238,7 @@ suite("GitHub bootstrap clients", () => {
       const requests: string[] = [];
       const service = create((input) =>
         asPromise(() => {
-          const path = new URL(String(input)).pathname;
+          const path = new URL(requestUrl(input)).pathname;
           requests.push(path);
           return path === "/copilot_internal/user"
             ? new Response(null, {
@@ -366,7 +367,7 @@ suite("GitHub bootstrap clients", () => {
     const requests: string[] = [];
     const service = create((input) =>
       asPromise(() => {
-        requests.push(String(input));
+        requests.push(requestUrl(input));
         return new Response(null, {
           status: 302,
           headers: { Location: "/outside" },
@@ -392,7 +393,7 @@ suite("GitHub bootstrap clients", () => {
     const gate = new DeferredPromise<void>();
     const requests: string[] = [];
     const service = create(async (input) => {
-      requests.push(String(input));
+      requests.push(requestUrl(input));
       await gate.p;
       return Response.json({});
     });

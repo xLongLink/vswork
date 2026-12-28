@@ -447,8 +447,8 @@ export class GitHubCredentialService
             this._lastCredential = credential;
             return credential;
           })
-          .catch((error) => {
-            error = current.cancellationError ?? error;
+          .catch((cause: unknown) => {
+            const error = current.cancellationError ?? cause;
             if (this._current === current) {
               this._current = undefined;
             }

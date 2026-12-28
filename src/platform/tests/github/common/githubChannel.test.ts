@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl, jsonBody } from "./fetchRequest.js";
 import assert from "assert";
 import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
@@ -237,7 +238,7 @@ suite("GitHub anonymous IPC clients", () => {
     };
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        const url = String(input);
+        const url = requestUrl(input);
         requests.push({
           url,
           authorization: new Headers(init?.headers).get("Authorization"),
@@ -451,7 +452,7 @@ suite("GitHub anonymous IPC clients", () => {
     const requests: string[] = [];
     const { connect } = setup((input) =>
       asPromise(() => {
-        requests.push(String(input));
+        requests.push(requestUrl(input));
         return new Response(requests.length === 1 ? expectedSha : "content");
       }),
     );
@@ -680,7 +681,7 @@ suite("GitHub anonymous IPC clients", () => {
     let oversized = false;
     const { connect } = setup((input) =>
       asPromise(() => {
-        requests.push(String(input));
+        requests.push(requestUrl(input));
         return new Response(
           oversized ? "x".repeat(1024 * 1024 + 1) : "contents",
         );
@@ -1548,7 +1549,7 @@ suite("GitHub authenticated IPC clients", () => {
   function setup(
     fetch: RequestFetch = (input) =>
       asPromise(() =>
-        new URL(String(input)).pathname === "/user"
+        new URL(requestUrl(input)).pathname === "/user"
           ? Response.json({ id: 101 })
           : Response.json([]),
       ),
@@ -1573,7 +1574,7 @@ suite("GitHub authenticated IPC clients", () => {
       const requests: string[] = [];
       const { connect } = setup((input) =>
         asPromise(() => {
-          const path = new URL(String(input)).pathname;
+          const path = new URL(requestUrl(input)).pathname;
           requests.push(path);
           return path === "/user"
             ? Response.json({ id: 101 })
@@ -1647,7 +1648,7 @@ suite("GitHub authenticated IPC clients", () => {
     }[] = [];
     const { connect, service } = setup((input, init) =>
       asPromise(() => {
-        const path = new URL(String(input)).pathname;
+        const path = new URL(requestUrl(input)).pathname;
         requests.push({
           path,
           method: init?.method,
@@ -1755,7 +1756,7 @@ suite("GitHub authenticated IPC clients", () => {
       store,
       (input, init) =>
         asPromise(() => {
-          const url = new URL(String(input));
+          const url = new URL(requestUrl(input));
           if (url.hostname === "raw.githubusercontent.com") {
             return new Response("raw content");
           }
@@ -1865,7 +1866,7 @@ suite("GitHub authenticated IPC clients", () => {
       const sha = "a".repeat(40);
       const { connect } = setup((input, init) =>
         asPromise(() => {
-          if (new URL(String(input)).pathname === "/user") {
+          if (new URL(requestUrl(input)).pathname === "/user") {
             return Response.json({ id: 101 });
           }
           const etag = new Headers(init?.headers).get("If-None-Match");
@@ -1876,7 +1877,7 @@ suite("GitHub authenticated IPC clients", () => {
                 {
                   sha,
                   node_id: `blob-${++version}`,
-                  url: String(input),
+                  url: requestUrl(input),
                   size: 1,
                   encoding: "base64",
                   content: "AA==",
@@ -1919,7 +1920,7 @@ suite("GitHub authenticated IPC clients", () => {
       const requests: { token: string | null; etag: string | null }[] = [];
       const { connect, service } = setup((input, init) =>
         asPromise(() => {
-          if (new URL(String(input)).pathname === "/user") {
+          if (new URL(requestUrl(input)).pathname === "/user") {
             return Response.json({ id: 101 });
           }
           const headers = new Headers(init?.headers);
@@ -2023,7 +2024,7 @@ suite("GitHub authenticated IPC clients", () => {
       const attempts: number[] = [];
       const { connect } = setup((input) =>
         asPromise(() => {
-          if (new URL(String(input)).pathname === "/user") {
+          if (new URL(requestUrl(input)).pathname === "/user") {
             return Response.json({ id: 101 });
           }
           attempts.push(Date.now() - started);
@@ -2107,7 +2108,7 @@ suite("GitHub authenticated IPC clients", () => {
       etag: string | null;
     }[] = [];
     const { connect, service } = setup(async (input, init, fetchToken) => {
-      const path = new URL(String(input)).pathname;
+      const path = new URL(requestUrl(input)).pathname;
       const headers = new Headers(init?.headers);
       const token = headers.get("Authorization");
       requests.push({ path, token, etag: headers.get("If-None-Match") });
@@ -2173,7 +2174,7 @@ suite("GitHub authenticated IPC clients", () => {
     const { connect, service } = setup((input, init) =>
       asPromise(() => {
         tokens.push(new Headers(init?.headers).get("Authorization"));
-        return new URL(String(input)).pathname === "/user"
+        return new URL(requestUrl(input)).pathname === "/user"
           ? Response.json({ id: 101 })
           : Response.json([]);
       }),
@@ -2220,7 +2221,7 @@ suite("GitHub authenticated IPC clients", () => {
     const started = new DeferredPromise<CancellationToken>();
     let reads = 0;
     const { connect, service } = setup(async (input, init, fetchToken) => {
-      if (new URL(String(input)).pathname === "/user") {
+      if (new URL(requestUrl(input)).pathname === "/user") {
         return Response.json({ id: 101 });
       }
       reads++;
@@ -2269,7 +2270,7 @@ suite("GitHub authenticated IPC clients", () => {
     const response = new DeferredPromise<Response>();
     const started = new DeferredPromise<CancellationToken>();
     const { connect } = setup(async (input, init, fetchToken) => {
-      if (new URL(String(input)).pathname === "/user") {
+      if (new URL(requestUrl(input)).pathname === "/user") {
         return Response.json({ id: 101 });
       }
       if (
@@ -2331,7 +2332,7 @@ suite("GitHub authenticated IPC clients", () => {
     let reads = 0;
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({
             id:
               new Headers(init?.headers).get("Authorization") ===
@@ -2365,7 +2366,7 @@ suite("GitHub authenticated IPC clients", () => {
       let mutations = 0;
       const { connect } = setup((input) =>
         asPromise(() => {
-          if (new URL(String(input)).pathname === "/user") {
+          if (new URL(requestUrl(input)).pathname === "/user") {
             return Response.json({ id: 101 });
           }
           mutations++;
@@ -2402,7 +2403,7 @@ suite("GitHub authenticated IPC clients", () => {
       };
       const { connect } = setup((input) =>
         asPromise(() =>
-          new URL(String(input)).pathname === "/user"
+          new URL(requestUrl(input)).pathname === "/user"
             ? Response.json({ id: 101 })
             : Response.json(reaction, { status }),
         ),
@@ -2433,7 +2434,7 @@ suite("GitHub authenticated IPC clients", () => {
     }[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        const url = new URL(String(input));
+        const url = new URL(requestUrl(input));
         requests.push({
           url: url.href,
           token: new Headers(init?.headers).get("Authorization"),
@@ -2823,7 +2824,7 @@ suite("GitHub authenticated IPC clients", () => {
     const requests: { page: string | null; etag: string | null }[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        const url = new URL(String(input));
+        const url = new URL(requestUrl(input));
         if (url.pathname === "/user") {
           return Response.json({ id: 101 });
         }
@@ -2901,12 +2902,10 @@ suite("GitHub authenticated IPC clients", () => {
       const variables: unknown[] = [];
       const { connect } = setup((input, init) =>
         asPromise(() => {
-          if (new URL(String(input)).pathname === "/user") {
+          if (new URL(requestUrl(input)).pathname === "/user") {
             return Response.json({ id: 101 });
           }
-          variables.push(
-            parseGraphQLRequest(JSON.parse(String(init?.body))).variables,
-          );
+          variables.push(parseGraphQLRequest(jsonBody(init?.body)).variables);
           return Response.json({
             data: {
               node: { reviewThreads: variables.length === 1 ? first : last },
@@ -2962,7 +2961,7 @@ suite("GitHub authenticated IPC clients", () => {
       let calls = 0;
       const { connect } = setup((input) =>
         asPromise(() => {
-          if (new URL(String(input)).pathname === "/user") {
+          if (new URL(requestUrl(input)).pathname === "/user") {
             return Response.json({ id: 101 });
           }
           calls++;
@@ -3019,10 +3018,10 @@ suite("GitHub authenticated IPC clients", () => {
     let calls = 0;
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
-        const request = parseGraphQLRequest(JSON.parse(String(init?.body)));
+        const request = parseGraphQLRequest(jsonBody(init?.body));
         assert.ok(request.query.startsWith("query ListReviewThreads("));
         return Response.json({
           data: {
@@ -3067,7 +3066,7 @@ suite("GitHub authenticated IPC clients", () => {
       const errors = [{ type: "FORBIDDEN", message: "Denied" }];
       const { connect } = setup((input) =>
         asPromise(() => {
-          if (new URL(String(input)).pathname === "/user") {
+          if (new URL(requestUrl(input)).pathname === "/user") {
             return Response.json({ id: 101 });
           }
           if (++calls === 1) {
@@ -3184,7 +3183,7 @@ suite("GitHub authenticated IPC clients", () => {
     const queries: ReturnType<typeof parseGraphQLRequest>[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        const url = String(input);
+        const url = requestUrl(input);
         if (new URL(url).pathname === "/user") {
           return Response.json({ id: 101 });
         }
@@ -3192,7 +3191,7 @@ suite("GitHub authenticated IPC clients", () => {
         if (init?.method === "GET") {
           return Response.json([]);
         }
-        queries.push(parseGraphQLRequest(JSON.parse(String(init?.body))));
+        queries.push(parseGraphQLRequest(jsonBody(init?.body)));
         return Response.json({
           data: {
             repository: {
@@ -3288,7 +3287,7 @@ suite("GitHub authenticated IPC clients", () => {
     ];
     const { connect } = setup((input) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         const data = responses.shift();
@@ -3339,12 +3338,10 @@ suite("GitHub authenticated IPC clients", () => {
     }[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
-        const { query, variables } = parseGraphQLRequest(
-          JSON.parse(String(init?.body)),
-        );
+        const { query, variables } = parseGraphQLRequest(jsonBody(init?.body));
         assert.ok(variables);
         assert.match(
           query,
@@ -3469,7 +3466,7 @@ suite("GitHub authenticated IPC clients", () => {
     ];
     const { connect } = setup((input) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         const data = responses.shift();
@@ -3519,13 +3516,13 @@ suite("GitHub authenticated IPC clients", () => {
     ];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         if (++calls === 2) {
           return Response.json({ data: { repository: null }, errors });
         }
-        const { query } = parseGraphQLRequest(JSON.parse(String(init?.body)));
+        const { query } = parseGraphQLRequest(jsonBody(init?.body));
         return Response.json({
           data: {
             repository: Object.fromEntries(
@@ -3569,7 +3566,7 @@ suite("GitHub authenticated IPC clients", () => {
     const requests: { url: string; authenticated: boolean }[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        const url = String(input);
+        const url = requestUrl(input);
         if (new URL(url).pathname === "/user") {
           return Response.json({ id: 101 });
         }
@@ -3679,10 +3676,10 @@ suite("GitHub authenticated IPC clients", () => {
     const queries: ReturnType<typeof parseGraphQLRequest>[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
-        queries.push(parseGraphQLRequest(JSON.parse(String(init?.body))));
+        queries.push(parseGraphQLRequest(jsonBody(init?.body)));
         const search = pages.shift();
         assert.ok(search);
         return Response.json({ data: { search } });
@@ -3783,7 +3780,7 @@ suite("GitHub authenticated IPC clients", () => {
     ];
     const { connect } = setup((input) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         const response = responses.shift();
@@ -3882,10 +3879,10 @@ suite("GitHub authenticated IPC clients", () => {
     const queries: ReturnType<typeof parseGraphQLRequest>[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
-        queries.push(parseGraphQLRequest(JSON.parse(String(init?.body))));
+        queries.push(parseGraphQLRequest(jsonBody(init?.body)));
         const reviewThreads = pages.shift();
         assert.ok(reviewThreads);
         return Response.json({ data: { node: { reviewThreads } } });
@@ -3970,7 +3967,7 @@ suite("GitHub authenticated IPC clients", () => {
     ];
     const { connect } = setup((input) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         const data = responses.shift();
@@ -4006,12 +4003,12 @@ suite("GitHub authenticated IPC clients", () => {
     }[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        const url = String(input);
+        const url = requestUrl(input);
         if (new URL(url).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         assert.strictEqual(typeof init?.body, "string");
-        const body = parseGraphQLRequest(JSON.parse(String(init?.body)));
+        const body = parseGraphQLRequest(jsonBody(init?.body));
         operations.push({
           query: body.query.split("(")[0],
           variables: body.variables,
@@ -4150,10 +4147,10 @@ suite("GitHub authenticated IPC clients", () => {
     const queries: string[] = [];
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
-        queries.push(parseGraphQLRequest(JSON.parse(String(init?.body))).query);
+        queries.push(parseGraphQLRequest(jsonBody(init?.body)).query);
         const data = responses.shift();
         assert.ok(data);
         return Response.json({ data });
@@ -4198,7 +4195,7 @@ suite("GitHub authenticated IPC clients", () => {
     const urls: string[] = [];
     const { connect } = setup((input) =>
       asPromise(() => {
-        const url = String(input);
+        const url = requestUrl(input);
         urls.push(url);
         return url.endsWith("/user")
           ? Response.json({ id: 101 })
@@ -4242,7 +4239,7 @@ suite("GitHub authenticated IPC clients", () => {
     const responseText = ' {\n "data" : { "node" : null }, "errors" : [] \n} ';
     const { connect } = setup((input, init) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         bodies.push(init?.body);
@@ -4318,7 +4315,7 @@ suite("GitHub authenticated IPC clients", () => {
     let calls = 0;
     const { connect } = setup((input) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         calls++;
@@ -4361,7 +4358,7 @@ suite("GitHub authenticated IPC clients", () => {
     let calls = 0;
     const { connect } = setup((input) =>
       asPromise(() => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         calls++;
@@ -4428,7 +4425,7 @@ suite("GitHub authenticated IPC clients", () => {
         let calls = 0;
         const { connect } = setup((input) =>
           asPromise(() => {
-            if (new URL(String(input)).pathname === "/user") {
+            if (new URL(requestUrl(input)).pathname === "/user") {
               return Response.json({ id: 101 });
             }
             if (++calls === 1) {
@@ -4466,7 +4463,7 @@ suite("GitHub authenticated IPC clients", () => {
       const response = new DeferredPromise<Response>();
       let calls = 0;
       const { connect } = setup(async (input) => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
         calls++;
@@ -4519,10 +4516,10 @@ suite("GitHub authenticated IPC clients", () => {
       const started = new DeferredPromise<CancellationToken>();
       const queries: string[] = [];
       const { connect } = setup(async (input, init, fetchToken) => {
-        if (new URL(String(input)).pathname === "/user") {
+        if (new URL(requestUrl(input)).pathname === "/user") {
           return Response.json({ id: 101 });
         }
-        const body = parseGraphQLRequest(JSON.parse(String(init?.body)));
+        const body = parseGraphQLRequest(jsonBody(init?.body));
         queries.push(body.query.split("(")[0]);
         if (body.query.startsWith("mutation")) {
           assert.ok(fetchToken);
@@ -4613,7 +4610,7 @@ suite("GitHub authenticated IPC clients", () => {
 
     async function acquire(fetch: RequestFetch) {
       const server = setup((input, init, fetchToken, fetchLifetime) =>
-        new URL(String(input)).host === "api.github.com"
+        new URL(requestUrl(input)).host === "api.github.com"
           ? Promise.resolve(Response.json({ id: 101 }))
           : fetch(input, init, fetchToken, fetchLifetime),
       );
@@ -4638,7 +4635,7 @@ suite("GitHub authenticated IPC clients", () => {
       };
       const { connect } = setup((input) =>
         asPromise(() => {
-          const path = new URL(String(input)).pathname;
+          const path = new URL(requestUrl(input)).pathname;
           if (path === "/user") {
             return Response.json({ id: 101 });
           }
@@ -4681,18 +4678,20 @@ suite("GitHub authenticated IPC clients", () => {
         method: string | undefined;
         body: NonNullable<Parameters<RequestFetch>[1]>["body"];
       }[] = [];
-      const { connect } = setup(async (input, init = {}) => {
-        const path = new URL(String(input)).pathname;
-        if (path === "/user") {
-          return Response.json({ id: 101 });
-        }
-        requests.push({ path, method: init.method, body: init.body });
-        return init.method === "DELETE"
-          ? new Response(null, { status: 204 })
-          : Response.json(
-              init.method === "PUT" ? forwarded : { ports: [forwarded] },
-            );
-      });
+      const { connect } = setup((input, init = {}) =>
+        asPromise(() => {
+          const path = new URL(requestUrl(input)).pathname;
+          if (path === "/user") {
+            return Response.json({ id: 101 });
+          }
+          requests.push({ path, method: init.method, body: init.body });
+          return init.method === "DELETE"
+            ? new Response(null, { status: 204 })
+            : Response.json(
+                init.method === "PUT" ? forwarded : { ports: [forwarded] },
+              );
+        }),
+      );
       const { broker, remote } = connect();
       broker.options = {
         ...broker.options,
@@ -4755,7 +4754,7 @@ suite("GitHub authenticated IPC clients", () => {
       }[] = [];
       const { client } = await acquire((input) =>
         asPromise(() => {
-          const url = new URL(String(input));
+          const url = new URL(requestUrl(input));
           requests.push({
             host: url.host,
             path: url.pathname,
@@ -4892,7 +4891,7 @@ suite("GitHub authenticated IPC clients", () => {
       ];
       const { client } = await acquire((input, init) =>
         asPromise(() => {
-          paths.push(`${init?.method} ${new URL(String(input)).pathname}`);
+          paths.push(`${init?.method} ${new URL(requestUrl(input)).pathname}`);
           const values = new Headers(init?.headers);
           headers.push({
             integration: values.get("Copilot-Integration-Id"),

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "../common/fetchRequest.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
@@ -215,7 +216,7 @@ suite("GitHub REST rate limits", () => {
           new GitHubTransport(
             (input) =>
               asPromise(() => {
-                const target = new URL(String(input));
+                const target = new URL(requestUrl(input));
                 calls.push({
                   path: target.pathname + target.search,
                   at: scheduler.now(),
@@ -384,7 +385,7 @@ suite("GitHub REST rate limits", () => {
         const transport = store.add(
           new GitHubTransport((input) =>
             asPromise(() => {
-              const path = new URL(String(input)).pathname;
+              const path = new URL(requestUrl(input)).pathname;
               calls.push({ path, at: Date.now() });
               if (path === "/first") {
                 return Response.json({}, { headers: headers("custom_a") });
@@ -643,7 +644,7 @@ suite("GitHub REST rate limits", () => {
         new GitHubTransport(
           (input) =>
             asPromise(() => {
-              const path = new URL(String(input)).pathname;
+              const path = new URL(requestUrl(input)).pathname;
               paths.push(path);
               return path === "/alias"
                 ? new Response(null, {
@@ -698,7 +699,7 @@ suite("GitHub REST rate limits", () => {
       new GitHubTransport(
         (input) =>
           asPromise(() => {
-            const path = new URL(String(input)).pathname;
+            const path = new URL(requestUrl(input)).pathname;
             paths.push(path);
             return path === "/alias"
               ? new Response(null, {

@@ -65,7 +65,7 @@ export function parseCreatedTaskId(value: unknown): string | undefined {
       candidate.trim().length > 0 &&
       candidate !== "." &&
       candidate !== ".." &&
-      !/[\u0000-\u001f\u007f]/.test(candidate)
+      !Array.from(candidate).some((char) => char < " " || char === "\u007f")
     ) {
       return candidate;
     }

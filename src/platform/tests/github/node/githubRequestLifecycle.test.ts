@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseGraphQLRequest } from "../../../src/github/common/client/graphql.js";
+import { requestUrl, jsonBody } from "../common/fetchRequest.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
@@ -61,8 +63,9 @@ suite("GitHub request lifecycle", () => {
         async (input, options) => {
           const path =
             kind === "rest"
-              ? new URL(String(input)).pathname.slice(1)
-              : JSON.parse(String(options?.body)).variables.path;
+              ? new URL(requestUrl(input)).pathname.slice(1)
+              : parseGraphQLRequest(jsonBody(options?.body)).variables?.path;
+          assert(typeof path === "string");
           paths.push(path);
           if (path === "busy") {
             void started.complete();
@@ -601,7 +604,7 @@ suite("GitHub request lifecycle", () => {
       const transport = store.add(
         new GitHubTransport(
           async (input) => {
-            const path = new URL(String(input)).pathname;
+            const path = new URL(requestUrl(input)).pathname;
             calls.push(path);
             if (path === "/busy") {
               await started.complete();
@@ -791,7 +794,7 @@ suite("GitHub request lifecycle", () => {
     const transport = store.add(
       new GitHubTransport(
         async (input) => {
-          const path = new URL(String(input)).pathname;
+          const path = new URL(requestUrl(input)).pathname;
           paths.push(path);
           if (path === "/busy") {
             await started.complete();
@@ -939,7 +942,7 @@ suite("GitHub request lifecycle", () => {
       new GitHubTransport(
         (input) =>
           asPromise(() => {
-            const path = new URL(String(input)).pathname;
+            const path = new URL(requestUrl(input)).pathname;
             calls.push({ path, at: scheduler.now() });
             return calls.length === 1
               ? new Response(
@@ -1398,7 +1401,7 @@ suite("GitHub request lifecycle", () => {
       new GitHubTransport(
         (input) =>
           asPromise(() => {
-            requests.push(String(input));
+            requests.push(requestUrl(input));
             return new Response("{}");
           }),
         scheduler,

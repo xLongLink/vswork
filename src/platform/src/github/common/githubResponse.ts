@@ -51,7 +51,7 @@ export function optionalObjectProperty(
   value: object,
   key: string,
 ): object | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return property === null || property === undefined
     ? undefined
     : asObject(property, `GitHub response property ${key} was malformed`);
@@ -76,7 +76,7 @@ export function requiredString(value: object, key: string): string {
 }
 
 export function stringProperty(value: object, key: string): string | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return typeof property === "string" ? property : undefined;
 }
 
@@ -84,7 +84,7 @@ export function nullableStringProperty(
   value: object,
   key: string,
 ): string | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return property === null
     ? undefined
     : typeof property === "string"
@@ -100,7 +100,7 @@ export function normalizedEnumProperty(
 }
 
 export function numberProperty(value: object, key: string): number | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return typeof property === "number" && Number.isFinite(property)
     ? property
     : undefined;
@@ -121,12 +121,12 @@ export function booleanProperty(
   value: object,
   key: string,
 ): boolean | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return typeof property === "boolean" ? property : undefined;
 }
 
 export function idProperty(value: object, key: string): string | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return typeof property === "string" || typeof property === "number"
     ? String(property)
     : undefined;

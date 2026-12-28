@@ -12,9 +12,14 @@ import { ILogService } from "../../log/common/log.js";
 export function parseResponseJson<T>(
   body: string,
   errorFactory: () => Error,
-): T {
+): T;
+export function parseResponseJson(
+  body: string,
+  errorFactory: () => Error,
+): unknown {
   try {
-    return JSON.parse(body);
+    const parsed: unknown = JSON.parse(body);
+    return parsed;
   } catch {
     throw errorFactory();
   }

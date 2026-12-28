@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "../common/fetchRequest.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
@@ -127,7 +128,7 @@ suite("GitHubTransport", () => {
         (input, init) =>
           asPromise(() => {
             requests.push({
-              url: String(input),
+              url: requestUrl(input),
               redirect: init?.redirect,
               credentials: init?.credentials,
               referrerPolicy: init?.referrerPolicy,
@@ -1548,7 +1549,7 @@ suite("GitHubTransport", () => {
     const transport = disposables.add(
       new GitHubTransport((input, init) =>
         asPromise(() => {
-          const path = new URL(String(input)).pathname;
+          const path = new URL(requestUrl(input)).pathname;
           const etag = new Headers(init?.headers).get("If-None-Match");
           requests.push({ path, etag });
           return path === "/alias"
@@ -3487,7 +3488,7 @@ suite("GitHubTransport", () => {
       new GitHubTransport((input, init) =>
         asPromise(() => {
           requests.push({
-            host: new URL(String(input)).host,
+            host: new URL(requestUrl(input)).host,
             authenticated: new Headers(init?.headers).has("Authorization"),
           });
           if (requests.length < 3) {
@@ -3634,7 +3635,7 @@ suite("GitHubTransport", () => {
       new GitHubTransport((input, init) =>
         asPromise(() => {
           requests.push({
-            host: new URL(String(input)).host,
+            host: new URL(requestUrl(input)).host,
             authorization: new Headers(init?.headers).get("Authorization"),
           });
           if (requests.length === 1) {

@@ -25,6 +25,7 @@ import {
 } from "./githubPullRequestService.js";
 import {
   arrayProperty,
+  asArray,
   asObject,
   booleanProperty,
   idProperty,
@@ -493,13 +494,9 @@ export class PullRequestQueryService implements IPullRequestQuery {
         },
         cancellationToken,
       );
-      if (!Array.isArray(response.data)) {
-        throw new GitHubRequestError(
-          "GitHub paginated response was not an array",
-          "malformedResponse",
-        );
-      }
-      result.push(...response.data);
+      result.push(
+        ...asArray(response.data, "GitHub paginated response was not an array"),
+      );
       url = nextLink(response.link);
     }
     if (url) {

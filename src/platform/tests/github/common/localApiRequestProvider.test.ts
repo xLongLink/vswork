@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "./fetchRequest.js";
 import assert from "assert";
 import {
   asPromise,
@@ -156,7 +157,7 @@ suite("LocalApiRequestProvider", () => {
       new GitHubService(
         {
           fetch: (input, init, fetchToken, fetchLifetime) =>
-            new URL(String(input)).pathname === "/user"
+            new URL(requestUrl(input)).pathname === "/user"
               ? Promise.resolve(Response.json({ id: 101 }))
               : fetch(input, init, fetchToken, fetchLifetime),
           credentialProvider: {
@@ -236,9 +237,9 @@ suite("LocalApiRequestProvider", () => {
         await release.p;
         active--;
         return Response.json({
-          sha: new URL(String(input)).pathname.split("/").pop(),
+          sha: new URL(requestUrl(input)).pathname.split("/").pop(),
           node_id: "blob",
-          url: String(input),
+          url: requestUrl(input),
           size: 1,
           encoding: "base64",
           content: "AA==",
@@ -434,7 +435,7 @@ suite("LocalApiRequestProvider", () => {
       const requests: string[] = [];
       const fetch: RequestFetch = (input) =>
         asPromise(() => {
-          requests.push(new URL(String(input)).pathname);
+          requests.push(new URL(requestUrl(input)).pathname);
           return Response.json(
             { message: "No commit found for SHA: head" },
             { status: 422 },
@@ -499,7 +500,7 @@ suite("LocalApiRequestProvider", () => {
     const requests: string[] = [];
     const provider = authenticated((input, init) =>
       asPromise(() => {
-        requests.push(`${init?.method} ${new URL(String(input)).pathname}`);
+        requests.push(`${init?.method} ${new URL(requestUrl(input)).pathname}`);
         return Response.json(
           { message: "No commit found for SHA: head" },
           { status: 422 },
@@ -647,12 +648,12 @@ suite("LocalApiRequestProvider", () => {
     const provider = anonymous((input, init) =>
       asPromise(() => {
         requests.push({
-          url: String(input),
+          url: requestUrl(input),
           authorization: new Headers(init?.headers).get("Authorization"),
           credentials: init?.credentials,
           referrerPolicy: init?.referrerPolicy,
         });
-        return String(input).includes("/commits/")
+        return requestUrl(input).includes("/commits/")
           ? new Response(commitSha)
           : Response.json({
               total_count: 0,
@@ -984,7 +985,7 @@ suite("LocalApiRequestProvider", () => {
     const transport = store.add(
       new GitHubTransport((input) =>
         asPromise(() => {
-          requests.push(String(input));
+          requests.push(requestUrl(input));
           return Response.json({ value: 1 });
         }),
       ),
@@ -1028,7 +1029,7 @@ suite("LocalApiRequestProvider", () => {
       const transport = store.add(
         new GitHubTransport((input) =>
           asPromise(() => {
-            requests.push(String(input));
+            requests.push(requestUrl(input));
             return new Response(null, { status: 302, headers: { location } });
           }),
         ),
@@ -1067,12 +1068,12 @@ suite("LocalApiRequestProvider", () => {
           const headers = new Headers(init?.headers);
           const etag = headers.get("If-None-Match");
           requests.push({
-            url: String(input),
+            url: requestUrl(input),
             etag,
             credentialless:
               init?.credentials === "omit" && !headers.has("Authorization"),
           });
-          return String(input) === `${baseUri}/old`
+          return requestUrl(input) === `${baseUri}/old`
             ? new Response(null, {
                 status: 301,
                 headers: { location: "renamed" },
@@ -1116,7 +1117,7 @@ suite("LocalApiRequestProvider", () => {
     const transport = store.add(
       new GitHubTransport((input) =>
         asPromise(() => {
-          requests.push(String(input));
+          requests.push(requestUrl(input));
           return requests.length === 1
             ? new Response(null, {
                 status: 302,
@@ -1157,7 +1158,7 @@ suite("LocalApiRequestProvider", () => {
     const transport = store.add(
       new GitHubTransport((input) =>
         asPromise(() => {
-          requests.push(String(input));
+          requests.push(requestUrl(input));
           return new Response("contents");
         }),
       ),
@@ -1217,7 +1218,7 @@ suite("LocalApiRequestProvider", () => {
     const transport = store.add(
       new GitHubTransport((input) =>
         asPromise(() => {
-          requests.push(String(input));
+          requests.push(requestUrl(input));
           return new Response(
             oversized ? "x".repeat(1024 * 1024 + 1) : "contents",
           );
@@ -1588,7 +1589,7 @@ suite("LocalApiRequestProvider", () => {
         const urls: string[] = [];
         const provider = authenticated((input) =>
           asPromise(() => {
-            const url = String(input);
+            const url = requestUrl(input);
             urls.push(url);
             const page = new URL(url).searchParams.get("page");
             return Response.json(
@@ -1645,7 +1646,7 @@ suite("LocalApiRequestProvider", () => {
       const transport = store.add(
         new GitHubTransport((input) =>
           asPromise(() => {
-            urls.push(String(input));
+            urls.push(requestUrl(input));
             return Response.json([branch], {
               headers:
                 urls.length === 1
@@ -1899,7 +1900,7 @@ suite("LocalApiRequestProvider", () => {
       };
       const provider = anonymous((input) =>
         asPromise(() => {
-          const url = new URL(String(input));
+          const url = new URL(requestUrl(input));
           const second = url.searchParams.get("page") === "2";
           const data = url.pathname.includes("/compare/")
             ? {
@@ -1948,7 +1949,7 @@ suite("LocalApiRequestProvider", () => {
       const provider = authenticated((input, init) =>
         asPromise(() =>
           Response.json(
-            new URL(String(input)).pathname === "/user/repos"
+            new URL(requestUrl(input)).pathname === "/user/repos"
               ? [repository]
               : repository,
             {
@@ -2158,7 +2159,7 @@ suite("LocalApiRequestProvider", () => {
       const provider = graphql((input, init) =>
         asPromise(() => {
           requests.push({
-            url: String(input),
+            url: requestUrl(input),
             body: init?.body,
             method: init?.method,
             authorization: new Headers(init?.headers).has("Authorization"),

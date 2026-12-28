@@ -423,8 +423,8 @@ export class ProgrammableGitHubServer extends Disposable {
   ): Promise<IRecordedGitHubRequest> {
     const body = await new Promise<Buffer>((resolve, reject) => {
       const chunks: Buffer[] = [];
-      request.on("data", (chunk) =>
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)),
+      request.on("data", (chunk: Buffer | string) =>
+        chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk),
       );
       request.on("end", () => resolve(Buffer.concat(chunks)));
       request.on("error", reject);
@@ -506,11 +506,11 @@ export class ProgrammableGitHubServer extends Disposable {
           `Expected GraphQL operation ${step.operationName}, got ${request.graphQl?.operationName ?? "<none>"}`,
         );
       }
-      const queryFragments = Array.isArray(step.queryIncludes)
-        ? step.queryIncludes
-        : step.queryIncludes
+      const queryFragments = !step.queryIncludes
+        ? []
+        : typeof step.queryIncludes === "string"
           ? [step.queryIncludes]
-          : [];
+          : step.queryIncludes;
       for (const fragment of queryFragments) {
         if (!request.graphQl?.query?.includes(fragment)) {
           throw new Error(
@@ -939,9 +939,9 @@ function readGraphQlRequest(
   if (!bodyJson || typeof bodyJson !== "object") {
     return undefined;
   }
-  const query = Reflect.get(bodyJson, "query");
-  const variables = Reflect.get(bodyJson, "variables");
-  const operationName = Reflect.get(bodyJson, "operationName");
+  const query: unknown = Reflect.get(bodyJson, "query");
+  const variables: unknown = Reflect.get(bodyJson, "variables");
+  const operationName: unknown = Reflect.get(bodyJson, "operationName");
   return {
     query: typeof query === "string" ? query : undefined,
     variables,

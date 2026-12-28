@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "./fetchRequest.js";
 import assert from "assert";
 import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
@@ -186,7 +187,7 @@ for (const remote of [false, true]) {
           options.endpoint ??
           "https://api.github.com/copilot-connectors/api/v1/",
         fetch: async (input, init, fetchToken, fetchLifetime) => {
-          const url = String(input);
+          const url = requestUrl(input);
           if (url === `${endpoints.apiBaseUri}/user`) {
             return Response.json({ id: 101 });
           }
