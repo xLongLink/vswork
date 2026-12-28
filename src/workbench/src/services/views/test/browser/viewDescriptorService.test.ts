@@ -31,12 +31,10 @@ const ViewsRegistry = Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsR
 const ViewContainersRegistry = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry);
 const viewContainerIdPrefix = 'testViewContainer';
 const sidebarContainer = ViewContainersRegistry.registerViewContainer(
-	// eslint-disable-next-line local/code-no-any-casts
 	{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 	ViewContainerLocation.Sidebar
 );
 const panelContainer = ViewContainersRegistry.registerViewContainer(
-	// eslint-disable-next-line local/code-no-any-casts
 	{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 	ViewContainerLocation.Panel
 );
@@ -380,7 +378,6 @@ suite('ViewDescriptorService', () => {
 	test('initialize with custom locations', async function () {
 		const storageService = instantiationService.get(IStorageService);
 		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -452,7 +449,6 @@ suite('ViewDescriptorService', () => {
 		const testObject = aViewDescriptorService();
 
 		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -606,7 +602,6 @@ suite('ViewDescriptorService', () => {
 	test('custom locations take precedence when default view container of views change', async function () {
 		const storageService = instantiationService.get(IStorageService);
 		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -684,7 +679,6 @@ suite('ViewDescriptorService', () => {
 	test('view containers with not existing views are not removed from customizations', async function () {
 		const storageService = instantiationService.get(IStorageService);
 		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -741,7 +735,6 @@ suite('ViewDescriptorService', () => {
 		storageService.store('views.customizations', JSON.stringify(viewsCustomizations), StorageScope.PROFILE, StorageTarget.USER);
 
 		const viewContainer = ViewContainersRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -783,7 +776,6 @@ suite('ViewDescriptorService', () => {
 		const testObject = aViewDescriptorService();
 
 		const viewContainer = ViewContainersRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);

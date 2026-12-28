@@ -83,11 +83,8 @@ suite('ExtHostTypes', function () {
 		assert.throws(() => new types.Position(0, -1));
 
 		const pos = new types.Position(0, 0);
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.throws(() => ((pos as any).line = -1));
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.throws(() => ((pos as any).character = -1));
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.throws(() => ((pos as any).line = 12));
 
 		const { line, character } = pos.toJSON();
@@ -206,11 +203,9 @@ suite('ExtHostTypes', function () {
 
 		const range = new types.Range(1, 0, 0, 0);
 		assert.throws(() => {
-			// eslint-disable-next-line local/code-no-any-casts
 			(range as any).start = null;
 		});
 		assert.throws(() => {
-			// eslint-disable-next-line local/code-no-any-casts
 			(range as any).start = new types.Position(0, 3);
 		});
 	});

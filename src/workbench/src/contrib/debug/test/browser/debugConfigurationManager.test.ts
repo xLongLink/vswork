@@ -107,7 +107,6 @@ suite('debugConfigurationManager', () => {
 			initialConfig,
 			CancellationToken.None
 		);
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.strictEqual((resultConfig as any).configurationResolved, true, 'Configuration should be updated by test provider');
 	});
 
@@ -153,7 +152,6 @@ suite('debugConfigurationManager', () => {
 			CancellationToken.None
 		);
 		assert.strictEqual(resultConfig!.type, secondProviderType);
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.strictEqual((resultConfig as any).configurationResolved, true, 'Configuration should be updated by test provider');
 	});
 

@@ -331,7 +331,6 @@ function renderViaContribution(context: ComponentFixtureContext, code: string, c
 		}
 
 		override getSessionForFile(resourceUri: URI): ISession | undefined {
-			// eslint-disable-next-line local/code-no-dangerous-type-assertions
 			return resourceUri.toString() === fileResource.toString() ? ({ resource: sessionResource } as ISession) : undefined;
 		}
 

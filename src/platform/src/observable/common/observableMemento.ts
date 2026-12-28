@@ -6,9 +6,7 @@
 import { strictEquals } from '@vswork/core/common/equals.js';
 import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { DebugLocation } from '@vswork/core/common/observable.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { DebugNameData } from '@vswork/core/common/observableInternal/debugName.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { ObservableValue } from '@vswork/core/common/observableInternal/observables/observableValue.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
 

@@ -11,7 +11,6 @@ export interface Ctor<T> {
 }
 
 export function mock<T>(): Ctor<T> {
-	// eslint-disable-next-line local/code-no-any-casts
 	return function () {} as any;
 }
 
@@ -22,7 +21,6 @@ export type MockObject<T, ExceptProps = never> = { [K in keyof T]: K extends Exc
 export const mockObject =
 	<T extends object>() =>
 	<TP extends Partial<T> = {}>(properties?: TP): MockObject<T, keyof TP> => {
-		// eslint-disable-next-line local/code-no-any-casts
 		return new Proxy({ ...properties } as any, {
 			get(target, key) {
 				if (!target.hasOwnProperty(key)) {

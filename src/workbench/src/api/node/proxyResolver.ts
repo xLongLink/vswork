@@ -161,7 +161,6 @@ export function connectProxyResolver(
 		env: process.env
 	};
 	const { resolveProxyWithRequest, resolveProxyURL, resolveProxyByURL } = createProxyResolver(params);
-	// eslint-disable-next-line local/code-no-any-casts
 	const target = (proxyAgent as any).default || proxyAgent;
 	target.resolveProxyURL = resolveProxyURL;
 	target.resolveProxyByURL = resolveProxyByURL;
@@ -183,17 +182,13 @@ function patchGlobalFetch(
 	resolveProxyURL: (url: string) => Promise<string | undefined>,
 	disposables: DisposableStore
 ) {
-	// eslint-disable-next-line local/code-no-any-casts
 	if (!(globalThis as any).__vscodeOriginalFetch) {
 		const originalFetch = globalThis.fetch;
-		// eslint-disable-next-line local/code-no-any-casts
 		(globalThis as any).__vscodeOriginalFetch = originalFetch;
 		const createPatchedFetch = (options?: proxyAgent.CreateFetchPatchOptions) =>
 			proxyAgent.createFetchPatch(params, originalFetch, resolveProxyURL, options);
 		const patchedFetch = createPatchedFetch();
-		// eslint-disable-next-line local/code-no-any-casts
 		(globalThis as any).__vscodePatchedFetch = patchedFetch;
-		// eslint-disable-next-line local/code-no-any-casts
 		(globalThis as any).__vscodeCreateFetchPatch = createPatchedFetch;
 		let useElectronFetch = false;
 		if (!initData.remote.isRemote) {
@@ -254,10 +249,8 @@ function patchGlobalFetch(
 }
 
 function patchGlobalWebSocket(params: ProxyAgentParams, resolveProxyURL: (url: string) => Promise<string | undefined>) {
-	// eslint-disable-next-line local/code-no-any-casts
 	if (!(globalThis as any).__vscodeOriginalWebSocket) {
 		const originalWebSocket = globalThis.WebSocket;
-		// eslint-disable-next-line local/code-no-any-casts
 		(globalThis as any).__vscodeOriginalWebSocket = originalWebSocket;
 		globalThis.WebSocket = proxyAgent.createWebSocketPatch(params, originalWebSocket, resolveProxyURL);
 	}

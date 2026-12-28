@@ -26,7 +26,6 @@ class BaseClass {
 }
 
 function createWrapper<T extends any[]>(getClass: () => any, B: new (...args: T) => BaseClass) {
-	// eslint-disable-next-line local/code-no-any-casts
 	return class ReloadableWrapper extends B {
 		private _autorun: IDisposable | undefined = undefined;
 
@@ -56,7 +55,6 @@ class BaseClass0 extends BaseClass {
  * When the original class changes, the instance is re-created.
  */
 export function wrapInReloadableClass1<TArgs extends [any, ...BrandedService[]]>(getClass: () => Result<TArgs>): Result<GetLeadingNonServiceArgs<TArgs>> {
-	// eslint-disable-next-line local/code-no-any-casts
 	return !isHotReloadEnabled() ? (getClass() as any) : createWrapper(getClass, BaseClass1);
 }
 

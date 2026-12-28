@@ -321,7 +321,6 @@ suite('OpenBrowserTool', () => {
 			upcastPartial<IWorkbenchEnvironmentService>({})
 		);
 
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 		await tool['_shareExistingPage']('session-id', editor);
 
 		assert.deepStrictEqual(summaryArguments, ['session-id', 'shared-id', 'http://localhost:3000/', 5000]);

@@ -221,7 +221,7 @@ export interface IReaderWithDispose extends IReaderWithStore, IDisposable {}
  * @deprecated Use autorunSelfDisposable2
  */
 export function autorunSelfDisposable(fn: (reader: IReaderWithDispose) => void, debugLocation = DebugLocation.ofCaller()): IDisposable {
-	/* eslint-disable prefer-const -- `fn` can dispose the autorun while it first runs, before `ar` is assigned. ESLint reports the assignment, oxlint the declaration. */
+	/* eslint-disable prefer-const -- `fn` can dispose the autorun while it first runs, before `ar` is assigned. */
 	let ar: IDisposable | undefined;
 	let disposed = false;
 
@@ -255,7 +255,7 @@ export function registerAutorunSelfDisposable(
 	fn: (reader: IReaderWithDispose) => void,
 	debugLocation = DebugLocation.ofCaller()
 ): void {
-	/* eslint-disable prefer-const -- `fn` can dispose the autorun while it first runs, before `ar` is assigned. ESLint reports the assignment, oxlint the declaration. */
+	/* eslint-disable prefer-const -- `fn` can dispose the autorun while it first runs, before `ar` is assigned. */
 	let ar: IDisposable | undefined;
 	let disposeSync = false;
 

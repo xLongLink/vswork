@@ -1617,7 +1617,7 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		assert.strictEqual(boxHeight(section), expectedHeight(section, 3, 10));
 	});
 
-	/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Keep private layout access type-checked without exposing test-only APIs. */
+	/* Keep private layout access type-checked without exposing test-only APIs. */
 	for (const reflow of [undefined, true, false]) {
 		for (const streamed of [false, true]) {
 			test(`respects ${reflow === undefined ? 'default' : reflow ? 'enabled' : 'disabled'} reflow for ${streamed ? 'streamed' : 'snapshot'} output`, async () => {
@@ -1839,7 +1839,6 @@ suite('ChatTerminalToolOutputSection layout', () => {
 
 		assert.deepStrictEqual({ reflows, layouts, scrolls }, { reflows: 0, layouts: 0, scrolls: 0 });
 	});
-	/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 
 	test('relayouts when the mirror announces changed cell metrics', async () => {
 		const section = createSection({ text: 'l1\r\nl2\r\nl3' });

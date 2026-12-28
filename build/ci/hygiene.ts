@@ -41,7 +41,7 @@ export async function runHygiene() {
 		console.log(`Hygiene: checking ${scope.files.length} file${scope.files.length === 1 ? '' : 's'} (${scope.reason}).`);
 	}
 	const input = scope?.kind === 'files' ? hygieneFiles(scope.files) : undefined;
-	await once(hygiene(input, false), 'end');
+	await once(hygiene(input), 'end');
 }
 
 if (import.meta.main) {

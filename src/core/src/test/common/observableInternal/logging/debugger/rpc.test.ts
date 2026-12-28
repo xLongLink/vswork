@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { API, IChannel, SimpleTypedRpcConnection } from '../../../../../common/observableInternal/logging/debugger/rpc.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../utils.js';
 

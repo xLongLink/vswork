@@ -9,7 +9,6 @@ import { mainWindow } from '@vswork/core/browser/window.js';
 import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-// eslint-disable-next-line local/code-import-patterns
 import { createBrowserWelcome } from '@vswork/workbench/contrib/browserView/browser/browserWelcome.js';
 import { renderSessionsEmptyState } from '@vswork/workbench/browser/parts/sessions/sessionsEmptyState.js';
 import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
@@ -18,9 +17,7 @@ import '../../browser/media/workbench.css';
 import '../../browser/media/style.css';
 import '../../browser/media/floatingAuxiliaryBar.css';
 import '@vswork/workbench/browser/parts/editor/media/multieditortabscontrol.css';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/connectedEditorTabs.js';
 
 function appendElement(parent: HTMLElement, className: string): HTMLElement {

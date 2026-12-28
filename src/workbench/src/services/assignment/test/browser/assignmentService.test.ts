@@ -49,7 +49,7 @@ suite('WorkbenchAssignmentService polling', () => {
 		return { res: { headers: {}, statusCode: status }, stream: bufferToStream(VSBuffer.fromString(body)) };
 	}
 
-	/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Await client readiness and exercise refresh races without public test-only APIs. */
+	/* Await client readiness and exercise refresh races without public test-only APIs. */
 	function createService(
 		enabled = true,
 		accountState: 'signedIn' | 'signedOut' | 'missingEndpoint' = 'signedIn',
@@ -1051,5 +1051,4 @@ suite('WorkbenchAssignmentService polling', () => {
 				service.dispose();
 			}
 		}));
-	/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 });

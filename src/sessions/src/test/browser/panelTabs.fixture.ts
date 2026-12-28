@@ -32,11 +32,8 @@ import {
 import '@vswork/workbench/browser/media/part.css';
 import '@vswork/workbench/browser/parts/media/paneCompositePart.css';
 import '@vswork/workbench/browser/parts/panel/media/panelpart.css';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/media/padding.css';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/media/fontRamp.css';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
 import '../../browser/parts/media/panelPart.css';
 

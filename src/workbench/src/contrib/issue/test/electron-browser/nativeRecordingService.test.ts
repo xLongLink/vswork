@@ -343,7 +343,7 @@ suite('NativeRecordingService', () => {
 	test('size-limited stop keeps final muxer data', async () => {
 		const { service, recorders } = createService();
 		await service.startRecording();
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Reach the size boundary without allocating a 90 MB test blob.
+		// Reach the size boundary without allocating a 90 MB test blob.
 		service['bytesRecorded'] = 90 * 1024 * 1024 - 5;
 		recorders[0].emitData();
 		const data = await service.stopRecording();

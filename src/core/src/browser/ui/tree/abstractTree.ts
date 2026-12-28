@@ -242,12 +242,10 @@ function asListOptions<T, TFilterData, TRef>(
 			dnd: options.dnd && disposableStore.add(new TreeNodeListDragAndDrop(modelProvider, options.dnd)),
 			multipleSelectionController: options.multipleSelectionController && {
 				isSelectionSingleChangeEvent(e) {
-					// eslint-disable-next-line local/code-no-dangerous-type-assertions
 					return options.multipleSelectionController!.isSelectionSingleChangeEvent({ ...e, element: e.element } as
 						IListMouseEvent<T> | IListTouchEvent<T>);
 				},
 				isSelectionRangeChangeEvent(e) {
-					// eslint-disable-next-line local/code-no-dangerous-type-assertions
 					return options.multipleSelectionController!.isSelectionRangeChangeEvent({ ...e, element: e.element } as
 						IListMouseEvent<T> | IListTouchEvent<T>);
 				}

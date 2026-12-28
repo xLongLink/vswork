@@ -52,7 +52,6 @@ suite('CopyPasteController - paste edit session', () => {
 				const selection = new VSDataTransfer();
 				selection.append(Mimes.text, createStringDataTransferItem('beta'));
 				for (const transfer of [selection, new VSDataTransfer()]) {
-					// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 					controller['doPasteInline']([provider], editor.getSelections(), transfer, undefined, undefined);
 					await controller.finishedPaste();
 				}
@@ -150,7 +149,6 @@ suite('CopyPasteController - paste edit session', () => {
 					const dataTransfer = new VSDataTransfer();
 					dataTransfer.append('text/plain', createStringDataTransferItem('PLAIN'));
 					// The test editor has no clipboard view, so start the inline paste directly.
-					// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 					controller['doPasteInline']([provider], editor.getSelections(), dataTransfer, undefined, undefined);
 					const applied = await controller.finishedPaste();
 					if (endInteraction === 'noSelector' || endInteraction === 'singleEdit') {
@@ -241,7 +239,6 @@ suite('CopyPasteController - paste edit session', () => {
 			};
 			const dataTransfer = new VSDataTransfer();
 			dataTransfer.append('text/plain', createStringDataTransferItem('PLAIN'));
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 			controller['showPasteAsPick']({ providerId: provider.id! }, [provider], editor.getSelections(), dataTransfer, undefined);
 			await entered.p;
 			const pendingPaste = controller.finishedPaste();

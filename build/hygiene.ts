@@ -7,12 +7,10 @@ import { $ } from 'bun';
 import { Readable } from 'stream';
 import { through, merge } from './lib/streams.ts';
 import fs from 'fs';
-import path from 'path';
 import { BuildFile, readFiles } from './lib/buildFiles.ts';
-import { all, copyrightFilter, indentationFilter, lintFilter, stylelintFilter, tsFormattingFilter, unicodeFilter } from './filters.ts';
+import { all, copyrightFilter, indentationFilter, stylelintFilter, tsFormattingFilter, unicodeFilter } from './filters.ts';
 import { checkNoNewJavaScriptFiles, createGlobFilter } from './lib/changedFiles.ts';
 import { checkFormatting } from './lib/formatter.ts';
-import { oxlint } from './oxlint.ts';
 import stylelintStream from './stylelint.ts';
 
 const copyrightHeaderLines = [
@@ -42,7 +40,7 @@ export function hygieneFiles(files: readonly string[]): NodeJS.ReadableStream {
 /**
  * Main hygiene function that runs checks on files
  */
-export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runOxlint = true, staged = false): NodeJS.ReadWriteStream {
+export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, staged = false): NodeJS.ReadWriteStream {
 	const started = Date.now();
 	const requestedPaths = Array.isArray(some) ? some : undefined;
 	const scope = requestedPaths ? `${requestedPaths.length} requested path${requestedPaths.length === 1 ? '' : 's'}` : some ? 'provided file stream' : 'full repository';
@@ -112,6 +110,10 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	const indentation = through(function (file: BuildFileWithLines) {
 		const lines = file.__lines || file.contents.toString('utf8').split(/\r\n|\r|\n/);
 		file.__lines = lines;
+		if (/\.[cm]?[jt]sx?$/.test(file.path)) {
+			this.push(file);
+			return;
+		}
 
 		lines.forEach((line, i) => {
 			if (/^\s*$/.test(line)) {
@@ -120,8 +122,6 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 				// good indent
 			} else if (/^[\t]* \*/.test(line)) {
 				// block comment using an extra space
-			} else if (path.extname(file.path) === '.ts' && /^\t+  \S/.test(line)) {
-				// Bun aligns multiline unions and conditional expressions after the operator.
 			} else {
 				console.error(
 					file.relative + '(' + (i + 1) + ',1): Bad whitespace indentation'
@@ -193,29 +193,6 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		result.pipe(filter(tsFormattingFilter)).pipe(trackCheckedFile()).pipe(formatting)
 	];
 
-	if (runOxlint) {
-		// oxlint lints files on disk, so it runs once on all of their paths
-		const lintPaths: string[] = [];
-		streams.push(
-			result
-				.pipe(filter(lintFilter))
-				.pipe(trackCheckedFile())
-				.pipe(through(function (file: BuildFile) {
-					lintPaths.push(file.relative.replace(/\\/g, '/'));
-					this.push(file);
-				}, async function (done) {
-					try {
-						if (lintPaths.length) {
-							errorCount += await oxlint(lintPaths);
-						}
-						done();
-					} catch (error) {
-						done(error);
-					}
-				}))
-		);
-	}
-
 	streams.push(
 		result.pipe(filter(stylelintFilter)).pipe(trackCheckedFile()).pipe(stylelintStream(((message: string, isError: boolean) => {
 			if (isError) {
@@ -272,7 +249,7 @@ async function createGitIndexBuildFiles(): Promise<BuildFile[]> {
 	const unstaged = new Set((await $`git diff --name-only -z`.text()).split('\0'));
 	const partial = entries.filter(({ file }) => unstaged.has(file) && /\.[cm]?[jt]sx?$/.test(file));
 	if (partial.length) {
-		console.warn(`oxlint checks the unstaged changes of these files too: ${partial.map(entry => entry.file).join(', ')}`);
+		console.warn(`Bun lint checks the unstaged changes of these files too: ${partial.map(entry => entry.file).join(', ')}`);
 	}
 
 	// Each batch record is a decimal length, LF, the exact staged bytes, and LF.
@@ -298,6 +275,7 @@ if (import.meta.main) {
 	});
 
 	if (process.argv.length > 2) {
+		await $`bun run lint --no-warn-ignored --no-error-on-unmatched-pattern ${process.argv.slice(2)}`;
 		hygiene(process.argv.slice(2)).on('error', (err: Error) => {
 			console.error();
 			console.error(err);
@@ -306,8 +284,9 @@ if (import.meta.main) {
 	} else {
 		checkNoNewJavaScriptFiles();
 		const files = await createGitIndexBuildFiles();
+		await $`bun run lint --staged`;
 		await new Promise<void>((resolve, reject) => {
-			hygiene(Readable.from(files).pipe(filter(all)), true, true).on('end', resolve).on('error', reject);
+			hygiene(Readable.from(files).pipe(filter(all)), true).on('end', resolve).on('error', reject);
 		});
 	}
 }

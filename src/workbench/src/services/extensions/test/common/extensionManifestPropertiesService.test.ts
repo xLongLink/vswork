@@ -69,7 +69,6 @@ suite('ExtensionManifestPropertiesService - ExtensionKind', () => {
 
 	test('declarative with unknown contribution point => workspace, web in web and => workspace in desktop', () => {
 		assert.deepStrictEqual(
-			// eslint-disable-next-line local/code-no-any-casts
 			testObject.getExtensionKind(<IExtensionManifest>{ contributes: <any>{ 'unknownPoint': { something: true } } }),
 			isWeb ? ['workspace', 'web'] : ['workspace']
 		);
@@ -77,7 +76,6 @@ suite('ExtensionManifestPropertiesService - ExtensionKind', () => {
 
 	test('declarative extension pack with unknown contribution point', () => {
 		assert.deepStrictEqual(
-			// eslint-disable-next-line local/code-no-any-casts
 			testObject.getExtensionKind(<IExtensionManifest>{ extensionPack: ['ext1', 'ext2'], contributes: <any>{ 'unknownPoint': { something: true } } }),
 			isWeb ? ['workspace', 'web'] : ['workspace']
 		);
@@ -148,17 +146,14 @@ suite('ExtensionManifestPropertiesService - ExtensionKind', () => {
 	});
 
 	test('extension cannot opt out from web', () => {
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.deepStrictEqual(testObject.getExtensionKind(<any>{ browser: 'main.browser.js', extensionKind: ['-web'] }), ['web']);
 	});
 
 	test('extension cannot opt into web', () => {
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.deepStrictEqual(testObject.getExtensionKind(<any>{ main: 'main.js', extensionKind: ['web', 'workspace', 'ui'] }), ['workspace', 'ui']);
 	});
 
 	test('extension cannot opt into web only', () => {
-		// eslint-disable-next-line local/code-no-any-casts
 		assert.deepStrictEqual(testObject.getExtensionKind(<any>{ main: 'main.js', extensionKind: ['web'] }), ['workspace']);
 	});
 });

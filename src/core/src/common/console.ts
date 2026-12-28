@@ -131,11 +131,9 @@ export function log(entry: IRemoteConsoleLog, label: string): void {
 	}
 
 	// Log it
-	// eslint-disable-next-line local/code-no-any-casts
 	if (typeof (console as any)[entry.severity] !== 'function') {
 		throw new Error('Unknown console method');
 	}
-	// eslint-disable-next-line local/code-no-any-casts
 	(console as any)[entry.severity].apply(console, consoleArgs);
 }
 

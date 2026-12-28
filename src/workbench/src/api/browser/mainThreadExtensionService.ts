@@ -70,7 +70,7 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 		const extHostExtensionService = extHostContext.getProxy(ExtHostContext.ExtHostExtensionService);
 		this._extensionLocks = new MainThreadExtensionLocks(internalExtHostContext.isConnected, extHostExtensionService, extensionLockService);
 		internalExtHostContext._setExtensionHostProxy(new ExtensionHostProxy(extHostExtensionService, this._extensionLocks));
-		// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		internalExtHostContext._setAllMainProxyIdentifiers(Object.keys(MainContext).map(key => (<any>MainContext)[key]));
 	}
 

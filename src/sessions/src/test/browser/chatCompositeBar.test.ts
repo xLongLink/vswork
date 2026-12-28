@@ -58,9 +58,9 @@ import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionsGridConte
 import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
 import '../../browser/media/workbench.css';
 import '@vswork/workbench/contrib/sessions/browser/media/chatBackground.css';
-// eslint-disable-next-line local/code-import-patterns -- Test the presentation supplied by the editor contribution.
+// Test the presentation supplied by the editor contribution.
 import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
-// eslint-disable-next-line local/code-import-patterns -- Test the presentation supplied by the editor contribution.
+// Test the presentation supplied by the editor contribution.
 import '@vswork/workbench/contrib/modernUI/browser/connectedEditorTabs.js';
 import { ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { ISessionPaneTabs } from '@vswork/workbench/services/sessions/common/sessionPane.js';

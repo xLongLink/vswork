@@ -97,7 +97,6 @@ suite('Workbench - Terminal Typeahead', () => {
 			fail = ds.add(new Emitter<IPrediction>());
 
 			stats = ds.add(
-				// eslint-disable-next-line local/code-no-any-casts
 				new PredictionStats({
 					onPredictionAdded: add.event,
 					onPredictionSucceeded: succeed.event,

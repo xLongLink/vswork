@@ -853,7 +853,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		const updated: IPendingRestartBreadcrumb = { ...this.writtenBreadcrumb, hostError: true };
 		this.writtenBreadcrumb = updated;
 		try {
-			// eslint-disable-next-line local/code-no-sync-fs -- The synchronous post-shutdown quit-and-install error path cannot await async I/O while Electron is exiting, and the shared process telemetry channel is already shutting down; persist hostError for reliable startup reporting.
+			// The synchronous post-shutdown quit-and-install error path cannot await async I/O while Electron is exiting, and the shared process telemetry channel is already shutting down; persist hostError for reliable startup reporting.
 			writeFileSync(filePath, JSON.stringify(updated), 'utf8');
 		} catch (e) {
 			this.logService.error('Failed to update restart breadcrumb with hostError', e);

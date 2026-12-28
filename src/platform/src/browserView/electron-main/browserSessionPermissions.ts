@@ -470,7 +470,6 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 		if (isAlwaysAllowedPermission(permission)) {
 			return true;
 		}
-		// eslint-disable-next-line local/code-no-in-operator
 		const securityOrigin = details && 'securityOrigin' in details ? details.securityOrigin : undefined;
 		const origin = getPermissionOrigin(details?.requestingUrl ?? webContents?.getURL(), securityOrigin);
 		const categories = electronPermissionToCategories(permission, mediaKindsFromDetails(details));
@@ -622,13 +621,11 @@ function mediaKindsFromDetails(
 		return undefined;
 	}
 	const kinds = new Set<'video' | 'audio'>();
-	// eslint-disable-next-line local/code-no-in-operator
 	if ('mediaTypes' in details && details.mediaTypes) {
 		for (const kind of details.mediaTypes) {
 			kinds.add(kind);
 		}
 	}
-	// eslint-disable-next-line local/code-no-in-operator
 	if ('mediaType' in details && (details.mediaType === 'video' || details.mediaType === 'audio')) {
 		kinds.add(details.mediaType);
 	}

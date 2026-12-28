@@ -80,7 +80,6 @@ function createFakeEditor(): ICodeEditor {
 	return new (class extends mock<ICodeEditor>() {
 		override getLayoutInfo(): EditorLayoutInfo {
 			// Only `width` and `contentLeft` are read (to clamp the input width).
-			// eslint-disable-next-line local/code-no-dangerous-type-assertions
 			return { width: 520, contentLeft: 64 } as EditorLayoutInfo;
 		}
 		override layoutOverlayWidget(): void {}

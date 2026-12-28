@@ -149,7 +149,7 @@ suite('BrowserViewInspector', () => {
 		await child.evaluation.complete({ result: { value: 'frame-token' } });
 		await new Promise<void>(resolve => setImmediate(resolve));
 
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect retained sessions without exposing test-only API.
+		// Inspect retained sessions without exposing test-only API.
 		assert.strictEqual(inspector['_registry']['_pendingSessions'].size, 0);
 	});
 
@@ -196,7 +196,7 @@ suite('BrowserViewInspector', () => {
 		child.fireEvent(contextCreated('iframe-context', 'iframe-frame'));
 		await new Promise<void>(resolve => setImmediate(resolve));
 
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect adopted frames without exposing test-only API.
+		// Inspect adopted frames without exposing test-only API.
 		const registry = inspector['_registry'];
 		assert.deepStrictEqual(
 			{
@@ -223,7 +223,7 @@ suite('BrowserViewInspector', () => {
 		child.fireEvent(contextCreated('iframe-context', 'iframe-frame'));
 		await new Promise<void>(resolve => setImmediate(resolve));
 
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect adopted frames without exposing test-only API.
+		// Inspect adopted frames without exposing test-only API.
 		assert.deepStrictEqual({ targets: attachCalls.targets, adopted: !!inspector['_registry'].getByFrame(iframe) }, { targets: 1, adopted: true });
 	});
 
@@ -298,7 +298,7 @@ suite('BrowserViewInspector', () => {
 			webContents.emit('ipc-message', { senderFrame: iframe }, 'vscode:browserView:preloadReady', 'gone-token');
 			iframe.detached = true;
 			void inspector.toggleElementSelection(true);
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect retained state without exposing test-only API.
+			// Inspect retained state without exposing test-only API.
 			assert.deepStrictEqual([...inspector['_registry']['_pendingFrames'].keys()], []);
 		});
 
@@ -324,9 +324,9 @@ suite('BrowserViewInspector', () => {
 		iframe.detached = true;
 		webContents.emit('did-navigate');
 
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect retained state without exposing test-only API.
+		// Inspect retained state without exposing test-only API.
 		const registry = inspector['_registry'];
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect retained state without exposing test-only API.
+		// Inspect retained state without exposing test-only API.
 		const pendingTokens = [...registry['_pendingFrames'].keys()];
 
 		await inspector.toggleElementSelection(true);

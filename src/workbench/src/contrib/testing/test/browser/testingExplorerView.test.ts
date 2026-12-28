@@ -113,7 +113,7 @@ suite('TestingExplorerView', () => {
 				if (isDisposable(instance.action)) {
 					disposables.add(instance.action);
 				}
-				// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Own the fixture's filter action without adding a production API.
+				// Own the fixture's filter action without adding a production API.
 				disposables.add(instance['filtersAction']);
 			}
 		}

@@ -95,12 +95,10 @@ class Ether {
 	private _ba: Buffer[];
 
 	public get a(): Socket {
-		// eslint-disable-next-line local/code-no-any-casts
 		return <any>this._a;
 	}
 
 	public get b(): Socket {
-		// eslint-disable-next-line local/code-no-any-casts
 		return <any>this._b;
 	}
 
@@ -783,7 +781,6 @@ suite('WebSocketNodeSocket', () => {
 	async function testReading(frames: number[][], permessageDeflate: boolean): Promise<string> {
 		const disposables = new DisposableStore();
 		const socket = new FakeNodeSocket();
-		// eslint-disable-next-line local/code-no-any-casts
 		const webSocket = disposables.add(new WebSocketNodeSocket(<any>socket, permessageDeflate, null, false));
 
 		const barrier = new Barrier();
@@ -850,7 +847,6 @@ suite('WebSocketNodeSocket', () => {
 		test('setRecordInflateBytes(false) clears and stops recording', async () => {
 			const disposables = new DisposableStore();
 			const socket = disposables.add(new FakeNodeSocket());
-			// eslint-disable-next-line local/code-no-any-casts
 			const webSocket = disposables.add(new WebSocketNodeSocket(<any>socket, true, null, true));
 
 			const compressedHelloFrame = [0xc1, 0x07, 0xf2, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00];
@@ -963,7 +959,6 @@ suite('WebSocketNodeSocket', () => {
 	test('issue #194284: ping/pong opcodes are supported', async () => {
 		const disposables = new DisposableStore();
 		const socket = new FakeNodeSocket();
-		// eslint-disable-next-line local/code-no-any-casts
 		const webSocket = disposables.add(new WebSocketNodeSocket(<any>socket, false, null, false));
 
 		let receivedData: string = '';

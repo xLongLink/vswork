@@ -340,7 +340,6 @@ function _createTestNotebookEditor(
 
 	const id = generateUuid();
 	const notebookEditor: IActiveNotebookEditorDelegate = new (class extends mock<IActiveNotebookEditorDelegate>() {
-		// eslint-disable-next-line local/code-must-use-super-dispose
 		override dispose() {
 			viewModel.dispose();
 		}

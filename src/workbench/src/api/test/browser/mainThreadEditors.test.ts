@@ -157,7 +157,6 @@ suite('MainThreadEditors', () => {
 				override isDirty() {
 					return false;
 				}
-				// eslint-disable-next-line local/code-no-any-casts
 				override files = <any>{
 					onDidSave: Event.None,
 					onDidRevert: Event.None,
@@ -166,7 +165,6 @@ suite('MainThreadEditors', () => {
 					onDidChangeEncoding: Event.None,
 					get: () => undefined
 				};
-				// eslint-disable-next-line local/code-no-any-casts
 				override untitled = <any>{
 					onDidChangeEncoding: Event.None
 				};

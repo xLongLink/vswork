@@ -26,7 +26,6 @@ suite('BulkCellEdits', function () {
 		const notebook = mockObject<NotebookTextModel>()();
 		notebook.uri.returns(URI.file('/project/notebook.ipynb'));
 
-		// eslint-disable-next-line local/code-no-any-casts
 		const notebookEditorModel = mockObject<IResolvedNotebookEditorModel>()({ notebook: notebook as any });
 		notebookEditorModel.isReadonly.returns(false);
 
@@ -41,7 +40,6 @@ suite('BulkCellEdits', function () {
 			CancellationToken.None,
 			edits,
 			editorService,
-			// eslint-disable-next-line local/code-no-any-casts
 			notebookService as any
 		);
 		await bce.apply();

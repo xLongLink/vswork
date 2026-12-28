@@ -410,7 +410,7 @@ suite('virtualScheduling - runWithFakedTimers', () => {
 
 	test('drains queue after fn() resolves', async () => {
 		const log: string[] = [];
-		// eslint-disable-next-line local/code-run-with-faked-timers-whole-test -- asserts that the drain runs after fn() resolves, which is only observable outside the call
+		// asserts that the drain runs after fn() resolves, which is only observable outside the call
 		await runWithFakedTimers({}, async () => {
 			setTimeout(() => log.push('a'), 100);
 			setTimeout(() => log.push('b'), 50);
@@ -420,7 +420,7 @@ suite('virtualScheduling - runWithFakedTimers', () => {
 
 	test('useFakeTimers=false bypasses virtual time', async () => {
 		const before = globalThis.setTimeout;
-		// eslint-disable-next-line local/code-run-with-faked-timers-whole-test -- captures the real setTimeout before the call to assert useFakeTimers=false leaves it in place
+		// captures the real setTimeout before the call to assert useFakeTimers=false leaves it in place
 		await runWithFakedTimers({ useFakeTimers: false }, async () => {
 			assert.strictEqual(globalThis.setTimeout, before);
 		});
@@ -428,7 +428,7 @@ suite('virtualScheduling - runWithFakedTimers', () => {
 
 	test('promise chains awaited inside fn() resolve deterministically', async () => {
 		const log: string[] = [];
-		// eslint-disable-next-line local/code-run-with-faked-timers-whole-test -- self-test of runWithFakedTimers: asserts the result observed by the caller once the call resolves
+		// self-test of runWithFakedTimers: asserts the result observed by the caller once the call resolves
 		await runWithFakedTimers({}, async () => {
 			await new Promise<void>(resolve => {
 				setTimeout(async () => {

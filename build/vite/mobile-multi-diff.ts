@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/* eslint-disable local/code-no-dangerous-type-assertions */
 
 // Import the mobile diff view CSS
 import '../../src/sessions/src/browser/parts/mobile/contributions/media/mobileOverlayViews.css';

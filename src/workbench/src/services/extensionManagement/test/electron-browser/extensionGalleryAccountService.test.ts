@@ -392,7 +392,7 @@ suite('MicrosoftGalleryAccountProvider - protected resource metadata', () => {
 		}));
 
 	test('does not classify a zero-attempt discovery failure as absence', async () => {
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Check the private result without exposing a test-only API.
+		// Check the private result without exposing a test-only API.
 		const result = await createProvider()['discoverProtectedResource']('not a URL');
 
 		assert.deepStrictEqual({ result, requests: requests.length }, { result: undefined, requests: 0 });
@@ -561,7 +561,7 @@ suite('MicrosoftGalleryAccountProvider - protected resource metadata', () => {
 				return [];
 			};
 			const provider = createProvider();
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Verify the private diagnostic without adding a public result field.
+			// Verify the private diagnostic without adding a public result field.
 			const discovery = await provider['discoverProtectedResource'](marketplaceUrl);
 			await Promise.all([provider.getAccount(marketplaceUrl), provider.getAccount(marketplaceUrl)]);
 			await provider.signIn();
@@ -593,7 +593,7 @@ suite('MicrosoftGalleryAccountProvider - protected resource metadata', () => {
 
 	test('validates the authority before preserving an invalid-scope reason', async () => {
 		requestHandler = () => response({ resource: marketplaceUrl, authorization_servers: ['/tenant'], scopes_supported: [42] });
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Verify the private diagnostic never carries an unvalidated authority.
+		// Verify the private diagnostic never carries an unvalidated authority.
 		const discovery = await createProvider()['discoverProtectedResource'](marketplaceUrl);
 
 		assert.strictEqual(discovery, undefined);
@@ -602,7 +602,7 @@ suite('MicrosoftGalleryAccountProvider - protected resource metadata', () => {
 	for (const scopes of [['openid', 'profile', 'email', 'offline_access'], ['VSCODE_TENANT:tenant']]) {
 		test(`preserves syntactically valid ${scopes[0]} scope metadata without an invalid-scope flag`, async () => {
 			requestHandler = () => response({ resource: marketplaceUrl, authorization_servers: [authorizationServer], scopes_supported: scopes });
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Scope usability is separate from the private discovery syntax diagnostic.
+			// Scope usability is separate from the private discovery syntax diagnostic.
 			const discovery = await createProvider()['discoverProtectedResource'](marketplaceUrl);
 
 			assert.deepStrictEqual(discovery, { authorizationServer, scopes });

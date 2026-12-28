@@ -106,7 +106,6 @@ suite('MainThreadHostTreeView', function () {
 		const viewDescriptorService = disposables.add(instantiationService.createInstance(ViewDescriptorService));
 		instantiationService.stub(IViewDescriptorService, viewDescriptorService);
 		container = Registry.as<IViewContainersRegistry>(Extensions.ViewContainersRegistry).registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: 'testContainer', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);

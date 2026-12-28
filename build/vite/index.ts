@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 /// <reference path="../../src/editor/src/monaco.d.ts" />
-/* eslint-disable local/code-no-standalone-editor */
 
 export * from '../../src/editor/src/editor.main';
 import './style.css';

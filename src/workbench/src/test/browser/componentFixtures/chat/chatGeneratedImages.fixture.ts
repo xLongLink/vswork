@@ -5,7 +5,6 @@
 
 import * as dom from '@vswork/core/browser/dom.js';
 import { Button } from '@vswork/core/browser/ui/button/button.js';
-// eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from 'zod';
 import { DeferredPromise, retry } from '@vswork/core/common/async.js';
 import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';

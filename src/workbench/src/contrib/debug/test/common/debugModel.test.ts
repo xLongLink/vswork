@@ -225,12 +225,10 @@ suite('DebugModel', () => {
 				let whole1Resolved = false;
 				let top2Resolved = false;
 				let whole2Resolved = false;
-				// eslint-disable-next-line local/code-no-any-casts
 				const result1 = model.refreshTopOfCallstack(fakeThread as any);
 				result1.topCallStack.then(() => (top1Resolved = true));
 				result1.wholeCallStack.then(() => (whole1Resolved = true));
 
-				// eslint-disable-next-line local/code-no-any-casts
 				const result2 = model.refreshTopOfCallstack(fakeThread as any);
 				result2.topCallStack.then(() => (top2Resolved = true));
 				result2.wholeCallStack.then(() => (whole2Resolved = true));

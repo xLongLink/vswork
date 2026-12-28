@@ -1639,7 +1639,6 @@ function _$<T extends Element>(namespace: Namespace, description: string, attrs?
 			}
 
 			if (/^on\w+$/.test(name)) {
-				// eslint-disable-next-line local/code-no-any-casts
 				(<any>result)[name] = value;
 			} else if (name === 'selected') {
 				if (value) {
@@ -1911,7 +1910,6 @@ export function windowOpenWithSuccess(url: string, noOpener = true, targetWindow
 	if (newTab) {
 		if (noOpener) {
 			// see `windowOpenNoOpener` for details on why this is important
-			// eslint-disable-next-line local/code-no-any-casts
 			(newTab as any).opener = null;
 		}
 		newTab.location.href = url;
@@ -2011,7 +2009,6 @@ export interface IDetectedFullscreen {
 
 export function detectFullscreen(targetWindow: Window): IDetectedFullscreen | null {
 	// Browser fullscreen: use DOM APIs to detect
-	// eslint-disable-next-line local/code-no-any-casts
 	if (targetWindow.document.fullscreenElement || (<any>targetWindow.document).webkitFullscreenElement || (<any>targetWindow.document).webkitIsFullScreen) {
 		return { mode: DetectedFullscreenMode.DOCUMENT, guess: false };
 	}
@@ -2583,7 +2580,6 @@ export function h(
 		attributes = {};
 		children = args[0];
 	} else {
-		// eslint-disable-next-line local/code-no-any-casts
 		attributes = (args[0] as any) || {};
 		children = args[1];
 	}
@@ -2688,7 +2684,6 @@ export function svgElem(
 		attributes = {};
 		children = args[0];
 	} else {
-		// eslint-disable-next-line local/code-no-any-casts
 		attributes = (args[0] as any) || {};
 		children = args[1];
 	}
@@ -2700,7 +2695,6 @@ export function svgElem(
 	}
 
 	const tagName = match.groups.tag || 'div';
-	// eslint-disable-next-line local/code-no-any-casts
 	const el = document.createElementNS('http://www.w3.org/2000/svg', tagName) as any as HTMLElement;
 
 	if (match.groups.id) {
@@ -2861,7 +2855,6 @@ export namespace n {
 			const obsRef = attributes.obsRef;
 			delete attributes.obsRef;
 
-			// eslint-disable-next-line local/code-no-any-casts
 			return new ObserverNodeWithElement(tag as any, ref, obsRef, elementNs, className, attributes, children);
 		};
 	}
@@ -2870,7 +2863,6 @@ export namespace n {
 		tag: TKey,
 		elementNs: string | undefined = undefined
 	): DomCreateFn<TMap[TKey], TMap[TKey]> {
-		// eslint-disable-next-line local/code-no-any-casts
 		const f = nodeNs(elementNs) as any;
 		return (attributes, children) => {
 			return f(tag, attributes, children);
@@ -2898,7 +2890,6 @@ export namespace n {
 				return value;
 			}
 		});
-		// eslint-disable-next-line local/code-no-any-casts
 		return result as any;
 	}
 }
@@ -3025,7 +3016,6 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 					this._deriveds.push(
 						derived(this, reader => {
 							/** @description set.tabIndex */
-							// eslint-disable-next-line local/code-no-any-casts
 							this._element.tabIndex = value.read(reader) as any;
 						})
 					);
@@ -3033,7 +3023,6 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 					this._element.tabIndex = value;
 				}
 			} else if (key.startsWith('on')) {
-				// eslint-disable-next-line local/code-no-any-casts
 				(this._element as any)[key] = value;
 			} else {
 				if (isObservable(value)) {
@@ -3160,7 +3149,6 @@ function resolve<T>(value: ValueOrList<T>, reader: IReader | undefined, cb: (val
 		}
 		return;
 	}
-	// eslint-disable-next-line local/code-no-any-casts
 	cb(value as any);
 }
 function getClassName(className: ValueOrList<string | undefined | false> | undefined, reader: IReader | undefined): string {

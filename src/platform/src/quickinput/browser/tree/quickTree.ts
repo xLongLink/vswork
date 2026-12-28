@@ -114,7 +114,7 @@ export class QuickTree<T extends IQuickTreeItem> extends QuickInput implements I
 
 	// TODO: Fix the any casting
 	get checkedLeafItems(): readonly T[] {
-		// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		return this.ui.tree.getCheckedLeafItems() as any as readonly T[];
 	}
 

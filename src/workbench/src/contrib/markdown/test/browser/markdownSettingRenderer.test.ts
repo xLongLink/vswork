@@ -73,9 +73,7 @@ suite('Markdown Setting Renderer Test', () => {
 			configurationService,
 			contextMenuService,
 			preferencesService,
-			// eslint-disable-next-line local/code-no-any-casts
 			{ publicLog2: () => {} } as any,
-			// eslint-disable-next-line local/code-no-any-casts
 			{ writeText: async () => {} } as any
 		);
 	});

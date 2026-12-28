@@ -942,7 +942,6 @@ export class ContextKeyInExpr implements IContextKeyExpression {
 		const item = context.getValue(this.key);
 
 		if (Array.isArray(source)) {
-			// eslint-disable-next-line local/code-no-any-casts
 			if (source.includes(item as any)) {
 				return true;
 			}

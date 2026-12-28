@@ -196,7 +196,6 @@ suite('ModelPickerActionItem', () => {
 				models.splice(0, models.length, ...updatedModels);
 				modelsChanged.fire('copilot');
 			},
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 			getHoverContents: () => item['_getHoverContents'](),
 			domNode: container.querySelector<HTMLElement>('.model-picker-split')!,
 			minimumWidth: item.minimumWidth,
@@ -590,7 +589,6 @@ suite('ModelPickerActionItem', () => {
 		});
 
 		assert.strictEqual(
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 			item['_getHoverContents'](),
 			'Models • 3 Attempts\n\nCompare Models (Ctrl+Alt+M)\n\nRun one prompt in parallel and compare results.'
 		);

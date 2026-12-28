@@ -613,7 +613,6 @@ export class InlineEditsGutterIndicator extends Disposable {
 									zIndex: '20',
 									position: 'absolute',
 									backgroundColor: this._gutterIndicatorStyles.map(v => v.background),
-									// eslint-disable-next-line local/code-no-any-casts
 									['--vscodeIconForeground' as any]: this._gutterIndicatorStyles.map(v => v.foreground),
 									border: this._gutterIndicatorStyles.map(v => `1px solid ${v.border}`),
 									boxSizing: 'border-box',
@@ -687,7 +686,6 @@ function getRotationFromDirection(direction: 'top' | 'bottom' | 'right'): number
 
 function withStyles<T extends HTMLElement>(element: T, styles: { [key: string]: string }): T {
 	for (const key in styles) {
-		// eslint-disable-next-line local/code-no-any-casts
 		element.style[key as any] = styles[key];
 	}
 	return element;

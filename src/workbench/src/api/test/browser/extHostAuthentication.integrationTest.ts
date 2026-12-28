@@ -111,7 +111,6 @@ class AuthTestQuickInputService extends TestQuickInputService {
 	selectedItemIndex = 0;
 
 	override createQuickPick() {
-		// eslint-disable-next-line local/code-no-any-casts
 		return <any>new AuthQuickPick(this.selectedItemIndex);
 	}
 }
@@ -247,7 +246,6 @@ suite('ExtHostAuthentication', () => {
 		mainInstantiationService = disposables.add(new TestInstantiationService(services, undefined, undefined, true));
 
 		// stubs
-		// eslint-disable-next-line local/code-no-dangerous-type-assertions
 		mainInstantiationService.stub(IOpenerService, {} as Partial<IOpenerService>);
 		mainInstantiationService.stub(ITelemetryService, NullTelemetryService);
 		mainInstantiationService.stub(IBrowserWorkbenchEnvironmentService, TestEnvironmentService);
@@ -257,7 +255,6 @@ suite('ExtHostAuthentication', () => {
 
 		rpcProtocol.set(MainContext.MainThreadAuthentication, disposables.add(mainInstantiationService.createInstance(MainThreadAuthentication, rpcProtocol)));
 		rpcProtocol.set(MainContext.MainThreadWindow, disposables.add(mainInstantiationService.createInstance(MainThreadWindow, rpcProtocol)));
-		// eslint-disable-next-line local/code-no-any-casts
 		const initData: IExtHostInitDataService = {
 			environment: {
 				appUriScheme: 'test',
@@ -272,7 +269,6 @@ suite('ExtHostAuthentication', () => {
 			}
 		})(
 			rpcProtocol,
-			// eslint-disable-next-line local/code-no-any-casts
 			{
 				environment: {
 					appUriScheme: 'test',

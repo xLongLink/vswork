@@ -3381,10 +3381,10 @@ function fileEditToExternalEdit(edit: FileEdit, undoStopId: string, connectionAu
 			: undefined;
 	return {
 		kind: 'externalEdit',
-		// eslint-disable-next-line local/code-agent-host-uri-mapping -- TODO(agent-host-uri): external edit identities need the owning connection mapper threaded into this helper
+		// TODO(agent-host-uri): external edit identities need the owning connection mapper threaded into this helper
 		uri: toAgentHostUri(normalized.resource, connectionAuthority),
 		editKind: normalized.kind as ChatExternalEditKind,
-		// eslint-disable-next-line local/code-agent-host-uri-mapping -- TODO(agent-host-uri): renamed file identities need the owning connection mapper threaded into this helper
+		// TODO(agent-host-uri): renamed file identities need the owning connection mapper threaded into this helper
 		originalUri: normalized.kind === FileEditKind.Rename && normalized.beforeUri ? toAgentHostUri(normalized.beforeUri, connectionAuthority) : undefined,
 		beforeContentUri: normalized.beforeContentUri
 			? toAgentHostContentUri(normalized.beforeContentUri, connectionAuthority, normalized.beforeUri)
@@ -3473,7 +3473,7 @@ function rewriteLinkTokenRaw(token: Tokens.Link | Tokens.Image, connectionAuthor
 	if (!scheme || EXTERNAL_LINK_SCHEMES.has(scheme)) {
 		return undefined;
 	}
-	// eslint-disable-next-line local/code-agent-host-uri-mapping -- TODO(agent-host-uri): markdown file links use authority-only wrapping instead of the owning connection mapper
+	// TODO(agent-host-uri): markdown file links use authority-only wrapping instead of the owning connection mapper
 	let agentHostUri = toAgentHostUri(parsed, connectionAuthority);
 	const isSkill = isSkillFileUri(parsed);
 	// VS-Code-specific: links pointing at a `SKILL.md` file are rendered as a
@@ -3628,7 +3628,7 @@ export function rewriteAgentHostLinkTarget(
 	try {
 		agentHostUri = resourceUris.fromAgentHost(parsed);
 		if (parsed.scheme !== Schemas.file && isEqual(agentHostUri, parsed)) {
-			// eslint-disable-next-line local/code-agent-host-uri-mapping -- wraps non-file host filesystem/content links left unchanged by the connection mapper
+			// wraps non-file host filesystem/content links left unchanged by the connection mapper
 			agentHostUri = toAgentHostUri(parsed, connectionAuthority);
 		}
 	} catch {

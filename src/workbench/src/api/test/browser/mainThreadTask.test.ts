@@ -44,9 +44,8 @@ class TestExtHostTask extends WorkerExtHostTask {
 	readonly cache = this._providedCustomExecutions2;
 	readonly active = this._activeCustomExecutions2;
 	get startupStateSizes() {
-		/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Inspect private lifecycle ownership without production test APIs. */
+		/* Inspect private lifecycle ownership without production test APIs. */
 		return { pending: this['_taskStarts'].size, active: this['_activeTaskStarts'].size };
-		/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 	}
 	readonly emitters = [
 		this._onDidExecuteTask,

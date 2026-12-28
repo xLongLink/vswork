@@ -20,7 +20,6 @@ import {
 	runOnChange,
 	transaction
 } from '@vswork/core/common/observable.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { observableReducerSettable } from '@vswork/core/common/observableInternal/experimental/reducer.js';
 import { isDefined, isObject } from '@vswork/core/common/types.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';

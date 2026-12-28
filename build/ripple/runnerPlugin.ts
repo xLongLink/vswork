@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Context, ESTree, Reference, Visitor } from '../lint/utils.ts';
+import type { Context, ESTree, Reference, Visitor } from './parserTypes.ts';
 import { writeFileSync } from 'node:fs';
 
-function valueReference(ref: Reference & { isValueReference?: boolean }) {
+function valueReference(ref: Reference) {
 	if (ref.isValueReference === undefined) {
 		return undefined;
 	}
 	if (ref.init || !ref.isValueReference) {
 		return false;
 	}
-	for (let node: ESTree.Node | null = ref.identifier; node; node = node.parent) {
+	for (let node: ESTree.Node | null | undefined = ref.identifier; node; node = node.parent) {
 		if (node.type === 'TSTypeQuery' || node.type === 'TSPropertySignature' || node.type === 'TSMethodSignature') {
 			return false;
 		}
@@ -55,7 +55,7 @@ export function moduleReferences(source: Context['sourceCode'], namespaceBinding
 		if (!id) {
 			continue;
 		}
-		const spec = id.parent;
+		const spec = id.parent!;
 		if (
 			(spec.type === 'ImportSpecifier' && spec.importKind === 'type') ||
 			(spec.parent?.type === 'ImportDeclaration' && spec.parent.importKind === 'type')
@@ -102,7 +102,7 @@ function capture({ sourceCode, filename }: Context): Visitor {
 	let supported = true;
 
 	function runtime(node: ESTree.Node) {
-		for (let current: ESTree.Node | null = node; current; current = current.parent) {
+		for (let current: ESTree.Node | null | undefined = node; current; current = current.parent) {
 			if (excluded.has(current)) {
 				return false;
 			}
@@ -170,7 +170,7 @@ function capture({ sourceCode, filename }: Context): Visitor {
 						return false;
 					}
 					return uses.some(ref => {
-						for (let node: ESTree.Node | null = ref.identifier; node; node = node.parent) {
+						for (let node: ESTree.Node | null | undefined = ref.identifier; node; node = node.parent) {
 							if (node.type === 'ClassDeclaration' && node.declare) {
 								return false;
 							}
@@ -232,7 +232,7 @@ function capture({ sourceCode, filename }: Context): Visitor {
 			}
 		},
 		Property(node) {
-			if (node.parent.type === 'ObjectPattern' && !node.computed && runtime(node)) {
+			if (node.parent?.type === 'ObjectPattern' && !node.computed && runtime(node)) {
 				if (node.key.type === 'Identifier') {
 					names.add(node.key.name);
 				} else if (node.key.type === 'Literal') {

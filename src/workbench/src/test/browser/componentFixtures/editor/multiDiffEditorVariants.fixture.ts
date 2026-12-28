@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Dimension } from '@vswork/core/browser/dom.js';
-// eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from 'zod';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ValueWithChangeEvent } from '@vswork/core/common/event.js';
@@ -26,7 +25,6 @@ import {
 	createMultiDiffEditorFixtureServices,
 	createMultiDiffEditorFixtureWidget
 } from './multiDiffEditorFixtureUtils.js';
-// eslint-disable-next-line local/code-import-patterns
 import chatInputChanges from './multiDiffEditorChatChanges.json' with { type: 'json' };
 
 import '@vswork/editor/contrib/diffEditorBreadcrumbs/browser/contribution.js';

@@ -617,7 +617,7 @@ suite('MenuService', function () {
 	});
 
 	test('getMenuActions does not retain visible defaults from disposed registrations', async () => {
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect retained keys without exposing a test-only API.
+		// Inspect retained keys without exposing a test-only API.
 		const defaults = menuService['_hiddenStates']['_hiddenByDefaultCache'];
 		disposables.add(
 			MenuRegistry.appendMenuItem(testMenuId, {
@@ -683,7 +683,7 @@ suite('MenuService', function () {
 	});
 
 	test('getMenuActions removes a cached true default when a registration is replaced', () => {
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect retained keys without exposing a test-only API.
+		// Inspect retained keys without exposing a test-only API.
 		const defaults = menuService['_hiddenStates']['_hiddenByDefaultCache'];
 		const command = { id: 'replacement', title: 'Replacement' };
 		const registration = disposables.add(MenuRegistry.appendMenuItem(testMenuId, { command, isHiddenByDefault: true }));

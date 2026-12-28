@@ -83,7 +83,6 @@ suite('ExtHostDocumentSaveParticipant', () => {
 
 			assert.ok(event);
 			assert.throws(() => {
-				// eslint-disable-next-line local/code-no-any-casts
 				(event.document as any) = null!;
 			});
 		});

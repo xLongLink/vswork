@@ -214,7 +214,7 @@ function easeOutExpo(t: number, b: number, c: number, d: number): number {
 }
 
 export function deepMerge<T extends {}>(source1: T, source2: Partial<T>): T {
-	// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const result = {} as any as T;
 	for (const key in source1) {
 		result[key] = source1[key];
@@ -225,7 +225,7 @@ export function deepMerge<T extends {}>(source1: T, source2: Partial<T>): T {
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			result[key] = deepMerge<any>(result[key], source2Value);
 		} else {
-			// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			result[key] = source2Value as any;
 		}
 	}
@@ -335,14 +335,14 @@ export function applyStyle(
 		/** @description applyStyle */
 		for (let [key, val] of Object.entries(style)) {
 			if (val && typeof val === 'object' && hasKey(val, { read: true })) {
-				// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				val = val.read(reader) as any;
 			}
 			if (typeof val === 'number') {
 				val = `${val}px`;
 			}
 			key = key.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
-			// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			domNode.style[key as any] = val as any;
 		}
 	});

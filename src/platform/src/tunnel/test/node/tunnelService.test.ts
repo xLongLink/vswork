@@ -99,7 +99,7 @@ suite('NodeRemoteTunnel', () => {
 		client.on('data', data => received.push(data));
 		client.pause();
 		const localSocket = await connection;
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Isolate the private socket bridge from the remote agent handshake.
+		// Isolate the private socket bridge from the remote agent handshake.
 		NodeRemoteTunnel.prototype['_mirrorGenericSocket'](localSocket, remoteSocket);
 
 		const body = Buffer.alloc(16 * 1024 * 1024, 'response');

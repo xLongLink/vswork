@@ -22,7 +22,6 @@ export function createFakeDetachedTerminal(
 	const raw = new RawCtor({ cols: options.cols, rows: options.rows, ...(options.scrollback !== undefined ? { scrollback: options.scrollback } : {}) });
 	const counters = { resizeCalls: 0, writeCalls: 0 };
 	const writes: string[] = [];
-	// eslint-disable-next-line local/code-no-dangerous-type-assertions
 	const instance = {
 		xterm: {
 			raw,

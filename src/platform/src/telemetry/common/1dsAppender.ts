@@ -42,11 +42,11 @@ export function applyEnvelopeDefaults(envelope: ITelemetryItem, isInternalMachin
 async function getClient(instrumentationKey: string, addInternalFlag?: boolean, xhrOverride?: IXHROverride): Promise<IAppInsightsCore> {
 	const oneDs = isWeb
 		? await importAMDNodeModule<typeof import('@microsoft/1ds-core-js')>('@microsoft/1ds-core-js', 'bundle/ms.core.min.js')
-		: // eslint-disable-next-line local/code-amd-node-module
+		:
 			await import('@microsoft/1ds-core-js');
 	const postPlugin = isWeb
 		? await importAMDNodeModule<typeof import('@microsoft/1ds-post-js')>('@microsoft/1ds-post-js', 'bundle/ms.post.min.js')
-		: // eslint-disable-next-line local/code-amd-node-module
+		:
 			await import('@microsoft/1ds-post-js');
 
 	const appInsightsCore = new oneDs.AppInsightsCore();

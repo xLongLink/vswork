@@ -247,33 +247,6 @@ export const tsFormattingFilter = Object.freeze<string[]>([
 
 ]);
 
-export const lintExcludedSources = [
-	// Test inputs, including deliberately invalid programs.
-	'**/fixtures/**',
-	'src/extensions/**/colorize-fixtures/**',
-	'src/extensions/{css,html}-language-features/server/**/pathCompletionFixtures/**',
-	'src/extensions/typescript-language-features/test-workspace/**',
-	'src/extensions/vscode-api-tests/testWorkspace/**',
-	// Generated sources and vendored libraries.
-	'src/extensions/html-language-features/server/lib/jquery.d.ts',
-	'src/extensions/terminal-suggest/src/completions/{upstream/**,index.d.ts}',
-	'src/extensions/terminal-suggest/src/shell/{fish,zsh}BuiltinsCache.ts',
-	'src/core/src/browser/dompurify/dompurify.{js,d.ts}',
-	'src/core/src/common/jsonc-parser.{js,d.ts}',
-	'src/core/src/common/marked/marked.{js,d.ts}',
-	'src/core/src/common/semver/semver.{js,d.ts}',
-	'src/core/src/common/yaml-parser.{js,d.ts}',
-	'src/core/src/common/{lit-html,signals-core}/**',
-	'src/workbench/src/contrib/debug/common/debugProtocol.d.ts',
-	'src/core/src/test/common/filters.perf.data.js',
-	'test/unit/assert.js',
-];
-
-export const lintFilter = Object.freeze<string[]>([
-	'**/*.{js,cjs,mjs,ts,tsx,mts,cts}',
-	...lintExcludedSources.map(pattern => '!' + pattern),
-]);
-
 export const stylelintFilter = Object.freeze<string[]>([
 	'src/*/src/**/*.css',
 	'src/extensions/**/*.css',

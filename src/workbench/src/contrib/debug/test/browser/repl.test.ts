@@ -149,13 +149,11 @@ suite('Debug - REPL', () => {
 		assert.strictEqual(session.getReplElements().length, 0);
 		model.addSession(session);
 
-		// eslint-disable-next-line local/code-no-any-casts
 		session.raw = <any>rawSession;
 		const thread = new Thread(session, 'mockthread', 1);
 		const stackFrame = new StackFrame(
 			thread,
 			1,
-			// eslint-disable-next-line local/code-no-any-casts
 			<any>undefined,
 			'app.js',
 			'normal',

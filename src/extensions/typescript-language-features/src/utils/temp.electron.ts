@@ -25,7 +25,7 @@ function makeRandomHexString(length: number): string {
  * host with a shared temp directory cannot pre-create it or redirect paths inside it.
  */
 export const instanceTempDir = new Lazy(() => {
-	// eslint-disable-next-line local/code-no-sync-fs -- getTempFile callers immediately pass paths to tsserver; publishing the Lazy directory before mkdtemp completes would race its first use.
+	// getTempFile callers immediately pass paths to tsserver; publishing the Lazy directory before mkdtemp completes would race its first use.
 	return fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-typescript-'));
 });
 

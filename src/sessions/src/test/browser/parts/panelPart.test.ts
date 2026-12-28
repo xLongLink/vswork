@@ -26,7 +26,6 @@ import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
 import { editorBackground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { PANEL_INACTIVE_TITLE_FOREGROUND } from '@vswork/workbench/common/theme.js';
 import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
 import { PanelPart } from '../../../browser/parts/panelPart.js';
 

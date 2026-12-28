@@ -682,7 +682,6 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	});
 
 	connection.languages.onLinkedEditingRange((params, token) => {
-		// eslint-disable-next-line local/code-no-any-casts
 		return <any>/* todo remove when microsoft/vscode-languageserver-node#700 fixed */ runSafe(
 			runtime,
 			async () => {

@@ -20,7 +20,6 @@ class TestLanguageService extends LanguageService {
 }
 
 function getListenerCount(languageService: LanguageService): number {
-	// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 	return languageService['_onDidChange']['_size'];
 }
 

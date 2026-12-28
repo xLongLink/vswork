@@ -329,7 +329,6 @@ export function instantiateTestCodeEditor(
 	};
 	const editor = instantiationService.createInstance(
 		TestCodeEditor,
-		// eslint-disable-next-line local/code-no-any-casts
 		<HTMLElement>(<any>new TestEditorDomElement()),
 		options,
 		codeEditorWidgetOptions

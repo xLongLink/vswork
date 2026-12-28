@@ -119,7 +119,7 @@ suite('resolveTreatmentWithAssignment', () => {
 			return { client, reads: () => reads };
 		}
 
-		/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Inject TAS clients without starting real network requests. */
+		/* Inject TAS clients without starting real network requests. */
 		for (const withAssignment of [false, true]) {
 			test(`${withAssignment ? 'assignment-aware' : 'legacy'} reads preserve their disposal contract`, async () => {
 				const service = createService();
@@ -170,7 +170,6 @@ suite('resolveTreatmentWithAssignment', () => {
 			await assert.rejects(service.getTreatmentWithAssignment('test'), isCancellationError);
 			assert.deepStrictEqual([first.reads(), second.reads(), third.reads()], [0, 0, 0]);
 		});
-		/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 	});
 
 	test('does not delay a developer override while assignment metadata loads', async () => {
@@ -242,13 +241,12 @@ suite('WorkbenchAssignmentService telemetry', () => {
 				return value as T | undefined;
 			}
 		})();
-		/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Inject TAS state without starting real network requests. */
+		/* Inject TAS state without starting real network requests. */
 		service['tasClient'] = Promise.resolve(client);
 		// Let the initialization timer dispose its cancellation listeners before test teardown.
 		await service['overrideInitDelay'];
 		const setContext = (context: string) => service['telemetry'].setSharedProperty(contextProperty, context);
 		const postEvent = (eventName: string, props: Map<string, string>) => service['telemetry'].postEvent(eventName, props);
-		/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 		return {
 			service,
 			events,

@@ -92,7 +92,6 @@ suite('ResourceEditorInput', () => {
 			'**/*.txt': 'Label 2',
 			'**/resource.txt': 'Label 3'
 		});
-		// eslint-disable-next-line local/code-no-any-casts
 		testConfigurationService.onDidChangeConfigurationEmitter.fire({
 			affectsConfiguration(configuration: string) {
 				return configuration === CustomEditorLabelService.SETTING_ID_PATTERNS;
@@ -110,7 +109,6 @@ suite('ResourceEditorInput', () => {
 		);
 
 		await testConfigurationService.setUserConfiguration(CustomEditorLabelService.SETTING_ID_ENABLED, true);
-		// eslint-disable-next-line local/code-no-any-casts
 		testConfigurationService.onDidChangeConfigurationEmitter.fire({
 			affectsConfiguration(configuration: string) {
 				return configuration === CustomEditorLabelService.SETTING_ID_ENABLED;
@@ -122,7 +120,6 @@ suite('ResourceEditorInput', () => {
 		assert.ok(label2Name === 'Label 1');
 
 		await testConfigurationService.setUserConfiguration(CustomEditorLabelService.SETTING_ID_ENABLED, false);
-		// eslint-disable-next-line local/code-no-any-casts
 		testConfigurationService.onDidChangeConfigurationEmitter.fire({
 			affectsConfiguration(configuration: string) {
 				return configuration === CustomEditorLabelService.SETTING_ID_ENABLED;
@@ -134,7 +131,6 @@ suite('ResourceEditorInput', () => {
 		assert.ok(label2Name === ('resource.md' as string));
 
 		await testConfigurationService.setUserConfiguration(CustomEditorLabelService.SETTING_ID_ENABLED, true);
-		// eslint-disable-next-line local/code-no-any-casts
 		testConfigurationService.onDidChangeConfigurationEmitter.fire({
 			affectsConfiguration(configuration: string) {
 				return configuration === CustomEditorLabelService.SETTING_ID_ENABLED;
@@ -146,7 +142,6 @@ suite('ResourceEditorInput', () => {
 			'thePath/**/resource.txt': 'Label 4',
 			'thePath/of/*/resource.txt': 'Label 5'
 		});
-		// eslint-disable-next-line local/code-no-any-casts
 		testConfigurationService.onDidChangeConfigurationEmitter.fire({
 			affectsConfiguration(configuration: string) {
 				return configuration === CustomEditorLabelService.SETTING_ID_PATTERNS;

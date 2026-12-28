@@ -14,7 +14,6 @@ import assert from 'assert';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { RequestService } from '@vswork/platform/request/node/requestService.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
-// eslint-disable-next-line local/code-import-patterns
 import '../../../../workbench.desktop.main.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { mock } from '@vswork/core/test/common/mock.js';

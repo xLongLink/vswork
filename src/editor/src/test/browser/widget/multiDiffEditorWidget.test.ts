@@ -11,7 +11,6 @@ import { DeferredPromise, installFakeRunWhenIdle, timeout } from '@vswork/core/c
 import { Emitter, Event, ValueWithChangeEvent } from '@vswork/core/common/event.js';
 import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { autorun, constObservable, waitForState } from '@vswork/core/common/observable.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { BaseObservable } from '@vswork/core/common/observableInternal/observables/baseObservable.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/test/common/mock.js';

@@ -3338,7 +3338,6 @@ suite('ChatWidget - acceptInput submission', () => {
 				const dataTransfer = new VSDataTransfer();
 				dataTransfer.append('image/png', createStringDataTransferItem('image'));
 				// The test editor has no clipboard view, so start the inline paste directly.
-				// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 				controller['doPasteInline']([provider], editor.getSelections(), dataTransfer, undefined, undefined);
 				await entered.p;
 				const sending = assert.rejects(fixture.widget.acceptInput(), CancellationError);
@@ -4020,7 +4019,7 @@ suite('ChatWidget - acceptInput submission', () => {
 			availabilityChanged.fire();
 		};
 		const bindSession = (model: IChatModel) => {
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Exercise the private binding without exposing a test-only API.
+			// Exercise the private binding without exposing a test-only API.
 			return store.add(fixture.widget['bindSessionCapabilities'](model));
 		};
 		return { ...fixture, availabilityChanged, contributions, registerContribution, bindSession };

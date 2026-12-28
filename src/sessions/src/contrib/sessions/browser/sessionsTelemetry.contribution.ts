@@ -750,7 +750,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 	private _logSessionSummary(summary: ISessionLifecycleSummary): void {
 		this._telemetryService.publicLog2<SessionSummaryEvent, SessionSummaryClassification>('agents/sessionSummary', {
 			...summary,
-			// eslint-disable-next-line local/code-no-telemetry-common-property -- Copilot SKU is not a renderer common property.
+			// Copilot SKU is not a renderer common property.
 			copilotSku: getSessionsTelemetryCopilotSku(this._chatEntitlementService)
 		});
 	}

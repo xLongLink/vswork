@@ -341,11 +341,9 @@ suite('Auxiliary Bar - Auto-hide view container bar', () => {
 	function registerContainerWithView() {
 		const id = `test.autoHide.${generateUuid()}`;
 		const container = viewContainersRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id, title: localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.AuxiliaryBar
 		);
-		// eslint-disable-next-line local/code-no-any-casts
 		const views: IViewDescriptor[] = [{ id: `${id}.view`, name: localize2('view', 'view'), ctorDescriptor: new SyncDescriptor(<any>{}) }];
 		viewsRegistry.registerViews(views, container);
 		store.add(

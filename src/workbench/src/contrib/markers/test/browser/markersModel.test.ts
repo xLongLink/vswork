@@ -216,7 +216,6 @@ suite('MarkersModel Test', () => {
 		const testObject = new Marker('5', marker, null!);
 
 		// hack
-		// eslint-disable-next-line local/code-no-any-casts
 		(testObject as any).relatedInformation = marker.relatedInformation!.map(r => new RelatedInformation('6', marker, r));
 		assert.strictEqual(
 			JSON.stringify(

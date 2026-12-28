@@ -17,11 +17,8 @@ import { TMGrammarFactory } from '../../../services/textMate/common/TMGrammarFac
 import { IValidEmbeddedLanguagesMap, IValidGrammarDefinition, IValidTokenTypeMap } from '../../../services/textMate/common/TMScopeRegistry.js';
 import { TextMateTokenizationSupport } from '../../../services/textMate/browser/tokenizationSupport/textMateTokenizationSupport.js';
 import { ITextMateThemingRule } from '../../../services/themes/common/workbenchThemeService.js';
-// eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import * as vscodeOniguruma from 'vscode-oniguruma';
-// eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import * as vscodeTextmate from 'vscode-textmate';
-// eslint-disable-next-line local/code-import-patterns
 import type { IOnigLib, IRawTheme } from 'vscode-textmate';
 import { fixtureResourceUri, readFixtureBinaryResource, readFixtureTextResource } from './fixtureResourceLoader.js';
 

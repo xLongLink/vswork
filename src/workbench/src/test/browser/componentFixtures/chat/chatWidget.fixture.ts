@@ -103,9 +103,7 @@ import type { IChatRequestVariableEntry } from '../../../../contrib/chat/common/
 import { IAutostartResult, IMcpService } from '../../../../contrib/mcp/common/mcpTypes.js';
 
 // Load the bundled xterm module before the fixture's virtual clock starts.
-// eslint-disable-next-line local/code-amd-node-module, local/code-import-patterns
 import { Terminal as RawTerminal } from '@xterm/xterm';
-// eslint-disable-next-line local/code-import-patterns
 import '@xterm/xterm/css/xterm.css';
 import '../../../../contrib/chat/browser/widget/media/chat.css';
 

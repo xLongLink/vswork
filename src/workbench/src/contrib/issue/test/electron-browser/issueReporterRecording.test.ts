@@ -22,7 +22,7 @@ import { IssueReporterController } from '../../electron-browser/issueReporterCon
 type PermissionStatus = Awaited<ReturnType<INativeHostService['getMediaAccessStatus']>>;
 
 suite('Issue reporter recording recovery', () => {
-	/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Exercise private recording handlers without widening the editor API. */
+	/* Exercise private recording handlers without widening the editor API. */
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createPane(status: PermissionStatus) {
@@ -324,5 +324,4 @@ suite('Issue reporter recording recovery', () => {
 		await pane['stopRecording']();
 		assert.deepStrictEqual({ calls, state: wizard.recordingState }, { calls: ['status', 'start', 'stop', 'error'], state: RecordingState.Idle });
 	});
-	/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 });

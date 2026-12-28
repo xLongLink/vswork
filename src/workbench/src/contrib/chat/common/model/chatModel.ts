@@ -2846,7 +2846,7 @@ function normalizeOldFields(raw: ISerializableChatDataIn): void {
 		raw.creationDate = getLastYearDate();
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any, local/code-no-any-casts
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	if ((raw.initialLocation as any) === 'editing-session') {
 		raw.initialLocation = ChatAgentLocation.Chat;
 	}
@@ -3718,7 +3718,7 @@ export class ChatModel extends Disposable implements IChatModel {
 			origin: reviveChatRequestOrigin(raw.origin)
 		});
 		request.shouldBeRemovedOnSend = raw.isHidden ? { requestId: raw.requestId } : raw.shouldBeRemovedOnSend;
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any, local/code-no-any-casts
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		if (raw.response || raw.result || (raw as any).responseErrorDetails) {
 			const agent =
 				raw.agent && 'metadata' in raw.agent // Check for the new format, ignore entries in the old format
@@ -3728,7 +3728,7 @@ export class ChatModel extends Disposable implements IChatModel {
 			// Port entries from old format
 			const result =
 				'responseErrorDetails' in raw
-					? // eslint-disable-next-line local/code-no-dangerous-type-assertions
+					?
 						({ errorDetails: raw.responseErrorDetails } as IChatAgentResult)
 					: raw.result;
 			let modelState = raw.modelState || { value: raw.isCanceled ? ResponseModelState.Cancelled : ResponseModelState.Complete, completedAt: Date.now() };
@@ -4149,7 +4149,7 @@ export class ChatModel extends Disposable implements IChatModel {
 									} else if (item.kind === 'markdownContent') {
 										return item.content;
 									} else {
-										// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+										// eslint-disable-next-line @typescript-eslint/no-explicit-any
 										return item as any; // TODO
 									}
 								})

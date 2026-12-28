@@ -76,9 +76,7 @@ import { IconBadge, NumberBadge } from '@vswork/workbench/services/activity/comm
 import { TestContextViewService } from './testContextViewService.js';
 import '@vswork/core/browser/ui/tree/media/tree.css';
 import '@vswork/workbench/contrib/sessions/browser/parts/media/sessionView.css';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/media/tabs.css';
-// eslint-disable-next-line local/code-import-patterns
 import '@vswork/workbench/contrib/modernUI/browser/media/connectedEditorTabs.css';
 import { IsSessionsWindowContext, LayoutModeContext, NotificationsCenterVisibleContext } from '@vswork/workbench/common/contextkeys.js';
 import { IWindowCommandContext } from '@vswork/workbench/common/windowCommandContext.js';

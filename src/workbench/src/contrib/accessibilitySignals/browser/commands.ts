@@ -69,7 +69,6 @@ export class ShowSignalSoundHelp extends Action2 {
 		disposables.add(
 			qp.onDidAccept(() => {
 				const enabledSounds = qp.selectedItems.map(i => i.signal);
-				// eslint-disable-next-line local/code-no-any-casts
 				const disabledSounds = qp.items.map(i => (i as any).signal).filter(i => !enabledSounds.includes(i));
 				for (const signal of enabledSounds) {
 					let { sound, announcement } = configurationService.getValue<{ sound: string; announcement?: string }>(signal.settingsKey);

@@ -165,7 +165,7 @@ suite('CustomizationsTelemetryService', () => {
 
 		requests.fire({ chatSessionResource: URI.parse('agent-host-copilotcli:/disposed'), isNewSession: true });
 		disposed.fire();
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Verify the pending entry is released without exposing a test-only API.
+		// Verify the pending entry is released without exposing a test-only API.
 		const listening = { changes: changes.hasListeners(), disposed: disposed.hasListeners(), pending: contribution['_pendingReports'].size };
 		changes.fire({ kind: 'completedRequest', request });
 
@@ -221,7 +221,7 @@ suite('CustomizationsTelemetryService', () => {
 		requests.fire({ chatSessionResource: URI.parse('agent-host-copilotcli:/one'), isNewSession: false });
 		requests.fire({ chatSessionResource: URI.parse('agent-host-claude:/two'), isNewSession: true });
 		const reportedBeforeCompletion = [...reported];
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Verify pending entries without exposing a test-only API.
+		// Verify pending entries without exposing a test-only API.
 		const pendingBeforeCompletion = contribution['_pendingReports'].size;
 
 		firstModelChanges.fire({ kind: 'completedRequest', request: firstRequest });
@@ -229,7 +229,7 @@ suite('CustomizationsTelemetryService', () => {
 		requests.fire({ chatSessionResource: URI.parse('agent-host-copilotcli:/one'), isNewSession: false });
 		firstModelChanges.fire({ kind: 'completedRequest', request: firstRequest });
 		const listening = [firstModelChanges, secondModelChanges, firstModelDisposed, secondModelDisposed].map(emitter => emitter.hasListeners());
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Verify pending entries without exposing a test-only API.
+		// Verify pending entries without exposing a test-only API.
 		const pendingAfterCompletion = contribution['_pendingReports'].size;
 		contribution.dispose();
 		requests.dispose();

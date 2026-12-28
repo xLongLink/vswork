@@ -26,7 +26,7 @@ export function isAdditionalWorkspaceContextId(id: string): boolean {
 }
 
 export function isInputGitHubContext(source: IHasInputGitHubContextMetadata): boolean {
-	// eslint-disable-next-line local/code-no-untyped-meta-access -- sanctioned first hop into the input GitHub context slot.
+	// sanctioned first hop into the input GitHub context slot.
 	return source._meta?.[INPUT_GITHUB_CONTEXT_METADATA_KEY] === true;
 }
 

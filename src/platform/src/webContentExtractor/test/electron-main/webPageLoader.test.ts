@@ -154,7 +154,6 @@ suite('WebPageLoader', () => {
 		const loader = new WebPageLoader(
 			options => {
 				window = new MockBrowserWindow(options);
-				// eslint-disable-next-line local/code-no-any-casts
 				return window as any;
 			},
 			new NullLogService(),

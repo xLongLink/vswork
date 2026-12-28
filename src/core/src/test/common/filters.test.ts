@@ -65,7 +65,6 @@ suite('Filters', () => {
 		const newFilter = function (i: number, r: boolean): IFilter {
 			return function (): IMatch[] {
 				counters[i]++;
-				// eslint-disable-next-line local/code-no-any-casts
 				return r as any;
 			};
 		};

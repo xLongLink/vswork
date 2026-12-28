@@ -19,7 +19,6 @@ import { IRemoteExplorerService } from '../../../../services/remote/common/remot
 import { mapHasAddressLocalhostOrAllInterfaces } from '../../../../services/remote/common/tunnelModel.js';
 import { extractLocalHostUriMetaDataForPortMapping } from '@vswork/platform/tunnel/common/tunnel.js';
 
-// eslint-disable-next-line local/code-import-patterns
 import type { Page } from 'playwright-core';
 
 export const DEFAULT_ELEMENT_LABEL = localize('browser.element', 'element');

@@ -70,6 +70,6 @@ export class MockChatEditingSession extends mock<IChatEditingSession>() {
 		return constObservable(this.diffs);
 	}
 
-	// eslint-disable-next-line local/code-must-use-super-dispose -- The mock base has no disposal implementation.
+	// The mock base has no disposal implementation.
 	override dispose(): void {}
 }

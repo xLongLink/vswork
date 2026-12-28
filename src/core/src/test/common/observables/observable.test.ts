@@ -33,9 +33,7 @@ import {
 	DebugLocation
 } from '../../../common/observable.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../utils.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { observableReducer } from '../../../common/observableInternal/experimental/reducer.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { BaseObservable } from '../../../common/observableInternal/observables/baseObservable.js';
 
 suite('observables', () => {

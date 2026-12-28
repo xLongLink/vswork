@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Dimension } from '@vswork/core/browser/dom.js';
-// eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from 'zod';
 import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';

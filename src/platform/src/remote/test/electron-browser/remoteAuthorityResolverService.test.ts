@@ -15,7 +15,6 @@ suite('RemoteAuthorityResolverService', () => {
 
 	test('issue #147318: RemoteAuthorityResolverError keeps the same type', async () => {
 		const productService: IProductService = { _serviceBrand: undefined, ...product };
-		// eslint-disable-next-line local/code-no-any-casts
 		const service = new RemoteAuthorityResolverService(productService, undefined as any);
 		const result = service.resolveAuthority('test+x');
 		service._setResolvedAuthorityError('test+x', new RemoteAuthorityResolverError('something', RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable));
@@ -30,7 +29,6 @@ suite('RemoteAuthorityResolverService', () => {
 
 	test('getConnectionData falls back to the resolved authority token', async () => {
 		const productService: IProductService = { _serviceBrand: undefined, ...product };
-		// eslint-disable-next-line local/code-no-any-casts
 		const service = new RemoteAuthorityResolverService(productService, undefined as any);
 		const result = service.resolveAuthority('test+x');
 		service._setResolvedAuthority({ authority: 'test+x', connectTo: new WebSocketRemoteConnection('localhost', 1234), connectionToken: 'abc' });

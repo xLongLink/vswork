@@ -605,7 +605,6 @@ export function workbenchInstantiationService(
 	instantiationService.stub(IDialogService, new TestDialogService());
 	const accessibilityService = new TestAccessibilityService();
 	instantiationService.stub(IAccessibilityService, accessibilityService);
-	// eslint-disable-next-line local/code-no-any-casts
 	instantiationService.stub(IAccessibilitySignalService, {
 		playSignal: async () => {},
 		isSoundEnabled(signal: unknown) {
@@ -1168,7 +1167,6 @@ export class TestLayoutService implements IWorkbenchLayoutService {
 	focus() {}
 }
 
-// eslint-disable-next-line local/code-no-any-casts
 const activeViewlet: PaneComposite = {} as any;
 
 export class TestPaneCompositeService extends Disposable implements IPaneCompositePartService {
@@ -1801,7 +1799,6 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
 		return [];
 	}
 	findEditors() {
-		// eslint-disable-next-line local/code-no-any-casts
 		return [] as any;
 	}
 	openEditor(editor: EditorInput, options?: IEditorOptions, group?: PreferredGroup): Promise<IEditorPane | undefined>;
@@ -2929,7 +2926,6 @@ export class TestTerminalConfigurationService extends TerminalConfigurationServi
 		return this._fontMetrics;
 	}
 	setConfig(config: Partial<ITerminalConfiguration>) {
-		// eslint-disable-next-line local/code-no-any-casts
 		this._config = config as any;
 	}
 }
@@ -2965,7 +2961,6 @@ export class TestQuickInputService implements IQuickInputService {
 		token?: CancellationToken
 	): Promise<T | undefined> {
 		if (Array.isArray(picks)) {
-			// eslint-disable-next-line local/code-no-any-casts
 			return <any>{ label: 'selectedPick', description: 'pick description', value: 'selectedPick' };
 		} else {
 			return undefined;

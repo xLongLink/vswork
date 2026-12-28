@@ -80,7 +80,6 @@ suite('ViewContainerModel', () => {
 
 	test('empty model', function () {
 		container = ViewContainerRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -90,7 +89,6 @@ suite('ViewContainerModel', () => {
 
 	test('register/unregister', () => {
 		container = ViewContainerRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -122,7 +120,6 @@ suite('ViewContainerModel', () => {
 	test('when contexts', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -171,7 +168,6 @@ suite('ViewContainerModel', () => {
 	test('when contexts - multiple', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -204,7 +200,6 @@ suite('ViewContainerModel', () => {
 	test('when contexts - multiple 2', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -236,7 +231,6 @@ suite('ViewContainerModel', () => {
 
 	test('setVisible', () => {
 		container = ViewContainerRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -285,7 +279,6 @@ suite('ViewContainerModel', () => {
 
 	test('move', () => {
 		container = ViewContainerRegistry.registerViewContainer(
-			// eslint-disable-next-line local/code-no-any-casts
 			{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 			ViewContainerLocation.Sidebar
 		);
@@ -325,7 +318,6 @@ suite('ViewContainerModel', () => {
 				StorageTarget.MACHINE
 			);
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -355,7 +347,6 @@ suite('ViewContainerModel', () => {
 				StorageTarget.MACHINE
 			);
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -395,7 +386,6 @@ suite('ViewContainerModel', () => {
 				StorageTarget.MACHINE
 			);
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -445,7 +435,6 @@ suite('ViewContainerModel', () => {
 	test('remove event is not triggered if view was hidden and removed', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -480,7 +469,6 @@ suite('ViewContainerModel', () => {
 	test('add event is not triggered if view was set visible (when visible) and not active', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -512,7 +500,6 @@ suite('ViewContainerModel', () => {
 	test('remove event is not triggered if view was hidden and not active', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -544,7 +531,6 @@ suite('ViewContainerModel', () => {
 	test('add event is not triggered if view was set visible (when not visible) and not active', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -580,7 +566,6 @@ suite('ViewContainerModel', () => {
 	test('added view descriptors are in ascending order in the event', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -649,7 +634,6 @@ suite('ViewContainerModel', () => {
 	test('add event is triggered only once when view is set visible while it is set active', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -685,7 +669,6 @@ suite('ViewContainerModel', () => {
 	test('add event is not triggered only when view is set hidden while it is set active', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -719,7 +702,6 @@ suite('ViewContainerModel', () => {
 	test('#142087: view descriptor visibility is not reset', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -754,7 +736,6 @@ suite('ViewContainerModel', () => {
 	test('remove event is triggered properly if multiple views are hidden at the same time', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -829,7 +810,6 @@ suite('ViewContainerModel', () => {
 	test('add event is triggered properly if multiple views are hidden at the same time', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -914,7 +894,6 @@ suite('ViewContainerModel', () => {
 	test('add and remove events are triggered properly if multiple views are hidden and added at the same time', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);
@@ -1011,7 +990,6 @@ suite('ViewContainerModel', () => {
 	test('newly added view descriptor is hidden if it was toggled hidden in storage before adding', () =>
 		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 			container = ViewContainerRegistry.registerViewContainer(
-				// eslint-disable-next-line local/code-no-any-casts
 				{ id: 'test', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
 				ViewContainerLocation.Sidebar
 			);

@@ -107,14 +107,14 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 		this._register(
 			textModelService.registerTextModelContentProvider(
 				ChatEditingTextModelContentProvider.scheme,
-				// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				_instantiationService.createInstance(ChatEditingTextModelContentProvider as any, this)
 			)
 		);
 		this._register(
 			textModelService.registerTextModelContentProvider(
 				Schemas.chatEditingSnapshotScheme,
-				// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				_instantiationService.createInstance(ChatEditingSnapshotTextModelContentProvider as any, this)
 			)
 		);

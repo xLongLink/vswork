@@ -291,7 +291,6 @@ export class DebugExtensionsContribution extends Disposable implements IWorkbenc
 						title: nls.localize('debugExtensionHost.progress', 'Attaching Debugger To Extension Host')
 					},
 					async () => {
-						// eslint-disable-next-line local/code-no-dangerous-type-assertions
 						await this._debugService.startDebugging(undefined, {
 							type: 'node',
 							name: nls.localize('debugExtensionHost.launch.name', 'Attach Extension Host'),
@@ -313,7 +312,6 @@ export class DebugExtensionsContribution extends Disposable implements IWorkbenc
 					},
 					async () => {
 						// js-debug discovers a placeholder URL, then connects with inspectUri.
-						// eslint-disable-next-line local/code-no-dangerous-type-assertions
 						await this._debugService.startDebugging(undefined, {
 							type: 'chrome',
 							name: nls.localize('debugRenderer.launch.name', 'Attach Renderer'),

@@ -89,7 +89,7 @@ import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/c
 import { ITestSessionWithChat, LegacyFakePaneState, testPaneContentOf } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import '../../browser/media/workbench.css';
-// eslint-disable-next-line local/code-import-patterns -- Registers the Close Others command the test runs against the real chat groups.
+// Registers the Close Others command the test runs against the real chat groups.
 import '../../contrib/sessions/browser/sessionsActions.js';
 import { ISessionHost, ISessionHostService, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { stubSessionsHostLayout } from './sessionsHostLayoutTestUtils.js';

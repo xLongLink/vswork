@@ -210,7 +210,6 @@ async function withAsyncTestCodeEditorAndInlineCompletionsModel(
 				[IWorkspaceContextService, new (class extends mock<IWorkspaceContextService>() {})()],
 				[
 					IAccessibilitySignalService,
-					// eslint-disable-next-line local/code-no-any-casts
 					{
 						playSignal: async () => {},
 						isSoundEnabled(signal: unknown) {

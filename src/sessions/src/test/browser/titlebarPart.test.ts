@@ -39,16 +39,16 @@ import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.j
 import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
 import { CustomMenubarControl } from '@vswork/workbench/browser/parts/titlebar/menubarControl.js';
-// eslint-disable-next-line local/code-import-patterns -- Test the title-bar styling supplied by the Modern UI contribution.
+// Test the title-bar styling supplied by the Modern UI contribution.
 import '@vswork/workbench/contrib/modernUI/browser/media/titlebar.css';
-// eslint-disable-next-line local/code-import-patterns -- Use the rendered command center's sizing and border.
+// Use the rendered command center's sizing and border.
 import '../../contrib/sessions/browser/media/sessionsTitleBarWidget.css';
 import '../../browser/media/workbench.css';
-// eslint-disable-next-line local/code-import-patterns -- Include the production styles of the right-hand title-bar controls.
+// Include the production styles of the right-hand title-bar controls.
 import '@vswork/workbench/contrib/sessionChanges/browser/media/sessionChangesEditor.css';
-// eslint-disable-next-line local/code-import-patterns, local/code-layering -- Include the shared remote-connections control's CSS without its Electron implementation.
+// Include the shared remote-connections control's CSS without its Electron implementation.
 import '@vswork/workbench/contrib/chat/electron-browser/media/tunnelHost.css';
-// eslint-disable-next-line local/code-import-patterns -- Include the production account control's styling.
+// Include the production account control's styling.
 import '../../contrib/accountMenu/browser/media/accountTitleBarWidget.css';
 
 // On web, the first menu bar lazily registers a global focus action that is never unregistered. Create one before the

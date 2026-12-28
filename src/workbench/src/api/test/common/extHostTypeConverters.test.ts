@@ -55,7 +55,6 @@ suite('extHostTypeConverters', function () {
 
 			test('string', function () {
 				const str = '/path/to/icon.png';
-				// eslint-disable-next-line local/code-no-any-casts
 				const r1 = IconPath.from(str as any) as any as URI;
 				assert.ok(URI.isUri(r1));
 				assert.strictEqual(r1.scheme, 'file');
@@ -64,7 +63,6 @@ suite('extHostTypeConverters', function () {
 
 			test('dark only', function () {
 				const input = { dark: URI.file('/path/to/dark.png') };
-				// eslint-disable-next-line local/code-no-any-casts
 				const result = IconPath.from(input as any) as unknown as { dark: URI; light: URI };
 				assert.strictEqual(typeof result, 'object');
 				assert.ok('light' in result && 'dark' in result);
@@ -87,7 +85,6 @@ suite('extHostTypeConverters', function () {
 
 			test('dark/light strings', function () {
 				const input = { light: '/path/to/light.png', dark: '/path/to/dark.png' };
-				// eslint-disable-next-line local/code-no-any-casts
 				const result = IconPath.from(input as any) as unknown as IconPathDto;
 				assert.strictEqual(typeof result, 'object');
 				assert.ok('light' in result && 'dark' in result);
@@ -99,14 +96,12 @@ suite('extHostTypeConverters', function () {
 
 			test('invalid object', function () {
 				const invalidObject = { foo: 'bar' };
-				// eslint-disable-next-line local/code-no-any-casts
 				const result = IconPath.from(invalidObject as any);
 				assert.strictEqual(result, undefined);
 			});
 
 			test('light only', function () {
 				const input = { light: URI.file('/path/to/light.png') };
-				// eslint-disable-next-line local/code-no-any-casts
 				const result = IconPath.from(input as any);
 				assert.strictEqual(result, undefined);
 			});

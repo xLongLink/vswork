@@ -50,7 +50,6 @@ suite('formatOptions', () => {
 		assert.deepStrictEqual(
 			formatOptions(
 				{
-					// eslint-disable-next-line local/code-no-any-casts
 					'add': o((<any>'bar ').repeat(9))
 				},
 				40
@@ -63,7 +62,6 @@ suite('formatOptions', () => {
 		assert.deepStrictEqual(
 			formatOptions(
 				{
-					// eslint-disable-next-line local/code-no-any-casts
 					'add': o((<any>'bar ').repeat(9))
 				},
 				30

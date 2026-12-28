@@ -408,7 +408,6 @@ export function registerChatFixtureServices(reg: ServiceRegistration, options: I
 		IChatAgentService,
 		class FixtureChatAgentService extends ChatAgentService {
 			override getDefaultAgent(): IChatAgent {
-				// eslint-disable-next-line local/code-no-dangerous-type-assertions
 				return { fullName: 'GitHub Copilot', id: 'githubCopilot', metadata: {} } as unknown as IChatAgent;
 			}
 		}

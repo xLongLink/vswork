@@ -160,7 +160,6 @@ export class McpDevModeDebugging implements IMcpDevModeDebugging {
 				// We intentionally assert types as the DA has additional properties beyong IConfig
 				this._debugService.startDebugging(
 					undefined,
-					// eslint-disable-next-line local/code-no-dangerous-type-assertions
 					{
 						type: 'pwa-node',
 						request: 'attach',
@@ -209,7 +208,6 @@ export class McpDevModeDebugging implements IMcpDevModeDebugging {
 				await Promise.race([
 					this._debugService.startDebugging(
 						undefined,
-						// eslint-disable-next-line local/code-no-dangerous-type-assertions
 						{
 							type: 'debugpy',
 							name,

@@ -109,7 +109,7 @@ export class ElectronServiceConfigurationProvider extends BaseServiceConfigurati
 	}
 
 	private validatePath(nodePath: string | null): string | null {
-		// eslint-disable-next-line local/code-no-sync-fs -- TODO: await executable validation before publishing configuration; synchronous consumers otherwise could launch the configured Node path before it is validated.
+		// TODO: await executable validation before publishing configuration; synchronous consumers otherwise could launch the configured Node path before it is validated.
 		if (nodePath && (!fs.existsSync(nodePath) || fs.lstatSync(nodePath).isDirectory())) {
 			vscode.window.showWarningMessage(
 				getSafeNotificationMessage(

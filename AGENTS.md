@@ -19,7 +19,6 @@ vswork/                # Repository root
 │   ├── client/        # Workspace builds and runtime module paths
 │   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
-│   ├── lint/          # Custom Oxlint rules and their tests
 │   ├── runtimes/      # Server and web dependency manifests
 │   └── scripts/       # Commands to launch, test, and maintain VSWork
 ├── src/               # Product source and assets

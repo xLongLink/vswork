@@ -1866,7 +1866,6 @@ suite('ExtHostLanguageFeatures', function () {
 					defaultSelector,
 					new (class implements vscode.CompletionItemProvider {
 						provideCompletionItems(): any {
-							// eslint-disable-next-line local/code-no-any-casts
 							return new types.CompletionList([<any>new types.CompletionItem('hello')], true);
 						}
 					})(),

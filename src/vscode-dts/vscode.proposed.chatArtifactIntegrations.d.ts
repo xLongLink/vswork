@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/* eslint-disable local/vscode-dts-string-type-literals, local/vscode-dts-literal-or-types -- Snapshots and outcomes use the framework's serializable discriminated contracts. */
+/* Snapshots and outcomes use the framework's serializable discriminated contracts. */
 
 declare module 'vscode' {
 	export type ChatArtifactAvailability =
@@ -301,17 +301,14 @@ declare module 'vscode' {
 		/** Invalidates matching and existing resource observations, for example after an account change. */
 		readonly onDidChange?: Event<void>;
 		/** Match only supported resources; never authenticate interactively or mutate state here. */
-		// eslint-disable-next-line local/vscode-dts-provider-naming
 		match(resource: Uri, token: CancellationToken): ProviderResult<ChatArtifactMatchResult | undefined>;
 		/**
 		 * Signs in interactively when the user chooses Sign In for a resource whose match reported `authenticationRequired`,
 		 * for example with `authentication.getSession(..., { createIfNone: true })`. Credentials stay in this extension;
 		 * matching runs again afterwards.
 		 */
-		// eslint-disable-next-line local/vscode-dts-provider-naming
 		signIn?(resource: Uri, token: CancellationToken): ProviderResult<void>;
 		/** Creates an observation for a matched resource. Cancelled or unused observations are disposed. */
-		// eslint-disable-next-line local/vscode-dts-provider-naming
 		createArtifactIntegration(resource: Uri, token: CancellationToken): ProviderResult<ChatArtifactIntegration>;
 	}
 

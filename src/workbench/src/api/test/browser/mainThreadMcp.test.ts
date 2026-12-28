@@ -631,7 +631,7 @@ suite('MainThreadMcp - request policy', () => {
 			transport,
 			stopped,
 			requests,
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Exercise the private request boundary without widening the transport API.
+			// Exercise the private request boundary without widening the transport API.
 			fetch: () => httpHandle['_fetch'](initialUrl, { method: 'POST', headers: {} }),
 			async denyDestination() {
 				await configuration.setUserConfiguration(mcpDeniedServersConfig, [{ serverUrl: destination }]);

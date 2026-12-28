@@ -11,7 +11,6 @@ import { Codicon } from '@vswork/core/common/codicons.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { autorun, observableValue } from '@vswork/core/common/observable.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { BaseObservable } from '@vswork/core/common/observableInternal/observables/baseObservable.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { upcastPartial } from '@vswork/core/test/common/mock.js';

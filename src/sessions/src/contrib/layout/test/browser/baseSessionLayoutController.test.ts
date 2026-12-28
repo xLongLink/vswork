@@ -674,7 +674,7 @@ suite('BaseLayoutController', () => {
 			const to = makeSession(URI.parse(`session:replacement-${i}`), { status: SessionStatus.Untitled, isCreated: false });
 			harness.onDidReplaceNewDraftSession.fire({ from, to });
 		}
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Verify retained state without exposing a test-only API.
+		// Verify retained state without exposing a test-only API.
 		assert.strictEqual(controller['_replacedSessionResources'].size, 0);
 	});
 

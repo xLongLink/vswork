@@ -209,7 +209,7 @@ class MediaRecordingService extends mock<IRecordingService>() {
 }
 
 suite('Issue reporter media import lifecycle', () => {
-	/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Pass typed File fakes through the same reservation seam as paste/drop. */
+	/* Pass typed File fakes through the same reservation seam as paste/drop. */
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	function savedFiles(input: IssueReporterEditorInput) {
 		return input.savedAttachments?.flatMap(attachment => (attachment.kind === 'file' ? [attachment.file] : []));

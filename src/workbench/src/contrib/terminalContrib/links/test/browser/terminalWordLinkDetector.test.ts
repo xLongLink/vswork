@@ -44,7 +44,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 	suite('should link words as defined by wordSeparators', () => {
 		test('" ()[]"', async () => {
 			await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ()[]' } });
-			// eslint-disable-next-line local/code-no-any-casts
 			configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 			await assertLink('foo', [
 				{
@@ -94,7 +93,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 		});
 		test('" "', async () => {
 			await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ' } });
-			// eslint-disable-next-line local/code-no-any-casts
 			configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 			await assertLink('foo', [
 				{
@@ -144,7 +142,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 		});
 		test('" []"', async () => {
 			await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' []' } });
-			// eslint-disable-next-line local/code-no-any-casts
 			configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 			await assertLink('aabbccdd.txt ', [
 				{
@@ -194,7 +191,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 
 	test('should support wide characters', async () => {
 		await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' []' } });
-		// eslint-disable-next-line local/code-no-any-casts
 		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 		await assertLink('我是学生.txt ', [
 			{
@@ -227,7 +223,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 
 	test('should support multiple link results', async () => {
 		await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ' } });
-		// eslint-disable-next-line local/code-no-any-casts
 		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 		await assertLink('foo bar', [
 			{
@@ -249,7 +244,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 
 	test('should remove trailing colon in the link results', async () => {
 		await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ' } });
-		// eslint-disable-next-line local/code-no-any-casts
 		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 		await assertLink('foo:5:6: bar:0:32:', [
 			{
@@ -271,7 +265,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 
 	test('should support wrapping', async () => {
 		await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ' } });
-		// eslint-disable-next-line local/code-no-any-casts
 		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 		await assertLink(
 			'fsdjfsdkfjslkdfjskdfjsldkfjsdlkfjslkdjfskldjflskdfjskldjflskdfjsdklfjsdklfjsldkfjsdlkfjsdlkfjsdlkfjsldkfjslkdfjsdlkfjsldkfjsdlkfjskdfjsldkfjsdlkfjslkdfjsdlkfjsldkfjsldkfjsldkfjslkdfjsdlkfjslkdfjsdklfsd',
@@ -288,7 +281,6 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 	});
 	test('should support wrapping with multiple links', async () => {
 		await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ' } });
-		// eslint-disable-next-line local/code-no-any-casts
 		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 		await assertLink(
 			'fsdjfsdkfjslkdfjskdfjsldkfj sdlkfjslkdjfskldjflskdfjskldjflskdfj sdklfjsdklfjsldkfjsdlkfjsdlkfjsdlkfjsldkfjslkdfjsdlkfjsldkfjsdlkfjskdfjsldkfjsdlkfjslkdfjsdlkfjsldkfjsldkfjsldkfjslkdfjsdlkfjslkdfjsdklfsd',
@@ -319,13 +311,11 @@ suite('Workbench - TerminalWordLinkDetector', () => {
 	});
 	test('does not return any links for empty text', async () => {
 		await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ' } });
-		// eslint-disable-next-line local/code-no-any-casts
 		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 		await assertLink('', []);
 	});
 	test('should support file scheme links', async () => {
 		await configurationService.setUserConfiguration('terminal', { integrated: { wordSeparators: ' ' } });
-		// eslint-disable-next-line local/code-no-any-casts
 		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true } as any);
 		await assertLink('file:///C:/users/test/file.txt ', [
 			{

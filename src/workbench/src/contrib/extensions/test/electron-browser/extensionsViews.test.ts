@@ -497,7 +497,6 @@ suite('ExtensionsViews Tests', () => {
 					{}
 				)
 			);
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
 			testableView['list'] = list;
 			await testableView.show('@deprecated');
 			const model = list.model;

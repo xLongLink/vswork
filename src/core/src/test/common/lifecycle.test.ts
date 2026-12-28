@@ -26,7 +26,6 @@ class Disposable implements IDisposable {
 }
 
 // Leaks are allowed here since we test lifecycle stuff:
-// eslint-disable-next-line local/code-ensure-no-disposables-leak-in-test
 suite('Lifecycle', () => {
 	test('dispose single disposable', () => {
 		const disposable = new Disposable();

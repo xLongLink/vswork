@@ -8,7 +8,6 @@ import { mainWindow } from '@vswork/core/browser/window.js';
 import { Event } from '@vswork/core/common/event.js';
 import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { autorun, derived, IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { TotalTrueTimeObservable, wasTrueRecently } from '@vswork/core/common/observableInternal/experimental/time.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';

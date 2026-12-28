@@ -245,13 +245,12 @@ jobs:
         with:
           build-only: ${{ matrix.suite == 'quality' || startsWith(matrix.suite, 'cache-') }}
           token: ${{ github.token }}
-      - name: Check build tools and lint rules
+      - name: Check build tools
         if: matrix.suite == 'build'
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
           bun run --cwd build typecheck
-          bun run --cwd build/lint typecheck
           bun run --cwd build test
       - name: Check lint, formatting, hygiene and client types
         if: matrix.suite == 'quality'
@@ -260,7 +259,7 @@ jobs:
         run: |
           args=()
           if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
-          bun run lint "${args[@]}" &
+          bun run lint ${BASE_SHA:+--changed="$BASE_SHA"} &
           jobs=("$!")
           bun run hygiene "${args[@]}" &
           jobs+=("$!")

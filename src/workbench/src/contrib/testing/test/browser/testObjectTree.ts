@@ -130,7 +130,6 @@ export class TestTreeTestHarness<T extends ITestTreeProjection = ITestTreeProjec
 		this._register(this.onDiff.event(diff => collection.apply(diff)));
 
 		this.projection = this._register(
-			// eslint-disable-next-line local/code-no-any-casts
 			makeTree({
 				collection,
 				onDidProcessDiff: this.onDiff.event

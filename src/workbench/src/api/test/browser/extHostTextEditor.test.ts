@@ -251,7 +251,6 @@ suite('ExtHostTextEditorOptions', () => {
 	});
 
 	test('can change indentSize to a string number', () => {
-		// eslint-disable-next-line local/code-no-any-casts
 		opts.value.indentSize = <any>'2';
 		assertState(opts, {
 			tabSize: 4,
@@ -270,7 +269,6 @@ suite('ExtHostTextEditorOptions', () => {
 	});
 
 	test('indentSize cannot request indentation detection', () => {
-		// eslint-disable-next-line local/code-no-any-casts
 		opts.value.indentSize = <any>'auto';
 		assertDefaultState(opts);
 		assert.deepStrictEqual(calls, []);
@@ -289,14 +287,12 @@ suite('ExtHostTextEditorOptions', () => {
 	});
 
 	test('ignores invalid indentSize 3', () => {
-		// eslint-disable-next-line local/code-no-any-casts
 		opts.value.indentSize = <any>'hello';
 		assertDefaultState(opts);
 		assert.deepStrictEqual(calls, []);
 	});
 
 	test('ignores invalid indentSize 4', () => {
-		// eslint-disable-next-line local/code-no-any-casts
 		opts.value.indentSize = <any>'-17';
 		assertDefaultState(opts);
 		assert.deepStrictEqual(calls, []);

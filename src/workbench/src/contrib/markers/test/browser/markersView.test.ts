@@ -24,7 +24,7 @@ import { MarkersView } from '../../browser/markersView.js';
 import { Markers, MarkersViewMode } from '../../common/markers.js';
 
 suite('MarkersView', () => {
-	/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Inspect lifecycle state without exposing test-only APIs. */
+	/* Inspect lifecycle state without exposing test-only APIs. */
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const resources = [URI.file('/workspace/first.ts'), URI.file('/workspace/second.ts')];
 
@@ -302,5 +302,4 @@ suite('MarkersView', () => {
 			});
 		});
 	}
-	/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 });

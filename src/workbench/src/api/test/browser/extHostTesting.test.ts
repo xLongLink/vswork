@@ -1109,7 +1109,6 @@ suite('ExtHost Testing', () => {
 
 		let dto: TestRunDto;
 		let clock: sinon.SinonFakeTimers;
-		// eslint-disable-next-line local/code-no-any-casts
 		const ext: IExtensionDescription = {} as any;
 
 		teardown(() => {

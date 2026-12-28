@@ -1185,7 +1185,6 @@ export namespace IChatRequestVariableEntry {
 
 	export function fromExport(v: IChatRequestVariableEntry): IChatRequestVariableEntry {
 		// Old variables format
-		// eslint-disable-next-line local/code-no-in-operator
 		if (v && 'values' in v && Array.isArray(v.values)) {
 			return {
 				kind: 'generic',
@@ -1197,7 +1196,6 @@ export namespace IChatRequestVariableEntry {
 				references: v.references
 			};
 		} else {
-			// eslint-disable-next-line local/code-no-in-operator
 			if (v.value && typeof v.value === 'object' && '$base64' in v.value && typeof v.value.$base64 === 'string') {
 				// 'dup' here is needed otherwise TS complains about the narrowed `value` in a spread operation
 				const dup: Mutable<IChatRequestVariableEntry> = { ...v };
@@ -1208,7 +1206,6 @@ export namespace IChatRequestVariableEntry {
 				isElementVariableEntry(v) &&
 				v.imageData &&
 				typeof v.imageData === 'object' &&
-				// eslint-disable-next-line local/code-no-in-operator
 				'$base64' in v.imageData &&
 				typeof v.imageData.$base64 === 'string'
 			) {

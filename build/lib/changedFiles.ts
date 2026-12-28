@@ -4,8 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import path from 'path';
-import { lintFilter } from '../filters.ts';
-import { typeAwareLintFolders } from '../lint/config/typeAware.ts';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
@@ -23,38 +21,6 @@ export interface IChangedFile {
 export type CheckScope =
 	| { readonly kind: 'full'; readonly reason: string }
 	| { readonly kind: 'files'; readonly files: readonly string[]; readonly reason: string };
-
-/**
- * Files that configure or implement the lint rules for every file, so changing one lints the full repository. Entries
- * ending in `/` match a folder; other entries match a file.
- */
-const lintFullCheckPaths = [
-	// Read by oxlint.config.ts.
-	'build/lint/',
-	'build/bun.lock',
-	// The plugin and parser versions. local/code-amd-node-module also reads package.json.
-	'package.json',
-	'bun.lock',
-	// Read by local/code-translation-remind.
-	'build/lib/i18n.resources.json',
-	'build/filters.ts',
-	'build/lib/changedFiles.ts',
-	// Run oxlint.
-	'build/oxlint.ts',
-];
-
-const lintConfigFile = /(^|\/)(oxlint\.config\.[cm]?[jt]s|\.oxlintrc\.json)$/;
-
-/** Files that the type information of the type-aware extensions depends on. */
-const typeAwareLintInputs = [
-	...typeAwareLintFolders,
-	'src/vscode-dts/',
-	'src/extensions/tsconfig.base.json',
-	'src/extensions/package.json',
-	// The versions of the extensions' dependencies, and of the TypeScript and typescript-eslint that
-	// run the type-aware lint.
-	'bun.lock',
-];
 
 /**
  * Files that configure or implement the hygiene checks, so changing one checks the full repository.
@@ -104,8 +70,6 @@ export function createGlobFilter(globs: readonly string[], dot = true): (file: s
 		return matched;
 	};
 }
-
-const isLintTarget = createGlobFilter(lintFilter);
 
 export function checkNoNewJavaScriptFiles(base?: string): void {
 	const patterns = ['*.js', '*.cjs', '*.mjs'];
@@ -158,31 +122,6 @@ export function parseNameStatus(output: string): IChangedFile[] {
  */
 export function getChangedFiles(base: string): IChangedFile[] {
 	return parseNameStatus(git(['diff', '--name-status', '--no-renames', '-z', base, 'HEAD', '--']));
-}
-
-function listTrackedFiles(folders: readonly string[]): string[] {
-	return git(['ls-files', '-z', '--', ...folders]).split('\0').filter(file => !!file);
-}
-
-/**
- * Returns the files oxlint needs to check for the given changes, or the full scope when a change can affect the
- * results of unchanged files.
- */
-export function getLintScope(changes: readonly IChangedFile[], listFiles: (folders: readonly string[]) => readonly string[] = listTrackedFiles): CheckScope {
-	const fullCheckChange = changes.find(change => lintConfigFile.test(change.path) || matchesAny(change.path, lintFullCheckPaths));
-	if (fullCheckChange) {
-		return { kind: 'full', reason: `${fullCheckChange.path} changed` };
-	}
-
-	const files = new Set(changes.filter(change => !change.deleted).map(change => change.path));
-	let reason = 'changed files';
-	const typeAwareChange = changes.find(change => matchesAny(change.path, typeAwareLintInputs));
-	if (typeAwareChange) {
-		listFiles(typeAwareLintFolders).forEach(file => files.add(file));
-		reason = `changed files, plus the extensions linted with type information because ${typeAwareChange.path} changed`;
-	}
-
-	return { kind: 'files', files: Array.from(files).filter(isLintTarget).sort(), reason };
 }
 
 /**

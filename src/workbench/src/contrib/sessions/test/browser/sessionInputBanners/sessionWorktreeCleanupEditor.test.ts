@@ -3049,7 +3049,7 @@ suite('SessionWorktreeCleanupEditor', () => {
 			await editor.setInput(disposables.add(new SessionWorktreeCleanupEditorInput()), undefined, {}, CancellationToken.None);
 			await timeout(0);
 			selectAllWorktrees(container);
-			/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Count actual renders without exposing a test-only API. */
+			/* Count actual renders without exposing a test-only API. */
 			const originalRenderRows = editor['renderRows'];
 			const renderRows = spy(originalRenderRows);
 			editor['renderRows'] = renderRows;
@@ -3058,7 +3058,6 @@ suite('SessionWorktreeCleanupEditor', () => {
 					editor['renderRows'] = originalRenderRows;
 				})
 			);
-			/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 			container.querySelector<HTMLElement>('.session-worktree-cleanup-action')!.click();
 			const queued = rowStatus(container);
 			const renderCounts = [renderRows.callCount];

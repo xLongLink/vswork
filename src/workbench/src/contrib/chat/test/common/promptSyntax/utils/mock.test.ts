@@ -42,7 +42,6 @@ suite('mockService', () => {
 
 			assert.throws(() => {
 				// property is not overriden so must throw
-				// eslint-disable-next-line local/code-no-unused-expressions
 				mock.foo;
 			});
 
@@ -113,7 +112,6 @@ suite('mockService', () => {
 
 			assert.throws(() => {
 				// property is not overridden so must throw
-				// eslint-disable-next-line local/code-no-unused-expressions
 				mock.prop1;
 			});
 

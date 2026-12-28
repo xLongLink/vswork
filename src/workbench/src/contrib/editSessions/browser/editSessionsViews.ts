@@ -64,7 +64,6 @@ export class EditSessionsDataViews extends Disposable {
 		const viewsRegistry = Registry.as<IViewsRegistry>(Extensions.ViewsRegistry);
 		viewsRegistry.registerViews(
 			[
-				// eslint-disable-next-line local/code-no-dangerous-type-assertions
 				<ITreeViewDescriptor>{
 					id: viewId,
 					name: EDIT_SESSIONS_TITLE,

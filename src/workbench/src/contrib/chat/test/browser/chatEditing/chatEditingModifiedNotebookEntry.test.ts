@@ -37,11 +37,9 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 		});
 		ensureNoDisposablesAreLeakedInTestSuite();
 		function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Modified:${id}` as any;
 		}
 		function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Original:${id}` as any;
 		}
 		function applyEdits(edits: ICellEditOperation[]): boolean {
@@ -88,7 +86,6 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 			const result = adjustCellDiffForKeepingAnInsertedCell(
 				0,
 				cellsDiffInfo,
-				// eslint-disable-next-line local/code-no-any-casts
 				{} as any,
 				applyEdits,
 				createModifiedCellDiffInfo
@@ -175,7 +172,6 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 			const result = adjustCellDiffForKeepingAnInsertedCell(
 				0,
 				cellsDiffInfo,
-				// eslint-disable-next-line local/code-no-any-casts
 				{} as any,
 				applyEdits,
 				createModifiedCellDiffInfo
@@ -292,7 +288,6 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 			const result = adjustCellDiffForKeepingAnInsertedCell(
 				2,
 				cellsDiffInfo,
-				// eslint-disable-next-line local/code-no-any-casts
 				{} as any,
 				applyEdits,
 				createModifiedCellDiffInfo
@@ -364,11 +359,9 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 		});
 		ensureNoDisposablesAreLeakedInTestSuite();
 		function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Modified:${id}` as any;
 		}
 		function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Original:${id}` as any;
 		}
 		function applyEdits(edits: ICellEditOperation[]): boolean {
@@ -748,11 +741,9 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 		});
 		ensureNoDisposablesAreLeakedInTestSuite();
 		function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Modified:${id}` as any;
 		}
 		function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Original:${id}` as any;
 		}
 		function applyEdits(edits: ICellEditOperation[]): boolean {
@@ -819,7 +810,6 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 			const result = adjustCellDiffForRevertingADeletedCell(
 				0,
 				cellsDiffInfo,
-				// eslint-disable-next-line local/code-no-any-casts
 				{} as any,
 				applyEdits,
 				createModifiedCellDiffInfo
@@ -916,7 +906,6 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 			const result = adjustCellDiffForRevertingADeletedCell(
 				1,
 				cellsDiffInfo,
-				// eslint-disable-next-line local/code-no-any-casts
 				{} as any,
 				applyEdits,
 				createModifiedCellDiffInfo
@@ -1034,7 +1023,6 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 			const result = adjustCellDiffForRevertingADeletedCell(
 				1,
 				cellsDiffInfo,
-				// eslint-disable-next-line local/code-no-any-casts
 				{} as any,
 				applyEdits,
 				createModifiedCellDiffInfo
@@ -1116,11 +1104,9 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 		});
 		ensureNoDisposablesAreLeakedInTestSuite();
 		function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Modified:${id}` as any;
 		}
 		function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Original:${id}` as any;
 		}
 		function applyEdits(edits: ICellEditOperation[]): boolean {
@@ -1130,7 +1116,6 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 
 		function createICell(cellKind: CellKind, source: string): ICell {
 			const handle = hash(generateUuid());
-			// eslint-disable-next-line local/code-no-any-casts
 			return {
 				uri: URI.parse(`file:///path/${handle}`),
 				handle,
@@ -2543,11 +2528,9 @@ suite('ChatEditingModifiedNotebookEntry', function () {
 
 		ensureNoDisposablesAreLeakedInTestSuite();
 		function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Modified:${id}` as any;
 		}
 		function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-			// eslint-disable-next-line local/code-no-any-casts
 			return `Original:${id}` as any;
 		}
 		test('Swap first two inserted cells in a previously empty notebook', async function () {

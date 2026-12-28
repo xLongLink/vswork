@@ -35,7 +35,6 @@ suite('ChatEditingSessionStorage', () => {
 
 	setup(() => {
 		fs = createInMemoryFileService(ds, TestEnvironmentService.workspaceStorageHome.scheme);
-		// eslint-disable-next-line local/code-no-any-casts
 		workspaceContextService = { getWorkspace: () => ({ id: 'workspaceId' }) } as any;
 
 		storage = new TestChatEditingSessionStorage(sessionResource, fs, TestEnvironmentService, new NullLogService(), workspaceContextService);

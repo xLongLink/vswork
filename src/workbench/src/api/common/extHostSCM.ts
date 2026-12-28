@@ -803,7 +803,6 @@ class ExtHostSourceControl implements vscode.SourceControl {
 	}
 
 	// We know what we're doing here:
-	// eslint-disable-next-line local/code-no-potentially-unsafe-disposables
 	private _actionButtonDisposables = new DisposableStore();
 	private _actionButton: vscode.SourceControlActionButton | undefined;
 	get actionButton(): vscode.SourceControlActionButton | undefined {
@@ -846,7 +845,6 @@ class ExtHostSourceControl implements vscode.SourceControl {
 	}
 
 	// We know what we're doing here:
-	// eslint-disable-next-line local/code-no-potentially-unsafe-disposables
 	private _statusBarDisposables = new DisposableStore();
 	private _statusBarCommands: vscode.Command[] | undefined = undefined;
 

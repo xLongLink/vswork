@@ -52,7 +52,6 @@ suite('OutputMonitor', () => {
 				onDisposed: Event.None,
 				onData: dataEmitter.event,
 				focus: () => {},
-				// eslint-disable-next-line local/code-no-any-casts
 				registerMarker: () => ({ id: 1 }) as any
 			},
 			sessionResource: LocalChatSessionUri.forSession('1')

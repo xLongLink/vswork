@@ -24,7 +24,7 @@ export abstract class BaseStringEdit<
 		}
 		let result = edits[0];
 		for (let i = 1; i < edits.length; i++) {
-			// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			result = result.compose(edits[i]) as any;
 		}
 		return result;

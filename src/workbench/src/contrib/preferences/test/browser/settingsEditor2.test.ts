@@ -161,7 +161,7 @@ suite('SettingsEditor2', () => {
 
 	teardown(() => sinon.restore());
 
-	/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Access private editor state without widening the production API. */
+	/* Access private editor state without widening the production API. */
 	suite('Settings refresh', () => {
 		function createEditor(query = '@tag:expassigned', advanced = false, settingKeys = ['test.assigned', 'test.unassigned']) {
 			const configuration = new (class extends TestConfigurationService {
@@ -849,7 +849,6 @@ suite('SettingsEditor2', () => {
 				);
 			}));
 	});
-	/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 
 	suite('isSettingsSearchUpToDate', () => {
 		test('allows focus when search is idle and query matches rendered results', () => {

@@ -754,7 +754,7 @@ export class InlineCompletionsModel extends Disposable {
 				let nextEditUri =
 					(item.inlineEdit?.command?.id === 'vscode.open' || item.inlineEdit?.command?.id === '_workbench.open') &&
 					item.inlineEdit?.command.arguments?.length
-						? // eslint-disable-next-line local/code-no-any-casts
+						?
 							URI.from(<any>item.inlineEdit?.command.arguments[0])
 						: undefined;
 				if (!inlineEditResult.originalTextRef.targets(this.textModel)) {

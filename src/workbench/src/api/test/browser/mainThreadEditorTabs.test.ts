@@ -427,7 +427,7 @@ suite('MainThreadEditorTabs', () => {
 				editorService
 			)
 		);
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect listener ownership without exposing a test-only API.
+		// Inspect listener ownership without exposing a test-only API.
 		const multiDiffEditorInputListeners = mainThreadEditorTabs['_multiDiffEditorInputListeners'];
 		await Promise.resolve();
 

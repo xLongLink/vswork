@@ -6,9 +6,7 @@
 import assert from 'assert';
 import { observableValue, derived, autorun } from '../../../common/observable.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../utils.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { debugGetObservableGraph } from '../../../common/observableInternal/logging/debugGetDependencyGraph.js';
-// eslint-disable-next-line local/code-no-deep-import-of-internal
 import { formatValue } from '../../../common/observableInternal/logging/consoleObservableLogger.js';
 
 suite('debug', () => {

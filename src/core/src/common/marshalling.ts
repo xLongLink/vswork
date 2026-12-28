@@ -45,18 +45,14 @@ export function revive<T = any>(obj: any, depth = 0): Revived<T> {
 	if (typeof obj === 'object') {
 		switch ((<MarshalledObject>obj).$mid) {
 			case MarshalledId.Uri:
-				// eslint-disable-next-line local/code-no-any-casts
 				return <any>URI.revive(obj);
 			case MarshalledId.Regexp:
-				// eslint-disable-next-line local/code-no-any-casts
 				return <any>new RegExp(obj.source, obj.flags);
 			case MarshalledId.Date:
-				// eslint-disable-next-line local/code-no-any-casts
 				return <any>new Date(obj.source);
 		}
 
 		if (obj instanceof VSBuffer || obj instanceof Uint8Array) {
-			// eslint-disable-next-line local/code-no-any-casts
 			return <any>obj;
 		}
 

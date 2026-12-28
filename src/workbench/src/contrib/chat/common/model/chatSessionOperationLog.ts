@@ -55,7 +55,7 @@ import * as Adapt from './objectMutationLog.js';
 
 const toJson = <T>(obj: T): T extends { toJSON?(): infer R } ? R : T => {
 	const cast = obj as { toJSON?: () => T };
-	// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	return (cast && typeof cast.toJSON === 'function' ? cast.toJSON() : obj) as any;
 };
 

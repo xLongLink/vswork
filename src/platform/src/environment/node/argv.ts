@@ -436,7 +436,6 @@ export function parseArgs<T>(args: string[], options: OptionDescriptions<T>, err
 		const newArgs = args.filter(a => a !== firstPossibleCommand);
 		const reporter = errorReporter.getSubcommandReporter ? errorReporter.getSubcommandReporter(firstPossibleCommand) : undefined;
 		const subcommandOptions = parseArgs(newArgs, options as OptionDescriptions<Record<string, unknown>>, reporter);
-		// eslint-disable-next-line local/code-no-dangerous-type-assertions
 		return <T>{
 			[firstPossibleCommand]: subcommandOptions,
 			_: []

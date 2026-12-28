@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// eslint-disable-next-line local/code-import-patterns
 import type * as playwright from 'playwright-core';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';

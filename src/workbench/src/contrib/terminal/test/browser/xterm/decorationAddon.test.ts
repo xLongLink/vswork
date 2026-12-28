@@ -123,7 +123,7 @@ suite('DecorationAddon', () => {
 
 	suite('registerMenuItems', () => {
 		function getRegisteredMenuItems() {
-			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Check retained command keys before addon teardown.
+			// Check retained command keys before addon teardown.
 			return decorationAddon['_registeredMenuItems'];
 		}
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Context, ESTree, Visitor } from '../lint/utils.ts';
+import type { Context, ESTree, ParsedProgram, Visitor } from './parserTypes.ts';
 import { extract, type Member, type Root, type Syntax } from './facts.ts';
 import type { ExportTarget, Origin } from './graph.ts';
 import { isModulePath, moduleReferences } from './runnerPlugin.ts';
@@ -156,7 +156,7 @@ function enumLiteral(node: ESTree.Node): boolean {
 	}
 }
 
-function analyze(source: Context['sourceCode'], program: ESTree.Program, { aliases, pure, loaders, globals }: Policy, restored?: Map<number, string>) {
+function analyze(source: Context['sourceCode'], program: ParsedProgram, { aliases, pure, loaders, globals }: Policy, restored?: Map<number, string>) {
 	const namespaceBindings = new Set<number>();
 	const refs = moduleReferences(source, namespaceBindings);
 	if (!refs || source.hasBOM) {
@@ -313,8 +313,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			key,
 			!!variable,
 			!!variable && variable !== 'const',
-			parent.type === 'FunctionDeclaration' ||
-				(parent.type === 'VariableDeclarator' && (parent.init?.type === 'ArrowFunctionExpression' || parent.init?.type === 'FunctionExpression'))
+			parent?.type === 'FunctionDeclaration' ||
+				(parent?.type === 'VariableDeclarator' && (parent.init?.type === 'ArrowFunctionExpression' || parent.init?.type === 'FunctionExpression'))
 		]);
 		const starts = key === id.start ? [offsets[key]] : [offsets[key], offsets[id.start]];
 		declarations.set(key, starts);
@@ -327,7 +327,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				const parent = identifier.parent;
 				return [
 					offsets[identifier.start],
-					parent.type === 'MemberExpression' && parent.object === identifier && !grouped(identifier) ? property(parent) : null
+					parent?.type === 'MemberExpression' && parent.object === identifier && !grouped(identifier) ? property(parent) : null
 				];
 			})
 		]);
@@ -398,8 +398,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				) {
 					return false;
 				}
-				if (node.parent.type === 'ObjectPattern' || node.parent.type === 'ArrayPattern') {
-					const close = node.parent.type === 'ObjectPattern' ? '}' : ']';
+				if (node.parent?.type === 'ObjectPattern' || node.parent?.type === 'ArrayPattern') {
+					const close = node.parent?.type === 'ObjectPattern' ? '}' : ']';
 					if (node.typeAnnotation || source.getTokenAfter(node.argument)?.value !== close) {
 						return false;
 					}
@@ -461,7 +461,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			}
 			const id = decl.id;
 			const simple = declaration === 'const' && id.type === 'Identifier';
-			if (names && simple && node.parent.type === 'Program' && decl.init.type === 'Literal' && decl.init.value === false && !grouped(decl.init)) {
+			if (names && simple && node.parent?.type === 'Program' && decl.init.type === 'Literal' && decl.init.value === false && !grouped(decl.init)) {
 				s.false_consts.push(id.name);
 			}
 			if (!expression(decl.init, simple && node.declarations.length === 1 ? members : undefined)) {
@@ -696,7 +696,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			if (parent || interfaces.length) {
 				classes.push([s.scope.statements.length, interfaces, parent]);
 			}
-			if (node.id && node.parent.type !== 'ExportDefaultDeclaration') {
+			if (node.id && node.parent?.type !== 'ExportDefaultDeclaration') {
 				const base = parent && inner(parent);
 				localTypes.push([node.id.name, base?.type === 'Identifier' ? [...interfaces, base.name] : interfaces, false]);
 			}
@@ -801,8 +801,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		}
 		const outer = context;
 		const parent = fn.parent;
-		const immediate = parent.type === 'CallExpression' && parent.callee === fn;
-		const argument = (parent.type === 'CallExpression' || parent.type === 'NewExpression') && !grouped(fn);
+		const immediate = parent?.type === 'CallExpression' && parent.callee === fn;
+		const argument = (parent?.type === 'CallExpression' || parent?.type === 'NewExpression') && !grouped(fn);
 		context = s.contexts.push([outer, { Function: [immediate, argument] }]);
 		for (const item of fn.params) {
 			if (item.type === 'Identifier' && item.name === 'this' && item === fn.params[0]) {
@@ -888,7 +888,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		if (before?.value !== '(' || pairs.get(before.start) !== source.getTokenAfter(node, depth)?.start) {
 			return;
 		}
-		const p = node.parent;
+		const p = node.parent!;
 		if (!p) {
 			return;
 		}
@@ -1029,7 +1029,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				const suffix = node.quasis.at(-1)!.value.cooked;
 				if (prefix !== null && suffix !== null) {
 					if (!node.expressions.length) {
-						if (node.parent.type !== 'ImportExpression' || group) {
+						if (node.parent?.type !== 'ImportExpression' || group) {
 							pathLiteral(start, prefix);
 						}
 					} else if (prefix.includes('/')) {
@@ -1088,7 +1088,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				}
 				return true;
 			case 'AssignmentPattern':
-				if (node.parent.type !== 'Property' || !node.parent.shorthand) {
+				if (node.parent?.type !== 'Property' || !node.parent.shorthand) {
 					emit(node, kind.targetDefault);
 				}
 				return expression(node.left) && expression(node.right);
@@ -1122,7 +1122,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				emit(node, kind.this);
 				s.scope.receivers.push([
 					start,
-					!group && node.parent.type === 'MemberExpression' && !node.parent.computed && node.parent.property.type === 'Identifier'
+					!group && node.parent?.type === 'MemberExpression' && !node.parent.computed && node.parent.property.type === 'Identifier'
 						? node.parent.property.name
 						: null
 				]);
@@ -1242,7 +1242,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				const symbol = resolved.get(node.start);
 				if (symbol !== undefined) {
 					const p = node.parent;
-					const argument = (p.type === 'CallExpression' || p.type === 'NewExpression') && p.callee !== node && !group;
+					const argument = (p?.type === 'CallExpression' || p?.type === 'NewExpression') && p.callee !== node && !group;
 					s.operations.push([start, end, context, { kind: 'Read', symbol, value: true, argument }]);
 				}
 				return true;
@@ -1254,7 +1254,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				} else if (typeof v === 'bigint') {
 					emit(node, kind.bigint);
 				} else if (typeof v === 'string') {
-					if (v.isWellFormed() && (node.parent.type !== 'ImportExpression' || group)) {
+					if (v.isWellFormed() && (node.parent?.type !== 'ImportExpression' || group)) {
 						pathLiteral(start, v);
 					}
 					segment(v);

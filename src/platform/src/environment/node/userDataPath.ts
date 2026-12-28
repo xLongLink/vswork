@@ -13,7 +13,6 @@ import { NativeParsedArgs } from '../common/argv.js';
 // and while our version of `path` is a copy of node.js
 // one, you never know. As such, preserve the use of
 // the built-in `path` lib for the time being.
-// eslint-disable-next-line local/code-import-patterns
 import { resolve, isAbsolute, join } from 'path';
 
 const cwd = process.env['VSCODE_CWD'] || process.cwd();
