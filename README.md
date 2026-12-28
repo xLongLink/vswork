@@ -10,7 +10,7 @@ One editor that can **open and edit any file**.
 [![Latest release](https://img.shields.io/github/v/release/xLongLink/vswork)](https://github.com/xLongLink/vswork/releases/latest)
 [![Checks](https://github.com/xLongLink/vswork/actions/workflows/checks.yml/badge.svg)](https://github.com/xLongLink/vswork/actions/workflows/checks.yml)
 [![Container](https://img.shields.io/badge/ghcr.io-vswork-285eb9)](https://github.com/xLongLink/vswork/pkgs/container/vswork)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.txt)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
 
@@ -106,7 +106,7 @@ Client and extension builds can run in parallel. Use the total for elapsed time.
 <div align="center">
 LongLink 2026
 
-[Website](https://longlink.dev/) &nbsp; - &nbsp; [License](./LICENSE.txt) &nbsp; - &nbsp; [Contact](mailto:info@longlink.dev)
+[Website](https://longlink.dev/) &nbsp; - &nbsp; [License](./LICENSE) &nbsp; - &nbsp; [Contact](mailto:info@longlink.dev)
 
 </div>
 

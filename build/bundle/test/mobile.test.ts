@@ -228,7 +228,7 @@ suite('isolated mobile package', () => {
 				? `${dependency}/src/original.ts`
 				: 'src/extensions/auth/node_modules/.bun/unused@1.0.0/src/original.ts';
 			const sourceMapEntry = path.relative(path.join(mobileRoot, 'extensions/auth/dist/browser'), path.join(root, mappedSource)).replaceAll('\\', '/');
-			await write('LICENSE.txt', 'MIT license');
+			await write('LICENSE', 'MIT license');
 			await write('src/extensions/auth/package.json', JSON.stringify({
 				name: 'auth', publisher: 'vscode', version: '1.0.0', license: 'MIT', engines: { vscode: '^1.0.0' },
 				main: './out/extension.js', browser: './dist/browser/extension.js',
@@ -278,7 +278,7 @@ suite('isolated mobile package', () => {
 	test('unidentified bun source-map dependencies fail instead of omitting their licenses', async t => {
 		const { root, mobileRoot, write } = await createFixture(t);
 		const sourceMapEntry = path.relative(path.join(mobileRoot, 'extensions/auth/dist/browser'), path.join(root, 'node_modules/.bun/missing@1.0.0/src/original.ts')).replaceAll('\\', '/');
-		await write('LICENSE.txt', 'MIT license');
+		await write('LICENSE', 'MIT license');
 		await write('src/extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","license":"MIT","browser":"./dist/browser/extension.js","activationEvents":["*"],"engines":{"vscode":"^1.0.0"}}');
 		await write('src/extensions/auth/.vscodeignore', 'esbuild.browser.mts\n');
 		await write('src/extensions/auth/esbuild.browser.mts', `
