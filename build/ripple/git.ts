@@ -63,12 +63,14 @@ function blameReporter(count: number, test: string) {
 	return { record, finish: (ms: number) => `${hits} of ${count} commits can affect ${test} (${ms} ms)` };
 }
 
+type Tree = [path: string, oid: string][];
+
 export async function tree(repo: string, revision: string) {
 	if (revision.startsWith('-')) {
 		throw new Error(`invalid revision: ${revision}`);
 	}
 	const data = await git(repo, ['ls-tree', '-r', '-z', '--full-tree', revision, '--']);
-	const entries: [string, string][] = [];
+	const entries: Tree = [];
 	for (const record of utf8.decode(data).split('\0')) {
 		const tab = record.indexOf('\t');
 		const [, kind, oid] = record.slice(0, tab).split(' ');
@@ -136,10 +138,53 @@ export async function* blobs(repo: string, ids: string[]) {
 type Replay = typeof import('./replay.ts').replayReporter;
 type HistoryOptions = { after: string; until: string; test: string } | { since: string; until: string; out: string | null; hubs: boolean; test?: never };
 type Diff = Awaited<ReturnType<typeof changes>>;
+
+// Git trees use UTF-8 byte order. Diff output can have a custom order from diff.orderFile.
+function comparePaths(a: string, b: string) {
+	return Buffer.from(a).compare(Buffer.from(b));
+}
+
+export function applyChanges(base: Tree, diff: Diff) {
+	const entries: Tree = [];
+	const fresh: Tree = [];
+	// Send contiguous slices of the previous snapshot and of the newly analyzed entries.
+	const order: [fresh: boolean, start: number, end: number][] = [];
+	function append(row: Tree[number], index: number, isFresh: boolean) {
+		entries.push(row);
+		const last = order.at(-1);
+		if (last && last[0] === isFresh && last[2] === index) {
+			last[2]++;
+		} else {
+			order.push([isFresh, index, index + 1]);
+		}
+	}
+	let i = 0;
+	for (const change of diff.toSorted((a, b) => comparePaths(a.path, b.path))) {
+		while (i < base.length && comparePaths(base[i][0], change.path) < 0) {
+			append(base[i], i, false);
+			i++;
+		}
+		if (base[i]?.[0] === change.path) {
+			i++;
+		}
+		if (change.new !== null) {
+			const entry: Tree[number] = [change.path, change.new];
+			append(entry, fresh.length, true);
+			fresh.push(entry);
+		}
+	}
+	while (i < base.length) {
+		append(base[i], i, false);
+		i++;
+	}
+	return { entries, update: { changes: diff, fresh, order } };
+}
+
+type Update = ReturnType<typeof applyChanges>['update'];
 interface HistoryClient {
-	snapshot(parent: string): Promise<number>;
-	blame(diff: Diff, test: string): Promise<BlameSelection>;
-	replay(diff: Diff, hubs: boolean): Promise<import('./replay.ts').ReplayStep>;
+	snapshot(entries: Tree): Promise<number>;
+	blame(update: Update, test: string): Promise<BlameSelection>;
+	replay(update: Update, hubs: boolean): Promise<import('./replay.ts').ReplayStep>;
 	print(line: string): Promise<void>;
 }
 
@@ -153,22 +198,24 @@ export async function runHistory(repo: string, options: HistoryOptions, replay: 
 			? { blame: blameReporter(commits.length, options.test), test: options.test }
 			: { replay: replay(options.since, options.out, options.hubs), hubs: options.hubs };
 	const start = performance.now();
-	const analyzed = await client.snapshot(commits[0][1]);
+	let entries = await tree(repo, commits[0][1]);
+	const analyzed = await client.snapshot(entries);
 	if (mode.replay) {
 		console.error(`initial snapshot: ${analyzed} files analyzed in ${Math.floor(performance.now() - start)} ms`);
 	}
 	for (const [sha, base, subject] of commits) {
 		const before = performance.now();
-		const diff = await changes(repo, base, sha);
+		const { entries: head, update } = applyChanges(entries, await changes(repo, base, sha));
+		entries = head;
 		if (mode.blame) {
-			const selection = await client.blame(diff, mode.test);
+			const selection = await client.blame(update, mode.test);
 			const line = mode.blame.record(sha, subject, selection);
 			if (line !== null) {
 				await client.print(line);
 			}
 		} else {
 			const diffMs = performance.now() - before;
-			const step = await client.replay(diff, mode.hubs);
+			const step = await client.replay(update, mode.hubs);
 			step.ms = Math.floor(step.ms + diffMs);
 			mode.replay.record(sha, subject, step);
 		}
@@ -196,7 +243,7 @@ export async function serve(path: string, replay: Replay) {
 		const repo = await repoRoot(path);
 		await reply(repo);
 		const input = console[Symbol.asyncIterator]();
-		// Analysis can request the initial tree and historical blobs before returning a selection.
+		// Analysis can request historical blobs before returning a selection.
 		async function receive() {
 			while (true) {
 				const { value, done } = await input.next();
@@ -228,8 +275,8 @@ export async function serve(path: string, replay: Replay) {
 			}
 			const status = await runHistory(repo, request.history, replay, {
 				snapshot: call,
-				blame: (diff, test) => call({ Blame: [diff, test] }),
-				replay: (diff, hubs) => call({ Replay: [diff, hubs] }),
+				blame: (update, test) => call({ Blame: [update, test] }),
+				replay: (update, hubs) => call({ Replay: [update, hubs] }),
 				print: line => call({ Print: line })
 			});
 			await reply({ Exit: status });

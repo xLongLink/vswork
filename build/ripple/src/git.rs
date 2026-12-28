@@ -23,9 +23,16 @@ pub struct Change {
 }
 
 #[derive(Deserialize)]
+pub struct Update {
+	pub changes: Vec<Change>,
+	pub fresh: Vec<(String, String)>,
+	pub order: Vec<(bool, usize, usize)>,
+}
+
+#[derive(Deserialize)]
 pub enum Action {
-	Blame(Vec<Change>, String),
-	Replay(Vec<Change>, bool),
+	Blame(Update, String),
+	Replay(Update, bool),
 	Print(String),
 	Exit(u8),
 }
@@ -102,7 +109,7 @@ impl Snapshots {
 		self.reply()
 	}
 
-	pub fn start_history(&mut self, options: serde_json::Value) -> Result<String> {
+	pub fn start_history(&mut self, options: serde_json::Value) -> Result<Vec<(String, String)>> {
 		self.send(json!({"history": options}))?;
 		self.reply()
 	}
