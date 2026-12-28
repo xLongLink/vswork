@@ -23,7 +23,7 @@ interface IProduceArgs {
   readonly resultsFile: string;
 }
 
-async function main(): Promise<void> {
+function main(): void {
   const args = parseArgs();
 
   const version = getRuntimeVersion();
@@ -71,7 +71,9 @@ function parseArgs(): IProduceArgs {
   return { vscodePlatform, arch, resultsFile };
 }
 
-main().catch((err) => {
+try {
+  main();
+} catch (err) {
   console.error(err);
   process.exit(1);
-});
+}

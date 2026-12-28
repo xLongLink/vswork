@@ -13,6 +13,7 @@ import { promises as fs, realpathSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { isRecord } from "./json.ts";
 
 const STATE_FILE = "launch-state.json";
 const CLAIM_FILE = "launch-claim.json";
@@ -171,11 +172,25 @@ export async function releaseClaim(runDir: string): Promise<void> {
   await fs.rm(path.join(runDir, CLAIM_FILE), { force: true });
 }
 
+function isRunState(value: unknown): value is IRunState {
+  return (
+    isRecord(value) &&
+    (value.kind === "fresh" || value.kind === "reuse") &&
+    (value.launcherPid === undefined ||
+      typeof value.launcherPid === "number") &&
+    (value.codePid === undefined || typeof value.codePid === "number") &&
+    typeof value.lastUsedAt === "number"
+  );
+}
+
 export async function readState(
   runDir: string,
 ): Promise<IRunState | undefined> {
   try {
-    return JSON.parse(await fs.readFile(path.join(runDir, STATE_FILE), "utf8"));
+    const state: unknown = JSON.parse(
+      await fs.readFile(path.join(runDir, STATE_FILE), "utf8"),
+    );
+    return isRunState(state) ? state : undefined;
   } catch {
     return undefined;
   }
@@ -328,10 +343,13 @@ export function findCodeProcesses(runDir: string): number[] {
 
 async function isClaimActive(runDir: string): Promise<boolean> {
   try {
-    const claim: { pid: number; at: number } = JSON.parse(
+    const claim: unknown = JSON.parse(
       await fs.readFile(path.join(runDir, CLAIM_FILE), "utf8"),
     );
     return (
+      isRecord(claim) &&
+      typeof claim.pid === "number" &&
+      typeof claim.at === "number" &&
       claim.pid !== process.pid &&
       isProcessAlive(claim.pid) &&
       Date.now() - claim.at < CLAIM_TIMEOUT_MS

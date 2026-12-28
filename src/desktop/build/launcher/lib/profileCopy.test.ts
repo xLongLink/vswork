@@ -109,12 +109,15 @@ suite("sync", () => {
       await Promise.all(
         files
           .sort()
-          .map(async (file) => [
-            path
-              .relative(path.join(root, directory), file)
-              .replaceAll("\\", "/"),
-            await fs.readFile(file, "utf8"),
-          ]),
+          .map(
+            async (file) =>
+              [
+                path
+                  .relative(path.join(root, directory), file)
+                  .replaceAll("\\", "/"),
+                await fs.readFile(file, "utf8"),
+              ] as const,
+          ),
       ),
     );
   }
@@ -201,38 +204,35 @@ suite("sync", () => {
       all,
     );
     const destinationFiles = await readTree("destination");
-    const unknown = await syncExtensions(
-      source,
-      destination,
-      { kind: "ids", ids: ["pub.a", "pub.missing"] },
-      selected,
-    ).catch((error) => error);
-
-    assert.deepStrictEqual(
-      {
-        all,
+    await assert.rejects(
+      syncExtensions(
+        source,
+        destination,
+        { kind: "ids", ids: ["pub.a", "pub.missing"] },
         selected,
-        files: Object.keys(destinationFiles),
-        manifest: JSON.parse(destinationFiles["extensions.json"]).map(
-          (entry: { identifier: { id: string } }) => entry.identifier.id,
-        ),
-        unknown:
-          unknown instanceof UnknownExtensionsError
-            ? {
-                unknownIds: unknown.unknownIds,
-                installedIds: unknown.installedIds,
-              }
-            : unknown,
+      ),
+      (error: unknown) => {
+        assert.ok(error instanceof UnknownExtensionsError);
+        assert.deepStrictEqual(error.unknownIds, ["pub.missing"]);
+        assert.deepStrictEqual(error.installedIds, [
+          "pub.a",
+          "pub.big",
+          "pub.linked",
+        ]);
+        return true;
       },
+    );
+
+    assert.deepStrictEqual(JSON.parse(destinationFiles["extensions.json"]), [
+      manifest[0],
+      manifest[2],
+    ]);
+    assert.deepStrictEqual(
+      { all, selected, files: Object.keys(destinationFiles) },
       {
         all: ["pub.a-1.0.0", "pub.big-2.0.0"],
         selected: ["pub.a-1.0.0"],
         files: [".obsolete", "extensions.json", "pub.a-1.0.0/package.json"],
-        manifest: ["pub.a", "pub.linked"],
-        unknown: {
-          unknownIds: ["pub.missing"],
-          installedIds: ["pub.a", "pub.big", "pub.linked"],
-        },
       },
     );
   });

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import fs from "fs";
+import product from "../../../../product.json" with { type: "json" };
 import path from "path";
 import { sign, type SignOptions } from "@electron/osx-sign";
 import { $ } from "bun";
@@ -11,9 +11,6 @@ import { getElectronVersion } from "../../../../build/lib/electronVersion.ts";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
 const baseDir = path.dirname(import.meta.dirname);
-const product = JSON.parse(
-  fs.readFileSync(path.join(root, "product.json"), "utf8"),
-);
 
 function getEntitlementsForFile(filePath: string): string {
   if (filePath.includes(" Helper (GPU).app")) {

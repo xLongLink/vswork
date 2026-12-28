@@ -32,10 +32,9 @@ const sysrootChecksums: Readonly<Record<string, string>> = {
     "1ebb6ef1fe2983269fd0855a88f9c9a37f9b515d16524a9146198e4cabdf34f7",
 };
 
-type SysrootDictEntry = {
-  Sha256Sum: string;
-  SysrootDir: string;
-};
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 export async function getVSCodeSysroot(
   arch: DebianArchString,
@@ -100,16 +99,21 @@ export async function getChromiumSysroot(
   arch: DebianArchString,
 ): Promise<string> {
   const sysrootJSONUrl = `https://raw.githubusercontent.com/electron/electron/v${getElectronVersion()}/script/sysroots.json`;
-  const sysrootInfo = JSON.parse((await fetchUrl(sysrootJSONUrl)).toString());
+  const sysrootInfo: unknown = JSON.parse(
+    (await fetchUrl(sysrootJSONUrl)).toString(),
+  );
   const sysrootArch = `bullseye_${arch}`;
-  const sysrootDict: SysrootDictEntry = sysrootInfo[sysrootArch];
-  const tarballSha = sysrootDict.Sha256Sum;
+  const sysrootDict = isRecord(sysrootInfo) && sysrootInfo[sysrootArch];
   if (
-    !/^[a-f0-9]{64}$/.test(tarballSha) ||
+    !isRecord(sysrootDict) ||
+    typeof sysrootDict.Sha256Sum !== "string" ||
+    typeof sysrootDict.SysrootDir !== "string" ||
+    !/^[a-f0-9]{64}$/.test(sysrootDict.Sha256Sum) ||
     !/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(sysrootDict.SysrootDir)
   )
     throw new Error(`Invalid sysroot metadata for ${sysrootArch}`);
   const sysroot = path.join(tmpdir(), sysrootDict.SysrootDir);
+  const tarballSha = sysrootDict.Sha256Sum;
   const url = [URL_PREFIX, URL_PATH, tarballSha].join("/");
   const stamp = path.join(sysroot, ".stamp");
   if (fs.existsSync(stamp) && fs.readFileSync(stamp).toString() === url) {

@@ -39,6 +39,7 @@ import {
   writeState,
 } from "./lib/runDirs.ts";
 import { writeStderr, writeStdout } from "./lib/output.ts";
+import { isRecord, isStringArray, readArguments } from "./lib/json.ts";
 import { updateLaunchSettings } from "./lib/settings.ts";
 import { waitForCdp } from "./waitForCdp.ts";
 
@@ -73,15 +74,6 @@ class UsageError extends Error {}
 
 function log(message: string): void {
   writeStderr(`[launch] ${message}\n`);
-}
-
-function readArguments(): { args: string[]; fromPowerShell: boolean } {
-  // The PowerShell wrapper passes arguments as JSON, which survives Windows PowerShell's native argument quoting
-  const json = process.env.CODE_OSS_DEV_SCRIPT_ARGS;
-  delete process.env.CODE_OSS_DEV_SCRIPT_ARGS;
-  return json
-    ? { args: JSON.parse(json), fromPowerShell: true }
-    : { args: process.argv.slice(2), fromPowerShell: false };
 }
 
 function parseArguments(
@@ -478,9 +470,7 @@ async function prepareProfile(
 ): Promise<boolean | undefined> {
   const manifestFile = path.join(runDir, "launch-manifest.json");
   const previous: IReuseManifest = reused
-    ? await readJson<IReuseManifest>(manifestFile).then((manifest) =>
-        manifest?.version === 1 ? manifest : { version: 1 },
-      )
+    ? await readReuseManifest(manifestFile)
     : { version: 1 };
   await fs.mkdir(userDataDir, { recursive: true });
 
@@ -772,7 +762,16 @@ function readProduct(repo: string): {
   nameShort: string;
   sharedDataFolderName?: string;
 } {
-  return JSON.parse(readFileSync(path.join(repo, "product.json"), "utf8"));
+  const product: unknown = JSON.parse(
+    readFileSync(path.join(repo, "product.json"), "utf8"),
+  );
+  if (!isRecord(product) || typeof product.nameShort !== "string") {
+    throw new Error("Invalid product.json");
+  }
+  const { nameShort, sharedDataFolderName } = product;
+  return typeof sharedDataFolderName === "string"
+    ? { nameShort, sharedDataFolderName }
+    : { nameShort };
 }
 
 function writeLogTail(logFile: string): void {
@@ -792,12 +791,40 @@ async function isDirectory(directory: string): Promise<boolean> {
   );
 }
 
-async function readJson<T>(file: string): Promise<T | undefined> {
+function isTreeManifest(value: unknown): value is ITreeManifest {
+  return (
+    isRecord(value) &&
+    isStringArray(value.directories) &&
+    isRecord(value.files) &&
+    Object.values(value.files).every(
+      (pair) =>
+        Array.isArray(pair) &&
+        pair.length === 2 &&
+        typeof pair[0] === "number" &&
+        typeof pair[1] === "number",
+    )
+  );
+}
+
+async function readReuseManifest(file: string): Promise<IReuseManifest> {
+  let manifest: unknown;
   try {
-    return JSON.parse(await fs.readFile(file, "utf8"));
+    manifest = JSON.parse(await fs.readFile(file, "utf8"));
   } catch {
-    return undefined;
+    return { version: 1 };
   }
+  if (!isRecord(manifest) || manifest.version !== 1) {
+    return { version: 1 };
+  }
+  const { profile, sharedData, extensionFolders } = manifest;
+  return {
+    version: 1,
+    profile: isTreeManifest(profile) ? profile : undefined,
+    sharedData: isTreeManifest(sharedData) ? sharedData : undefined,
+    extensionFolders: isStringArray(extensionFolders)
+      ? extensionFolders
+      : undefined,
+  };
 }
 
 try {

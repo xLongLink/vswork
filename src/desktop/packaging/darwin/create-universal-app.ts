@@ -7,8 +7,7 @@ import path from "path";
 import fs from "fs";
 import { createGlobFilter } from "../../../../build/lib/glob.ts";
 import { makeUniversalApp } from "vscode-universal-bundler";
-
-const root = path.resolve(import.meta.dirname, "../../../..");
+import product from "../../../../product.json" with { type: "json" };
 
 const nodeModulesBases = [
   path.join("Contents", "Resources", "app", "node_modules"),
@@ -68,9 +67,6 @@ async function main(buildDir?: string) {
     throw new Error("Build dir not provided");
   }
 
-  const product = JSON.parse(
-    fs.readFileSync(path.join(root, "product.json"), "utf8"),
-  );
   const appName = product.nameLong + ".app";
   const x64AppPath = path.join(buildDir, "VSCode-darwin-x64", appName);
   const arm64AppPath = path.join(buildDir, "VSCode-darwin-arm64", appName);
@@ -143,7 +139,12 @@ async function main(buildDir?: string) {
     filesToSkipComparison: createGlobFilter(filesToSkip, false),
   });
 
-  const productJson = JSON.parse(fs.readFileSync(productJsonPath, "utf8"));
+  const productJson: unknown = JSON.parse(
+    fs.readFileSync(productJsonPath, "utf8"),
+  );
+  if (!productJson || typeof productJson !== "object") {
+    throw new Error(`Invalid product metadata at ${productJsonPath}`);
+  }
   Object.assign(productJson, {
     darwinUniversalAssetId: "darwin-universal",
   });
