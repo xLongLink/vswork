@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bun build/build.ts",
+    "ci": "cargo clippy --locked -- -D warnings && bun build/verify.ts",
     "check": "cargo clippy --locked -- -D warnings && bun build/build.ts --check"
   }
 }

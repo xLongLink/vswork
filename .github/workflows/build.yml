@@ -58,13 +58,13 @@ jobs:
               - '!src/resources/readme/**'
               - '!.github/ISSUE_TEMPLATE/**'
               - '!.github/pull_request_template.md'
-            artcraft: 'src/artcraft/**'
+            artcraft: 'src/{artcraft,workbench/src/contrib/artcraft}/**'
             tooling: 'src/*/{build/**,packaging/**,package.json}'
             core: 'src/core/**'
             platform: 'src/platform/**'
             agents: 'src/agents/**'
             editor: 'src/editor/**'
-            workbench: 'src/workbench/**'
+            workbench: 'src/{workbench,artcraft}/**'
             sessions: 'src/sessions/**'
             desktop: 'src/desktop/**'
             server: 'src/server/**'
@@ -81,44 +81,19 @@ jobs:
   quality:
     needs: changes
     if: needs.changes.outputs.full == 'true' || needs.changes.outputs.paths != '[]'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Check formatting, hygiene and client types
-        run: |
-          bun run format:check
-          bun run hygiene ${BASE_SHA:+--changed-since "$BASE_SHA"}
-          bun run check
-      - name: Check Bun lint errors and summarize warnings
-        run: |
-          report="$RUNNER_TEMP/lint.txt"
-          if ! bun run lint --format unix ${BASE_SHA:+--changed="$BASE_SHA"} > "$report"; then
-            grep -m 10 -F '[Error' "$report" || tail -n 10 "$report"
-            exit 1
-          fi
-          if [[ -s "$report" ]]; then
-            echo "::warning::Bun lint: $(tail -n 1 "$report"). Showing the first 10 lines."
-            head -n 10 "$report"
-          fi
-      - name: Test build tools
-        if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'tooling')
-        env:
-          TMPDIR: ${{ runner.temp }}
-        run: |
-          bun run --cwd build typecheck
-          bun run test
+    uses: ./.github/workflows/quality.yml
+    with:
+      tooling: ${{ needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'tooling') }}
 
   core:
     needs: changes
-    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'core')
+    if: needs.changes.outputs.full == 'true'
     uses: ./.github/workflows/core.yml
+
+  artcraft:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'artcraft')
+    uses: ./.github/workflows/artcraft.yml
 
   platform:
     needs: changes
@@ -137,7 +112,7 @@ jobs:
 
   workbench:
     needs: changes
-    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'workbench') || contains(fromJSON(needs.changes.outputs.paths), 'artcraft')
+    if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'workbench')
     uses: ./.github/workflows/workbench.yml
 
   sessions:
@@ -174,7 +149,7 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [changes, quality, core, platform, agents, editor, workbench, sessions, desktop, server, web, extensions, cli]
+    needs: [changes, quality, core, platform, agents, artcraft, editor, workbench, sessions, desktop, server, web, extensions, cli]
     if: always()
     runs-on: ubuntu-24.04
     steps:

@@ -1,0 +1,28 @@
+name: ArtCraft
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: .build/artcraft.tar.gz
+          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
+      - name: Verify ArtCraft engines
+        env:
+          ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
+        run: bun run --cwd src/artcraft ci
